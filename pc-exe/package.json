@@ -28,6 +28,7 @@
       "google.js",
       "chemins.js",
       "maison.js",
+      "systeme.js",
       "package.json",
       "node_modules/**/*"
     ],

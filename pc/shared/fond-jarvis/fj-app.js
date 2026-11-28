@@ -658,6 +658,47 @@
     netDraw();
   };
 
+  /* Suite MAG.exe : le programme lit la machine lui-même (pc-exe/systeme.js) : processeur, mémoire, disques, réseau, carte graphique */
+  function go(o) { return o >= 1e12 ? (o / 1e12).toFixed(1).replace('.', ',') + ' To' : o >= 1e9 ? Math.round(o / 1e9) + ' Go' : Math.round(o / 1e6) + ' Mo'; }
+  function duree(s) { var j = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return j ? j + ' j ' + h + ' h' : h ? h + ' h ' + (m < 10 ? '0' : '') + m : m + ' min'; }
+  var SYSX = null;
+  function sysExe(o) {
+    if (!o) return;
+    SYS.last = o; SYS.at = Date.now();
+    var dsys = (o.disques || []).filter(function (d) { return d.systeme; })[0] || (o.disques || [])[0];
+    if (!SYS.on) {
+      SYS.on = true;
+      $('gauges').innerHTML = gaugeHtml('cpu', 'CPU') + gaugeHtml('ram', 'RAM') + gaugeHtml('dsk', 'DISQUE');
+      G = {}; $('net').hidden = false; $('sysDet').hidden = false; panelsVisible(); FJ.relayout();
+    }
+    var ramU = o.ramTotal - o.ramLibre;
+    gaugeSet('cpu', o.cpu, o.mhz ? (o.mhz / 1000).toFixed(1).replace('.', ',') + ' GHz' : '');
+    gaugeSet('ram', ramU / o.ramTotal * 100, (ramU / 1073741824).toFixed(1).replace('.', ',') + ' / ' + Math.round(o.ramTotal / 1073741824) + ' Go');
+    if (dsys) gaugeSet('dsk', (dsys.total - dsys.libre) / dsys.total * 100, dsys.nom + ' ' + go(dsys.libre) + ' libres');
+    $('sysName').textContent = o.machine || o.cpuNom || '';
+    $('sysName').title = [o.cpuNom, o.gpu, o.os].filter(Boolean).join(' · ');
+    SYS.down.push(+o.down || 0); SYS.up.push(+o.up || 0);
+    if (SYS.down.length > 60) { SYS.down.shift(); SYS.up.shift(); }
+    $('netDown').textContent = rate(o.down); $('netUp').textContent = rate(o.up);
+    netDraw();
+    var h = (o.disques || []).map(function (d) {
+      var p = Math.round((d.total - d.libre) / d.total * 100);
+      return '<li class="dk' + (p >= 90 ? ' hot' : '') + '"><span>' + esc(d.nom) + '</span><i><b style="width:' + p + '%"></b></i><span>' + go(d.libre) + ' libres / ' + go(d.total) + '</span></li>';
+    }).join('');
+    h += '<li><span>Processeur</span><span>' + esc(o.cpuNom || '') + ' · ' + o.coeurs + ' cœurs</span></li>';
+    if (o.gpu) h += '<li><span>Graphique</span><span>' + esc(o.gpu) + '</span></li>';
+    h += '<li><span>Système</span><span>' + esc(o.os || '') + '</span></li>';
+    h += '<li><span>Allumé depuis</span><span>' + duree(o.allume || 0) + '</span></li>';
+    if (o.ip) h += '<li><span>Adresse</span><span>' + esc(o.ip) + '</span></li>';
+    if ($('sysDet').innerHTML !== h) $('sysDet').innerHTML = h;
+  }
+  FJ.sysTick = function () {
+    var X = root.MAGEXE; if (!X || !X.systeme || FJ.lively) return;
+    if (doc.hidden || (FJ.loop && FJ.loop.paused) || (SYS.on && !S.panels.sys)) return;
+    X.systeme().then(sysExe, function () { });
+  };
+  if (root.MAGEXE && root.MAGEXE.systeme) { setTimeout(FJ.sysTick, 400); SYSX = setInterval(FJ.sysTick, 2000); }
+
   /* ---------------- Musique en cours (Lively --system-nowplaying) ---------------- */
   var MU = FJ.mu = { on: false, track: null };
   root.livelyCurrentTrack = function (data) {

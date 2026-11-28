@@ -42,6 +42,8 @@ window.MAGEXE = {
     alarmSet: function (json) { ipc.send('maison-alarm-set', String(json)); },
     alarmCancel: function (id) { ipc.send('maison-alarm-cancel', String(id)); }
   } : null,
+  // état de la machine pour le panneau Système (systeme.js)
+  systeme: function () { return ipc ? ipc.invoke('systeme') : Promise.resolve(null); },
   cameras: function (name, move) { try { return ipc ? ipc.sendSync('cam-voice', String(name || ''), String(move || '')) : 'absent'; } catch (e) { return 'absent'; } }
 };
 if (ipc) ipc.on('maison-ev', function (e, type, json) { try { if (window.majordomeEvent) window.majordomeEvent(type, json); } catch (x) { } });
