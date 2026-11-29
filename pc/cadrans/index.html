@@ -130,7 +130,123 @@ code{background:var(--bg3);padding:1px 6px;border-radius:6px;font-size:12.5px;wo
   function J(s, d) { try { var v = JSON.parse(s); return v == null ? d : v; } catch (e) { return d; } }
   function toast(m) { var t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 3000); }
   var ST = J(localStorage.getItem(KEY), null) || {}; ST.mes = ST.mes || []; ST.token = ST.token || '';
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) { } }
+  function save() { marquer(); try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) { } SY.plus(); }
+
+  /* ---------------- Synchronisation de « Mes cadrans » entre appareils (GitHub, gist secret) ----------------
+     Même clé GitHub sur chaque appareil (permission « Gists : Read and write » en plus de « Actions »).
+     Les cadrans sont gardés dans un gist secret du compte (« Atelier de cadrans — synchro », fichier mes-cadrans.json) :
+     invisible dans les recherches et sur le profil, lisible seulement par qui a son adresse exacte.
+     Chaque cadran a un identifiant (uid) et une date de modification (maj) ; une suppression laisse une trace (ST.supp)
+     pour ne pas revenir d'un autre appareil. À la fusion, la version la plus récente gagne. La clé n'est jamais synchronisée. */
+  function hache(o) { var t = JSON.stringify(o, function (k, v) { return k === 'uid' || k === 'maj' ? undefined : v; }) || '', h = 5381; for (var i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + t.length.toString(36); }
+  function nouvelUid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  ST.supp = ST.supp || {}; ST.hs = ST.hs || {};
+  // repère ce qui a changé depuis le dernier enregistrement : nouveaux cadrans, modifiés, supprimés
+  function marquer() {
+    var vus = {}, now = Date.now();
+    ST.mes.forEach(function (c) {
+      if (!c.uid || vus[c.uid]) { c.uid = nouvelUid(); c.maj = ST.hs.__init ? (c.maj || 1) : now; }   // nouveau, ou copie d'un autre (dupliquer)
+      vus[c.uid] = 1;
+      var h = hache(c); if (ST.hs[c.uid] !== h) { ST.hs[c.uid] = h; c.maj = ST.hs.__init ? (c.maj || 1) : now; }
+    });
+    Object.keys(ST.hs).forEach(function (u) { if (u !== '__init' && !vus[u]) { ST.supp[u] = now; delete ST.hs[u]; } });
+    var lim = now - 180 * 864e5; Object.keys(ST.supp).forEach(function (u) { if (ST.supp[u] < lim) delete ST.supp[u]; });
+    ST.hs.__init = 0;
+  }
+  // premier passage (cadrans d'avant la synchro) : leur donner un identifiant sans les dater d'aujourd'hui
+  (function () { var a = !Object.keys(ST.hs).length; if (a) ST.hs.__init = 1; ST.mes.forEach(function (c) { if (a && !c.maj) c.maj = 1; }); marquer(); try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) { } })();
+
+  var SY = { id: ST.gist || '', etat: '', at: ST.syncAt || 0, t: 0, enCours: false, encore: false, err: '' };
+  var GAPI = 'https://api.github.com';
+  function gget(path, opt) {
+    opt = opt || {};
+    var h = { 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Authorization': 'Bearer ' + ST.token };
+    if (opt.body) h['Content-Type'] = 'application/json';
+    return fetch(GAPI + path, { method: opt.method || 'GET', headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined, cache: 'no-store' }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j && j.message || ('HTTP ' + r.status)); e.status = r.status; throw e; } return j; });
+    });
+  }
+  var GDESC = 'Atelier de cadrans — synchro (ne pas supprimer)', GFILE = 'mes-cadrans.json';
+  function trouverGist() {
+    if (SY.id) return Promise.resolve(SY.id);
+    return gget('/gists?per_page=100').then(function (l) {
+      var g = (l || []).filter(function (x) { return x.description === GDESC && x.files && x.files[GFILE]; })[0];
+      if (g) { SY.id = ST.gist = g.id; return g.id; }
+      return gget('/gists', { method: 'POST', body: { description: GDESC, public: false, files: { 'mes-cadrans.json': { content: JSON.stringify({ v: 1, mes: [], supp: {} }) } } } })
+        .then(function (n) { SY.id = ST.gist = n.id; return n.id; });
+    });
+  }
+  function lireGist(id) {
+    return gget('/gists/' + id).then(function (g) {
+      var f = g.files && g.files[GFILE]; if (!f) return { v: 1, mes: [], supp: {} };
+      if (!f.truncated) return J(f.content, { mes: [], supp: {} });
+      return fetch(f.raw_url, { cache: 'no-store' }).then(function (r) { return r.json(); });   // gros fichier (images importées)
+    });
+  }
+  function fusion(dist) {
+    var supp = Object.assign({}, dist.supp || {}), loc = {}, change = false;
+    Object.keys(ST.supp).forEach(function (u) { supp[u] = Math.max(supp[u] || 0, ST.supp[u]); });
+    var edUid = EDI >= 0 && ST.mes[EDI] ? ST.mes[EDI].uid : null;
+    ST.mes.forEach(function (c) { loc[c.uid] = c; });
+    var res = [], vus = {};
+    // ordre : celui de cet appareil, puis les nouveaux venus d'ailleurs, en tête (comme un cadran qu'on vient de créer)
+    var neufs = [];
+    (dist.mes || []).forEach(function (d) {
+      if (!d || !d.uid || vus[d.uid]) return; vus[d.uid] = 1;
+      var l = loc[d.uid];
+      if (!l) { if (!(supp[d.uid] >= (d.maj || 0))) { neufs.push(d); change = true; } return; }
+      if ((d.maj || 0) > (l.maj || 0)) { loc[d.uid] = d; change = true; }
+    });
+    ST.mes.forEach(function (c) {
+      var x = loc[c.uid];
+      if (supp[c.uid] >= (x.maj || 0)) { change = true; return; }
+      res.push(x);
+    });
+    res = neufs.concat(res);
+    ST.supp = supp;
+    if (change) {
+      ST.mes.length = 0; Array.prototype.push.apply(ST.mes, res);
+      ST.hs = {}; ST.mes.forEach(function (c) { ST.hs[c.uid] = hache(c); });
+      if (EDI >= 0) { EDI = -1; for (var i = 0; i < ST.mes.length; i++) if (ST.mes[i].uid === edUid) EDI = i; }
+    }
+    return change;
+  }
+  SY.lancer = function (silence) {
+    if (!ST.token || !navigator.onLine) return Promise.resolve();
+    if (SY.enCours) { SY.encore = true; return Promise.resolve(); }
+    SY.enCours = true; SY.etat = 'en cours'; majEtat();
+    var id;
+    return trouverGist().then(function (g) { id = g; return lireGist(g); }).then(function (dist) {
+      var avant = JSON.stringify({ mes: dist.mes || [], supp: dist.supp || {} });
+      var chg = fusion(dist);
+      try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) { }
+      if (chg) { render(); if (!silence) toast('Mes cadrans : mis à jour depuis un autre appareil'); }
+      var apres = JSON.stringify({ mes: ST.mes, supp: ST.supp });
+      if (apres === avant) return;
+      return gget('/gists/' + id, { method: 'PATCH', body: { files: { 'mes-cadrans.json': { content: JSON.stringify({ v: 1, at: Date.now(), mes: ST.mes, supp: ST.supp }) } } } });
+    }).then(function () {
+      SY.at = ST.syncAt = Date.now(); SY.err = ''; SY.etat = 'ok';
+      try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) { }
+    }).catch(function (e) {
+      if (e && e.status === 404 && SY.id) { SY.id = ST.gist = ''; }   // gist supprimé : il sera recréé
+      SY.etat = 'erreur';
+      SY.err = e && (e.status === 403 || e.status === 401) ? 'la clé n\'a pas la permission « Gists »' : (e && e.message) || 'injoignable';
+    }).then(function () {
+      SY.enCours = false; majEtat();
+      if (SY.encore) { SY.encore = false; SY.lancer(true); }
+    });
+  };
+  // après chaque enregistrement : synchroniser quelques secondes plus tard (regroupe les changements)
+  SY.plus = function () { if (!ST.token) return; clearTimeout(SY.t); SY.t = setTimeout(function () { SY.lancer(true); }, 2500); };
+  function majEtat() {
+    var e = document.getElementById('syEtat'); if (!e) return;
+    e.textContent = !ST.token ? 'Pas de clé GitHub sur cet appareil.' : SY.etat === 'en cours' ? 'Synchronisation…' : SY.etat === 'erreur' ? 'Échec : ' + SY.err + '.' :
+      SY.at ? 'Synchronisé ' + new Date(SY.at).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' · ' + ST.mes.length + ' cadran' + (ST.mes.length > 1 ? 's' : '') : 'Pas encore synchronisé.';
+    e.className = 'note' + (SY.etat === 'erreur' ? ' bad' : '');
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) SY.lancer(true); });
+  window.addEventListener('online', function () { SY.lancer(true); });
+  setInterval(function () { if (!document.hidden) SY.lancer(true); }, 120000);
   var COL = [], TAB = 'collection', ED = null, EDI = -1, AOD = false;
 
   var PALETTES = [
@@ -227,7 +343,12 @@ code{background:var(--bg3);padding:1px 6px;border-radius:6px;font-size:12.5px;wo
         '<li>Générez, copiez la clé (elle commence par <code>github_pat_</code>) et collez-la ici.</li></ol>' +
         '<input class="in" id="tok" type="password" autocomplete="off" placeholder="github_pat_…" value="' + esc(ST.token) + '" style="margin-top:10px">' +
         '<div class="row" style="margin-top:8px"><button class="btn pri" id="tokSave">Enregistrer et vérifier</button>' + (ST.token ? '<button class="btn bad" id="tokDel">Oublier la clé</button>' : '') + '</div>' +
-        '<p class="note">La clé reste sur cet appareil seulement. Elle ne permet que de lancer la fabrication sur ce dépôt. Ne la partagez pas.</p></div>' +
+        '<p class="note">La clé reste sur cet appareil seulement. Elle ne permet que de lancer la fabrication sur ce dépôt et de synchroniser vos cadrans. Ne la partagez pas.</p></div>' +
+        '<div class="card"><div class="sect" style="margin:0 0 6px">Mes cadrans sur tous mes appareils</div>' +
+        '<p style="margin:0 0 8px;color:var(--tx2)">Avec la même clé sur le téléphone, la tablette et le PC, « Mes cadrans » se synchronise tout seul : un cadran créé ou modifié sur un appareil apparaît sur les autres (à l\'ouverture, puis toutes les 2 minutes).</p>' +
+        '<ol class="steps"><li>La clé doit avoir aussi, dans <b>Account permissions</b>, <b>Gists</b> : <i>Read and write</i> (sur github.com, ouvrez la clé « Atelier de cadrans » › <b>Edit</b> pour l\'ajouter, sans en créer une nouvelle).</li><li>Collez la même clé sur chaque appareil.</li></ol>' +
+        '<p class="note" id="syEtat"></p><div class="row" style="margin-top:6px"><button class="btn" id="syGo"' + (ST.token ? '' : ' disabled') + '>Synchroniser maintenant</button></div>' +
+        '<p class="note">Vos cadrans sont gardés dans un « gist secret » de votre compte GitHub : il n\'apparaît ni sur votre profil ni dans les recherches, seul quelqu\'un qui aurait son adresse exacte pourrait le lire. La clé, elle, n\'est jamais synchronisée.</p></div>' +
         '<div class="card"><div class="sect" style="margin:0 0 6px">Installer sur la montre</div><ol class="steps"><li>Appli <b>Zepp</b> › Profil › <b>T-Rex 3</b> › <b>Mode développeur</b> › <b>Scanner</b>, comme pour le cadran Jarvis : visez le QR (affiché sur un autre écran, par exemple l\'Atelier sur PC), ou choisissez l\'image du QR dans la galerie si Zepp le propose.</li><li>Sur la montre : appui long sur le cadran pour choisir le nouveau.</li></ol><p class="note">Un cadran perso garde la même place sur la montre tant qu\'il garde le même nom : le refabriquer le remplace.</p></div>';
     }
     $('main').innerHTML = '<div class="v">' + h + '</div>';
@@ -696,8 +817,8 @@ code{background:var(--bg3);padding:1px 6px;border-radius:6px;font-size:12.5px;wo
     if (asNew && ST.mes.some(function (x) { return x.nom === c.nom; })) { var base = c.nom.replace(/ \d+$/, '').slice(0, 21), k = 2; while (ST.mes.some(function (x) { return x.nom === base + ' ' + k; })) k++; c.nom = base + ' ' + k; }
     var same = ST.mes.filter(function (x, i) { return x.nom === c.nom && (asNew || !orig || i !== EDI); })[0];
     if (same && !confirm('Un autre cadran s\'appelle déjà « ' + c.nom + ' ». Sur la montre, deux cadrans du même nom se remplacent. Enregistrer quand même ?')) return -1;
-    if (orig && !asNew) { c.build = null; ST.mes[EDI] = c; saveMsg = 'Cadran enregistré'; }
-    else { c.build = null; ST.mes.unshift(c); EDI = 0; saveMsg = orig ? 'Nouveau cadran « ' + c.nom + ' » enregistré' : 'Cadran ajouté à Mes cadrans'; }
+    if (orig && !asNew) { c.build = null; c.uid = orig.uid; c.maj = orig.maj; ST.mes[EDI] = c; saveMsg = 'Cadran enregistré'; }
+    else { c.build = null; delete c.uid; delete c.maj; ST.mes.unshift(c); EDI = 0; saveMsg = orig ? 'Nouveau cadran « ' + c.nom + ' » enregistré' : 'Cadran ajouté à Mes cadrans'; }
     ED = clone(c); dirty = 0; save(); return EDI;
   }
 
@@ -861,9 +982,11 @@ code{background:var(--bg3);padding:1px 6px;border-radius:6px;font-size:12.5px;wo
     $('tokSave').onclick = function () {
       var v = $('tok').value.trim(); if (!v) return;
       ST.token = v; save();
-      gh('/actions/workflows/cadrans.yml').then(function () { toast('Clé enregistrée et vérifiée'); render(); }).catch(function (e) { toast('Clé enregistrée, mais vérification impossible : ' + e.message); render(); });
+      gh('/actions/workflows/cadrans.yml').then(function () { toast('Clé enregistrée et vérifiée'); render(); SY.lancer(); }).catch(function (e) { toast('Clé enregistrée, mais vérification impossible : ' + e.message); render(); });
     };
     var d = $('tokDel'); if (d) d.onclick = function () { if (confirm('Oublier la clé GitHub sur cet appareil ?')) { ST.token = ''; save(); render(); } };
+    var sg = $('syGo'); if (sg) sg.onclick = function () { SY.lancer().then(function () { toast(SY.etat === 'erreur' ? 'Synchronisation impossible : ' + SY.err : 'Mes cadrans synchronisés'); }); };
+    majEtat();
   }
 
   /* ---------------- gestes ---------------- */
@@ -887,7 +1010,7 @@ code{background:var(--bg3);padding:1px 6px;border-radius:6px;font-size:12.5px;wo
     if ((b = e.target.closest('[data-copie]'))) { ED = C.norm(COL[+b.dataset.copie]); SEL = -1; SRC = null; ED.nom = (ED.nom + ' perso').slice(0, 24); EDI = -1; dirty = 1; TAB = 'creer'; render(); $('main').scrollTop = 0; return; }
     if ((b = e.target.closest('[data-nouveau]'))) { nouveau(); return; }
     if ((b = e.target.closest('[data-edit]'))) { EDI = +b.dataset.edit; ED = C.norm(ST.mes[EDI]); SEL = -1; SRC = null; dirty = 0; TAB = 'creer'; render(); return; }
-    if ((b = e.target.closest('[data-dup]'))) { var c1 = clone(ST.mes[+b.dataset.dup]); c1.build = null; c1.nom = (c1.nom + ' 2').slice(0, 24); ST.mes.unshift(c1); save(); render(); return; }
+    if ((b = e.target.closest('[data-dup]'))) { var c1 = clone(ST.mes[+b.dataset.dup]); c1.build = null; delete c1.uid; delete c1.maj; c1.nom = (c1.nom + ' 2').slice(0, 24); ST.mes.unshift(c1); save(); render(); return; }
     if ((b = e.target.closest('[data-del]'))) { var i = +b.dataset.del; if (confirm('Supprimer « ' + ST.mes[i].nom + ' » de vos cadrans ? (il reste sur la montre)')) { ST.mes.splice(i, 1); save(); render(); } return; }
     if ((b = e.target.closest('[data-fab]'))) { fabriquer(+b.dataset.fab); return; }
   });
@@ -905,7 +1028,7 @@ code{background:var(--bg3);padding:1px 6px;border-radius:6px;font-size:12.5px;wo
       ED = C.norm(br.ed); EDI = typeof br.edi === 'number' && ST.mes[br.edi] ? br.edi : -1; SEL = -1; dirty = 1; TAB = 'creer';
       toast('Cadran en cours retrouvé (' + new Date(br.at).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ')');
     }
-    render(); reprendre();
+    render(); reprendre(); SY.lancer(true);
   });
   setInterval(function () { if (TAB === 'creer' && !document.hidden) preview(); }, 30000);   // l'heure de l'aperçu avance
   C.onphoto = function () { paintPreviews(); preview(); };
