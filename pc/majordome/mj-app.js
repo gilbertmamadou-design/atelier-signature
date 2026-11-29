@@ -879,6 +879,8 @@
   var LS = lsGet(KEY.lists, { notes: [], lists: {} });
   if (!LS.lists) LS.lists = {}; if (!LS.notes) LS.notes = [];
   function saveLS() { lsSet(KEY.lists, LS); publish(); }
+  // synchronisation (mag-sync.js, mj-sync.js) : notes et listes arrivées d'un autre appareil
+  MJ.reloadLists = function () { var l = lsGet(KEY.lists, { notes: [], lists: {} }); LS.notes = Array.isArray(l.notes) ? l.notes : []; LS.lists = l.lists && typeof l.lists === 'object' ? l.lists : {}; publish(); };
   function listKey(n) { return deacc(n || 'courses').replace(/^(de |des |du |d )/, '').replace(/s$/, '') || 'course'; }
   function listName(k) { return k === 'course' ? 'courses' : k; }
   H.note_add = function (p) {
