@@ -1,0 +1,108 @@
+{
+ "id": "sport-rouge",
+ "appId": 1093240,
+ "nom": "Sport rouge",
+ "fond": "carbone",
+ "c1": "#0a0b0d",
+ "c2": "#22252a",
+ "accent": "#ff4b2b",
+ "texte": "#f4f4f4",
+ "doux": "#8d9399",
+ "anneau": "graduations",
+ "police": "sport",
+ "aod": "heure_date",
+ "calques": [
+  "vignette",
+  "verre"
+ ],
+ "blocs": [
+  {
+   "t": "panneau",
+   "x": 312,
+   "y": 168,
+   "l": 122,
+   "h": 74,
+   "r": 10,
+   "style": "metal",
+   "couleur": "#ff4b2b"
+  },
+  {
+   "t": "heure",
+   "x": 312,
+   "y": 160,
+   "taille": 40,
+   "police": "sport",
+   "couleur": "texte",
+   "dp": "#ff4b2b"
+  },
+  {
+   "t": "date",
+   "format": "court",
+   "x": 312,
+   "y": 194,
+   "taille": 12,
+   "couleur": "doux",
+   "jour": "#ff4b2b"
+  },
+  {
+   "t": "meteo",
+   "x": 168,
+   "y": 168,
+   "taille": "s",
+   "couleur": "#ffb020",
+   "minmax": false
+  },
+  {
+   "t": "info",
+   "d": "calories",
+   "x": 168,
+   "y": 312,
+   "style": "jauge",
+   "taille": "s",
+   "couleur": "#ff4b2b",
+   "barre": true,
+   "relief": true
+  },
+  {
+   "t": "info",
+   "d": "pas",
+   "x": 312,
+   "y": 312,
+   "style": "jauge",
+   "taille": "s",
+   "couleur": "#ff4b2b",
+   "barre": true,
+   "relief": true
+  },
+  {
+   "t": "info",
+   "d": "coeur",
+   "x": 84,
+   "y": 240,
+   "style": "simple",
+   "taille": "s",
+   "couleur": "#ff4b2b"
+  },
+  {
+   "t": "info",
+   "d": "batterie",
+   "x": 396,
+   "y": 240,
+   "style": "simple",
+   "taille": "s",
+   "couleur": "#ff4b2b"
+  },
+  {
+   "t": "aiguilles",
+   "x": 240,
+   "y": 240,
+   "style": "fines",
+   "secondes": true,
+   "trotStyle": "sport",
+   "ombre": true,
+   "couleur": "#f4f4f4",
+   "trot": "#ff4b2b",
+   "echelle": 1
+  }
+ ]
+}

@@ -6,8 +6,8 @@
    - message VERSION : répond {app, version, date} (« Version du JJ/MM » de l'appli et du lanceur) ;
    - réponses : cache d'abord pour les fichiers précachés, réseau puis cache pour le reste (polices…). */
 'use strict';
-var VERSION = 'c69af5364211';
-var DATE = '2026-11-26';          // jour de publication de cette version (« Version du JJ/MM » dans l'appli et le lanceur)
+var VERSION = 'bed312bd61be';
+var DATE = '2026-11-29';          // jour de publication de cette version (« Version du JJ/MM » dans l'appli et le lanceur)
 var APP = 'majordome';
 var CACHE = 'mag-pc-' + APP + '-' + VERSION, RUNTIME = 'mag-pc-' + APP + '-rt';
 var PRECACHE = [
@@ -25,6 +25,7 @@ var PRECACHE = [
   "../shared/vendor/tesseract/tesseract-core-simd-lstm.wasm",
   "../shared/vendor/tesseract/fra.traineddata",
   "ocr-worker.js",
+  "mag-sync.js",
   "mj-ambiance.js",
   "mj-app.js",
   "mj-applis.js",
@@ -32,10 +33,13 @@ var PRECACHE = [
   "mj-bourse.js",
   "mj-carnet.js",
   "mj-depts.js",
+  "mj-ecran.js",
   "mj-fx.js",
+  "mj-google.js",
   "mj-ia.js",
   "mj-jarvis.js",
   "mj-lanceur.js",
+  "mj-maison-pc.js",
   "mj-maison.js",
   "mj-messages.js",
   "mj-montre.js",
@@ -46,6 +50,8 @@ var PRECACHE = [
   "mj-plus.js",
   "mj-social.js",
   "mj-somfy.js",
+  "mj-sync.js",
+  "mj-visage.js",
   "mj-voix-worker.js",
   "mj-voix.js",
   "vision/pico.js",

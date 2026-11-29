@@ -283,6 +283,7 @@ body.paged #toast{bottom:calc(16px + var(--safe-b))}
 <input type="file" id="fImport" accept=".csv,.txt,.ofx,.qfx,text/csv,text/plain,application/x-ofx" hidden>
 <input type="file" id="fRestore" accept="application/json,.json" hidden>
 
+<script src="mag-sync.js"></script>
 <script>
 (function(){
 'use strict';
@@ -571,6 +572,10 @@ function migrate(d){
 }
 var D = load();
 var AGG = null, CATS = null;
+/* synchronisation entre appareils (mag-sync.js) : opérations, comptes, catégories, récurrentes, réglages ; attend qu'aucune page ne soit ouverte */
+if(window.MAGSync) MAGSync.app({ id:'budget', nom:'Budget', cles:[{k:KEY, t:'doc'}],
+  occupe:function(){ return stack.length > 0 || LOCKED; },
+  appliquer:function(){ D = load(); AGG = null; CATS = null; refresh(); } });
 function catMap(){ if(!CATS){ CATS = {}; D.cats.forEach(function(c){ CATS[c.id] = c; }); } return CATS; }
 function cat(id){ return catMap()[id] || null; }
 function topOf(id){ var c = cat(id); return c && c.parent && cat(c.parent) ? c.parent : id; }
@@ -1095,6 +1100,7 @@ function editBudget(id){
 
 /* ================= Plus ================= */
 var PAGES = {};
+PAGES.sync = function(){ if(window.MAGSync) MAGSync.ouvrir(); };
 function renderMore(){
   var items = [
     ['accounts','wallet','Comptes','Ajouter, renommer, archiver, virements'],
@@ -1109,6 +1115,7 @@ function renderMore(){
     ['security','lock','Code de verrouillage', D.sec ? 'Activé' : 'Désactivé'],
     ['data','backup','Sauvegarde et données','Copie, restauration, remise à zéro']
   ];
+  if(window.MAGSync) items.splice(items.length - 1, 0, ['sync','repeat','Synchronisation', MAGSync.actif() ? 'Activée : téléphone, tablette et PC' : 'Mêmes comptes sur le téléphone et le PC']);
   var h = '<section class="card menu" style="padding:4px 16px">';
   items.forEach(function(i){ h += '<button class="row" data-page="' + i[0] + '"><span class="mi">' + ic(i[1]) + '</span><div class="t"><div>' + esc(i[2]) + '</div><div>' + esc(i[3]) + '</div></div>' + ic('chevron', 's') + '</button>'; });
   h += '</section><p class="small" style="text-align:center;margin:14px 8px">Tes données restent sur ce téléphone. Une copie est transmise à l\'appli Sauvegarde.</p>';

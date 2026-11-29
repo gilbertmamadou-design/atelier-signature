@@ -246,6 +246,14 @@ else {
       return { ok, msg: ok ? 'Raccourci « ' + nom + ' » créé sur le Bureau' : 'Création impossible' };
     });
     ipcMain.handle('portable', () => !!process.env.PORTABLE_EXECUTABLE_FILE);
+    // Google Agenda (lien iCal) et Gmail (IMAP, mot de passe d'application) : google.js
+    try { require('./google.js')(app, ipcMain); } catch (e) { console.error('google.js', e); }
+    // raccourcis de Jarvis vers les dossiers et programmes choisis par l'utilisateur : chemins.js
+    try { require('./chemins.js')(app, ipcMain, shell, dialog, BrowserWindow); } catch (e) { console.error('chemins.js', e); }
+    // panneau « Système » : processeur, mémoire, disques, réseau (systeme.js)
+    try { require('./systeme.js')(app, ipcMain); } catch (e) { console.error('systeme.js', e); }
+    // lumières Philips Hue et volets Somfy TaHoma (comme sur le téléphone) : maison.js
+    try { const E = require('electron'); require('./maison.js')(app, ipcMain, BrowserWindow, E.safeStorage, E.net); } catch (e) { console.error('maison.js', e); }
     // Caméras : recherche ONVIF, test, mosaïque (cameras.js)
     const CAM = require('./cameras');
     // liste des caméras prêtes gardée sur le disque : Majordome et Jarvis ouvrent la mosaïque à la voix
@@ -309,7 +317,7 @@ else {
       });
     }));
     // Jarvis en plein écran à l'ouverture de la session Windows
-    const DEMARRAGE = { path: EXE, args: ['--app=fond-jarvis', '--plein-ecran'] };
+    const DEMARRAGE = { path: EXE, args: ['--app=majordome', '--plein-ecran'] };   // Majordome (son écran est l'écran Jarvis)
     ipcMain.handle('demarrage', (e, on) => {
       if (process.platform !== 'win32') return { ok: false, on: false };
       if (typeof on === 'boolean') app.setLoginItemSettings(Object.assign({ openAtLogin: on, name: 'Jarvis (Suite MAG)' }, DEMARRAGE));

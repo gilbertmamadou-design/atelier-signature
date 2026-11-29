@@ -62,11 +62,11 @@
   var VOYANTS = { DISCONNECT: { n: 'Bluetooth coupé', ic: 'bluex' }, DISTURB: { n: 'Ne pas déranger', ic: 'dnd' }, CLOCK: { n: 'Alarme réglée', ic: 'cloche' }, LOCK: { n: 'Écran verrouillé', ic: 'cadenas' } };
   // infos qu'on peut choisir sur la montre (appui long › Modifier) et leur nom dans Zepp OS (edit_type)
   var CHOIX_INFOS = { pas: 'STEP', coeur: 'HEART', batterie: 'BATTERY', calories: 'CAL', distance: 'DISTANCE', meteo: 'WEATHER', spo2: 'SPO2', stress: 'STRESS', pai: 'PAI', humidite: 'HUMIDITY', uv: 'UVI', debout: 'STAND' };
-  var FONDS = { uni: 'Uni', degrade: 'Dégradé', radial: 'Halo', carbone: 'Carbone', grille: 'Grille', hud: 'HUD', camo: 'Camouflage', fleurs: 'Fleurs', printemps: 'Printemps', ete: 'Été', automne: 'Automne', hiver: 'Hiver', noel: 'Noël', espace: 'Espace', soleil: 'Soleillé', guilloche: 'Guilloché', damas: 'Damas', nacre: 'Nacre', mouvement: 'Mouvement mécanique', marbre: 'Marbre', bois: 'Bois', cuir: 'Cuir surpiqué', topo: 'Carte topographique', aurore: 'Aurore boréale', hexa: 'Nid d\'abeille', vagues: 'Vagues', j_sphere: 'Jarvis · Sphère', j_reacteur: 'Jarvis · Réacteur', j_onde: 'Jarvis · Onde sonore', j_atome: 'Jarvis · Atome', j_cristal: 'Jarvis · Cristal', photo: 'Ma photo' };
+  var FONDS = { brosse: 'Métal brossé', acier: 'Acier usiné', uni: 'Uni', degrade: 'Dégradé', radial: 'Halo', carbone: 'Carbone', grille: 'Grille', hud: 'HUD', camo: 'Camouflage', fleurs: 'Fleurs', printemps: 'Printemps', ete: 'Été', automne: 'Automne', hiver: 'Hiver', noel: 'Noël', espace: 'Espace', soleil: 'Soleillé', guilloche: 'Guilloché', damas: 'Damas', nacre: 'Nacre', mouvement: 'Mouvement mécanique', marbre: 'Marbre', bois: 'Bois', cuir: 'Cuir surpiqué', topo: 'Carte topographique', aurore: 'Aurore boréale', hexa: 'Nid d\'abeille', vagues: 'Vagues', j_sphere: 'Jarvis · Sphère', j_reacteur: 'Jarvis · Réacteur', j_onde: 'Jarvis · Onde sonore', j_atome: 'Jarvis · Atome', j_cristal: 'Jarvis · Cristal', photo: 'Ma photo' };
   var MOTIFS = { fleur: 'Fleur', marguerite: 'Marguerite', tulipe: 'Tulipe', feuille: 'Feuille', erable: 'Feuille d\'érable', flocon: 'Flocon', soleil: 'Soleil', lune: 'Lune', sapin: 'Sapin',
     etoile: 'Étoile', coeur: 'Cœur', papillon: 'Papillon', champignon: 'Champignon', citrouille: 'Citrouille', cadeau: 'Cadeau', montagne: 'Montagne',
     planete: 'Planète', saturne: 'Planète à anneau', terre: 'Terre', fusee: 'Fusée', atome: 'Atome', comete: 'Comète', ovni: 'Soucoupe' };
-  var ANNEAUX = { graduations: 'Graduations', chiffres: 'Chiffres', romains: 'Chiffres romains', plongee: 'Lunette de plongée', cockpit: 'Compteur (cockpit)', tachy: 'Tachymètre', chemin: 'Chemin de fer', boussole: 'Boussole', h24: '24 heures', batterie: 'Batterie', pas: 'Pas (objectif)', aucun: 'Aucun' };
+  var ANNEAUX = { graduations: 'Graduations', chiffres: 'Chiffres', lume: 'Chiffres lumineux', romains: 'Chiffres romains', plongee: 'Lunette de plongée', cockpit: 'Compteur (cockpit)', tachy: 'Tachymètre', chemin: 'Chemin de fer', boussole: 'Boussole', h24: '24 heures', batterie: 'Batterie', pas: 'Pas (objectif)', aucun: 'Aucun' };
   var AIGUILLES = { fines: 'Fines', epees: 'Épées', larges: 'Larges', baton: 'Bâtons', dauphine: 'Dauphine', squelette: 'Squelette', fleche: 'Flèches' };
   var TROTS = { fine: 'Fine', contrepoids: 'Contrepoids', fleche: 'Flèche', sucette: 'Sucette', sport: 'Sport', epaisse: 'Épaisse' };
   var CALQUES = { vignette: 'Vignette', halo: 'Halo', lignes: 'Lignes', points: 'Points', rayons: 'Rayons', teinte: 'Teinte', verre: 'Reflet verre', lunette: 'Lunette 3D' };
@@ -75,7 +75,7 @@
   var DATES = { long: 'MERCREDI 30 OCTOBRE', court: 'MER 30 OCT', jourNum: 'MER 30', numMois: '30 OCT', jour: 'MERCREDI', jour3: 'MER', numero: '30', chiffres: '30/10' };
   var EFFETS = { aucun: 'Aucun', ombre: 'Ombre', relief: 'Relief 3D', biseau: 'Biseau', contour: 'Contour', creux: 'Creux', lueur: 'Néon', degrade: 'Dégradé', metal: 'Métal', lcd: 'Segments LCD' };
   var TYPES = { heure: 'Heure', aiguilles: 'Aiguilles', date: 'Date', info: 'Info', meteo: 'Météo', texte: 'Texte', trait: 'Trait', image: 'Image', panneau: 'Écran / cadre', anim: 'Animation', mots: 'Heure en lettres', compte: 'Compte à rebours', lune: 'Phase de lune', fuseau: '2e fuseau horaire', voyants: 'Voyants' };
-  var PANNEAUX = { lcd: 'LCD clair', lcdvert: 'LCD vert', ambre: 'LCD ambre', sombre: 'Sombre', verre: 'Verre', cadre: 'Cadre seul' };
+  var PANNEAUX = { metal: 'Cadre métal', lcd: 'LCD clair', lcdvert: 'LCD vert', ambre: 'LCD ambre', sombre: 'Sombre', verre: 'Verre', cadre: 'Cadre seul' };
   var JOURS = ['LUNDI', 'MARDI', 'MERCREDI', 'JEUDI', 'VENDREDI', 'SAMEDI', 'DIMANCHE'];
   var JOURS3 = ['LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM', 'DIM'];
   var MOIS = ['JANVIER', 'FÉVRIER', 'MARS', 'AVRIL', 'MAI', 'JUIN', 'JUILLET', 'AOÛT', 'SEPTEMBRE', 'OCTOBRE', 'NOVEMBRE', 'DÉCEMBRE'];
@@ -110,7 +110,7 @@
     if (b.t === 'heure') { o.taille = Math.round(num(b.taille, 30, 150, 110)); o.secondes = !!b.secondes; o.dp = col(b.dp, 'accent'); }
     if (b.t === 'aiguilles') { o.style = AIGUILLES[b.style] ? b.style : 'epees'; o.secondes = !!b.secondes; o.echelle = num(b.echelle, .2, 1, 1); o.trot = col(b.trot, 'accent'); o.trotStyle = TROTS[b.trotStyle] ? b.trotStyle : 'fine'; o.ombre = !!b.ombre; o.lume = !!b.lume; o.fluide = !!b.fluide; o.reveil = !!b.reveil; }
     if (b.t === 'date') { o.format = DATES[b.format] ? b.format : 'long'; o.taille = Math.round(num(b.taille, 12, 40, 21)); o.jour = col(b.jour, 'accent'); o.cadre = !!b.cadre; }
-    if (b.t === 'info') { o.d = INFOS[b.d] && INFOS[b.d].type ? b.d : 'pas'; o.style = STYLES[b.style] ? b.style : 'simple'; o.taille = TAILLES[b.taille] ? b.taille : 'm'; o.choix = !!b.choix; o.barre = !!b.barre && !!INFOS[o.d].prog; o.valeur = col(b.valeur, 'texte'); if (o.style === 'aiguille' && !INFOS[o.d].prog) o.style = 'jauge'; }
+    if (b.t === 'info') { o.d = INFOS[b.d] && INFOS[b.d].type ? b.d : 'pas'; o.style = STYLES[b.style] ? b.style : 'simple'; o.taille = TAILLES[b.taille] ? b.taille : 'm'; o.choix = !!b.choix; o.barre = !!b.barre && !!INFOS[o.d].prog; o.valeur = col(b.valeur, 'texte'); if (o.style === 'aiguille' && !INFOS[o.d].prog) o.style = 'jauge'; o.relief = !!b.relief; }
     if (b.t === 'meteo') { o.taille = TAILLES[b.taille] ? b.taille : 'm'; o.minmax = b.minmax !== false; o.valeur = col(b.valeur, 'texte'); }
     if (b.t === 'texte') { o.txt = String(b.txt == null ? 'TEXTE' : b.txt).replace(/[\u0000-\u001f]/g, '').slice(0, 24); o.taille = Math.round(num(b.taille, 10, 80, 18)); o.esp = num(b.esp, 0, 10, 2); }
     if (b.t === 'image') { o.img = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(b.img || '') && b.img.length < 30000 ? b.img : ''; o.motif = b.motif === 'perso' && o.img ? 'perso' : MOTIFS[b.motif] ? b.motif : 'fleur'; o.taille = Math.round(num(b.taille, 16, 240, 60)); o.rot = Math.round(num(b.rot, -180, 180, 0)); o.couleur = b.couleur === 'auto' ? 'auto' : col(b.couleur, 'auto'); }
@@ -956,6 +956,18 @@
       }
       if (!aod) for (var j = 0; j < 60; j++) { if (j % 5 === 0) continue; var an4 = j * Math.PI / 30; g.fillStyle = fin; g.beginPath(); g.arc(CX + Math.sin(an4) * 232, CY - Math.cos(an4) * 232, 1.3, 0, 7); g.fill(); }
     }
+    // chiffres lumineux : gros chiffres en matière luminescente cernés de noir ; ils restent visibles en écran toujours allumé (comme le lume dans le noir)
+    if (cfg.anneau === 'lume') {
+      var LU = aod ? mix(mix('#dfffe6', cfg.accent, .35), '#000000', .45) : mix('#e8fff0', cfg.accent, .3), PL = POLICES.sport;
+      for (var hl = 1; hl <= 12; hl++) {
+        if (!ana && hl % 3) continue;
+        var al = hl * Math.PI / 6, rl = ana ? 194 : 202, tsl = Math.round((hl % 3 ? 36 : 44) * PL.echelle), xl = CX + Math.sin(al) * rl, yl = CY - Math.cos(al) * rl + tsl * .36;
+        if (!aod) for (var o9 = 0; o9 < 12; o9++) { var ao = o9 * Math.PI / 6; texte(g, String(hl), xl + Math.cos(ao) * 2.6, yl + Math.sin(ao) * 2.6 + 1.2, PL.fam, tsl, '#040506', 'center'); }
+        texte(g, String(hl), xl, yl, PL.fam, tsl, LU, 'center');
+        if (!aod) { g.save(); g.globalAlpha = .28; texte(g, String(hl), xl - .8, yl - 1, PL.fam, tsl, '#ffffff', 'center'); g.restore(); texte(g, String(hl), xl, yl, PL.fam, tsl, rgba(LU, .82), 'center'); }
+      }
+      if (!aod) for (var jl = 0; jl < 60; jl++) { var anl = jl * Math.PI / 30, mjl = jl % 5 === 0; g.strokeStyle = mjl ? LU : rgba(cfg.texte, .45); g.lineWidth = mjl ? 3 : 1.2; g.lineCap = 'round'; g.beginPath(); g.moveTo(CX + Math.sin(anl) * 236, CY - Math.cos(anl) * 236); g.lineTo(CX + Math.sin(anl) * (mjl ? 224 : 230), CY - Math.cos(anl) * (mjl ? 224 : 230)); g.stroke(); }
+    }
     // parties fixes des éléments (écran allumé seulement ; textes et traits aussi en AOD, atténués)
     cfg.blocs.forEach(function (b) {
       var G = geo(b, cfg), cc = coul(cfg, b.couleur);
@@ -985,6 +997,12 @@
       if (b.t !== 'info') return;
       var inf = INFOS[b.d], T = G.T;
       if (b.style === 'ligne') { if (b.d !== 'meteo') iconeFx(g, b, inf.ic, G.x + T.ic / 2, b.y, T.ic, cc); return; }
+      if (b.relief) {
+        if (b.style === 'aiguille') lunette(g, b.x, b.y, G.w / 2 - 4, Math.max(5, Math.round(G.w * .07)), cc);
+        else if (b.style === 'jauge') lunette(g, b.x, b.y, G.w / 2 + 1, Math.max(5, Math.round(G.w * .07)), cc);
+        else if (b.style === 'cercle') lunette(g, b.x, G.y + G.h / 2 - 4, Math.round(44 * T.w / 92) + 2, Math.max(5, Math.round(T.w * .07)), cc);
+        else if (b.style === 'case') cadreMetal(g, G.x, G.y, G.w, G.h, 12, 6, cc, true);
+      }
       if (b.style === 'case') {
         if (b.effet && b.effet !== 'aucun' && HEX.test(cc)) {
           g.save(); rond(g, G.x, G.y, G.w, G.h, 12); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 8; g.shadowOffsetY = 3;
@@ -1234,6 +1252,38 @@
     var gr = g.createRadialGradient(x - r * .3, y - r * .3, r * .1, x, y, r); gr.addColorStop(0, '#ff9aa8'); gr.addColorStop(.5, '#c4102c'); gr.addColorStop(1, '#5a0010');
     g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = gr; g.fill(); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = Math.max(.5, r * .15); g.stroke();
   }
+  /* relief métallique : lunette d'acier autour d'un compteur, cadre d'acier vissé autour d'une case ou d'un écran */
+  function degradeMetal(g, x0, y0, x1, y1, teinte) {
+    var base = mix('#8f979f', teinte || '#8f979f', .12), gr = g.createLinearGradient(x0, y0, x1, y1);
+    gr.addColorStop(0, mix(base, '#ffffff', .72)); gr.addColorStop(.32, mix(base, '#ffffff', .2)); gr.addColorStop(.5, mix(base, '#000000', .42));
+    gr.addColorStop(.72, mix(base, '#ffffff', .1)); gr.addColorStop(1, mix(base, '#000000', .55)); return gr;
+  }
+  function lunette(g, x, y, R, ep, teinte) {
+    g.save();
+    g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 12; g.shadowOffsetY = 4;
+    g.beginPath(); g.arc(x, y, R + ep, 0, 7); g.fillStyle = '#0c0e11'; g.fill();
+    g.shadowColor = 'transparent';
+    g.beginPath(); g.arc(x, y, R + ep, 0, 7); g.arc(x, y, R, 0, 7, true); g.fillStyle = degradeMetal(g, x - R, y - R, x + R, y + R, teinte); g.fill();
+    g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.arc(x, y, R + ep - .6, Math.PI * 1.02, Math.PI * 1.72); g.stroke();
+    g.strokeStyle = 'rgba(0,0,0,.75)'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, R + .6, 0, 7); g.stroke();
+    // fond du compteur, en creux
+    var gi = g.createRadialGradient(x, y - R * .35, R * .1, x, y, R); gi.addColorStop(0, '#1d2126'); gi.addColorStop(1, '#07090b');
+    g.beginPath(); g.arc(x, y, R, 0, 7); g.fillStyle = gi; g.fill();
+    var gs = g.createLinearGradient(0, y - R, 0, y - R * .55); gs.addColorStop(0, 'rgba(0,0,0,.55)'); gs.addColorStop(1, 'rgba(0,0,0,0)');
+    g.beginPath(); g.arc(x, y, R, 0, 7); g.fillStyle = gs; g.fill();
+    g.restore();
+  }
+  function cadreMetal(g, x, y, w, h, r, ep, teinte, avecVis) {
+    g.save();
+    g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 12; g.shadowOffsetY = 4;
+    rond(g, x - ep, y - ep, w + 2 * ep, h + 2 * ep, r + ep); g.fillStyle = '#0c0e11'; g.fill();
+    g.shadowColor = 'transparent';
+    rond(g, x - ep, y - ep, w + 2 * ep, h + 2 * ep, r + ep); g.fillStyle = degradeMetal(g, x, y - ep, x + w * .35, y + h + ep, teinte); g.fill();
+    rond(g, x - ep + .6, y - ep + .6, w + 2 * ep - 1.2, h + 2 * ep - 1.2, r + ep); g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,.45)'; g.stroke();
+    rond(g, x, y, w, h, r); g.lineWidth = 1.5; g.strokeStyle = 'rgba(0,0,0,.8)'; g.stroke();
+    if (avecVis && ep >= 6 && w > 60 && h > 30) { var q = ep / 2; [[x - q, y - q], [x + w + q, y - q], [x - q, y + h + q], [x + w + q, y + h + q]].forEach(function (p) { vis(g, p[0], p[1], Math.min(4, ep * .42)); }); }
+    g.restore();
+  }
   function vis(g, x, y, r) {
     var gr = g.createRadialGradient(x - r * .4, y - r * .4, 1, x, y, r); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#6b6f78');
     disque(g, x, y, r, '#2a2c31'); disque(g, x, y, r * .82, '#c9ccd3'); g.beginPath(); g.arc(x, y, r * .82, 0, 7); g.fillStyle = gr; g.fill();
@@ -1251,6 +1301,30 @@
   }
   function fondLuxe(g, cfg) {
     var A = cfg.c1, B = cfg.c2, i, a;
+    if (cfg.fond === 'brosse') {   // métal brossé circulaire : fines stries concentriques et reflet en croix
+      var rb = hasard(11), gb = g.createRadialGradient(CX, CY, 10, CX, CY, CX); gb.addColorStop(0, B); gb.addColorStop(1, A); g.fillStyle = gb; g.fillRect(0, 0, W, W);
+      for (var r0 = 2; r0 < CX; r0 += 1.4) { var v0 = rb(); g.strokeStyle = v0 > .5 ? 'rgba(255,255,255,' + ((v0 - .5) * .12).toFixed(3) + ')' : 'rgba(0,0,0,' + ((.5 - v0) * .16).toFixed(3) + ')'; g.lineWidth = 1; g.beginPath(); g.arc(CX, CY, r0, 0, 7); g.stroke(); }
+      for (i = 0; i < 360; i++) { a = i / 360 * Math.PI * 2; var kb = Math.pow(Math.abs(Math.cos(a - .75)), 8); if (kb < .03) continue; g.fillStyle = 'rgba(255,255,255,' + (kb * .13).toFixed(3) + ')'; g.beginPath(); g.moveTo(CX, CY); g.arc(CX, CY, CX, a, a + Math.PI / 178); g.closePath(); g.fill(); }
+      var vb = g.createRadialGradient(CX, CY, CX * .55, CX, CY, CX); vb.addColorStop(0, 'rgba(0,0,0,0)'); vb.addColorStop(1, 'rgba(0,0,0,.45)'); g.fillStyle = vb; g.fillRect(0, 0, W, W);
+    }
+    if (cfg.fond === 'acier') {   // acier usiné : plaque sombre, gorges circulaires, six bras biseautés et vis
+      var ga = g.createRadialGradient(CX, CY * .82, 20, CX, CY, CX); ga.addColorStop(0, mix(B, '#ffffff', .06)); ga.addColorStop(1, A); g.fillStyle = ga; g.fillRect(0, 0, W, W);
+      var ra = hasard(5); for (var r1 = 2; r1 < CX; r1 += 2) { g.strokeStyle = 'rgba(255,255,255,' + (ra() * .035).toFixed(3) + ')'; g.lineWidth = 1; g.beginPath(); g.arc(CX, CY, r1, 0, 7); g.stroke(); }
+      [62, 118, 172].forEach(function (rg) {
+        g.lineWidth = 9; g.strokeStyle = 'rgba(0,0,0,.42)'; g.beginPath(); g.arc(CX, CY, rg, 0, 7); g.stroke();
+        g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.arc(CX, CY, rg + 5, 0, 7); g.stroke();
+        g.strokeStyle = 'rgba(0,0,0,.6)'; g.beginPath(); g.arc(CX, CY, rg - 5, 0, 7); g.stroke();
+      });
+      for (i = 0; i < 6; i++) {
+        g.save(); g.translate(CX, CY); g.rotate(i * Math.PI / 3 + Math.PI / 6);
+        var gbr = g.createLinearGradient(-9, 0, 9, 0); gbr.addColorStop(0, mix(B, '#ffffff', .22)); gbr.addColorStop(.5, mix(B, '#000000', .1)); gbr.addColorStop(1, mix(A, '#000000', .5));
+        g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 6; g.shadowOffsetY = 2; rond(g, -9, -214, 18, 146, 6); g.fillStyle = gbr; g.fill(); g.shadowColor = 'transparent';
+        g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 1; rond(g, -9, -214, 18, 146, 6); g.stroke();
+        g.restore();
+        var av = i * Math.PI / 3 + Math.PI / 6; vis(g, CX + Math.sin(av) * 82, CY - Math.cos(av) * 82, 5);
+      }
+      var va = g.createRadialGradient(CX, CY, CX * .5, CX, CY, CX); va.addColorStop(0, 'rgba(0,0,0,0)'); va.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = va; g.fillRect(0, 0, W, W);
+    }
     if (cfg.fond === 'soleil') {   // soleillé : reflets en rayons, comme un cadran brossé
       for (i = 0; i < 720; i++) { a = i / 720 * Math.PI * 2; var k = .5 + .5 * Math.cos(2 * a - .6), k2 = .5 + .5 * Math.cos(6 * a); g.fillStyle = mix(A, B, .25 + .6 * k + .1 * k2);
         g.beginPath(); g.moveTo(CX, CY); g.arc(CX, CY, W, a, a + Math.PI / 340); g.closePath(); g.fill(); }
@@ -1777,7 +1851,11 @@
     var x = G.x, y = G.y, w = G.w, h = G.h, r = Math.min(b.r, w / 2, h / 2), bord = coul(cfg, b.couleur), st = b.style;
     var LCD = { lcd: ['#c4cbb0', '#a9b394', '#6d7560'], lcdvert: ['#a8c39a', '#86a77a', '#4f6a47'], ambre: ['#3a2a10', '#24190a', '#5a4214'] };
     g.save();
-    if (st !== 'cadre') {
+    if (st === 'metal') {
+      cadreMetal(g, x, y, w, h, r, 8, bord, true);
+      rond(g, x, y, w, h, r); var gm = g.createLinearGradient(0, y, 0, y + h); gm.addColorStop(0, '#15191e'); gm.addColorStop(1, '#06080a'); g.fillStyle = gm; g.fill();
+      g.save(); rond(g, x, y, w, h, r); g.clip(); var gmi = g.createLinearGradient(0, y, 0, y + Math.min(16, h * .3)); gmi.addColorStop(0, 'rgba(0,0,0,.6)'); gmi.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gmi; g.fillRect(x, y, w, h); g.restore();
+    } else if (st !== 'cadre') {
       // ombre portée et boîtier
       g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 8; g.shadowOffsetY = 2;
       rond(g, x - 4, y - 4, w + 8, h + 8, r + 4); g.fillStyle = st === 'verre' ? 'rgba(0,0,0,.35)' : mix(bord, '#000000', .78); g.fill();

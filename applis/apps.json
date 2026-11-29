@@ -109,7 +109,10 @@
   "appid": "fr.magformation13.carnet",
   "name": "Carnet",
   "icons": "android-icons-notes",
-  "file": "Carnet.apk"
+  "file": "Carnet.apk",
+  "with": [
+   "www-majordome/mag-sync.js"
+  ]
  },
  {
   "app": "calcul",
@@ -205,7 +208,10 @@
   "appid": "fr.magformation13.budget",
   "name": "Budget",
   "icons": "android-icons-budget",
-  "file": "Budget.apk"
+  "file": "Budget.apk",
+  "with": [
+   "www-majordome/mag-sync.js"
+  ]
  },
  {
   "app": "liseuse",

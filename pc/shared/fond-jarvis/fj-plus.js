@@ -27,7 +27,9 @@
 
   /* ---------------- Réglages ---------------- */
   var DEFP = {
-    panels: { mois: true, taches: true, monde: true, air: true },
+    panels: { mois: true, taches: true, monde: true, air: true, cmd: true },
+    // panneau « Commandes » : boutons qui envoient la phrase à Jarvis (et à Majordome, son cerveau)
+    cmds: ['Météo aujourd\'hui', 'Mes rendez-vous', 'J\'ai des messages ?', 'Minuteur 10 minutes', 'Bonsoir', 'Je rentre'],
     villes: ['America/Montreal', 'Africa/Dakar', 'Asia/Tokyo'],
     taches: [],
     form: { on: false, mode: '', fin: 0, debut: 0, msg: 'Bienvenue à la formation', qr: '', qrLab: 'Le support de la formation', masquer: true, voix: true },
@@ -35,14 +37,16 @@
     amb: { musique: true, auto: false, base: '' }
   };
   function merge(d, s) { var o = {}; Object.keys(d).forEach(function (k) { var dv = d[k], sv = s && s[k]; o[k] = dv && typeof dv === 'object' && !Array.isArray(dv) ? merge(dv, sv) : sv === undefined ? (Array.isArray(dv) ? dv.slice() : dv) : sv; }); return o; }
-  function P() { if (!S.plus || S.plus.__v !== 1) { S.plus = merge(DEFP, S.plus || {}); S.plus.__v = 1; } return S.plus; }
+  function P() { if (!S.plus || S.plus.__v !== 2) { S.plus = merge(DEFP, S.plus || {}); S.plus.__v = 2; } return S.plus; }   // __v 2 : panneau Commandes
   P();
   function save() { FJ.save(); }
 
   /* ---------------- Panneaux (créés dans les colonnes) ---------------- */
   function pan(id, tag, label) { return el('article', { 'class': 'pan plus', id: id, 'aria-label': label }, '<header><span class="tag">' + tag + '</span><span class="meta" id="' + id + 'M"></span></header><div class="pb" id="' + id + 'B"></div>'); }
   var pMois = pan('pMois', 'Calendrier', 'Calendrier du mois'), pTaches = pan('pTaches', 'Tâches', 'Tâches du jour'), pMonde = pan('pMonde', 'Ciel et monde', 'Lune, soleil et heures du monde');
-  pMois.dataset.prio = 2; pTaches.dataset.prio = 3; pMonde.dataset.prio = 1;
+  var pCmd = pan('pCmd', 'Commandes', 'Commandes rapides');
+  pMois.dataset.prio = 2; pTaches.dataset.prio = 3; pMonde.dataset.prio = 1; pCmd.dataset.prio = 4;
+  $('colL').insertBefore(pCmd, $('pWx'));
   $('colL').appendChild(pMois);
   $('colR').insertBefore(pTaches, $('pNews'));
   $('colR').appendChild(pMonde);
@@ -334,10 +338,24 @@
   }
   FJ.phaseNow = phaseNow;
 
+  /* --- commandes rapides --- */
+  var cmdSig = '';
+  function renderCmd() {
+    var l = (P().cmds || []).filter(Boolean), sig = l.join('\n');
+    if (sig === cmdSig) return; cmdSig = sig;
+    $('pCmdM').textContent = FJ.mode === 'mj' ? 'Majordome' : '';
+    $('pCmdB').innerHTML = l.length ? '<div class="cmdg">' + l.map(function (c, i) { return '<button type="button" class="cmdb" data-c="' + i + '">' + esc(c) + '</button>'; }).join('') + '</div>' : '<p class="hint" style="margin:0">Aucune commande : ⚙ › Écran.</p>';
+  }
+  $('pCmdB').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-c]'); if (!b) return;
+    var c = (P().cmds || [])[+b.dataset.c]; if (c && FJ.jarvis) FJ.jarvis.handle(c, 'text');
+  });
+
   /* ---------------- Visibilité, place dans les colonnes ---------------- */
   FJ.plusVisible = function () {
     var p = P().panels;
-    pMois.hidden = !p.mois; pTaches.hidden = !p.taches; pMonde.hidden = !p.monde;
+    pMois.hidden = !p.mois; pTaches.hidden = !p.taches; pMonde.hidden = !p.monde; pCmd.hidden = !p.cmd;
+    renderCmd();
     renderAir();
   };
   // une colonne trop pleine : les panneaux « en plus » les moins utiles se cachent d'eux-mêmes
@@ -352,6 +370,99 @@
   }
   var fitT = 0; function fitSoon() { clearTimeout(fitT); fitT = setTimeout(function () { FJ.relayout(); }, 60); }
   var rel = FJ.relayout; FJ.relayout = function () { try { fitCols(); } catch (e) { } return rel.apply(this, arguments); };
+
+
+  /* ---------------- Place des panneaux : gauche ou droite, et ordre ----------------
+     ⚙ › Écran › Place des panneaux (Gauche / Droite, ↑ ↓) ou « Déplacer à la souris » (glisser un panneau).
+     S.place = { L: [ids], R: [ids] } ; un panneau absent de la liste (nouveau) garde sa place d'origine.
+     Téléphone et tablette en hauteur : le même ordre (gauche puis droite) pour la liste qui défile. */
+  var BASE = null;
+  function colIds(c) { return Array.prototype.filter.call($(c).children, function (e) { return e.classList.contains('pan') && e.id; }).map(function (e) { return e.id; }); }
+  function placeNow() { return { L: colIds('colL'), R: colIds('colR') }; }
+  function placeApply() {
+    if (!BASE) BASE = placeNow();
+    var p = S.place && Array.isArray(S.place.L) && Array.isArray(S.place.R) ? S.place : null, src = p || BASE, seen = {}, L = [], R = [];
+    function prend(l, dst) { l.forEach(function (id) { if (!seen[id] && $(id)) { seen[id] = 1; dst.push(id); } }); }
+    prend(src.L, L); prend(src.R, R);
+    BASE.L.forEach(function (id) { if (!seen[id] && $(id)) { seen[id] = 1; L.push(id); } });
+    BASE.R.forEach(function (id) { if (!seen[id] && $(id)) { seen[id] = 1; R.push(id); } });
+    L.forEach(function (id) { $('colL').appendChild($(id)); }); R.forEach(function (id) { $('colR').appendChild($(id)); });
+    L.concat(R).forEach(function (id, i) { $(id).style.order = p ? String(i + 1) : ''; });
+  }
+  function placeSave(o) { S.place = o; FJ.save(); placeApply(); FJ.relayout(); }
+  FJ.place = { apply: placeApply, now: placeNow, reset: function () { delete S.place; FJ.save(); placeApply(); FJ.relayout(); } };
+  function nomPan(id) { var e = $(id); return e ? (e.getAttribute('aria-label') || id) : id; }
+
+  /* déplacer à la souris (ou au doigt) : on attrape un panneau, on le pose dans une colonne, à la hauteur voulue */
+  var DEP = null;
+  FJ.deplacer = function (on) {
+    var R0 = doc.documentElement;
+    if (on === false) {
+      if (!DEP) return;
+      R0.classList.remove('fj-deplace'); DEP.bar.remove();
+      doc.removeEventListener('pointerdown', DEP.down, true); doc.removeEventListener('click', DEP.click, true); doc.removeEventListener('keydown', DEP.key, true);
+      DEP = null; FJ.toast('Place des panneaux enregistrée', 1800); return;
+    }
+    if (DEP) return;
+    if (FJ.ecranScroll && FJ.ecranScroll()) { FJ.settings('ecran'); FJ.toast('Sur cet écran : flèches ↑ ↓ et Gauche / Droite dans ⚙ › Écran', 3200); return; }
+    if (FJ.closeSettings) FJ.closeSettings();
+    R0.classList.add('fj-deplace');
+    var bar = doc.createElement('div'); bar.id = 'depBar';
+    bar.innerHTML = '<span>Glissez les panneaux à leur place, d\'une colonne à l\'autre</span><button type="button" class="btn" data-d="raz">Rétablir</button><button type="button" class="btn pri" data-d="ok">Terminer</button>';
+    doc.body.appendChild(bar);
+    bar.onclick = function (e) { var b = e.target.closest('[data-d]'); if (!b) return; if (b.dataset.d === 'raz') FJ.place.reset(); else FJ.deplacer(false); };
+    var cur = null;
+    function cols() { return ['colL', 'colR'].map($).filter(function (c) { return c && c.getClientRects().length; }); }
+    function cible(x, y) {
+      var best = null, bd = 1e9;
+      cols().forEach(function (c) { var r = c.getBoundingClientRect(), d = x < r.left ? r.left - x : x > r.right ? x - r.right : 0; if (d < bd) { bd = d; best = c; } });
+      if (!best) return null;
+      var list = Array.prototype.filter.call(best.children, function (e) { return e.classList.contains('pan') && e !== cur.el && !e.hidden && e.getClientRects().length; }), avant = null;
+      for (var i = 0; i < list.length; i++) { var r2 = list[i].getBoundingClientRect(); if (y < r2.top + r2.height / 2) { avant = list[i]; break; } }
+      return { col: best, avant: avant };
+    }
+    function move(e) {
+      if (!cur) return;
+      var dx = e.clientX - cur.x, dy = e.clientY - cur.y;
+      if (!cur.on) {
+        if (Math.abs(dx) + Math.abs(dy) < 6) return;
+        var r = cur.el.getBoundingClientRect();
+        cur.on = true; cur.ph = doc.createElement('div'); cur.ph.className = 'dep-ph'; cur.ph.style.height = r.height + 'px';
+        cur.el.parentNode.insertBefore(cur.ph, cur.el);
+        cur.ox = cur.x - r.left; cur.oy = cur.y - r.top;
+        Object.assign(cur.el.style, { position: 'fixed', width: r.width + 'px', left: r.left + 'px', top: r.top + 'px', zIndex: 9, pointerEvents: 'none' });
+        cur.el.classList.add('dep-drag');
+      }
+      cur.el.style.left = (e.clientX - cur.ox) + 'px'; cur.el.style.top = (e.clientY - cur.oy) + 'px';
+      var t = cible(e.clientX, e.clientY); if (t) { if (t.avant) t.col.insertBefore(cur.ph, t.avant); else t.col.appendChild(cur.ph); }
+      e.preventDefault();
+    }
+    function up() {
+      doc.removeEventListener('pointermove', move, true); doc.removeEventListener('pointerup', up, true); doc.removeEventListener('pointercancel', up, true);
+      if (!cur) return;
+      if (cur.on) {
+        cur.ph.parentNode.insertBefore(cur.el, cur.ph); cur.ph.remove();
+        ['position', 'width', 'left', 'top', 'zIndex', 'pointerEvents'].forEach(function (k) { cur.el.style[k] = ''; });
+        cur.el.classList.remove('dep-drag');
+        placeSave(placeNow());
+      }
+      cur = null;
+    }
+    DEP = {
+      bar: bar,
+      down: function (e) {
+        if (e.button > 0 || e.target.closest('#depBar')) return;
+        var p = e.target.closest('#colL > .pan, #colR > .pan'); if (!p) return;
+        cur = { el: p, x: e.clientX, y: e.clientY, on: false };
+        doc.addEventListener('pointermove', move, true); doc.addEventListener('pointerup', up, true); doc.addEventListener('pointercancel', up, true);
+        e.preventDefault();
+      },
+      click: function (e) { if (!e.target.closest('#depBar')) { e.preventDefault(); e.stopPropagation(); } },
+      key: function (e) { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); FJ.deplacer(false); } }
+    };
+    doc.addEventListener('pointerdown', DEP.down, true); doc.addEventListener('click', DEP.click, true); doc.addEventListener('keydown', DEP.key, true);
+    FJ.toast('Attrapez un panneau et posez-le où vous voulez', 2600);
+  };
 
   /* ---------------- Commandes vocales et clavier ---------------- */
   function rawTail(raw, tail) {   // retrouve dans la phrase d'origine (accents, majuscules) le passage qui correspond à « tail »
@@ -402,8 +513,60 @@
   }
 
   /* ---------------- Réglages ⚙ : onglets « Formation » et « Plus » ---------------- */
-  FJ.plusTabs = [['formation', 'Formation'], ['plus', 'Plus']];
+  FJ.plusTabs = [['ecran', 'Écran'], ['formation', 'Formation'], ['plus', 'Plus']];
   FJ.plusTab = {
+    // Écran : le même écran sur le téléphone, la tablette et le PC ; on choisit l'appareil et ce qu'on y voit
+    ecran: function (B, U) {
+      var p = P(), h = '';
+      h += '<h3>Appareil</h3><div class="ecr-ch" role="group" aria-label="Appareil">' + (FJ.ECRANS || []).map(function (e) {
+        return '<button type="button" class="btn' + ((S.ecran || 'auto') === e[0] ? ' pri' : '') + '" data-ecr="' + e[0] + '">' + FJI.svg('ecr_' + e[0]) + '<span>' + esc(e[1]) + '</span></button>';
+      }).join('') + '</div><p class="hint">Même écran partout : seule la place des panneaux change (téléphone : en dessous de la sphère ; tablette : 2 colonnes ; PC : autour).</p>';
+      h += '<h3>Sur l\'écran</h3><div class="ecr-pan">';
+      [['S', 'clock', 'Horloge'], ['S', 'bat', 'Niveau de la batterie'], ['S', 'wx', 'Météo'], ['P', 'air', 'Qualité de l\'air, UV, pollens'], ['S', 'agenda', 'Agenda (s\'il y a des rendez-vous)'], ['P', 'taches', 'Tâches'], ['P', 'cmd', 'Commandes rapides'],
+       ['P', 'mois', 'Calendrier et citation'], ['P', 'monde', 'Ciel et monde'], ['S', 'news', 'Actualités'], ['S', 'music', 'Musique en cours'], ['S', 'sys', 'Système et batterie']].forEach(function (x) {
+        var v = x[0] === 'S' ? S.panels[x[1]] : p.panels[x[1]];
+        h += U.chk('eP_' + x[0] + x[1], x[2], v !== false);
+      });
+      h += '</div>';
+      var fxl = S.reduce ? 0 : S.fx <= 0 ? 0 : S.fx <= 40 ? 35 : S.fx <= 75 ? 65 : 100;
+      // place des panneaux : Gauche / Droite et ↑ ↓
+      var pl = placeNow(), lst = pl.L.map(function (id) { return [id, 'L']; }).concat(pl.R.map(function (id) { return [id, 'R']; }));
+      h += '<h3>Place des panneaux</h3><div class="plc">' + lst.map(function (x) {
+        var col = x[1] === 'L' ? pl.L : pl.R, i = col.indexOf(x[0]);
+        return '<div class="plr' + ($(x[0]).hidden ? ' off' : '') + '"><span class="pln">' + esc(nomPan(x[0])) + '</span>' +
+          '<span class="plg"><button type="button" class="btn sm' + (x[1] === 'L' ? ' pri' : '') + '" data-pl="' + x[0] + '" data-a="L" aria-label="À gauche">Gauche</button><button type="button" class="btn sm' + (x[1] === 'R' ? ' pri' : '') + '" data-pl="' + x[0] + '" data-a="R" aria-label="À droite">Droite</button></span>' +
+          '<span class="plg"><button type="button" class="btn sm" data-pl="' + x[0] + '" data-a="up"' + (i === 0 ? ' disabled' : '') + ' aria-label="Monter">↑</button><button type="button" class="btn sm" data-pl="' + x[0] + '" data-a="down"' + (i === col.length - 1 ? ' disabled' : '') + ' aria-label="Descendre">↓</button></span></div>';
+      }).join('') + '</div><div class="ecr-pl"><button type="button" class="btn" id="eDep">Déplacer à la souris</button><button type="button" class="btn" id="eRaz">Rétablir les places d\'origine</button></div><p class="hint">Les panneaux décochés plus haut restent à leur place, cachés. Sur le téléphone, le même ordre sert pour la liste qui défile (gauche puis droite).</p>';
+      h += '<h3>Effets visuels</h3>' + U.fld('Niveau', U.sel('eFx', [[0, 'Aucun (écran calme, moins de batterie)'], [35, 'Légers'], [65, 'Normaux'], [100, 'Complets']], fxl), 'Anneaux, lueurs, circuits, étoiles, flux de données autour de la sphère.');
+      h += U.chk('eFx2', 'Effets avancés', S.fx2 !== false, 'Constellations, satellites, ondes, balayage des panneaux, flux de données sur les côtés.');
+      h += U.chk('eSaver', 'Économie sur batterie', !!S.saver, 'Moins d\'images par seconde quand l\'appareil n\'est pas branché.');
+      h += '<h3>Commandes rapides</h3>' + U.fld('Boutons', '<textarea id="eCmds" rows="6" style="width:100%">' + esc((p.cmds || []).join('\n')) + '</textarea>', 'Une commande par ligne, comme vous la diriez' + (FJ.mode === 'mj' ? ' à Majordome' : '') + ' (ex. « Allume le salon », « Minuteur 5 minutes »).');
+      B.innerHTML = h;
+      B.querySelectorAll('[data-ecr]').forEach(function (b) { b.onclick = function () { FJ.setEcran(b.dataset.ecr); FJ.plusTab.ecran(B, U); }; });
+      B.querySelectorAll('[id^="eP_"]').forEach(function (c) {
+        c.onchange = function () {
+          var k = c.id.slice(3), src = k[0] === 'S' ? S.panels : p.panels; src[k.slice(1)] = c.checked; save(); FJ.apply();
+          if (k === 'Pair' && c.checked) loadAir(true);
+        };
+      });
+      B.querySelectorAll('[data-pl]').forEach(function (b) {
+        b.onclick = function () {
+          var o = placeNow(), id = b.dataset.pl, a = b.dataset.a, inL = o.L.indexOf(id) >= 0, col = inL ? o.L : o.R, i = col.indexOf(id);
+          if (a === 'L' && !inL) { o.R.splice(i, 1); o.L.push(id); }
+          else if (a === 'R' && inL) { o.L.splice(i, 1); o.R.push(id); }
+          else if (a === 'up' && i > 0) { col.splice(i, 1); col.splice(i - 1, 0, id); }
+          else if (a === 'down' && i < col.length - 1) { col.splice(i, 1); col.splice(i + 1, 0, id); }
+          else return;
+          placeSave(o); FJ.plusTab.ecran(B, U);
+        };
+      });
+      $('eDep').onclick = function () { FJ.deplacer(true); };
+      $('eRaz').onclick = function () { FJ.place.reset(); FJ.plusTab.ecran(B, U); };
+      U.bind('eFx', function (v) { v = +v; S.reduce = v === 0; S.fx = v || 0; save(); FJ.apply(); });
+      U.bind('eFx2', function (v) { S.fx2 = v; save(); FJ.apply(); });
+      U.bind('eSaver', function (v) { S.saver = v; save(); FJ.apply(); });
+      $('eCmds').oninput = function () { p.cmds = this.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 12); save(); renderCmd(); };
+    },
     formation: function (B, U) {
       var f = P().form, h = '';
       h += '<p class="hint">Pour vos formations : un grand minuteur autour de la sphère, l\'heure de reprise, un message et un QR code à scanner par les stagiaires. À la voix : « pause de 15 minutes », « on reprend », « séance jusqu\'à 17 h », « ajoute 5 minutes ».</p>';
@@ -440,7 +603,7 @@
       if (root.MAGEXE && root.MAGEXE.veille) h += '<h3>Écran de veille</h3>' + U.chk('xVeille', 'Jarvis comme écran de veille de Windows', false, 'Programme Suite MAG installé : le Fond Jarvis s\'affiche en plein écran quand le PC est inactif') +
         U.fld('Après', U.sel('xVMin', [[1, '1 min'], [3, '3 min'], [5, '5 min'], [10, '10 min'], [15, '15 min'], [20, '20 min'], [30, '30 min'], [45, '45 min'], [60, '1 h']], 10) + ' <button type="button" class="btn" id="xVTest">Essayer</button>');
       if (root.MAGEXE && root.MAGEXE.demarrage) h += '<h3>Démarrage</h3>' + U.chk('xBoot', 'Ouvrir Jarvis en plein écran au démarrage de Windows', false, 'Programme Suite MAG : Jarvis s\'ouvre tout seul à l\'ouverture de la session (F11 pour quitter le plein écran)');
-      h += '<h3>Majordome, le cerveau de Jarvis</h3>' + U.chk('xCerv', 'Majordome répond pour ce que Jarvis ne sait pas faire', S.cerveau !== false, 'Mémoire, lumières, routines, rappels, questions libres… Jarvis passe la demande à Majordome et répond avec sa propre voix. Programme Suite MAG : automatique ; Suite du navigateur : Majordome ouvert dans un onglet.');
+      if (FJ.mode !== 'mj') h += '<h3>Majordome, le cerveau de Jarvis</h3>' + U.chk('xCerv', 'Majordome répond pour ce que Jarvis ne sait pas faire', S.cerveau !== false, 'Mémoire, lumières, routines, rappels, questions libres… Jarvis passe la demande à Majordome et répond avec sa propre voix. Programme Suite MAG : automatique ; Suite du navigateur : Majordome ouvert dans un onglet.');
       h += '<h3>Ambiance</h3>' + U.chk('aMus', 'La sphère et les panneaux suivent la musique', p.amb.musique, 'Dans Lively : le son joué sur le PC fait vibrer la sphère') +
         U.chk('aAuto', 'Couleurs selon l\'heure', p.amb.auto, 'Bleu la nuit, ambre à l\'aube, cyan le jour, rouge au crépuscule (d\'après le soleil de votre ville)');
       var b = p.bien;
@@ -494,6 +657,7 @@
   /* ---------------- Démarrage et rafraîchissements ---------------- */
   function everyMin() { renderMois(); renderMonde(); autoTheme(); bienTick(); }
   function boot() {
+    placeApply();
     renderMois(); renderTaches(); renderMonde(); renderForm(); FJ.plusVisible();
     loadAir();
     setInterval(tickForm, 1000);

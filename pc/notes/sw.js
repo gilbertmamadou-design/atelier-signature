@@ -6,8 +6,8 @@
    - message VERSION : répond {app, version, date} (« Version du JJ/MM » de l'appli et du lanceur) ;
    - réponses : cache d'abord pour les fichiers précachés, réseau puis cache pour le reste (polices…). */
 'use strict';
-var VERSION = '66a7b48eb6e7';
-var DATE = '2026-11-25';          // jour de publication de cette version (« Version du JJ/MM » dans l'appli et le lanceur)
+var VERSION = '1d36bf0cc643';
+var DATE = '2026-11-29';          // jour de publication de cette version (« Version du JJ/MM » dans l'appli et le lanceur)
 var APP = 'notes';
 var CACHE = 'mag-pc-' + APP + '-' + VERSION, RUNTIME = 'mag-pc-' + APP + '-rt';
 var PRECACHE = [
@@ -51,7 +51,8 @@ var PRECACHE = [
   "../shared/vendor/grammalecte/graphspell/str_transform.js",
   "../shared/vendor/grammalecte/graphspell/tokenizer.js",
   "../shared/vendor/grammalecte/text.js",
-  "correcteur/correcteur-worker.js"
+  "correcteur/correcteur-worker.js",
+  "mag-sync.js"
 ];
 // gros fichiers communs à plusieurs applis (moteur du correcteur, 16 Mo) : un seul cache partagé, pas une copie par appli
 var COMMUN = 'mag-pc-commun-31f1edb1c086';

@@ -12,8 +12,41 @@ window.MAGEXE = {
   veille: function (on, min) { return ipc ? ipc.invoke('veille', on, min) : Promise.resolve({ ok: false }); },
   essaiVeille: function () { if (ipc) ipc.send('veille-essai'); },
   cerveau: function () { if (ipc) ipc.send('cerveau'); },
+  // Google Agenda (lien iCal) et Gmail (mot de passe d'application) : google.js ; le mot de passe ne revient jamais à la page
+  google: {
+    etat: function () { return ipc ? ipc.invoke('google-etat') : Promise.resolve(null); },
+    regler: function (o) { return ipc ? ipc.invoke('google-reglage', o) : Promise.resolve(null); },
+    ical: function (force) { return ipc ? ipc.invoke('google-ical', !!force) : Promise.resolve({ ok: false, err: 'absent' }); },
+    gmail: function () { return ipc ? ipc.invoke('google-gmail') : Promise.resolve({ ok: false, err: 'absent' }); }
+  },
+  // dossiers et programmes du PC (raccourcis de Jarvis) : seuls les chemins choisis dans la fenêtre Windows s'ouvrent
+  chemins: {
+    choisir: function (type) { return ipc ? ipc.invoke('chemin-choisir', type) : Promise.resolve({ ok: false }); },
+    special: function (id) { return ipc ? ipc.invoke('chemin-special', id) : Promise.resolve({ ok: false }); },
+    ouvrir: function (p) { return ipc ? ipc.invoke('chemin-ouvrir', p) : Promise.resolve({ ok: false, err: 'absent' }); }
+  },
+  // lumières Hue et volets TaHoma : le programme parle aux boîtiers de la maison (maison.js), réponses par majordomeEvent
+  maison: ipc ? {
+    hueInfo: function () { try { return ipc.sendSync('hue-info'); } catch (e) { return '{"paired":false}'; } },
+    hueReq: function (id, m, p, b) { ipc.send('hue-req', String(id), String(m), String(p), b == null ? null : String(b)); },
+    huePair: function (ip) { ipc.send('hue-pair', String(ip || '')); },
+    huePairCancel: function () { ipc.send('hue-pair-cancel'); },
+    hueForget: function () { ipc.send('hue-forget'); },
+    hueMove: function (ip) { ipc.send('hue-move', String(ip || '')); },
+    hueDiscover: function (cloud) { ipc.send('hue-discover', !!cloud); },
+    somfyInfo: function () { try { return ipc.sendSync('somfy-info'); } catch (e) { return '{"set":false}'; } },
+    somfySet: function (ip, port, pin, token) { ipc.send('somfy-set', String(ip || ''), +port || 8443, String(pin || ''), String(token || '')); },
+    somfyReq: function (id, m, p, b) { ipc.send('somfy-req', String(id), String(m), String(p), b == null ? null : String(b)); },
+    somfyForget: function () { ipc.send('somfy-forget'); },
+    somfyDiscover: function () { ipc.send('somfy-discover'); },
+    alarmSet: function (json) { ipc.send('maison-alarm-set', String(json)); },
+    alarmCancel: function (id) { ipc.send('maison-alarm-cancel', String(id)); }
+  } : null,
+  // état de la machine pour le panneau Système (systeme.js)
+  systeme: function () { return ipc ? ipc.invoke('systeme') : Promise.resolve(null); },
   cameras: function (name, move) { try { return ipc ? ipc.sendSync('cam-voice', String(name || ''), String(move || '')) : 'absent'; } catch (e) { return 'absent'; } }
 };
+if (ipc) ipc.on('maison-ev', function (e, type, json) { try { if (window.majordomeEvent) window.majordomeEvent(type, json); } catch (x) { } });
 // Caméras : pont MAGCameras (comme CamerasBridge.java sur Android) et mosaïque
 if (ipc && /^\/cameras\//.test(location.pathname)) {
   var camEmit = function (o) { try { if (window.camerasEvent) window.camerasEvent(JSON.stringify(o)); } catch (e) { } };

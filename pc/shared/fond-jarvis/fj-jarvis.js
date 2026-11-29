@@ -53,7 +53,7 @@
   function speechText(t) { return String(t || '').replace(/km\/h/g, 'kilomètres heure').replace(/°C?/g, ' degrés').replace(/\s%/g, ' pour cent').replace(/[«»"]/g, ''); }
   // Lively : voix rangées dans le dossier du paquet (voix/, paquet « avec voix » ou fichiers ajoutés par Lively › Personnaliser ›
   // « Voix Piper (fichiers) ») : lues sur place, sans téléchargement ni stockage du navigateur.
-  var VX = FJ.VX = root.MJVoix ? MJVoix.create({ engine: FJ.mode === 'lively' ? 'piper/' : '../../applis/www-majordome/piper/', worker: 'mj-voix-worker.js', phon: 'mj-phon.js', localDir: FJ.mode === 'lively' ? 'voix/' : null }) : null;
+  var VX = FJ.VX = root.MJVoix ? MJVoix.create({ engine: FJ.mode === 'lively' || FJ.mode === 'app' ? 'piper/' : '../../applis/www-majordome/piper/', worker: 'mj-voix-worker.js', phon: 'mj-phon.js', localDir: FJ.mode === 'lively' ? 'voix/' : null }) : null;
   /** Cherche les voix du dossier voix/ ; si la voix choisie manque mais qu'une voix du paquet existe, la prend. */
   FJ.localVoices = function (prefer) {
     if (!VX || !VX.probeLocal) return Promise.resolve({});
@@ -85,10 +85,12 @@
     return VX.speak(t, { voice: curVoice(), rate: S.rate, pitch: 1, volume: 1, fx: S.vfx, fxo: S.vfxo }, { onStart: function () { heard = true; }, onLevel: function (v) { if (orb && speakId === id) orb.voice(v); } })
       .then(function () { end(); return true; }, function () { if (heard) { end(); return true; } return false; });
   }
-  function speak(text) {
+  function speak(text, deMj) {
     lastSaid = text;
     var orb = FJ.orb, id = ++speakId;
     return new Promise(function (done) {
+      // visage de Majordome : Majordome parle (sa voix, son volume, son profil) ; la sphère suit son état (« etat »)
+      if (FJ.mode === 'mj') { if (!deMj && S.voiceOn !== false && CV.bc) CV.bc.postMessage({ t: 'dire', text: speechText(text) }); return done(); }
       if (S.voiceOn && S.tts === 'piper' && VX && VX.usable(curVoice())) {   // voix Piper ; échec avant le premier son : voix du système, sans message
         if (VX) VX.stop(); try { if (root.speechSynthesis) speechSynthesis.cancel(); } catch (e) { }
         var pend = function () { if (orb && speakId === id) { orb.speak(false); if (orb.get() === 'speak') orb.state(listening ? 'listen' : 'idle'); setState(listening ? 'J\'écoute' : 'En ligne'); } if (B && B.hold) try { B.hold(false); } catch (e) { } done(); };
@@ -98,6 +100,16 @@
       }
       system();
       function system() {
+      // appli Android (WebView sans speechSynthesis) : voix française du téléphone par le pont MAGPrint.speak
+      if (S.voiceOn && !root.speechSynthesis && root.MAGPrint && root.MAGPrint.speak) {
+        var tt = speechText(text), fin2 = false;
+        var end2 = function () { if (fin2) return; fin2 = true; if (orb && speakId === id) { orb.speak(false); if (orb.get() === 'speak') orb.state('idle'); setState('En ligne'); } done(); };
+        if (orb) orb.speak(true, tt, 1);
+        setState('Réponse');
+        try { root.MAGPrint.speak(tt); } catch (e) { }
+        setTimeout(end2, Math.min(60000, 1200 + tt.length * 75));
+        return;
+      }
       if (!S.voiceOn || !root.speechSynthesis || !root.SpeechSynthesisUtterance) { if (orb) { orb.pulse(); } return done(); }
       try { speechSynthesis.cancel(); } catch (e) { }
       var t = speechText(text), u = new SpeechSynthesisUtterance(t), v = frVoice(), fin = false;
@@ -132,7 +144,7 @@
     d.innerHTML = (o.k ? '<div class="k">' + esc(o.k) + '</div>' : '') + (o.html || '<p style="margin:0">' + esc(o.show || o.say || '') + '</p>');
     say.appendChild(d); say.scrollTop = say.scrollHeight;
     if (o.cls === 'err' && FJ.orb) { FJ.orb.state('error'); setTimeout(function () { if (FJ.orb.get() === 'error') FJ.orb.state('idle'); }, 1400); }
-    d.done = o.say ? speak(o.say) : Promise.resolve();
+    d.done = o.say ? speak(o.say, o.deMj) : Promise.resolve();
     autoHide();
     FJ.last = { say: o.say || o.show || '', html: d.innerHTML };
     return d;
@@ -189,15 +201,21 @@
      avec Majordome ouvert) ; Majordome l'exécute sans parler et Jarvis affiche et dit ses réponses. */
   var CV = { bc: null, ok: false, waiting: false, seen: 0, pend: {} };
   function cvInit() {
-    if (CV.bc || !root.BroadcastChannel || FJ.lively) return !!CV.bc;
-    CV.bc = new BroadcastChannel('mag-cerveau');
+    if (CV.bc || !root.BroadcastChannel || FJ.lively || FJ.mode === 'app') return !!CV.bc;
+    CV.bc = new BroadcastChannel(FJ.mode === 'mj' ? 'mag-visage' : 'mag-cerveau');
     CV.bc.onmessage = function (e) {
       var m = e.data || {};
       if (m.t === 'pong') { CV.ok = true; CV.seen = Date.now(); return; }
+      // visage de Majordome : état de Majordome (sphère) et ce qu'il entend
+      if (m.t === 'etat') { mjEtat(m.s); return; }
+      if (m.t === 'entendu') { mjEntendu(m.text, m.fin); return; }
+      // Majordome › Réglages › Écran : ouvre l'onglet voulu des réglages de l'écran ; liste du menu ☰
+      if (m.t === 'reglagesEcran') { FJ.settings(m.tab || 'ecran'); return; }
+      if (m.t === 'menu') { mjMenuItems = m.items || []; if (mjMenuOpen) mjMenu(true); return; }
       var pd = CV.pend[m.id];
       if (m.t === 'ack' && pd) { pd.ack = true; return; }
       if (m.t === 'say' && m.item) {
-        var it = m.item, o = { say: it.say, show: it.show, k: it.k, cls: it.cls };
+        var it = m.item, o = { say: it.say, show: it.show, k: it.k, cls: it.cls, deMj: FJ.mode === 'mj' };
         if (it.html) o.html = it.html;
         if (it.ask) { CV.waiting = true; if (it.choices && it.choices.length) o.html = (it.html || '<p style="margin:0">' + esc(it.show || it.say) + '</p>') + '<p class="hint" style="margin:.4em 0 0">' + it.choices.map(function (c, i) { return (i + 1) + '. ' + esc(c); }).join(' · ') + '</p>'; }
         if (pd) pd.n++;
@@ -245,9 +263,12 @@
     // Majordome attend une réponse (confirmation, précision) : on la lui passe
     if (CV.waiting && !wait) { CV.waiting = false; return viaCerveau(text, via, null); }
     // la mémoire est celle de Majordome (« souviens-toi que… », « qu'est-ce que tu sais sur moi ») : une seule mémoire pour les deux
-    if (!noCv && !wait && S.cerveau !== false && !FJ.lively && root.BroadcastChannel && MEMO.test(t)) return viaCerveau(text, via, function () { return handle(text, via, true); });
-    var r0 = !wait ? (local(t) || (FJ.plusCmd ? FJ.plusCmd(t, text) : null)) : null;
+    if (!noCv && !wait && S.cerveau !== false && !FJ.lively && FJ.mode !== 'app' && root.BroadcastChannel && MEMO.test(t)) return viaCerveau(text, via, function () { return handle(text, via, true); });
+    // visage de Majordome : les profils (dont « mode formation ») sont ceux de Majordome
+    var profilMj = FJ.mode === 'mj' && /(?:^|\b)(?:passe|passer|bascule|mets|active|lance)?(?: en| le)? ?(?:mode|profil) (?:maison|formation|chantier|travail)$|^je suis (?:en formation|sur le chantier|au chantier|a la maison)$/.test(t);
+    var r0 = !wait && !profilMj ? (local(t) || (FJ.plusCmd ? FJ.plusCmd(t, text) : null)) : null;
     if (r0) return r0;
+    if (FJ.mode === 'mj' && !noCv) return viaCerveau(text, via, function () { return handle(text, via, true); });
     var r = NLU.parse(text, ctx());
     FJ.lastIntent = r.intent;
     if (wait && /^(slot|confirm_yes|confirm_no)$/.test(r.intent)) {
@@ -261,7 +282,7 @@
     setState('Analyse');
     var f = H[r.intent] || H.notHere;
     // ce que Jarvis ne fait pas ici (ou pas en entier) : Majordome, le cerveau
-    if ((f === H.notHere || f === H.unknown || CERVEAU[r.intent]) && S.cerveau !== false && !FJ.lively) return viaCerveau(text, via, function () { return f(r.p || {}, r, via); });
+    if ((f === H.notHere || f === H.unknown || CERVEAU[r.intent]) && S.cerveau !== false && !FJ.lively && FJ.mode !== 'app') return viaCerveau(text, via, function () { return f(r.p || {}, r, via); });
     var p;
     try { p = Promise.resolve(f(r.p || {}, r, via)); } catch (e) { console.error(e); p = Promise.resolve(answer({ say: 'Une erreur est survenue.', cls: 'err' }).done); }
     return p.then(function () { if (FJ.orb && FJ.orb.get() === 'think') FJ.orb.state('idle'); if ($('aiState').textContent === 'Analyse') setState('En ligne'); });
@@ -768,8 +789,50 @@
   /* ---------------- Câblage ---------------- */
   $('mic').innerHTML = FJI.svg('micro'); $('go').innerHTML = FJI.svg('envoyer');
   $('bar').addEventListener('submit', function (e) { e.preventDefault(); var v = $('q').value; $('q').value = ''; handle(v, 'text'); });
-  $('mic').onclick = function () { if (listening) { if (B) B.stop(); stopUi(); return; } activate(true); };
-  $('orbHit').onclick = function () { activate(FJ.mode === 'suite' && !!B && engineOk(B) === 'vosk'); };
+  $('mic').onclick = function () { if (FJ.mode === 'mj') return mjEcoute(); if (listening) { if (B) B.stop(); stopUi(); return; } activate(true); };
+  $('orbHit').onclick = function () { if (FJ.mode === 'mj') return mjEcoute(); activate(FJ.mode === 'suite' && !!B && engineOk(B) === 'vosk'); };
+
+  /* ---------------- Visage de Majordome (FJ.mode = 'mj') ---------------- */
+  FJ.mjPost = function (m) { if (cvInit()) CV.bc.postMessage(m); };
+  var mjMenuItems = [], mjMenuOpen = false;
+  function mjMenu(on) {
+    var box = $('mjMenu');
+    if (!on) { if (box) box.remove(); mjMenuOpen = false; doc.removeEventListener('pointerdown', mjMenuOut, true); return; }
+    if (!box) { box = doc.createElement('div'); box.id = 'mjMenu'; box.setAttribute('role', 'menu'); doc.body.appendChild(box); }
+    box.innerHTML = (mjMenuItems.length ? mjMenuItems : [{ id: 'bSet', label: 'Réglages' }]).map(function (it) {
+      return '<button type="button" role="menuitem" data-mja="' + esc(it.id) + '">' + esc(it.label) + '</button>';
+    }).join('');
+    box.onclick = function (e) { var b = e.target.closest('[data-mja]'); if (!b) return; mjMenu(false); FJ.mjPost({ t: 'action', id: b.dataset.mja }); };
+    var r = $('mjBtn').getBoundingClientRect();
+    box.style.left = Math.max(8, Math.min(innerWidth - 230, r.left + r.width / 2 - 110)) + 'px';
+    box.style.bottom = Math.max(8, innerHeight - r.top + 8) + 'px';
+    if (!mjMenuOpen) { mjMenuOpen = true; setTimeout(function () { doc.addEventListener('pointerdown', mjMenuOut, true); }, 0); FJ.mjPost({ t: 'menu' }); }
+  }
+  function mjMenuOut(e) { if (!e.target.closest('#mjMenu,#mjBtn')) mjMenu(false); }
+  function mjEcoute() { if (!cvInit()) return; CV.bc.postMessage({ t: 'ecoute' }); if (FJ.orb) FJ.orb.pulse(); }
+  var mjVu = '', mjLive = null;
+  function mjEtat(s) {
+    var o = FJ.orb; if (!o) return;
+    if (s === 'listen') { o.state('listen'); setState('J\'écoute'); $('mic').classList.add('on'); }
+    else if (s === 'speak') { o.speak(true, lastSaid || '', 1); setState('Réponse'); $('mic').classList.remove('on'); }
+    else if (s === 'think') { o.state('think'); setState('Analyse'); $('mic').classList.remove('on'); }
+    else { o.speak(false); if (o.get() !== 'idle') o.state('idle'); setState('En ligne'); $('mic').classList.remove('on'); mjLive = null; }
+    mjVu = s;
+  }
+  function mjEntendu(t, fin) {
+    if (!t) return;
+    if (!mjLive || !mjLive.isConnected) { youLine(t); mjLive = say.lastChild; } else mjLive.textContent = t;
+    if (fin) mjLive = null;
+  }
+  if (FJ.mode === 'mj') {
+    // bouton « Majordome » : l'interface classique (réglages, mémoire, messages, routines…)
+    var mb = doc.createElement('button'); mb.type = 'button'; mb.id = 'mjBtn'; mb.className = 'ib';
+    mb.title = 'Menu de Majordome (lumières, notes, historique, applis…)'; mb.setAttribute('aria-label', 'Menu de Majordome');
+    mb.innerHTML = FJI.svg('menu');
+    mb.onclick = function () { mjMenu(!mjMenuOpen); };
+    var gear = $('gear'); gear.parentNode.insertBefore(mb, gear.nextSibling);
+    $('mic').title = 'Parler à ' + FJ.aiName();
+  }
   $('q').addEventListener('keydown', function (e) { if (e.key === 'Escape') { $('q').value = ''; $('q').blur(); dismiss(); } });
   /* Lively transmet parfois deux fois la même frappe au fond d'écran (touche + caractère) : on ignore le
      doublon identique arrivé dans les 25 ms, sans gêner la frappe normale (une vraie double lettre est bien plus espacée). */

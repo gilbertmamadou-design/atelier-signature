@@ -5,6 +5,8 @@
      'lively'  paquet Lively (servi par Lively sur https://<empreinte>.localhost/)
      'suite'   Suite MAG sur PC (GitHub Pages, window.MAGPC présent) : même
                stockage que Majordome PC, Agenda… dans le même navigateur
+     'app'     appli Android Jarvis (APK)
+     'mj'      page dans un cadre de Majordome (adresse ?mj=1) : Majordome est le cerveau, la voix et le micro (essai retiré, gardé en réserve)
      'web'     autre (fichier ouvert directement…)
    API de Lively (wiki officiel « Web Guide IV/V », LivelyInfo.json › Arguments) :
      livelyPropertyListener(nom, valeur)   réglages de LivelyProperties.json
@@ -30,11 +32,19 @@
 
   /* ---------------- Où tourne la page ---------------- */
   var host = location.hostname || '';
-  FJ.mode = /\.localhost$/i.test(host) || location.protocol === 'file:' ? 'lively' : root.MAGPC ? 'suite' : 'web';
+  // « app » : appli Android Jarvis (APK, Capacitor) ; pas de Majordome à côté, voix Piper rangée dans l'appli
+  var dansMj = /[?&]mj=1(?:&|$)/.test(location.search) && root.parent !== root;
+  FJ.mode = dansMj ? 'mj' : /\.localhost$/i.test(host) || location.protocol === 'file:' ? 'lively' : root.MAGPC ? 'suite' : root.Capacitor ? 'app' : 'web';
+  // visage de Majordome : comme la Suite sur le PC (MAGPC), comme l'appli sur le téléphone
+  // écran de Majordome dans Suite MAG.exe : le pont du programme (preload) n'est posé que sur la page de Majordome
+  if (dansMj) try { var P0 = root.parent; if (!root.MAG_EXE && P0.MAG_EXE) root.MAG_EXE = true; if (!root.MAGEXE && P0.MAGEXE) root.MAGEXE = P0.MAGEXE; } catch (e) { }
+  FJ.suite = FJ.mode === 'suite' || (FJ.mode === 'mj' && !!root.MAGPC);
+  FJ.android = FJ.mode === 'app' || (FJ.mode === 'mj' && !root.MAGPC);
   FJ.lively = FJ.mode === 'lively';     // devient vrai aussi dès qu'une fonction de Lively est appelée
   FJ.inSuite = /\/atelier-signature\/pc\/fond-jarvis\/?/.test(location.pathname) || (location.protocol === 'mag:' && /^\/fond-jarvis\//.test(location.pathname));   // site de la Suite, ou programme Suite MAG.exe
   FJ.suiteUrl = function (id) { return (FJ.inSuite ? '../' : SITE) + id + '/'; };
   doc.documentElement.dataset.mode = FJ.mode;
+  doc.documentElement.dataset.android = FJ.android ? '1' : '';
 
   /* ---------------- Réglages ---------------- */
   var KEY = { set: 'fond-jarvis:reglages', keys: 'fond-jarvis:raccourcis', wx: 'fond-jarvis:meteo', actu: 'fond-jarvis:actu', ics: 'fond-jarvis:ics', lp: 'fond-jarvis:lively', maj: 'fond-jarvis:maj' };
@@ -43,7 +53,7 @@
   var DEF = {
     theme: 'cyan', layout: 'complet', name: '', city: '', place: null, windLimit: +MJS.windLimit || 45,
     voiceOn: true, voice: MJS.voice || '', rate: +MJS.rate || 1, tts: MJS.tts || 'system', piperVoice: MJS.piperVoice || 'pierre', vfx: 'ia', vfxo: null, free: 140, scale: 100, fx: 70, reduce: false, fpsMax: 30, saver: true,
-    newsN: 7, panels: { clock: true, wx: true, agenda: true, sys: true, news: true, music: true }, wake: false, wakeOk: false, updates: true, fx2: true, boot: true, bureau: false, say: 'droite', forme: 'sphere'
+    newsN: 7, panels: { clock: true, wx: true, agenda: true, sys: true, news: true, music: true, bat: true }, wake: false, wakeOk: false, updates: true, fx2: true, boot: true, bureau: false, say: 'droite', forme: 'sphere', ecran: 'auto'
   };
   var S = FJ.S = Object.assign({}, DEF, lsGet(KEY.set, {}));
   S.panels = Object.assign({}, DEF.panels, S.panels || {});
@@ -77,7 +87,7 @@
   /** 'ok' réglages retrouvés · 'efface' stockage vide alors que le fond a déjà été réglé · 'nouveau' premier démarrage (ou effacé) · 'bloque' */
   FJ.storeState = function () { return !ST.writable ? 'bloque' : ST.had ? 'ok' : (ST.file || anyLpUser()) ? 'efface' : 'nouveau'; };
   FJ.DISK_CACHE_HELP = 'Lively › Paramètres (roue dentée) › Fond d\'écran › Navigateur Internet › « Cache sur disque » : Activé, puis redémarrez Lively.';
-  FJ.aiName = function () { return (S.name || MJS.name || 'Majordome').trim() || 'Majordome'; };
+  FJ.aiName = function () { return ((FJ.mode === 'mj' ? MJS.name || S.name : S.name || MJS.name) || 'Majordome').trim() || 'Majordome'; };
   var THEMES = ['cyan', 'bleu', 'vert', 'ambre', 'rouge'], LAYOUTS = ['complet', 'epure', 'sphere'], PIPER = ['pierre', 'gilles', 'siwis', 'jessica'];
   // modèle du centre (mj-orb.js, commun avec Majordome) : sphère de particules ou autre forme
   var FORMES = ['sphere', 'reacteur', 'onde', 'atome', 'cristal'], FORME_NOMS = ['Sphère', 'Réacteur', 'Onde sonore', 'Atome', 'Cristal'];
@@ -103,9 +113,20 @@
     var m = /\/pc\/([a-z0-9-]+)\/?(?:index\.html)?(?:[?#].*)?$/.exec(String(url || '')) || (/^\.\.\/([a-z0-9-]+)\/?$/.exec(String(url || '')));
     return m && FJ.suiteName(m[1]) ? m[1] : null;
   };
+  /** raccourci vers un dossier ou un programme du PC (« dossier:C:\… », « programme:C:\… ») : Suite MAG.exe seulement */
+  FJ.cheminDe = function (u) { var m = /^(dossier|programme):(.+)$/i.exec(String(u || '').trim()); return m ? { type: m[1].toLowerCase(), path: m[2] } : null; };
+  FJ.chemins = function () { return root.MAGEXE && root.MAGEXE.chemins ? root.MAGEXE.chemins : null; };
   FJ.open = function (u) {
+    var ch = FJ.cheminDe(u);
+    if (ch) {
+      if (!FJ.chemins()) { FJ.toast('Ce raccourci s\'ouvre seulement dans Jarvis de Suite MAG.exe', 3200); return false; }
+      FJ.chemins().ouvrir(ch.path).then(function (r) { if (!r || !r.ok) FJ.toast((r && r.err) || 'Ouverture impossible', 4000); });
+      return true;
+    }
     var url = FJ.resolve(u);
     if (!url) return false;
+    // appli Android : un lien suivi dans la page est confié à Android (navigateur, téléphone, messages, courrier…)
+    if (FJ.android) { var la = doc.createElement('a'); la.href = url; la.style.display = 'none'; doc.body.appendChild(la); la.click(); la.remove(); return true; }
     // appli de la Suite : on ouvre l'appli installée sur le PC (son lien web+mag…), pas une page du navigateur
     // dans le programme Suite MAG.exe : le programme ouvre lui-même l'appli dans sa fenêtre
     var sid = !root.MAG_EXE && FJ.suiteIdOf(url);
@@ -151,6 +172,8 @@
   FJ.SITES = SITES;
   function kid() { return 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   FJ.defaultKeys = function () {
+    // appli Android : raccourcis du téléphone (les liens tel:, sms:, mailto: et les sites s'ouvrent dans l'appli voulue)
+    if (FJ.android) return [['Téléphone', 'tel:', 'contacts'], ['Messages', 'sms:', 'mail'], ['Courrier', 'mailto:', 'mail'], ['Actualités', 'https://www.francetvinfo.fr/', 'actu'], ['Météo', 'https://meteofrance.com/', 'meteo'], ['Cartes', 'https://www.google.com/maps', 'web']].map(function (w) { return { id: kid(), name: w[0], url: w[1], icon: w[2] }; });
     var l = ['texte', 'tableur', 'presentation', 'lecteur', 'fichiers', 'ecran', 'actualites', 'majordome'].map(function (id) {
       var s = SUITE.filter(function (x) { return x[0] === id; })[0]; return { id: kid(), name: s[1], url: 'suite:' + id, icon: s[2] };
     });
@@ -163,9 +186,10 @@
   function renderKeys() {
     var box = $('keys'); box.innerHTML = '';
     FJ.keys.forEach(function (k) {
+      if (FJ.mode === 'mj' && /^suite:(majordome|fond-jarvis)$/.test(k.url)) return;   // déjà dedans
       var b = doc.createElement('button'); b.type = 'button'; b.className = 'key'; b.title = k.name + ' — ' + FJ.resolve(k.url);
       b.innerHTML = FJI.svg(k.icon || 'etoile') + '<span>' + esc(k.name) + '</span>';
-      b.onclick = function () { FJ.open(k.url); FJ.toast('Ouverture : ' + k.name, 1800); };
+      b.onclick = function () { if (FJ.open(k.url) !== false) FJ.toast('Ouverture : ' + k.name, 1800); };
       box.appendChild(b);
     });
     FJ.relayout();
@@ -192,15 +216,19 @@
     R.dataset.theme = S.theme;
     R.style.setProperty('--scale', clamp(+S.scale || 100, 70, 160) / 100);
     R.style.setProperty('--free', clamp(+S.free || 0, 0, 900) + 'px');
+    var E = FJ.ecran(); R.dataset.ecran = E;
+    if (FJ.mode === 'app' && root.MAGPrint && root.MAGPrint.keepScreen) try { root.MAGPrint.keepScreen(S.eveil !== false); } catch (e) { }   // écran de contrôle : reste allumé
+    R.dataset.ecranScroll = FJ.ecranScroll() ? '1' : '';
     R.style.setProperty('--fx', clamp(+S.fx, 0, 100) / 100);
     R.classList.toggle('fj-reduce', !!S.reduce);
     $('hud').dataset.layout = S.layout; $('hud').dataset.say = S.say || 'droite';
     $('orb').style.filter = orbHue[S.theme] || '';
-    FJ.freeX = clamp(+S.free || 0, 0, 900);
+    FJ.freeX = E === 'pc' ? clamp(+S.free || 0, 0, 900) : 0;
+    $('ecr').innerHTML = FJI.svg('ecr_' + (S.ecran || 'auto'));
     FJ.hud.intensity = clamp(+S.fx, 0, 100) / 100;
     FJ.hud.reduce = !!S.reduce;
     $('aiName').textContent = FJ.aiName();
-    $('q').placeholder = 'Demandez à ' + FJ.aiName() + '…  (Ctrl+Espace)';
+    $('q').placeholder = 'Demandez à ' + FJ.aiName() + '…' + (E === 'pc' ? '  (Ctrl+Espace)' : '');
     panelsVisible();
     applyPower();
     if (what !== 'quiet') FJ.relayout();
@@ -211,7 +239,8 @@
     $('pNews').hidden = !S.panels.news;
     $('pAgenda').hidden = !(S.panels.agenda && AG.has);
     $('pMusic').hidden = !(S.panels.music && MU.on);
-    $('pSys').hidden = !(S.panels.sys && (SYS.on || BAT.on));
+    $('pSys').hidden = !(S.panels.sys && (SYS.on || (BAT.on && S.panels.bat !== false)));
+    batteryUi();
     if (FJ.plusVisible) FJ.plusVisible();
   }
 
@@ -240,6 +269,7 @@
       ['bar', 'keys', 'say'].forEach(function (id) { var e = $(id); if (e && !e.hidden && e.offsetParent) { var r = e.getBoundingClientRect(); if (r.width) avoid.push({ l: r.left, r: r.right, t: r.top, b: r.bottom }); } });
       var bar = $('bar');
       if (bar.offsetParent && S.layout !== 'sphere') { var br = bar.getBoundingClientRect(); anchors.push({ vert: true, x: stage.cx, y: br.top - 1 }); }
+      if (FJ.ecranScroll()) { anchors = []; avoid = []; }   // panneaux qui défilent : pas de circuits (ils ne suivraient pas)
       FJ.hud.layout({ stage: stage, anchors: anchors, avoid: avoid });
       FJ.layoutInfo = { stage: stage, anchors: anchors.length };
     });
@@ -272,12 +302,24 @@
   }
   function batteryUi() {
     var pct = Math.round(BAT.level * 100), low = !BAT.charging && pct <= 20;
-    var cb = $('clkBat'); cb.hidden = !BAT.on;
+    var vis = BAT.on && S.panels.bat !== false;   // ⚙ › Écran › Niveau de la batterie
+    var cb = $('clkBat'); cb.hidden = !vis;
     if (BAT.on) { cb.className = 'bat' + (low ? ' low' : ''); cb.innerHTML = FJI.svg(BAT.charging ? 'eclair' : 'batterie') + '<span class="num">' + pct + ' %</span>'; cb.title = BAT.charging ? 'En charge' : 'Sur batterie'; }
-    var row = $('batRow'); row.hidden = !BAT.on;
+    var row = $('batRow'); row.hidden = !vis;
     if (BAT.on) { row.className = 'batrow' + (low ? ' low' : ''); row.innerHTML = FJI.svg(BAT.charging ? 'eclair' : 'batterie') + '<span>Batterie</span><span class="bar"><i style="width:' + pct + '%"></i></span><b class="num">' + pct + ' %</b><small>' + (BAT.charging ? 'secteur' : 'sur batterie') + '</small>'; }
   }
-  if (navigator.getBattery) {
+  // téléphone et tablette (appli, visage de Majordome) : niveau donné par Android (pont MAGPrint), plus sûr que la WebView
+  function batNative() {
+    var MP = root.MAGPrint; if (!MP || !MP.homeBattery) return false;
+    var o; try { o = JSON.parse(MP.homeBattery() || '{}'); } catch (e) { return false; }
+    if (!(o.level >= 0)) return false;
+    BAT.on = true; BAT.level = o.level / 100; BAT.charging = !!o.plugged;
+    try { batteryUi(); applyPower(); } catch (e) { }
+    try { panelsVisible(); } catch (e) { }   // au premier appel, les panneaux ne sont pas encore prêts (apply() les montre ensuite)
+    return true;
+  }
+  if (FJ.android && batNative()) setInterval(batNative, 60000);
+  else if (navigator.getBattery) {
     navigator.getBattery().then(function (b) {
       function up() {
         // ordinateur de bureau : Chromium annonce « en charge, 100 % » sans batterie réelle → panneau masqué
@@ -327,6 +369,17 @@
   /* ---------------- Météo (Open-Meteo, sans clé) ---------------- */
   var WMO = FJ.WMO = { 0: 'ciel dégagé', 1: 'plutôt dégagé', 2: 'partiellement nuageux', 3: 'couvert', 45: 'brouillard', 48: 'brouillard givrant', 51: 'bruine légère', 53: 'bruine', 55: 'bruine forte', 56: 'bruine verglaçante', 57: 'bruine verglaçante', 61: 'pluie faible', 63: 'pluie', 65: 'forte pluie', 66: 'pluie verglaçante', 67: 'pluie verglaçante', 71: 'neige faible', 73: 'neige', 75: 'forte neige', 77: 'grains de neige', 80: 'averses', 81: 'averses', 82: 'fortes averses', 85: 'averses de neige', 86: 'fortes averses de neige', 95: 'orages', 96: 'orages avec grêle', 99: 'orages avec grêle' };
   function http(url, ms) {
+    // appli Android : en cas de refus (CORS, ex. titres franceinfo), la requête est faite par le téléphone (pont MAGPrint)
+    var MP = root.MAGPrint;
+    if (FJ.android && MP && MP.httpFetch) return httpWeb(url, ms).catch(function () { return httpNative(MP, url); });
+    return httpWeb(url, ms);
+  }
+  function httpNative(MP, url) {
+    var k = 'fj' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), n = 0;
+    MP.httpFetch(k, url);
+    return new Promise(function (ok, ko) { (function w() { var r = MP.httpTake(k); if (r != null && r !== '__wait__') return r === '__err__' ? ko(new Error('réseau')) : ok(r); if (++n > 60) return ko(new Error('délai dépassé')); setTimeout(w, 500); })(); });
+  }
+  function httpWeb(url, ms) {
     var ctl = root.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 20000);
     return fetch(url, { credentials: 'omit', cache: 'no-store', signal: ctl ? ctl.signal : undefined, referrerPolicy: 'no-referrer' }).then(function (r) { clearTimeout(to); if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }, function (e) { clearTimeout(to); throw e; });
   }
@@ -520,7 +573,7 @@
   function agendaInit() {
     // Suite MAG (même navigateur) : agenda de l'appli Agenda, s'il existe
     var has = false; try { has = !!localStorage.getItem('agenda-pc.v1'); } catch (e) { }
-    if (FJ.mode === 'suite' && has && root.MAGPC && root.MAGPC.loadScript) {
+    if (FJ.suite && has && root.MAGPC && root.MAGPC.loadScript) {
       root.MAGPC.loadScript('../shared/apps/agenda.js').then(function () { AG.suite = root.MAGAgenda || null; AG.src = 'Agenda de la Suite'; agendaRender(); }).catch(function () { });
     }
     agendaRender();
@@ -605,6 +658,47 @@
     $('netDown').textContent = rate(o.CurrentNetDown); $('netUp').textContent = rate(o.CurrentNetUp);
     netDraw();
   };
+
+  /* Suite MAG.exe : le programme lit la machine lui-même (pc-exe/systeme.js) : processeur, mémoire, disques, réseau, carte graphique */
+  function go(o) { return o >= 1e12 ? (o / 1e12).toFixed(1).replace('.', ',') + ' To' : o >= 1e9 ? Math.round(o / 1e9) + ' Go' : Math.round(o / 1e6) + ' Mo'; }
+  function duree(s) { var j = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return j ? j + ' j ' + h + ' h' : h ? h + ' h ' + (m < 10 ? '0' : '') + m : m + ' min'; }
+  var SYSX = null;
+  function sysExe(o) {
+    if (!o) return;
+    SYS.last = o; SYS.at = Date.now();
+    var dsys = (o.disques || []).filter(function (d) { return d.systeme; })[0] || (o.disques || [])[0];
+    if (!SYS.on) {
+      SYS.on = true;
+      $('gauges').innerHTML = gaugeHtml('cpu', 'CPU') + gaugeHtml('ram', 'RAM') + gaugeHtml('dsk', 'DISQUE');
+      G = {}; $('net').hidden = false; $('sysDet').hidden = false; panelsVisible(); FJ.relayout();
+    }
+    var ramU = o.ramTotal - o.ramLibre;
+    gaugeSet('cpu', o.cpu, o.mhz ? (o.mhz / 1000).toFixed(1).replace('.', ',') + ' GHz' : '');
+    gaugeSet('ram', ramU / o.ramTotal * 100, (ramU / 1073741824).toFixed(1).replace('.', ',') + ' / ' + Math.round(o.ramTotal / 1073741824) + ' Go');
+    if (dsys) gaugeSet('dsk', (dsys.total - dsys.libre) / dsys.total * 100, dsys.nom + ' ' + go(dsys.libre) + ' libres');
+    $('sysName').textContent = o.machine || o.cpuNom || '';
+    $('sysName').title = [o.cpuNom, o.gpu, o.os].filter(Boolean).join(' · ');
+    SYS.down.push(+o.down || 0); SYS.up.push(+o.up || 0);
+    if (SYS.down.length > 60) { SYS.down.shift(); SYS.up.shift(); }
+    $('netDown').textContent = rate(o.down); $('netUp').textContent = rate(o.up);
+    netDraw();
+    var h = (o.disques || []).map(function (d) {
+      var p = Math.round((d.total - d.libre) / d.total * 100);
+      return '<li class="dk' + (p >= 90 ? ' hot' : '') + '"><span>' + esc(d.nom) + '</span><i><b style="width:' + p + '%"></b></i><span>' + go(d.libre) + ' libres / ' + go(d.total) + '</span></li>';
+    }).join('');
+    h += '<li><span>Processeur</span><span>' + esc(o.cpuNom || '') + ' · ' + o.coeurs + ' cœurs</span></li>';
+    if (o.gpu) h += '<li><span>Graphique</span><span>' + esc(o.gpu) + '</span></li>';
+    h += '<li><span>Système</span><span>' + esc(o.os || '') + '</span></li>';
+    h += '<li><span>Allumé depuis</span><span>' + duree(o.allume || 0) + '</span></li>';
+    if (o.ip) h += '<li><span>Adresse</span><span>' + esc(o.ip) + '</span></li>';
+    if ($('sysDet').innerHTML !== h) $('sysDet').innerHTML = h;
+  }
+  FJ.sysTick = function () {
+    var X = root.MAGEXE; if (!X || !X.systeme || FJ.lively) return;
+    if (doc.hidden || (FJ.loop && FJ.loop.paused) || (SYS.on && !S.panels.sys)) return;
+    X.systeme().then(sysExe, function () { });
+  };
+  if (root.MAGEXE && root.MAGEXE.systeme) { setTimeout(FJ.sysTick, 400); SYSX = setInterval(FJ.sysTick, 2000); }
 
   /* ---------------- Musique en cours (Lively --system-nowplaying) ---------------- */
   var MU = FJ.mu = { on: false, track: null };
@@ -763,8 +857,35 @@
     if (e.ctrlKey && (e.code === 'Space' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); if (FJ.jarvis) FJ.jarvis.activate(); return; }
     if (e.key === 'Escape') { if (!$('sheet').hidden) { FJ.closeSettings(); e.preventDefault(); } else if (FJ.jarvis) FJ.jarvis.dismiss(); }
   }, true);
+  /* ---------------- Affichage : automatique, téléphone, tablette, PC ---------------- */
+  var ECRANS = [['auto', 'Automatique'], ['tel', 'Téléphone'], ['tab', 'Tablette'], ['pc', 'PC']];
+  FJ.ECRANS = ECRANS;
+  // automatique : petit écran (< 600 px de côté) = téléphone ; écran tactile jusqu'à 1600 px = tablette ; sinon PC
+  FJ.ecran = function () {
+    if (S.ecran && S.ecran !== 'auto' && ECRANS.some(function (e) { return e[0] === S.ecran; })) return S.ecran;
+    var w = root.innerWidth || 1, h = root.innerHeight || 1, coarse = root.matchMedia && matchMedia('(pointer: coarse)').matches;
+    if (Math.min(w, h) < 600 || w < 700) return 'tel';
+    if (coarse && Math.max(w, h) <= 1600) return 'tab';
+    return 'pc';
+  };
+  // téléphone, ou tablette en hauteur : sphère en haut, panneaux en dessous dans une zone qui défile
+  FJ.ecranScroll = function () { var e = FJ.ecran(); return e === 'tel' || (e === 'tab' && (root.innerHeight || 0) > (root.innerWidth || 0)); };
+  FJ.setEcran = function (v, quiet) {
+    S.ecran = v; FJ.save(); FJ.apply();
+    if (!quiet) FJ.toast('Affichage : ' + ECRANS.filter(function (e) { return e[0] === v; })[0][1] + (v === 'auto' ? ' (' + { tel: 'téléphone', tab: 'tablette', pc: 'PC' }[FJ.ecran()] + ')' : ''), 2200);
+  };
+  // bouton de la barre : ⚙ › Écran (appareil, panneaux affichés, commandes rapides)
+  $('ecr').onclick = function () { FJ.settings('ecran'); };
+  $('ecr').title = 'Écran : téléphone, tablette ou PC, et ce qu\'on y voit';
+  var ecrT = 0, ecrLast = '';
+  root.addEventListener('resize', function () {
+    clearTimeout(ecrT);
+    ecrT = setTimeout(function () { var k = FJ.ecran() + (FJ.ecranScroll() ? 's' : ''); if (k !== ecrLast) { ecrLast = k; FJ.apply(); } }, 150);
+  });
   $('gear').innerHTML = FJI.svg('reglages');
-  $('gear').onclick = function () { FJ.settings(); };
+  // écran de Majordome : un seul menu de réglages, celui de Majordome (sa rubrique « Écran » rouvre ces onglets-ci)
+  $('gear').onclick = function () { if (FJ.mode === 'mj' && FJ.mjPost) return FJ.mjPost({ t: 'reglages' }); FJ.settings(); };
+  if (FJ.mode === 'mj') { $('gear').title = 'Réglages'; $('gear').setAttribute('aria-label', 'Réglages'); $('ecr').hidden = true; }
 
   /* ---------------- Panneau de réglages ⚙ ---------------- */
   var TABS = [['general', 'Général'], ['affichage', 'Affichage'], ['meteo', 'Météo et actus'], ['raccourcis', 'Raccourcis'], ['agenda', 'Agenda'], ['voix', 'Voix'], ['apropos', 'À propos']];
@@ -772,13 +893,16 @@
   FJ.settings = function (tab) {
     curTab = tab || curTab;
     var sh = $('sheet'); sh.hidden = false;
-    sh.innerHTML = '<div class="sh"><header><h2 id="shTitle">Réglages du fond</h2><button type="button" class="ib" data-x aria-label="Fermer">' + FJI.svg('croix') + '</button></header>' +
-      '<div class="tabs" role="tablist">' + TABS.slice(0, -1).concat(FJ.plusTabs || [], TABS.slice(-1)).map(function (t) { return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (t[0] === curTab) + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+    var tabs = TABS.slice(0, -1).concat(FJ.plusTabs || [], TABS.slice(-1)).filter(function (t) { return !(FJ.mode === 'mj' && (t[0] === 'voix' || t[0] === 'apropos')); });
+    if (!tabs.some(function (t) { return t[0] === curTab; })) curTab = tabs[0][0];
+    sh.innerHTML = '<div class="sh"><header>' + (FJ.mode === 'mj' ? '<button type="button" class="btn" id="shBack" title="Retour aux réglages de Majordome">‹ Réglages</button>' : '') + '<h2 id="shTitle">' + (FJ.mode === 'mj' || FJ.mode === 'app' ? 'Réglages de l\'écran' : 'Réglages du fond') + '</h2><button type="button" class="ib" data-x aria-label="Fermer">' + FJI.svg('croix') + '</button></header>' +
+      '<div class="tabs" role="tablist">' + tabs.map(function (t) { return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (t[0] === curTab) + '">' + t[1] + '</button>'; }).join('') + '</div>' +
       storeBanner() + '<div class="sh-body" id="shBody"></div><div class="sh-foot"><button type="button" class="btn pri" data-x>Fermer</button></div></div>';
     sh.querySelectorAll('[data-x]').forEach(function (b) { b.onclick = FJ.closeSettings; });
     sh.onclick = function (e) { if (e.target === sh) FJ.closeSettings(); };
     sh.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { FJ.settings(b.dataset.tab); }; });
     var sw = $('shWhy'); if (sw) sw.onclick = function () { FJ.settings('apropos'); };
+    var sbk = $('shBack'); if (sbk) sbk.onclick = function () { FJ.closeSettings(); if (FJ.mjPost) FJ.mjPost({ t: 'reglages', focus: 'ecran' }); };
     tabBody($('shBody'), curTab);
   };
   /** Bandeau en haut du panneau ⚙ quand Lively ne garde pas le stockage du fond */
@@ -830,7 +954,9 @@
   function tabBody(B, tab) {
     var h = '';
     if (tab === 'general') {
-      h += fld('Nom de l\'assistant', '<input type="text" id="sName" maxlength="30" value="' + esc(S.name) + '" placeholder="' + esc(MJS.name || 'Majordome') + '">', 'Vide : celui de Majordome' + (MJS.name ? ' (« ' + esc(MJS.name) + ' »)' : ' (« Majordome »)') + '.');
+      if (FJ.mode !== 'mj') h += fld('Nom de l\'assistant', '<input type="text" id="sName" maxlength="30" value="' + esc(S.name) + '" placeholder="' + esc(MJS.name || 'Majordome') + '">', 'Vide : celui de Majordome' + (MJS.name ? ' (« ' + esc(MJS.name) + ' »)' : ' (« Majordome »)') + '.');
+      h += fld('Affichage', sel('sEcran', ECRANS, S.ecran || 'auto'), 'Téléphone : sphère en haut, panneaux à faire défiler. Tablette : deux colonnes en hauteur, comme le PC en largeur. Automatique : selon la taille de l\'écran (bouton à côté de ⚙ dans la barre).');
+      if (FJ.mode === 'app') h += chk('sEveil', 'Garder l\'écran allumé', S.eveil !== false, 'Pratique sur une tablette posée : l\'écran ne se met pas en veille tant que Jarvis est affiché.');
       h += fld('Disposition', sel('sLayout', [['complet', 'Complet'], ['epure', 'Épuré (horloge, sphère, raccourcis)'], ['sphere', 'Sphère seule']], S.layout));
       h += fld('Réponses de l\'assistant', sel('sSay', [['droite', 'À droite (sphère en grand)'], ['gauche', 'À gauche (sphère en grand)'], ['dessous', 'Sous la sphère']], S.say || 'droite'), 'À gauche ou à droite, la réponse s\'affiche par-dessus les panneaux du côté choisi : la sphère garde toute sa taille.');
       h += fld('Thème', sel('sTheme', [['cyan', 'Cyan'], ['bleu', 'Bleu'], ['vert', 'Vert'], ['ambre', 'Ambre'], ['rouge', 'Rouge']], S.theme));
@@ -840,6 +966,8 @@
       B.innerHTML = h;
       bind('sName', function (v) { clearTimeout(nameT); setS('name', v.trim().slice(0, 30), 'quiet'); });
       bind('sLayout', function (v) { setS('layout', v); });
+      bind('sEcran', function (v) { FJ.setEcran(v, true); });
+      bind('sEveil', function (v) { setS('eveil', v); });
       bind('sSay', function (v) { setS('say', v); FJ.relayout(); });
       bind('sTheme', function (v) { setS('theme', v); FJ.hud.redrawStatic(); });
       bind('sForme', function (v) { S.forme = v; FJ.save(); makeOrb(FJ.orbCount || 1100); FJ.apply(); });
@@ -884,7 +1012,7 @@
     } else if (tab === 'raccourcis') keysEditor(B);
     else if (tab === 'agenda') {
       h += '<p class="hint">Source actuelle : <b>' + esc(AG.suite ? 'Agenda de la Suite MAG (même navigateur)' : AG.events && AG.events.length ? (AG.srcName || 'fichier .ics') + ' — ' + AG.events.length + ' événement(s)' : 'aucune') + '</b></p>';
-      h += '<p class="hint">' + (FJ.mode === 'suite' ? 'Dans la Suite MAG, le fond lit l\'agenda de l\'appli <b>Agenda</b> (même navigateur, même stockage). Vous pouvez aussi importer un fichier .ics.' : FJ.lively ? 'Dans Lively, le fond a son propre stockage : il ne voit pas l\'agenda de la Suite ouvert dans Edge. Importez un fichier <b>.ics</b> (export d\'Agenda, de Google Agenda, d\'Outlook…), ici ou dans Lively › Personnaliser › « Agenda (.ics) ».' : 'Importez un fichier .ics.') + '</p>';
+      h += '<p class="hint">' + (FJ.suite ? 'Dans la Suite MAG, le fond lit l\'agenda de l\'appli <b>Agenda</b> (même navigateur, même stockage). Vous pouvez aussi importer un fichier .ics.' : FJ.lively ? 'Dans Lively, le fond a son propre stockage : il ne voit pas l\'agenda de la Suite ouvert dans Edge. Importez un fichier <b>.ics</b> (export d\'Agenda, de Google Agenda, d\'Outlook…), ici ou dans Lively › Personnaliser › « Agenda (.ics) ».' : 'Importez un fichier .ics.') + '</p>';
       h += '<div style="display:flex;gap:.5em;flex-wrap:wrap"><label class="btn pri" style="cursor:pointer">Importer un .ics<input type="file" id="sIcs" accept=".ics,text/calendar" hidden></label><button type="button" class="btn" id="sIcsDel">Oublier le fichier importé</button></div><p class="hint" id="sIcsMsg"></p>';
       B.innerHTML = h;
       $('sIcs').onchange = function (e) { var f = e.target.files[0]; if (!f) return; f.text().then(function (t) { var n = FJ.importIcs(t, f.name); $('sIcsMsg').textContent = n ? n + ' événement(s) importé(s).' : 'Aucun événement trouvé dans ce fichier.'; }); };
@@ -901,7 +1029,7 @@
       h += fld('Débit', rng('sRate', 0.6, 1.6, 0.1, S.rate, ''));
       h += '<div style="display:flex;gap:.5em"><button type="button" class="btn" id="sTest">Essayer la voix</button></div>';
       h += '<h3>Parler à l\'assistant</h3>';
-      if (FJ.mode === 'suite') {
+      if (FJ.suite) {
         h += '<p class="hint">Dans la Suite MAG, le bouton micro utilise la reconnaissance <b>hors ligne</b> de Majordome (Vosk). Le modèle vocal (41 Mo) s\'installe une fois dans <b>Majordome › Réglages</b> ; il sert ensuite aussi ici.</p>';
         h += chk('sWake', 'Mot de réveil permanent (« ' + esc(FJ.aiName()) + ' »)', S.wake, 'Désactivé par défaut. Le micro reste ouvert tant que la page est affichée : voyant micro de Windows allumé, batterie consommée en continu.');
         h += '<p class="hint warn">Sur un fond d\'écran toujours affiché, préférez Ctrl+Espace ou le bouton micro.</p>';
@@ -944,6 +1072,10 @@
     h += '<h3>Ajouter</h3><div class="fld"><span class="lb">Appli de la Suite</span><div style="display:flex;gap:.5em">' + sel('kSuite', SUITE.map(function (s) { return [s[0], s[1]]; }), 'texte') + '<button type="button" class="btn" id="kAddSuite">Ajouter</button></div></div>';
     h += '<div class="fld"><span class="lb">Raccourci Windows</span><div style="display:flex;gap:.5em">' + sel('kWin', WIN.map(function (w, i) { return [i, w[0] + (w[3] === 'usuel' ? ' (courant)' : w[3] === 'essai' ? ' (à essayer)' : '')]; }), 0) + '<button type="button" class="btn" id="kAddWin">Ajouter</button></div></div>';
     h += '<div class="fld"><span class="lb">Site ou adresse</span><div style="display:grid;grid-template-columns:1fr 1.6fr auto;gap:.5em"><input type="text" id="kName" placeholder="Nom"><input type="text" id="kUrl" placeholder="https://… ou ms-settings:…"><button type="button" class="btn" id="kAdd">Ajouter</button></div></div>';
+    if (FJ.chemins()) h += '<div class="fld"><span class="lb">Dossier ou programme du PC</span><div style="display:flex;gap:.5em;flex-wrap:wrap">' +
+      sel('kSpec', [['documents', 'Documents'], ['downloads', 'Téléchargements'], ['desktop', 'Bureau'], ['pictures', 'Images'], ['videos', 'Vidéos'], ['music', 'Musique'], ['home', 'Dossier personnel']], 'documents') +
+      '<button type="button" class="btn" id="kAddSpec">Ajouter</button><button type="button" class="btn" id="kAddDir">Choisir un dossier…</button><button type="button" class="btn" id="kAddProg">Choisir un programme…</button></div></div>' +
+      '<p class="hint">Un dossier (Formations, clé USB, disque D:…) s\'ouvre dans l\'Explorateur ; un programme (.exe ou raccourci .lnk : Claude, Word…) se lance. Seuls les chemins choisis ici peuvent s\'ouvrir.</p>';
     h += '<div style="display:flex;gap:.5em;margin-top:.8em"><button type="button" class="btn" id="kReset">Rétablir les raccourcis par défaut</button></div><div id="kIcons"></div>';
     h += '<h3>Protocoles de Windows</h3><table class="ptable"><tr><th>Raccourci</th><th>Adresse</th><th>Statut</th></tr>' + WIN.map(function (w) { return '<tr><td>' + esc(w[0]) + '</td><td><code>' + esc(w[1]) + '</code></td><td>' + (w[3] === 'doc' ? 'documenté (Microsoft)' : w[3] === 'usuel' ? 'courant, non documenté' : 'à essayer') + '</td></tr>'; }).join('') + '</table>';
     B.innerHTML = h;
@@ -979,6 +1111,12 @@
       $('kName').value = $('kUrl').value = '';
     };
     $('kReset').onclick = function () { FJ.keys = FJ.defaultKeys(); FJ.saveKeys(); list(); };
+    if (FJ.chemins()) {
+      var ajCh = function (type) { return function (r) { if (r && r.ok) { add({ name: String(r.nom || 'Dossier').slice(0, 24), url: type + ':' + r.path, icon: type === 'dossier' ? 'dossier' : 'ecran' }); FJ.toast('« ' + r.nom + ' » ajouté', 1800); } else if (r && !r.annule) FJ.toast('Ajout impossible'); }; };
+      $('kAddSpec').onclick = function () { FJ.chemins().special($('kSpec').value).then(ajCh('dossier')); };
+      $('kAddDir').onclick = function () { FJ.chemins().choisir('dossier').then(ajCh('dossier')); };
+      $('kAddProg').onclick = function () { FJ.chemins().choisir('programme').then(ajCh('programme')); };
+    }
     list();
   }
 

@@ -6,8 +6,8 @@
    - message VERSION : répond {app, version, date} (« Version du JJ/MM » de l'appli et du lanceur) ;
    - réponses : cache d'abord pour les fichiers précachés, réseau puis cache pour le reste (polices…). */
 'use strict';
-var VERSION = 'c5e589cb435a';
-var DATE = '2026-11-25';          // jour de publication de cette version (« Version du JJ/MM » dans l'appli et le lanceur)
+var VERSION = '79fcb17c42b2';
+var DATE = '2026-11-29';          // jour de publication de cette version (« Version du JJ/MM » dans l'appli et le lanceur)
 var APP = 'cadrans';
 var CACHE = 'mag-pc-' + APP + '-' + VERSION, RUNTIME = 'mag-pc-' + APP + '-rt';
 var PRECACHE = [
@@ -59,6 +59,10 @@ var PRECACHE = [
   "collection/jarvis-cristal.json",
   "collection/jarvis-atome.json",
   "collection/jarvis-onde.json",
+  "collection/lume.json",
+  "collection/sport-rouge.json",
+  "collection/glacier.json",
+  "collection/arcs.json",
   "polices/DSEG7Classic-Bold.ttf",
   "polices/DSEG14Classic-Bold.ttf",
   "polices/DejaVuSansMono-Bold.ttf",
