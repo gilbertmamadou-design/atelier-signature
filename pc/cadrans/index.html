@@ -460,6 +460,7 @@ code{background:var(--bg3);padding:1px 6px;border-radius:6px;font-size:12.5px;wo
       h += '<div class="lbl">Donnée</div><select class="in" data-psel="d">' + Object.keys(C.INFOS).filter(function (k) { return C.INFOS[k].type; }).map(function (k) { return '<option value="' + k + '"' + (k === b.d ? ' selected' : '') + '>' + esc(C.INFOS[k].n) + '</option>'; }).join('') + '</select>' +
         '<div class="lbl">Style</div>' + chips('style', K.STYLES, b.style, 'data-p') + '<div class="lbl">Taille</div>' + chips('taille', K.TAILLES, b.taille, 'data-p');
       if (C.CHOIX.CHOIX_INFOS[b.d]) h += pSw('choix', 'Modifiable sur la montre', b.choix, 'Appui long sur le cadran › Modifier › touchez cette info pour choisir : pas, cœur, batterie, calories, distance, météo…');
+      if (b.style === 'aiguille' || b.style === 'jauge' || b.style === 'cercle' || b.style === 'case') h += pSw('relief', 'Relief métal', b.relief, 'Lunette d\'acier biseautée et ombre portée, comme un vrai compteur');
       if (C.INFOS[b.d].prog && (b.style === 'case' || b.style === 'jauge')) h += pSw('barre', 'Barre de progression', b.barre, b.d === 'batterie' ? 'Niveau de la batterie' : 'Avancée vers l\'objectif du jour');
       h += '<div class="lbl">Couleur (icône, case, barre)</div>' + swatches('couleur', b.couleur) + '<div class="lbl">Couleur du chiffre</div>' + swatches('valeur', b.valeur) + '<div class="lbl">Police</div>' + chips('police', K.POLICES, b.police, 'data-p');
     } else if (b.t === 'heure') {

@@ -1,0 +1,99 @@
+{
+ "id": "lume",
+ "appId": 1093239,
+ "nom": "Lume",
+ "fond": "acier",
+ "c1": "#08090b",
+ "c2": "#2b3137",
+ "accent": "#7dffa8",
+ "texte": "#e9f1ee",
+ "doux": "#8a979d",
+ "anneau": "lume",
+ "police": "sport",
+ "aod": "heure_date",
+ "calques": [
+  "vignette"
+ ],
+ "blocs": [
+  {
+   "t": "info",
+   "d": "batterie",
+   "x": 240,
+   "y": 132,
+   "style": "aiguille",
+   "taille": "s",
+   "couleur": "#7dffa8",
+   "relief": true
+  },
+  {
+   "t": "info",
+   "d": "pas",
+   "x": 134,
+   "y": 250,
+   "style": "aiguille",
+   "taille": "s",
+   "couleur": "#7dffa8",
+   "relief": true
+  },
+  {
+   "t": "info",
+   "d": "calories",
+   "x": 240,
+   "y": 352,
+   "style": "aiguille",
+   "taille": "s",
+   "couleur": "#7dffa8",
+   "relief": true
+  },
+  {
+   "t": "panneau",
+   "x": 348,
+   "y": 250,
+   "l": 118,
+   "h": 124,
+   "r": 10,
+   "style": "metal",
+   "couleur": "#7dffa8"
+  },
+  {
+   "t": "heure",
+   "x": 348,
+   "y": 232,
+   "taille": 38,
+   "police": "sport",
+   "couleur": "texte",
+   "dp": "#7dffa8"
+  },
+  {
+   "t": "date",
+   "format": "court",
+   "x": 348,
+   "y": 270,
+   "taille": 13,
+   "couleur": "doux",
+   "jour": "#7dffa8"
+  },
+  {
+   "t": "info",
+   "d": "coeur",
+   "x": 352,
+   "y": 296,
+   "style": "ligne",
+   "taille": "s",
+   "couleur": "#ff4d5e"
+  },
+  {
+   "t": "aiguilles",
+   "x": 240,
+   "y": 240,
+   "style": "epees",
+   "secondes": true,
+   "trotStyle": "fine",
+   "ombre": true,
+   "lume": true,
+   "couleur": "#d6dde1",
+   "trot": "#7dffa8",
+   "echelle": 1
+  }
+ ]
+}

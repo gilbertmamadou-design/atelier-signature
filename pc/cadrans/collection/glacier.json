@@ -1,0 +1,97 @@
+{
+ "id": "glacier",
+ "appId": 1093241,
+ "nom": "Glacier",
+ "fond": "brosse",
+ "c1": "#13202d",
+ "c2": "#3d5a78",
+ "accent": "#ff7a1a",
+ "texte": "#eaf4ff",
+ "doux": "#9fb3c6",
+ "anneau": "graduations",
+ "police": "lcd",
+ "aod": "heure_date",
+ "calques": [
+  "vignette"
+ ],
+ "blocs": [
+  {
+   "t": "info",
+   "d": "pas",
+   "x": 240,
+   "y": 118,
+   "style": "aiguille",
+   "taille": "s",
+   "couleur": "#ff7a1a",
+   "relief": true
+  },
+  {
+   "t": "panneau",
+   "x": 338,
+   "y": 238,
+   "l": 128,
+   "h": 80,
+   "r": 12,
+   "style": "metal",
+   "couleur": "#ff7a1a"
+  },
+  {
+   "t": "heure",
+   "x": 338,
+   "y": 248,
+   "taille": 42,
+   "police": "lcd",
+   "effet": "lcd",
+   "couleur": "#ff7a1a",
+   "dp": "#ff7a1a"
+  },
+  {
+   "t": "date",
+   "format": "court",
+   "x": 338,
+   "y": 216,
+   "taille": 13,
+   "couleur": "texte",
+   "jour": "#ff7a1a"
+  },
+  {
+   "t": "info",
+   "d": "humidite",
+   "x": 140,
+   "y": 214,
+   "style": "ligne",
+   "taille": "s",
+   "couleur": "#7fc8ff"
+  },
+  {
+   "t": "meteo",
+   "x": 140,
+   "y": 262,
+   "taille": "s",
+   "couleur": "#7fc8ff",
+   "minmax": false
+  },
+  {
+   "t": "info",
+   "d": "batterie",
+   "x": 240,
+   "y": 358,
+   "style": "aiguille",
+   "taille": "s",
+   "couleur": "#7fc8ff",
+   "relief": true
+  },
+  {
+   "t": "aiguilles",
+   "x": 240,
+   "y": 240,
+   "style": "epees",
+   "secondes": true,
+   "trotStyle": "fine",
+   "ombre": true,
+   "couleur": "#ff7a1a",
+   "trot": "#eaf4ff",
+   "echelle": 1
+  }
+ ]
+}
