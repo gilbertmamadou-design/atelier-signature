@@ -550,6 +550,19 @@ code{background:var(--bg3);padding:1px 6px;border-radius:6px;font-size:12.5px;wo
       (ED.fond === 'photo' ? pRange('voile', 'Assombrir la photo (lisibilité)', 0, .9, .05, ED.voile == null ? .35 : ED.voile).replace('data-pr=', 'data-voile=') : '');
   }
   var RAF = 0;
+  /* aperçus vivants : les bagues tournantes, les secondes et les trotteuses avancent comme sur la montre
+     (une image par seconde ; seulement les vignettes visibles à l'écran, et rien quand l'appli est en arrière-plan) */
+  function bouge(cfg) { return !!(cfg && cfg.blocs && cfg.blocs.some(function (b) { return b && (b.t === 'bague' || (b.t === 'aiguilles' && b.secondes) || (b.t === 'heure' && (b.secondes || b.partie === 's'))); })); }
+  setInterval(function () {
+    if (document.hidden) return;
+    var hv = innerHeight;
+    document.querySelectorAll('canvas[data-pv]').forEach(function (cv) {
+      var r = cv.getBoundingClientRect(); if (r.bottom < 0 || r.top > hv || !r.width) return;
+      var p = cv.dataset.pv.split(':'), cfg = p[0] === 'col' ? COL[+p[1]] : ST.mes[+p[1]];
+      if (bouge(cfg)) draw(cv, cfg);
+    });
+    if ($('pv') && ED && bouge(ED) && !(ED.blocs || []).some(function (b) { return b.t === 'anim'; })) preview();
+  }, 1000);
   // aperçu animé : redessiné 12 fois par seconde tant qu'une animation est dans le cadran ouvert
   setInterval(function () { if (!document.hidden && $('pv') && ED && ED.blocs && ED.blocs.some(function (b) { return b.t === 'anim'; })) preview(); }, 83);
   function preview() { cancelAnimationFrame(RAF); RAF = requestAnimationFrame(function () { var cv = $('pv'); if (cv && !DRAG && !CROP) { try { dessiner(cv, ED, { aod: AOD, sel: AOD ? null : SEL, variante: PV.variante, nuit: PV.nuit, photo: PV.photo }); } catch (e) { console.warn(e); } } }); }
