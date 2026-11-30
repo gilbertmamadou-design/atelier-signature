@@ -1643,9 +1643,25 @@ public class MajordomeBridge {
 
         static java.net.Socket connect(String ip, int port, int timeout) throws java.io.IOException {
             String[] p = ip.split("\\."); byte[] b = new byte[4]; for (int i = 0; i < 4; i++) b[i] = (byte) Integer.parseInt(p[i]);
-            java.net.Socket s = new java.net.Socket();
+            java.net.Socket s = wifiSocket();
+            if (s == null) s = new java.net.Socket();
             s.connect(new java.net.InetSocketAddress(java.net.InetAddress.getByAddress(b), port), timeout);
             return s;
+        }
+        /* Le pont et le boîtier sont sur le Wi-Fi de la maison : la connexion passe par le Wi-Fi même quand le réseau par défaut est
+           un VPN ou les données mobiles (Wi-Fi « sans Internet », appel depuis Socle avec Majordome en arrière-plan). */
+        static volatile Context NET = null;
+        static java.net.Socket wifiSocket() {
+            Context c = NET; if (c == null) return null;
+            try {
+                android.net.ConnectivityManager cm = (android.net.ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
+                for (android.net.Network n : cm.getAllNetworks()) {
+                    android.net.NetworkCapabilities nc = cm.getNetworkCapabilities(n);
+                    if (nc != null && nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) && !nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN))
+                        return n.getSocketFactory().createSocket();
+                }
+            } catch (Throwable t) { }
+            return null;
         }
         /** Une requête HTTP/1.1 vers le pont (Connection: close). tofu : accepte et note le certificat (jumelage seulement). */
         static Resp http(String ip, boolean tls, String pin, boolean tofu, String method, String path, String key, String body, int timeout) throws java.io.IOException {
@@ -1883,6 +1899,7 @@ public class MajordomeBridge {
     }
     /** Socle : allumer / éteindre une pièce (arg = id de hueRooms) ; les autres méthodes passent par widgetCall(c, m) */
     public static boolean widgetCall(final Context c0, final String m, final String arg) {
+        if (Hue.NET == null) Hue.NET = c0.getApplicationContext();
         // Socle, tuile Volets : relire les volets, ou les commander (la clé du boîtier TaHoma reste chez Majordome)
         if ("somfy_refresh".equals(m) || "somfy_cmd".equals(m)) {
             final Context c = c0.getApplicationContext();
@@ -1977,12 +1994,12 @@ public class MajordomeBridge {
                     if (cmd != null) acts.put(new JSONObject().put("deviceURL", u).put("commands", new JSONArray().put(cmd)));
                 }
                 if (acts.length() == 0) return "none";
-                Hue.Resp r = Somfy.http(ip, port, pin, tok, "POST", "/exec/apply", new JSONObject().put("label", "Socle").put("actions", acts).toString(), 8000);
+                Hue.Resp r = somfyTry(ip, port, pin, tok, "POST", "/exec/apply", new JSONObject().put("label", "Socle").put("actions", acts).toString());
                 if (r.code == 401 || r.code == 403) { somfyErr(c, "unauthorized"); return "unauthorized"; }
                 if (r.code >= 400) { somfyErr(c, "http"); return "http"; }
                 try { Thread.sleep(2500); } catch (Throwable t) { }
             }
-            Hue.Resp r = Somfy.http(ip, port, pin, tok, "GET", "/setup/devices", null, 8000);
+            Hue.Resp r = somfyTry(ip, port, pin, tok, "GET", "/setup/devices", null);
             if (r.code == 401 || r.code == 403) { somfyErr(c, "unauthorized"); return "unauthorized"; }
             if (r.code != 200) { somfyErr(c, "http"); return "http"; }
             JSONArray l = new JSONArray(r.body), devs = new JSONArray();
@@ -2004,7 +2021,13 @@ public class MajordomeBridge {
             WidgetProvider.putSomfy(c, new JSONObject().put("set", true).put("at", System.currentTimeMillis()).put("devs", devs).toString());
             return null;
         } catch (Hue.HueErr e) { somfyErr(c, e.code); return e.code; }
-        catch (Throwable t) { somfyErr(c, "unreachable"); return "unreachable"; }
+        catch (Throwable t) { String e = "read:" + t.getClass().getSimpleName(); somfyErr(c, e); return e; }
+    }
+    static Hue.Resp somfyTry(String ip, int port, String pin, String tok, String method, String path, String body) throws Hue.HueErr {
+        for (int i = 0; ; i++) {
+            try { return Somfy.http(ip, port, pin, tok, method, path, body, 8000); }
+            catch (Hue.HueErr e) { if (!"unreachable".equals(e.code) || i == 2) throw e; try { Thread.sleep(3000); } catch (Throwable t) { } }
+        }
     }
     static void somfyErr(Context c, String err) {
         try { JSONObject s = new JSONObject(WidgetProvider.prefs(c).getString("somfy", "{}")); WidgetProvider.putSomfy(c, s.put("set", true).put("err", err).put("errAt", System.currentTimeMillis()).toString()); } catch (Throwable t) { }

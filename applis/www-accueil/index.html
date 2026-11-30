@@ -1458,7 +1458,15 @@ function hueOff(){
    Comme le panneau Majordome, Socle ne parle ni au pont Hue ni au boîtier TaHoma : il demande à Majordome (canal privé
    WidgetProvider, permission « signature »), qui garde les clés. Hue : hue_room (allumer / éteindre), hue_bri « pièce:% »,
    hue_scene « scène:pièce », hue_all_off. Volets : somfy_refresh, somfy_cmd {u:[urls]|'all', a:open|close|stop|my|pos, p}. */
-function mjErrTxt(e){ return e==='unauthorized'?'clé refusée : reconnecte-le dans '+esc(mjName()):'hors du réseau de la maison ?'; }
+function mjErrTxt(e){
+  e=String(e||'');
+  if(e==='unauthorized') return 'clé refusée : reconnecte-le dans '+esc(mjName());
+  if(e==='unreachable') return 'pas de réponse : es-tu sur le Wi-Fi de la maison ?';
+  if(/^(cert|certname|tls)$/.test(e)) return 'certificat refusé ('+esc(e)+') : refais le jumelage dans '+esc(mjName());
+  if(/^(notprivate|pin|token|port|notset)$/.test(e)) return 'réglage à refaire dans '+esc(mjName())+' ('+esc(e)+')';
+  if(e==='http') return 'le boîtier a renvoyé une erreur';
+  return 'erreur '+esc(e);
+}
 function lumHtml(cfg){
   var h=mjHue(wd(MJ)||{}), rooms=h&&Array.isArray(h.rooms)?h.rooms:[], on=rooms.filter(function(r){ return r.on; }).length;
   var hd='<div class="hdr"><div class="hd">'+ic('bulb')+'Lumières'+(h&&rooms.length?' · '+(on?on+' allumée'+(on>1?'s':''):'éteintes'):'')+'</div>'+(h?'<button class="hbtn" data-act="lum-off" aria-label="Tout éteindre">'+ic('power')+'</button>':'')+'</div>';
@@ -1499,7 +1507,7 @@ function volHtml(cfg){
   var hd='<div class="hdr"><div class="hd">'+ic('blind')+'Volets</div>'+(devs.length?'<button class="hbtn" data-act="vol-up" aria-label="Tout ouvrir">▲</button><button class="hbtn" data-act="vol-down" aria-label="Tout fermer" style="margin-left:6px">▼</button>':'')+'</div>';
   if(!app(MJ)) return hd+missing('Majordome');
   if(s && s.set===false) return hd+'<div class="empty">Connecte le boîtier Somfy TaHoma dans '+esc(mjName())+'</div>';
-  var x=s&&s.err?'<div class="sub" style="color:#ff9a8a;margin-top:4px">TaHoma injoignable, '+mjErrTxt(s.err)+'</div>':'';
+  var x=s&&s.err?'<button class="sub" data-act="vol-retry" style="color:#ff9a8a;margin-top:4px;text-align:left">TaHoma : '+mjErrTxt(s.err)+' · <u>réessayer</u></button>':'';
   if(!devs.length) return hd+x+'<div class="empty">'+(s&&s.at?'Aucun volet trouvé':'Lecture des volets…')+'</div>';
   if(cfg.w!==2){ var op=devs.filter(function(v){ return v.pos!=null?v.pos>2:v.oc==='open'; }).length; return hd+x+'<div class="big" style="font-size:26px">'+op+'<span class="sub"> / '+devs.length+' ouverts</span></div>'; }
   var n=cfg.h===2?7:2;
@@ -2192,6 +2200,7 @@ $('pages').addEventListener('click', safe(function(e){
     if(k2==='lis-open'){ var l4=app(LIS); if(l4) launch(l4); }
     if(k2==='bud-add') A.homeLaunchWith(BUD, JSON.stringify({add:1}));
     if(k2==='lum-off'){ if(A) hueOff(); else toast('Disponible dans l\'application'); return; }
+    if(k2==='vol-retry'){ toast('Nouvelle lecture des volets…'); somfyTick(true); return; }
     if(k2==='vol-up'||k2==='vol-down'){ volCmd('all',k2==='vol-up'?'open':'close'); return; }
     if(k2==='dic-rec') A.homeLaunchWith(DIC, JSON.stringify({rec:1}));
     if(k2==='dic-open'){ var d4=app(DIC); if(d4) launch(d4); }
