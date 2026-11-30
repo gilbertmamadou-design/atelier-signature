@@ -424,7 +424,8 @@ code{background:var(--bg3);padding:1px 6px;border-radius:6px;font-size:12.5px;wo
     if (b.t === 'info') return C.INFOS[b.d].n + ' · ' + C2.STYLES[b.style];
     if (b.t === 'date') return C2.DATES[b.format];
     if (b.t === 'texte') return '« ' + b.txt + ' »';
-    if (b.t === 'heure') return C2.POLICES[b.police].nom + (b.secondes ? ' · secondes' : '');
+    if (b.t === 'heure') return (b.partie && b.partie !== 'hm' ? C.CHOIX.PARTIES[b.partie] + ' · ' : '') + C2.POLICES[b.police].nom + (b.secondes ? ' · secondes' : '');
+    if (b.t === 'bague') return C.CHOIX.BAGUES[b.unite] + ' · repère ' + C.CHOIX.MARQUES[b.marque].toLowerCase();
     if (b.t === 'aiguilles') return C2.AIGUILLES[b.style] + (b.secondes ? ' · trotteuse' : '');
     if (b.t === 'image') return b.motif === 'perso' ? 'Mon image' : C.CHOIX.MOTIFS[b.motif];
     if (b.t === 'anim') return C.CHOIX.ANIMS[b.motif];
@@ -464,8 +465,19 @@ code{background:var(--bg3);padding:1px 6px;border-radius:6px;font-size:12.5px;wo
       if (C.INFOS[b.d].prog && (b.style === 'case' || b.style === 'jauge')) h += pSw('barre', 'Barre de progression', b.barre, b.d === 'batterie' ? 'Niveau de la batterie' : 'Avancée vers l\'objectif du jour');
       h += '<div class="lbl">Couleur (icône, case, barre)</div>' + swatches('couleur', b.couleur) + '<div class="lbl">Couleur du chiffre</div>' + swatches('valeur', b.valeur) + '<div class="lbl">Police</div>' + chips('police', K.POLICES, b.police, 'data-p');
     } else if (b.t === 'heure') {
-      h += '<div class="lbl">Police</div>' + chips('police', K.POLICES, b.police, 'data-p') + pRange('taille', 'Taille', 30, 150, 2, b.taille) + pSw('secondes', 'Secondes', b.secondes, 'Petits chiffres à droite (écran allumé)') +
-        '<div class="lbl">Couleur des chiffres</div>' + swatches('couleur', b.couleur) + '<div class="lbl">Couleur des « : » et des secondes</div>' + swatches('dp', b.dp);
+      h += '<div class="lbl">Ce qu\'il affiche</div>' + chips('partie', C.CHOIX.PARTIES, b.partie, 'data-p') +
+        (b.partie !== 'hm' ? '<p class="note">Ajoutez un autre bloc Heure (ou une bague tournante) pour le reste : par exemple les heures en gros à gauche et les minutes sur une bague.' + (b.partie === 's' ? ' Les secondes ne s\'affichent pas en écran toujours allumé.' : '') + '</p>' : '') +
+        '<div class="lbl">Police</div>' + chips('police', K.POLICES, b.police, 'data-p') + pRange('taille', 'Taille', 30, 150, 2, b.taille) +
+        (b.partie === 'hm' ? pSw('secondes', 'Secondes', b.secondes, 'Petits chiffres à droite (écran allumé)') : '') +
+        '<div class="lbl">Couleur des chiffres</div>' + swatches('couleur', b.couleur) + (b.partie === 'hm' ? '<div class="lbl">Couleur des « : » et des secondes</div>' + swatches('dp', b.dp) : '');
+    } else if (b.t === 'bague') {
+      h += '<div class="lbl">Elle indique</div>' + chips('unite', C.CHOIX.BAGUES, b.unite, 'data-p') +
+        '<p class="note">Le disque tourne pour amener la bonne valeur devant le repère. Déplacez le centre (flèches ou glisser) : au bord de l\'écran, on ne voit qu\'un arc.' + (b.unite === 's' ? ' En écran toujours allumé, la bague des secondes n\'est pas affichée.' : '') + '</p>' +
+        pRange('r', 'Rayon', 60, 240, 2, b.r) + pRange('repere', 'Place du repère (degrés : 0 en haut, 90 à droite, 180 en bas, 270 à gauche)', 0, 355, 5, b.repere) +
+        pRange('taille', 'Taille des chiffres', 10, 44, 1, b.taille) + pSw('traits', 'Graduations', b.traits, 'Un trait par minute, plus long toutes les 5') +
+        '<div class="lbl">Repère</div>' + chips('marque', C.CHOIX.MARQUES, b.marque, 'data-p') +
+        '<div class="lbl">Couleur des chiffres</div>' + swatches('couleur', b.couleur) + '<div class="lbl">Couleur du repère</div>' + swatches('marqueCoul', b.marqueCoul) +
+        '<div class="lbl">Police</div>' + chips('police', K.POLICES, b.police, 'data-p') + '<p class="note">Sur les montres Garmin, la bague n\'est pas reprise.</p>';
     } else if (b.t === 'aiguilles') {
       h += '<div class="lbl">Forme</div>' + chips('style', K.AIGUILLES, b.style, 'data-p') + pRange('echelle', 'Taille', .2, 1, .05, b.echelle) + pSw('secondes', 'Trotteuse', b.secondes, 'Aiguille des secondes (consomme un peu plus)') +
         (b.secondes ? '<div class="lbl">Forme de la trotteuse</div>' + chips('trotStyle', K.TROTS, b.trotStyle, 'data-p') : '') + pSw('ombre', 'Ombre sous les aiguilles', b.ombre, 'Les aiguilles semblent flotter au-dessus du cadran') + pSw('lume', 'Luminescentes', b.lume, 'Bande claire qui brille, aussi écran en veille (AOD)') + pSw('fluide', 'Trotteuse fluide', b.fluide, 'Elle glisse au lieu de sauter (un peu plus de batterie, écran allumé seulement)') + pSw('reveil', 'Tour au réveil', b.reveil, 'Les aiguilles tournent jusqu\'à l\'heure quand l\'écran s\'allume') +
@@ -544,7 +556,7 @@ code{background:var(--bg3);padding:1px 6px;border-radius:6px;font-size:12.5px;wo
   function changed(full) { dirty = 1; ED.blocs[SEL] = C.normBloc(ED.blocs[SEL]); preview(); paintList(); if (full) paintProps(); }
   function selectionne(i) { SEL = i; paintList(); paintProps(); preview(); }
   function ajouter(t) {
-    var d = { heure: { t: 'heure', x: 240, y: 240, taille: 90 }, aiguilles: { t: 'aiguilles', x: 240, y: 240, echelle: 1 }, date: { t: 'date', x: 240, y: 330, format: 'court', taille: 18 },
+    var d = { bague: { t: 'bague', x: 60, y: 240, r: 210, unite: 'm', repere: 90, taille: 22, couleur: 'doux', marque: 'cadre' }, heure: { t: 'heure', x: 240, y: 240, taille: 90 }, aiguilles: { t: 'aiguilles', x: 240, y: 240, echelle: 1 }, date: { t: 'date', x: 240, y: 330, format: 'court', taille: 18 },
       info: { t: 'info', d: 'pas', x: 240, y: 360, style: 'simple', taille: 's' }, meteo: { t: 'meteo', x: 240, y: 110, taille: 's' }, texte: { t: 'texte', x: 240, y: 400, txt: 'MAG', taille: 18 },
       trait: { t: 'trait', x: 240, y: 300, l: 200, ep: 2, couleur: 'doux' }, panneau: { t: 'panneau', x: 240, y: 240, l: 320, h: 120, r: 14, style: 'lcd', couleur: 'accent' }, image: { t: 'image', motif: 'fleur', x: 360, y: 330, taille: 60 }, anim: { t: 'anim', motif: 'balancier', x: 240, y: 340, taille: 110, couleur: 'accent' }, mots: { t: 'mots', x: 240, y: 240, taille: 22, couleur: 'accent' }, compte: { t: 'compte', x: 170, y: 360, taille: 40, txt: 'Noël', date: new Date().getFullYear() + '-12-25', annuel: true, couleur: 'texte' }, lune: { t: 'lune', x: 312, y: 360, taille: 90 }, fuseau: { t: 'fuseau', x: 240, y: 360, txt: 'NEW YORK', ecart: -6, taille: 28 }, voyants: { t: 'voyants', x: 240, y: 92, taille: 24, liste: ['DISCONNECT', 'DISTURB', 'CLOCK'] } }[t];
     if (t === 'panneau') { ED.blocs.unshift(C.normBloc(d)); dirty = 1; selectionne(0); return; }   // un écran va derrière les autres éléments

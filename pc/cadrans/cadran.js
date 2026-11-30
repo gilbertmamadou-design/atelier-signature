@@ -75,7 +75,7 @@
   var TAILLES = { s: 'Petite', m: 'Moyenne', l: 'Grande' };
   var DATES = { long: 'MERCREDI 30 OCTOBRE', court: 'MER 30 OCT', jourNum: 'MER 30', numMois: '30 OCT', jour: 'MERCREDI', jour3: 'MER', numero: '30', chiffres: '30/10' };
   var EFFETS = { aucun: 'Aucun', ombre: 'Ombre', relief: 'Relief 3D', biseau: 'Biseau', contour: 'Contour', creux: 'Creux', lueur: 'Néon', degrade: 'Dégradé', metal: 'Métal', lcd: 'Segments LCD' };
-  var TYPES = { heure: 'Heure', aiguilles: 'Aiguilles', date: 'Date', info: 'Info', meteo: 'Météo', texte: 'Texte', trait: 'Trait', image: 'Image', panneau: 'Écran / cadre', anim: 'Animation', mots: 'Heure en lettres', compte: 'Compte à rebours', lune: 'Phase de lune', fuseau: '2e fuseau horaire', voyants: 'Voyants' };
+  var TYPES = { heure: 'Heure', aiguilles: 'Aiguilles', date: 'Date', info: 'Info', meteo: 'Météo', texte: 'Texte', trait: 'Trait', image: 'Image', panneau: 'Écran / cadre', anim: 'Animation', mots: 'Heure en lettres', compte: 'Compte à rebours', lune: 'Phase de lune', fuseau: '2e fuseau horaire', voyants: 'Voyants', bague: 'Bague tournante' };
   var PANNEAUX = { metal: 'Cadre métal', lcd: 'LCD clair', lcdvert: 'LCD vert', ambre: 'LCD ambre', sombre: 'Sombre', verre: 'Verre', cadre: 'Cadre seul' };
   var JOURS = ['LUNDI', 'MARDI', 'MERCREDI', 'JEUDI', 'VENDREDI', 'SAMEDI', 'DIMANCHE'];
   var JOURS3 = ['LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM', 'DIM'];
@@ -95,6 +95,8 @@
   var ANIMS = { engrenages: 'Engrenages', balancier: 'Balancier', radar: 'Radar', coeur: 'Cœur qui bat', etoiles: 'Étoiles scintillantes', flamme: 'Flamme', onde: 'Onde lumineuse', cage: 'Cage de tourbillon', pendule: 'Pendule', neige: 'Neige', bulles: 'Bulles', eclair: 'Éclair', sablier: 'Sablier', soleil: 'Soleil qui rayonne', vague: 'Vague', disco: 'Lumières disco', j_sphere: 'Jarvis · Sphère', j_reacteur: 'Jarvis · Réacteur', j_onde: 'Jarvis · Onde sonore', j_atome: 'Jarvis · Atome', j_cristal: 'Jarvis · Cristal' };
   var ANIM_N = { engrenages: 24, balancier: 24, radar: 30, coeur: 20, etoiles: 24, flamme: 16, onde: 24, cage: 24, pendule: 24, neige: 24, bulles: 24, eclair: 20, sablier: 24, soleil: 24, vague: 24, disco: 16, j_sphere: 36, j_reacteur: 24, j_onde: 24, j_atome: 36, j_cristal: 36 };
   var CHOIX = { CHOIX_INFOS: CHOIX_INFOS, VOYANTS: VOYANTS, ANIMS: ANIMS, PANNEAUX: PANNEAUX, MOTIFS: MOTIFS, TROTS: TROTS, CALQUES: CALQUES, EFFETS: EFFETS, ICONES: { trait: 'Dessin', couleur: 'En couleur' }, POLICES: POLICES, INFOS: INFOS, FONDS: FONDS, ANNEAUX: ANNEAUX, AIGUILLES: AIGUILLES, STYLES: STYLES, TAILLES: TAILLES, DATES: DATES, TYPES: TYPES, VIFS: VIFS,
+    PARTIES: { hm: 'Heures:minutes', h: 'Heures seules', m: 'Minutes seules', s: 'Secondes seules' },
+    BAGUES: { m: 'Minutes', s: 'Secondes', h: 'Heures' }, MARQUES: { cadre: 'Cadre', fleche: 'Flèche', trait: 'Trait', aucune: 'Aucune' },
     HEURE: { numerique: 'Numérique', analogique: 'À aiguilles', mixte: 'Aiguilles + heure' }, TAILLE: { grande: 'Grande', moyenne: 'Moyenne' },
     AOD: { heure_date: 'Heure et date', heure: 'Heure seule' } };
 
@@ -108,7 +110,10 @@
     o.police = POLICES[b.police] ? b.police : (b.t === 'heure' ? 'legere' : 'nette');
     if (b.t !== 'aiguilles' && b.t !== 'trait' && b.t !== 'panneau') o.effet = EFFETS[b.effet] ? b.effet : 'aucun';
     if (b.t === 'info' || b.t === 'meteo') o.icone = b.icone === 'couleur' ? 'couleur' : 'trait';
-    if (b.t === 'heure') { o.taille = Math.round(num(b.taille, 30, 150, 110)); o.secondes = !!b.secondes; o.dp = col(b.dp, 'accent'); }
+    if (b.t === 'heure') { o.taille = Math.round(num(b.taille, 30, 150, 110)); o.partie = { hm: 1, h: 1, m: 1, s: 1 }[b.partie] ? b.partie : 'hm'; o.secondes = o.partie === 'hm' && !!b.secondes; o.dp = col(b.dp, 'accent'); }
+    // bague tournante : disque gradué qui tourne pour amener la minute (ou la seconde, ou l'heure) devant un repère fixe
+    if (b.t === 'bague') { o.r = Math.round(num(b.r, 60, 240, 200)); o.unite = { m: 1, s: 1, h: 1 }[b.unite] ? b.unite : 'm'; o.repere = Math.round(num(b.repere, 0, 359, 90)); o.taille = Math.round(num(b.taille, 10, 44, 20));
+      o.marque = { cadre: 1, fleche: 1, trait: 1, aucune: 1 }[b.marque] ? b.marque : 'cadre'; o.marqueCoul = col(b.marqueCoul, 'accent'); o.traits = b.traits !== false; o.couleur = col(b.couleur, 'doux'); o.police = POLICES[b.police] ? b.police : 'nette'; delete o.effet; }
     if (b.t === 'aiguilles') { o.style = AIGUILLES[b.style] ? b.style : 'epees'; o.secondes = !!b.secondes; o.echelle = num(b.echelle, .2, 1, 1); o.trot = col(b.trot, 'accent'); o.trotStyle = TROTS[b.trotStyle] ? b.trotStyle : 'fine'; o.ombre = !!b.ombre; o.lume = !!b.lume; o.fluide = !!b.fluide; o.reveil = !!b.reveil; }
     if (b.t === 'date') { o.format = DATES[b.format] ? b.format : 'long'; o.taille = Math.round(num(b.taille, 12, 40, 21)); o.jour = col(b.jour, 'accent'); o.cadre = !!b.cadre; }
     if (b.t === 'info') { o.d = INFOS[b.d] && INFOS[b.d].type ? b.d : 'pas'; o.style = STYLES[b.style] ? b.style : 'simple'; o.taille = TAILLES[b.taille] ? b.taille : 'm'; o.choix = !!b.choix; o.barre = !!b.barre && !!INFOS[o.d].prog; o.valeur = col(b.valeur, 'texte'); if (o.style === 'aiguille' && !INFOS[o.d].prog) o.style = 'jauge'; o.relief = !!b.relief; }
@@ -495,7 +500,7 @@
       var pf = padFx(b.effet, ft), hT = Math.round(gr * .82) + pf, dpw = Math.max(10, Math.round(gr * .3)) + pf, s = b.secondes ? Math.round(gr * .4) : 0;
       var ps = s ? padFx(b.effet, Math.round(s * P.echelle)) : 0, scw = s ? Math.ceil(mesure(P.fam, Math.round(s * P.echelle), '0') + 2) + ps : 0;
       cw += pf;
-      var w = 4 * cw + dpw + (s ? 2 * scw + 6 : 0);
+      var w = b.partie && b.partie !== 'hm' ? 2 * cw : 4 * cw + dpw + (s ? 2 * scw + 6 : 0);
       return { x: Math.round(b.x - w / 2), y: Math.round(b.y - hT / 2), w: w, h: hT, cw: cw, dpw: dpw, ft: ft, s: s, scw: scw, sh: Math.round(s * .82) + ps };
     }
     if (b.t === 'aiguilles') { var r = Math.round(200 * b.echelle); return { x: b.x - r, y: b.y - r, w: 2 * r, h: 2 * r }; }
@@ -524,6 +529,7 @@
     if (b.t === 'compte') { var hc = Math.round(b.taille * 1.1), wc2 = Math.round(b.taille * 3.2); return { x: Math.round(b.x - wc2 / 2), y: Math.round(b.y - hc / 2), w: wc2, h: Math.round(hc + b.taille * .7) }; }
     if (b.t === 'fuseau') { var hf = Math.round(b.taille * 1.1), wf = Math.round(b.taille * 3.1); return { x: Math.round(b.x - wf / 2), y: Math.round(b.y - hf / 2), w: wf, h: Math.round(hf + b.taille * .62) }; }
     if (b.t === 'voyants') { var nv = Math.max(1, b.liste.length), sv = b.taille + 10; return { x: Math.round(b.x - nv * sv / 2), y: Math.round(b.y - sv / 2), w: nv * sv, h: sv }; }
+    if (b.t === 'bague') return { x: b.x - b.r, y: b.y - b.r, w: 2 * b.r, h: 2 * b.r };
     if (b.t === 'lune') { var tl = b.taille; return { x: Math.round(b.x - tl / 2), y: Math.round(b.y - tl / 2), w: tl, h: tl }; }
     if (b.t === 'anim') { var ta = b.taille; return { x: Math.round(b.x - ta / 2), y: Math.round(b.y - ta / 2), w: ta, h: ta }; }
     if (b.t === 'image') { var ti = b.taille; return { x: Math.round(b.x - ti / 2), y: Math.round(b.y - ti / 2), w: ti, h: ti }; }
@@ -653,7 +659,28 @@
     blocsP.forEach(function (b, bi) {
       if (b.t === 'info' && b.choix && nChoix < 6) { choixInfo(b, bi, ++nChoix); return; }
       var G = geo(b, cfg), P = POLICES[b.police] || PETITE; FX = b.effet || 'aucun'; ICN = b.icone || 'trait';
-      if (b.t === 'heure') {
+      if (b.t === 'heure' && b.partie !== 'hm') {
+        // heures, minutes ou secondes seules : deux chiffres à placer où l'on veut (pas de secondes en écran toujours allumé)
+        ['', '_aod'].forEach(function (suf, k) {
+          if (k && b.partie === 's') return;
+          var dos = 'heure' + bi + suf, col = k ? aodDim : coul(cfg, b.couleur);
+          for (var d = 0; d <= 9; d++) put(dos + '/' + d + '.png', boiteTxt(G.cw, G.h, String(d), P.fam, G.ft, col, 'center', 0, k ? null : FX));
+          add({ k: 'time', part: b.partie, x: G.x, y: G.y, dossier: dos, cw: G.cw, h: G.h, aod: k ? 1 : 0 });
+        });
+      }
+      else if (b.t === 'bague') {
+        var dbg = 'bague' + bi, Db = imageBague(b, cfg, false);
+        put(dbg + '/d.png', Db); put(dbg + '/rep.png', imageRepere(b, cfg, false));
+        add({ k: 'bague', u: b.unite, cx: b.x, cy: b.y, src: 'images/' + dbg + '/d.png', px: Db.width / 2, py: Db.height / 2 });
+        add({ k: 'img', x: 0, y: 0, w: W, h: W, src: 'images/' + dbg + '/rep.png' });
+        if (b.unite !== 's') {
+          var Da = imageBague(b, cfg, true); put(dbg + '/d_aod.png', Da); put(dbg + '/rep_aod.png', imageRepere(b, cfg, true));
+          add({ k: 'bague', aod: 1, u: b.unite, cx: b.x, cy: b.y, src: 'images/' + dbg + '/d_aod.png', px: Da.width / 2, py: Da.height / 2 });
+          add({ k: 'img', aod: 1, x: 0, y: 0, w: W, h: W, src: 'images/' + dbg + '/rep_aod.png' });
+        }
+        put('vide.png', toile(1, 1));
+      }
+      else if (b.t === 'heure') {
         ['', '_aod'].forEach(function (suf, k) {
           if (sansHeure && bi === blocsP.length - 1 && !k) return;
           var dos = 'heure' + bi + suf, col = k ? aodDim : coul(cfg, b.couleur), cdp = k ? aodDim : coul(cfg, b.dp);
@@ -1253,6 +1280,32 @@
     var gr = g.createRadialGradient(x - r * .3, y - r * .3, r * .1, x, y, r); gr.addColorStop(0, '#ff9aa8'); gr.addColorStop(.5, '#c4102c'); gr.addColorStop(1, '#5a0010');
     g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = gr; g.fill(); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = Math.max(.5, r * .15); g.stroke();
   }
+  /* bague tournante : le disque (tourné par la montre) et le repère fixe posé par-dessus */
+  function imageBague(b, cfg, aod) {
+    var P = POLICES[b.police] || PETITE, ts = Math.round(b.taille * P.echelle), pad = 4, D = 2 * (b.r + pad), c = toile(D, D), g = c.getContext('2d'), o = D / 2;
+    var col = aod ? mix(cfg.doux, '#000000', .25) : coul(cfg, b.couleur), cTrait = aod ? mix(cfg.doux, '#000000', .45) : rgba(coul(cfg, b.couleur), .75);
+    var rep = b.repere * Math.PI / 180, rl = b.r - (b.traits ? 16 : 4) - ts * .62;
+    for (var i = 0; i < 60; i++) {
+      var a = rep - i * Math.PI / 30, maj = i % 5 === 0, sx = Math.sin(a), cy = -Math.cos(a);
+      if (b.traits) { g.strokeStyle = maj ? col : cTrait; g.lineWidth = maj ? 2.4 : 1.2; g.lineCap = 'round'; g.beginPath(); g.moveTo(o + sx * b.r, o + cy * b.r); g.lineTo(o + sx * (b.r - (maj ? 12 : 6)), o + cy * (b.r - (maj ? 12 : 6))); g.stroke(); }
+      if (!maj) continue;
+      var t = b.unite === 'h' ? String(i / 5 || 12) : ('0' + i).slice(-2);
+      g.save(); g.translate(o + sx * rl, o + cy * rl); g.rotate(a - rep);
+      texte(g, t, 0, ts * .36, P.fam, ts, col, 'center'); g.restore();
+    }
+    return c;
+  }
+  function imageRepere(b, cfg, aod) {
+    var c = toile(W, W), g = c.getContext('2d'), P = POLICES[b.police] || PETITE, ts = Math.round(b.taille * P.echelle);
+    var rep = b.repere * Math.PI / 180, sx = Math.sin(rep), cy = -Math.cos(rep), mc = aod ? mix(cfg.doux, '#000000', .2) : coul(cfg, b.marqueCoul);
+    var rl = b.r - (b.traits ? 16 : 4) - ts * .62, x = b.x + sx * rl, y = b.y + cy * rl;
+    g.strokeStyle = mc; g.fillStyle = mc; g.lineWidth = 2;
+    if (b.marque === 'cadre') { var lw = Math.round(ts * 1.9), lh = Math.round(ts * 1.45); rond(g, x - lw / 2, y - lh / 2, lw, lh, Math.min(8, lh / 3)); g.stroke(); }
+    else if (b.marque === 'fleche') { var xa = b.x + sx * (b.r + 3), ya = b.y + cy * (b.r + 3), p = 9; g.save(); g.translate(xa, ya); g.rotate(rep); g.beginPath(); g.moveTo(0, p); g.lineTo(-p * .8, -p * .6); g.lineTo(p * .8, -p * .6); g.closePath(); g.fill(); g.restore(); }
+    else if (b.marque === 'trait') { g.lineWidth = 2.5; g.beginPath(); g.moveTo(b.x + sx * (b.r + 4), b.y + cy * (b.r + 4)); g.lineTo(b.x + sx * (b.r - 14), b.y + cy * (b.r - 14)); g.stroke(); }
+    return c;
+  }
+  function angleBague(u, d) { var s = d.getSeconds(), m = d.getMinutes() + s / 60; return (u === 's' ? s * 6 : u === 'h' ? ((d.getHours() % 12) + m / 60) * 30 : m * 6) * Math.PI / 180; }
   /* relief métallique : lunette d'acier autour d'un compteur, cadre d'acier vissé autour d'une case ou d'un écran */
   function degradeMetal(g, x0, y0, x1, y1, teinte) {
     var base = mix('#8f979f', teinte || '#8f979f', .12), gr = g.createLinearGradient(x0, y0, x1, y1);
@@ -1816,6 +1869,13 @@
         if (w.unite) parts.push(IM[w.dossier + '/' + w.unite + '.png']);
         var tw = parts.reduce(function (s, p) { return s + (p ? p.width : 0); }, 0), x = w.align === 'gauche' ? w.x : w.align === 'droite' ? w.x + w.w - tw : w.x + (w.w - tw) / 2;
         parts.forEach(function (p) { if (p) { g.drawImage(p, x, w.y); x += p.width; } });
+      }
+      else if (w.k === 'time' && w.part) {
+        var vv = ('0' + (w.part === 'h' ? d.getHours() : w.part === 'm' ? d.getMinutes() : d.getSeconds())).slice(-2), xp = w.x;
+        [vv[0], vv[1]].forEach(function (ch) { var ip = IM[w.dossier + '/' + ch + '.png']; if (ip) g.drawImage(ip, xp, w.y); xp += w.cw; });
+      }
+      else if (w.k === 'bague') {
+        var ib = im(w.src); if (ib) { g.save(); g.translate(w.cx, w.cy); g.rotate(angleBague(w.u, d)); g.drawImage(ib, -w.px, -w.py); g.restore(); }
       }
       else if (w.k === 'time') {
         var hh = ('0' + d.getHours()).slice(-2), mm = ('0' + d.getMinutes()).slice(-2), ss = ('0' + d.getSeconds()).slice(-2), x2 = w.x;
