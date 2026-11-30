@@ -2011,7 +2011,9 @@ public class MajordomeBridge {
                 String u = d.optString("deviceURL"); if (!u.matches("[a-z0-9]+://[A-Za-z0-9_\\-./#:]{1,180}")) continue;
                 String name = d.optString("label", "Volet"); boolean banne = ui.matches("Awning|Pergola");
                 Object clo = somfyState(d, "core:ClosureState"), dep = somfyState(d, "core:DeploymentState"), oc = somfyState(d, "core:OpenClosedState");
-                Integer open = banne && dep instanceof Number ? ((Number) dep).intValue() : clo instanceof Number ? 100 - ((Number) clo).intValue() : null;
+                Integer open = null;   // (pas de ternaire int / null : Java déballerait null et planterait)
+                if (banne && dep instanceof Number) open = ((Number) dep).intValue();
+                else if (clo instanceof Number) open = 100 - ((Number) clo).intValue();
                 String n2 = java.text.Normalizer.normalize(name.toLowerCase(), java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "");
                 String kind = banne || n2.matches(".*\\b(banne|terrasse|pergola|toile)\\b.*") ? "banne" : (n2.matches(".*\\b(volet|persienne).*") || ui.matches("RollerShutter|Shutter|SwingingShutter")) && !n2.contains("store") ? "volet" : "store";
                 JSONObject o = new JSONObject().put("u", u).put("n", name).put("ui", ui).put("k", kind).put("c", cm).put("ok", d.optBoolean("available", true));
