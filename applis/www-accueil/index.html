@@ -140,6 +140,15 @@ body:not(.edit) .pempty{display:none}
 .tile.h2{min-height:250px}
 .hdr{display:flex;align-items:center;gap:6px}
 .hdr .hd{flex:1}
+.dom{display:flex;align-items:center;gap:7px;margin-top:7px;font-size:13px;min-height:28px}
+.dom .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.dom .nm small{color:var(--tx2);font-weight:500}
+.sw{width:40px;height:23px;border-radius:12px;background:rgba(255,255,255,.2);position:relative;flex:none;transition:background .2s}
+.sw::after{content:'';position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:left .2s}
+.sw.on{background:#f5b83d}.sw.on::after{left:20px}
+.vb{width:32px;height:28px;border-radius:9px;background:rgba(255,255,255,.13);display:flex;align-items:center;justify-content:center;font-size:11px;flex:none}
+.vbar{height:4px;border-radius:2px;background:rgba(255,255,255,.15);margin-top:3px;overflow:hidden}.vbar i{display:block;height:100%;background:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chips button{padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.12);font-size:13.5px}
 .hbtn{width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;flex:none}
 .hbtn svg{width:17px;height:17px}
 .pgrid{display:grid;gap:5px;margin-top:9px}
@@ -516,7 +525,8 @@ var IC = {
   bag:'<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
   chat:'<path d="M12 3.5a8.5 8.5 0 0 0-7.4 12.7L3.5 20.5l4.4-1.1A8.5 8.5 0 1 0 12 3.5z"/>',
   play:'<rect x="3" y="5.5" width="18" height="13" rx="3.5"/><path d="m10 9 5 3-5 3z"/>',
-  folder:'<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/>'
+  folder:'<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/>',
+  blind:'<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M4 7.5h16M4 11h16M4 14.5h16"/>'
 };
 /* Météo en couleur (Réglages › Météo en couleur) : soleil jaune, nuages gris clair, pluie bleue, éclair jaune */
 var WXC={
@@ -553,6 +563,7 @@ var TYPES = {
   budget:{n:'Budget : dépenses du mois',i:'wallet',w:2,tall:1}, dicta:{n:'Dictaphone',i:'mic',w:1},
   meteoapp:{n:'Météo : aujourd\'hui',i:'sun',w:2}, reseau:{n:'Réseau : connexion, débit et VPN',i:'web',w:1}, lecteur:{n:'Lecteur PDF : documents récents',i:'pdf',w:2}, solaire:{n:'Solaire : dernier projet',i:'solar',w:1}, presentation:{n:'Présentation : dernière présentation',i:'easel',w:1}, voyage:{n:'Carnet de voyage : dernier carnet',i:'stamp',w:1}, majordome:{n:'Majordome : commande vocale',i:'orb',w:1}, mjpanel:{n:'Majordome : panneau d\'accueil (sphère et résumé)',i:'orb',w:2,tall:1,h:2}, texte:{n:'Texte : dernier document',i:'doc',w:1}, tableur:{n:'Tableur : dernier classeur',i:'sheet',w:1}, actu:{n:'Actualités : l\'essentiel',i:'news',w:2}, power:{n:'Éteindre le téléphone',i:'power',w:1}, mag:{n:'Mes applis MAG',i:'mag',w:2}, note:{n:'Note rapide',i:'note',w:1},
   app:{n:'Une appli',i:'grid',w:1,pick:1}, contact:{n:'Un contact',i:'user',w:1,pick:1}, link:{n:'Un site web',i:'link',w:1,pick:1},
+  lumieres:{n:'Lumières : pièces et scènes',i:'bulb',w:2,tall:1}, volets:{n:'Volets roulants',i:'blind',w:2,tall:1},
   nextev:{n:'Prochain rendez-vous',i:'cal',w:1}, magrecent:{n:'Ma Suite : applis récentes',i:'mag',w:2,tall:1}, device:{n:'Batterie et stockage',i:'phonedev',w:1}, wxdetail:{n:'Météo détaillée',i:'cloud',w:2}, bourse:{n:'Bourse : mes actions',i:'trend',w:2}
 };
 
@@ -839,6 +850,8 @@ function tileBody(cfg){
     case 'voyage': body = voyageHtml(cfg); break;
     case 'majordome': body = mjHtml(cfg); break;
     case 'mjpanel': body = mjpHtml(cfg); break;
+    case 'lumieres': body = lumHtml(cfg); break;
+    case 'volets': body = volHtml(cfg); break;
     case 'texte': body = texteHtml(cfg); break;
     case 'tableur': body = tableurHtml(cfg); break;
     case 'actu': body = actuHtml(cfg); break;
@@ -1431,16 +1444,104 @@ function mjHueLine(d){
 }
 var hueAt=0;
 function hueTick(force){
-  if(!A || !A.homeWidgetCall || document.hidden || !app(MJ) || !hasTile('mjpanel')) return;
+  if(!A || !A.homeWidgetCall || document.hidden || !app(MJ) || !(hasTile('mjpanel') || hasTile('lumieres'))) return;
   if(!mjHue(wd(MJ)||{})) return;
   if(!force && Date.now()-hueAt<60000) return;
   hueAt=Date.now();
-  if(A.homeWidgetCall(MJ,'hue_refresh','')) setTimeout(safe(function(){ wdata(MJ); refresh('mjpanel'); },'Lumières'), 2500);
+  if(A.homeWidgetCall(MJ,'hue_refresh','')) setTimeout(safe(function(){ wdata(MJ); refresh('mjpanel'); refresh('lumieres'); },'Lumières'), 2500);
 }
 function hueOff(){
-  if(A.homeWidgetCall(MJ,'hue_all_off','')){ toast('Extinction des lumières…'); hueAt=Date.now(); setTimeout(safe(function(){ wdata(MJ); refresh('mjpanel'); var h=mjHue(wd(MJ)||{}); if(h) toast(h.err?'Le pont Hue ne répond pas':h.on?h.on+' lumière'+(h.on>1?'s':'')+' encore allumée'+(h.on>1?'s':''):'Toutes les lumières sont éteintes'); },'Lumières'), 2500); }
+  if(A.homeWidgetCall(MJ,'hue_all_off','')){ toast('Extinction des lumières…'); hueAt=Date.now(); setTimeout(safe(function(){ wdata(MJ); refresh('mjpanel'); refresh('lumieres'); var h=mjHue(wd(MJ)||{}); if(h) toast(h.err?'Le pont Hue ne répond pas':h.on?h.on+' lumière'+(h.on>1?'s':'')+' encore allumée'+(h.on>1?'s':''):'Toutes les lumières sont éteintes'); },'Lumières'), 2500); }
   else toast('Aucun pont Hue jumelé dans '+mjName());
 }
+/* ---------- Tuiles Lumières et Volets roulants ----------
+   Comme le panneau Majordome, Socle ne parle ni au pont Hue ni au boîtier TaHoma : il demande à Majordome (canal privé
+   WidgetProvider, permission « signature »), qui garde les clés. Hue : hue_room (allumer / éteindre), hue_bri « pièce:% »,
+   hue_scene « scène:pièce », hue_all_off. Volets : somfy_refresh, somfy_cmd {u:[urls]|'all', a:open|close|stop|my|pos, p}. */
+function mjErrTxt(e){ return e==='unauthorized'?'clé refusée : reconnecte-le dans '+esc(mjName()):'hors du réseau de la maison ?'; }
+function lumHtml(cfg){
+  var h=mjHue(wd(MJ)||{}), rooms=h&&Array.isArray(h.rooms)?h.rooms:[], on=rooms.filter(function(r){ return r.on; }).length;
+  var hd='<div class="hdr"><div class="hd">'+ic('bulb')+'Lumières'+(h&&rooms.length?' · '+(on?on+' allumée'+(on>1?'s':''):'éteintes'):'')+'</div>'+(h?'<button class="hbtn" data-act="lum-off" aria-label="Tout éteindre">'+ic('power')+'</button>':'')+'</div>';
+  if(!app(MJ)) return hd+missing('Majordome');
+  if(!h) return hd+'<div class="empty">Jumelle le pont Philips Hue dans '+esc(mjName())+'</div>';
+  var x=h.err?'<div class="sub" style="color:#ff9a8a;margin-top:4px">Pont injoignable, '+mjErrTxt(h.err)+'</div>':'';
+  if(!rooms.length) return hd+x+'<div class="empty">Lecture des pièces…</div>';
+  if(cfg.w!==2) return hd+x+'<div class="big" style="font-size:26px">'+on+'<span class="sub"> / '+rooms.length+' pièces</span></div>';
+  var n=cfg.h===2?9:3;
+  return hd+x+rooms.slice(0,n).map(function(r){
+    return '<div class="dom"><button class="nm" data-lsheet="'+esc(r.id)+'">'+esc(r.name)+(r.on&&r.bri!=null?'<small> · '+r.bri+' %</small>':'')+(r.scenes&&r.scenes.length?'<small> ⋯</small>':'')+'</button><button class="sw'+(r.on?' on':'')+'" data-lsw="'+esc(r.id)+'" aria-label="'+esc(r.name)+'"></button></div>';
+  }).join('')+(rooms.length>n?'<div class="sub" style="margin-top:6px">+ '+(rooms.length-n)+' autre'+(rooms.length-n>1?'s':'')+' : agrandis la tuile</div>':'');
+}
+function hueRoom(id){ var h=mjHue(wd(MJ)||{}); return h&&Array.isArray(h.rooms)?h.rooms.filter(function(r){ return r.id===id; })[0]:null; }
+function hueLater(ms){ hueAt=Date.now(); setTimeout(safe(function(){ wdata(MJ); refresh('mjpanel'); refresh('lumieres'); if(sheetType==='lum' && $('sbody').dataset.room && !lumDrag) lumSheet($('sbody').dataset.room, true); },'Lumières'), ms||2500); }
+function hueCmd(m,arg,msg){ if(A && A.homeWidgetCall && A.homeWidgetCall(MJ,m,arg)){ if(msg) toast(msg); hueLater(); return true; } toast('Pont Hue indisponible'); return false; }
+var lumDrag=false;
+function lumSheet(id, keep){
+  var r=hueRoom(id); if(!r) return;
+  var h='<h3 style="margin:0 0 4px;display:flex;align-items:center;gap:8px">'+ic('bulb')+' '+esc(r.name)+'</h3><div class="dom" style="font-size:15px"><span class="nm">'+(r.on?'Allumée':'Éteinte')+'</span><button class="sw'+(r.on?' on':'')+'" data-lsw="'+esc(r.id)+'"></button></div>';
+  h+='<div class="sub" style="margin-top:14px">Luminosité <b data-lbv>'+(r.bri!=null?r.bri:50)+' %</b></div><input type="range" min="1" max="100" value="'+(r.bri!=null?r.bri:50)+'" data-lbri="'+esc(r.id)+'">';
+  if(r.scenes&&r.scenes.length) h+='<div class="sub" style="margin-top:14px">Scènes</div><div class="chips">'+r.scenes.map(function(s){ return '<button data-lsc="'+esc(s.id)+'" data-room="'+esc(r.id)+'">'+esc(s.name)+'</button>'; }).join('')+'</div>';
+  if(keep) $('sbody').innerHTML=h; else openSheet(h,'lum'); $('sbody').dataset.room=id;
+}
+function somfy(){ var d=wd(MJ)||{}; return d.somfy||null; }
+var somfyAt=0;
+function somfyTick(force){
+  if(!A || !A.homeWidgetCall || document.hidden || !app(MJ) || !hasTile('volets')) return;
+  var s=somfy(); if(s && s.set===false && !force) return;
+  if(!force && Date.now()-somfyAt<60000) return;
+  somfyAt=Date.now();
+  if(A.homeWidgetCall(MJ,'somfy_refresh','')) setTimeout(safe(function(){ wdata(MJ); refresh('volets'); },'Volets'), 3000);
+  else { wdata(MJ); refresh('volets'); }
+}
+function volPos(v){ return v.pos!=null?(v.pos>=98?'ouvert':v.pos<=2?'fermé':v.pos+' %'):v.oc==='open'?'ouvert':v.oc==='closed'?'fermé':''; }
+function volHtml(cfg){
+  var s=somfy(), devs=s&&Array.isArray(s.devs)?s.devs:[];
+  var hd='<div class="hdr"><div class="hd">'+ic('blind')+'Volets</div>'+(devs.length?'<button class="hbtn" data-act="vol-up" aria-label="Tout ouvrir">▲</button><button class="hbtn" data-act="vol-down" aria-label="Tout fermer" style="margin-left:6px">▼</button>':'')+'</div>';
+  if(!app(MJ)) return hd+missing('Majordome');
+  if(s && s.set===false) return hd+'<div class="empty">Connecte le boîtier Somfy TaHoma dans '+esc(mjName())+'</div>';
+  var x=s&&s.err?'<div class="sub" style="color:#ff9a8a;margin-top:4px">TaHoma injoignable, '+mjErrTxt(s.err)+'</div>':'';
+  if(!devs.length) return hd+x+'<div class="empty">'+(s&&s.at?'Aucun volet trouvé':'Lecture des volets…')+'</div>';
+  if(cfg.w!==2){ var op=devs.filter(function(v){ return v.pos!=null?v.pos>2:v.oc==='open'; }).length; return hd+x+'<div class="big" style="font-size:26px">'+op+'<span class="sub"> / '+devs.length+' ouverts</span></div>'; }
+  var n=cfg.h===2?7:2;
+  return hd+x+devs.slice(0,n).map(function(v){
+    var u=esc(v.u);
+    return '<div class="dom"><button class="nm" data-vsheet="'+u+'">'+esc(v.n)+'<small> · '+esc(volPos(v))+'</small>'+(v.pos!=null?'<div class="vbar"><i style="width:'+v.pos+'%"></i></div>':'')+'</button><button class="vb" data-vc="open" data-u="'+u+'">▲</button><button class="vb" data-vc="stop" data-u="'+u+'">■</button><button class="vb" data-vc="close" data-u="'+u+'">▼</button></div>';
+  }).join('')+(devs.length>n?'<div class="sub" style="margin-top:6px">+ '+(devs.length-n)+' autre'+(devs.length-n>1?'s':'')+' : agrandis la tuile</div>':'');
+}
+function volCmd(u,a,p){
+  if(!A || !A.homeWidgetCall){ toast('Disponible dans l\'application'); return; }
+  if(A.homeWidgetCall(MJ,'somfy_cmd',JSON.stringify({u:u,a:a,p:p}))){
+    toast({open:'Ouverture…',close:'Fermeture…',stop:'Arrêt',my:'Position favorite…',pos:'Réglage à '+p+' %…'}[a]); somfyAt=Date.now();
+    setTimeout(safe(function(){ wdata(MJ); refresh('volets'); if(sheetType==='vol' && $('sbody').dataset.u && !lumDrag) volSheet($('sbody').dataset.u, true); },'Volets'), 4000);
+    setTimeout(safe(function(){ somfyTick(true); },'Volets'), 25000);
+  } else toast('Volets indisponibles');
+}
+function volSheet(u, keep){
+  var s=somfy(), v=s&&Array.isArray(s.devs)?s.devs.filter(function(x){ return x.u===u; })[0]:null; if(!v) return;
+  var e=esc(u), p=v.pos!=null?v.pos:50, h='<h3 style="margin:0 0 4px;display:flex;align-items:center;gap:8px">'+ic('blind')+' '+esc(v.n)+'</h3><div class="sub">'+esc(volPos(v)||'position inconnue')+'</div>';
+  h+='<div class="chips"><button data-vc="open" data-u="'+e+'">▲ Ouvrir</button><button data-vc="stop" data-u="'+e+'">■ Stop</button><button data-vc="close" data-u="'+e+'">▼ Fermer</button>'+(v.c&&v.c.my?'<button data-vc="my" data-u="'+e+'">★ My</button>':'')+'</div>';
+  if(v.c&&(v.c.setClosure||v.c.setDeployment)) h+='<div class="sub" style="margin-top:14px">Ouverture <b data-vpv>'+p+' %</b></div><input type="range" min="0" max="100" step="5" value="'+p+'" data-vpos="'+e+'">';
+  if(keep) $('sbody').innerHTML=h; else openSheet(h,'vol'); $('sbody').dataset.u=u;
+}
+/* Clics : sur les tuiles (#pages) et dans la feuille (#sbody) */
+function domClick(e){
+  var t=e.target.closest('[data-lsw]'); if(t){ var on=t.classList.contains('on'); if(hueCmd('hue_room',t.dataset.lsw,on?'Extinction…':'Allumage…')) t.classList.toggle('on'); return true; }
+  t=e.target.closest('[data-lsheet]'); if(t){ lumSheet(t.dataset.lsheet); return true; }
+  t=e.target.closest('[data-lsc]'); if(t){ hueCmd('hue_scene',t.dataset.lsc+':'+t.dataset.room,'Scène « '+t.textContent+' »'); return true; }
+  t=e.target.closest('[data-vc]'); if(t){ volCmd([t.dataset.u],t.dataset.vc); return true; }
+  t=e.target.closest('[data-vsheet]'); if(t){ volSheet(t.dataset.vsheet); return true; }
+  return false;
+}
+document.addEventListener('input', function(e){
+  var t=e.target; if(t.dataset.lbri!=null || t.dataset.vpos!=null) lumDrag=true;
+  if(t.dataset.lbri!=null){ var b=$('sbody').querySelector('[data-lbv]'); if(b) b.textContent=t.value+' %'; }
+  if(t.dataset.vpos!=null){ var c=$('sbody').querySelector('[data-vpv]'); if(c) c.textContent=t.value+' %'; }
+});
+document.addEventListener('change', safe(function(e){
+  var t=e.target; if(t.dataset.lbri!=null || t.dataset.vpos!=null) lumDrag=false;
+  if(t.dataset.lbri!=null) hueCmd('hue_bri',t.dataset.lbri+':'+t.value);
+  if(t.dataset.vpos!=null) volCmd([t.dataset.vpos],'pos',+t.value);
+},'Maison'));
 /* Proposition unique (en haut de la page principale) : « Ajouter Jarvis à l'accueil ? » */
 function mjOfferHtml(){
   if(INT || !A || C.mjOffer || !app(MJ) || hasTile('mjpanel')) return '';
@@ -2038,6 +2139,7 @@ $('pages').addEventListener('click', safe(function(e){
     save(); render(); if(go>=0) goPage(go, true); return;
   }
   if(longFired){ longFired=false; return; }
+  if(domClick(e)) return;
   var mo=e.target.closest('[data-mjo]'); if(mo){ mjOffer(mo.dataset.mjo==='yes'); return; }
   var ap=e.target.closest('[data-app]'); if(ap){ var a=byKey(ap.dataset.app); if(a) launch(a); return; }
   var act=e.target.closest('[data-act]');
@@ -2089,6 +2191,8 @@ $('pages').addEventListener('click', safe(function(e){
     if(k2==='lis-listen'){ var la=JSON.stringify({audio:'toggle', src:'socle'}); if(!(A.homeWidgetCall && A.homeWidgetCall(LIS,'liseuse_audio',la))) A.homeLaunchWith(LIS, JSON.stringify({audio:'read', src:'socle'})); [1500,4000].forEach(function(t){ setTimeout(function(){ delete WCACHE[LIS]; refresh('livre'); },t); }); }
     if(k2==='lis-open'){ var l4=app(LIS); if(l4) launch(l4); }
     if(k2==='bud-add') A.homeLaunchWith(BUD, JSON.stringify({add:1}));
+    if(k2==='lum-off'){ if(A) hueOff(); else toast('Disponible dans l\'application'); return; }
+    if(k2==='vol-up'||k2==='vol-down'){ volCmd('all',k2==='vol-up'?'open':'close'); return; }
     if(k2==='dic-rec') A.homeLaunchWith(DIC, JSON.stringify({rec:1}));
     if(k2==='dic-open'){ var d4=app(DIC); if(d4) launch(d4); }
     if(k2==='mmel'){ var mel=magApp('music'); if(mel) launch(mel); }
@@ -2200,7 +2304,7 @@ function addTile(cfg){
   setTimeout(function(){ var pg=pageEls()[p]; if(pg) pg.scrollTop=pg.scrollHeight; }, 50);
   toast('Ajouté à la page '+(p+1));
 }
-var NEED={bourse:BOURSE,majordome:MJ,mjpanel:MJ,notes:CARNET,podcast:ONDES,wallpaper:TOILE,camera:PHOTO,scandoc:SCANP,mesure:MESURE,backup:SAUVE,video:ECRAN,sos:URG,coffre:COF,qrcode:QRP,livre:LIS,budget:BUD,dicta:DIC,meteoapp:MET,reseau:RES,lecteur:LEC,solaire:SOL,presentation:PRES,voyage:VOY,texte:TEXTE,tableur:TABLEUR,actu:ACTU};
+var NEED={bourse:BOURSE,majordome:MJ,mjpanel:MJ,lumieres:MJ,volets:MJ,notes:CARNET,podcast:ONDES,wallpaper:TOILE,camera:PHOTO,scandoc:SCANP,mesure:MESURE,backup:SAUVE,video:ECRAN,sos:URG,coffre:COF,qrcode:QRP,livre:LIS,budget:BUD,dicta:DIC,meteoapp:MET,reseau:RES,lecteur:LEC,solaire:SOL,presentation:PRES,voyage:VOY,texte:TEXTE,tableur:TABLEUR,actu:ACTU};
 $('bAddTile').onclick=safe(function(){
   var btn=function(k){ var miss=NEED[k]&&!app(NEED[k]); return '<button data-add="'+k+'"'+(miss?' style="opacity:.5"':'')+'>'+ic(TYPES[k].i)+'<span style="flex:1;text-align:left">'+(k==='mjpanel'?esc(mjName())+' : panneau d\'accueil (sphère et résumé)':TYPES[k].n)+(miss?'<br><small style="color:var(--tx3)">Appli non installée</small>':'')+'</span></button>'; };
   var panels=['mjpanel','note','nextev','device','wxdetail','clock','weather','battery','agenda','alarm','music','tools','calc','favs','mag','photos','contacts'];
@@ -2537,13 +2641,14 @@ function gestureHelp(){
   $('gI').onclick=function(){ A&&A.homeOpen('appinfo',''); };
 }
 $('sbody').addEventListener('click', safe(function(e){
+  if(domClick(e)) return;
   var b=e.target.closest('[data-add]'); if(!b) return;
   var k=b.dataset.add;
   if(k==='app'){ appPicker(); return; }
   if(k==='contact'){ contactPicker(); return; }
   if(k==='link'){ linkForm(); return; }
   if(k==='jvpage'){ jvAddPage(); return; }
-  var cfg={t:k,w:TYPES[k].w}; if(TYPES[k].h) cfg.h=TYPES[k].h; if(k==='note') cfg.nid=newId(); if(k==='mjpanel') C.mjOffer=1;
+  var cfg={t:k,w:TYPES[k].w}; if(TYPES[k].h) cfg.h=TYPES[k].h; if(k==='note') cfg.nid=newId(); if(k==='mjpanel') C.mjOffer=1; if(k==='lumieres'||k==='volets') setTimeout(safe(function(){ hueTick(true); somfyTick(true); },'Maison'), 600);
   addTile(cfg);
 }, 'Ajouter'));
 
@@ -2580,7 +2685,7 @@ window.accueilResume=safe(function(){
   checkApps(false);
   PHOTOS=null; PHOTOS_N=0; theme();
   if(!document.body.classList.contains('edit')) renderProgressive(function(){ refreshMag(); snapSoon(); });
-  fetchWeather(false); autoLocate(); medSig=''; pollMedia(); setTimeout(safe(function(){ hueTick(false); },'Lumières'), 1200);
+  fetchWeather(false); autoLocate(); medSig=''; pollMedia(); setTimeout(safe(function(){ hueTick(false); somfyTick(false); },'Lumières'), 1200);
 },'Retour sur l\'accueil');
 /* Mémoire basse : on libère ce qui se recharge facilement */
 window.accueilTrim=safe(function(){ PHOTOS=null; PHOTOS_N=0; iconCache={}; },'Mémoire');
@@ -2600,7 +2705,7 @@ function boot1(){
   renderProgressive(function(){ booted=true; });
   requestAnimationFrame(function(){ readyNative(); });
   setTimeout(safe(function(){ if(cached && checkApps(true)) render(); refreshMag(); pollMedia(); },'Démarrage'), 350);
-  setTimeout(safe(function(){ hueTick(true); },'Lumières'), 1500);
+  setTimeout(safe(function(){ hueTick(true); somfyTick(true); },'Lumières'), 1500);
   if(C.jv.station) setTimeout(safe(function(){ stationCheck(); },'Station'), 1200);
   setTimeout(safe(function(){ if(C.city) fetchWeather(false); else refresh('weather'); },'Météo'), 900);
   setTimeout(safe(autoLocate,'Position'), 4000);
@@ -2617,7 +2722,7 @@ setInterval(safe(function(){
   stationCheck();
   var jp=jvFullPage(); if(STN.on && jp>=0 && CP!==jp && !sheetType && !$('drawer').classList.contains('on') && !document.body.classList.contains('edit') && performance.now()-MJO.act>90000) goPage(jp, true);
 },'Station'), 60000);
-setInterval(safe(function(){ hueTick(false); },'Lumières'), 60000);
+setInterval(safe(function(){ hueTick(false); somfyTick(false); },'Lumières'), 60000);
 setInterval(safe(function(){ pollMedia(); if(!document.hidden) document.querySelectorAll('[data-since]').forEach(function(el){ el.textContent=mt(Date.now()-el.dataset.since); }); },'Musique'), 1000);
 setInterval(safe(function(){ if(!document.hidden){ ['battery','alarm','agenda','nextev','device','mjpanel'].forEach(refresh); fetchWeather(false); } },'Mise à jour'), 120000);
 document.addEventListener('visibilitychange', safe(function(){

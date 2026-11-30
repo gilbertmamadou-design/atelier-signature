@@ -1840,19 +1840,42 @@ public class MajordomeBridge {
             JSONArray rooms = new JSONArray();
             if (v2) {
                 java.util.HashMap<String, Boolean> on = new java.util.HashMap<>();
+                java.util.HashMap<String, Integer> bri = new java.util.HashMap<>();
+                java.util.HashMap<String, JSONArray> sc = new java.util.HashMap<>();
                 JSONArray g = new JSONObject(hueCall(c, "GET", "/clip/v2/resource/grouped_light", null).body).optJSONArray("data");
-                for (int i = 0; g != null && i < g.length(); i++) { JSONObject x = g.getJSONObject(i); on.put(x.optString("id"), x.optJSONObject("on") != null && x.getJSONObject("on").optBoolean("on")); }
+                for (int i = 0; g != null && i < g.length(); i++) { JSONObject x = g.getJSONObject(i); on.put(x.optString("id"), x.optJSONObject("on") != null && x.getJSONObject("on").optBoolean("on"));
+                    if (x.optJSONObject("dimming") != null) bri.put(x.optString("id"), (int) Math.round(x.getJSONObject("dimming").optDouble("brightness", 0))); }
+                // scènes de chaque pièce (Socle : tuile Lumières, 8 par pièce au plus)
+                try {
+                    JSONArray s0 = new JSONObject(hueCall(c, "GET", "/clip/v2/resource/scene", null).body).optJSONArray("data");
+                    for (int i = 0; s0 != null && i < s0.length(); i++) { JSONObject x = s0.getJSONObject(i); JSONObject gr = x.optJSONObject("group"); if (gr == null) continue;
+                        JSONArray l = sc.get(gr.optString("rid")); if (l == null) { l = new JSONArray(); sc.put(gr.optString("rid"), l); }
+                        if (l.length() < 8) l.put(new JSONObject().put("id", x.optString("id")).put("name", x.optJSONObject("metadata") != null ? x.getJSONObject("metadata").optString("name") : "Scène")); }
+                } catch (Throwable t) { }
                 JSONArray r = new JSONObject(hueCall(c, "GET", "/clip/v2/resource/room", null).body).optJSONArray("data");
                 for (int i = 0; r != null && i < r.length() && rooms.length() < 12; i++) {
                     JSONObject x = r.getJSONObject(i); JSONArray sv = x.optJSONArray("services"); String gl = null;
                     for (int j = 0; sv != null && j < sv.length(); j++) if ("grouped_light".equals(sv.getJSONObject(j).optString("rtype"))) gl = sv.getJSONObject(j).optString("rid");
                     if (gl == null) continue;
-                    rooms.put(new JSONObject().put("id", gl).put("name", x.optJSONObject("metadata") != null ? x.getJSONObject("metadata").optString("name") : "Pièce").put("on", Boolean.TRUE.equals(on.get(gl))));
+                    JSONObject ro = new JSONObject().put("id", gl).put("name", x.optJSONObject("metadata") != null ? x.getJSONObject("metadata").optString("name") : "Pièce").put("on", Boolean.TRUE.equals(on.get(gl)));
+                    if (bri.containsKey(gl)) ro.put("bri", bri.get(gl));
+                    if (sc.containsKey(x.optString("id"))) ro.put("scenes", sc.get(x.optString("id")));
+                    rooms.put(ro);
                 }
             } else {
                 JSONObject d = new JSONObject(hueCall(c, "GET", "v1:/groups", null).body); Iterator<String> k = d.keys();
+                java.util.HashMap<String, JSONArray> sc = new java.util.HashMap<>();
+                try {
+                    JSONObject s0 = new JSONObject(hueCall(c, "GET", "v1:/scenes", null).body); Iterator<String> ks = s0.keys();
+                    while (ks.hasNext()) { String sid = ks.next(); JSONObject x = s0.optJSONObject(sid); if (x == null || !"GroupScene".equals(x.optString("type"))) continue;
+                        JSONArray l = sc.get(x.optString("group")); if (l == null) { l = new JSONArray(); sc.put(x.optString("group"), l); }
+                        if (l.length() < 8) l.put(new JSONObject().put("id", sid).put("name", x.optString("name"))); }
+                } catch (Throwable t) { }
                 while (k.hasNext() && rooms.length() < 12) { String id = k.next(); JSONObject x = d.optJSONObject(id); if (x == null || !"Room".equals(x.optString("type"))) continue;
-                    rooms.put(new JSONObject().put("id", id).put("name", x.optString("name")).put("on", x.optJSONObject("state") != null && x.getJSONObject("state").optBoolean("any_on"))); }
+                    JSONObject ro = new JSONObject().put("id", id).put("name", x.optString("name")).put("on", x.optJSONObject("state") != null && x.getJSONObject("state").optBoolean("any_on"));
+                    if (x.optJSONObject("action") != null && x.getJSONObject("action").has("bri")) ro.put("bri", (int) Math.round(x.getJSONObject("action").optInt("bri") / 2.54));
+                    if (sc.containsKey(id)) ro.put("scenes", sc.get(id));
+                    rooms.put(ro); }
             }
             JSONObject s = new JSONObject(WidgetProvider.prefs(c).getString("hue", "{}"));
             if (!s.has("err")) WidgetProvider.putHue(c, s.put("rooms", rooms).toString());
@@ -1860,6 +1883,21 @@ public class MajordomeBridge {
     }
     /** Socle : allumer / éteindre une pièce (arg = id de hueRooms) ; les autres méthodes passent par widgetCall(c, m) */
     public static boolean widgetCall(final Context c0, final String m, final String arg) {
+        // Socle, tuile Volets : relire les volets, ou les commander (la clé du boîtier TaHoma reste chez Majordome)
+        if ("somfy_refresh".equals(m) || "somfy_cmd".equals(m)) {
+            final Context c = c0.getApplicationContext();
+            if (somfyLoad(c) == null) { try { WidgetProvider.putSomfy(c, "{\"set\":false}"); } catch (Throwable t) { } return false; }
+            if ("somfy_cmd".equals(m) && (arg == null || arg.length() > 4000)) return false;
+            HX.execute(new Runnable() { public void run() { somfyDo(c, m, arg); } });
+            return true;
+        }
+        // Socle, tuile Lumières : luminosité d'une pièce (« id:pct ») ou scène (« scène:pièce »)
+        if ("hue_bri".equals(m) || "hue_scene".equals(m)) {
+            final Context c = c0.getApplicationContext();
+            if (hueLoad(c) == null || arg == null || !arg.matches("[A-Za-z0-9\\-]{1,64}:[A-Za-z0-9\\-]{1,64}")) return false;
+            HX.execute(new Runnable() { public void run() { hueDo(c, m, arg); } });
+            return true;
+        }
         if (!"hue_room".equals(m)) return widgetCall(c0, m);
         final Context c = c0.getApplicationContext();
         final JSONObject o = hueLoad(c);
@@ -1889,12 +1927,87 @@ public class MajordomeBridge {
                     for (int i = 0; d != null && i < d.length(); i++) { JSONObject x = d.getJSONObject(i); JSONObject ow = x.optJSONObject("owner"); if (ow != null && "bridge_home".equals(ow.optString("rtype"))) home = x.optString("id"); }
                     if (home != null && home.matches("[0-9a-fA-F\\-]{8,64}")) hueCall(c, "PUT", "/clip/v2/resource/grouped_light/" + home, "{\"on\":{\"on\":false}}");
                 } else hueCall(c, "PUT", "v1:/groups/0/action", "{\"on\":false}");
+            } else if ("hue_bri".equals(m)) {
+                String[] p = arg.split(":"); int pct = Math.max(1, Math.min(100, Integer.parseInt(p[1].replaceAll("[^0-9]", "").isEmpty() ? "50" : p[1].replaceAll("[^0-9]", ""))));
+                Hue.Resp x = v2 ? hueCall(c, "PUT", "/clip/v2/resource/grouped_light/" + p[0], "{\"on\":{\"on\":true},\"dimming\":{\"brightness\":" + pct + "}}")
+                    : hueCall(c, "PUT", "v1:/groups/" + p[0] + "/action", "{\"on\":true,\"bri\":" + Math.max(1, Math.round(pct * 2.54f)) + "}");
+                if (x.code >= 400) return x.code == 403 || x.code == 401 ? "unauthorized" : "http";
+            } else if ("hue_scene".equals(m)) {
+                String[] p = arg.split(":");
+                Hue.Resp x = v2 ? hueCall(c, "PUT", "/clip/v2/resource/scene/" + p[0], "{\"recall\":{\"action\":\"active\"}}")
+                    : hueCall(c, "PUT", "v1:/groups/" + p[1] + "/action", "{\"scene\":\"" + p[0] + "\"}");
+                if (x.code >= 400) return x.code == 403 || x.code == 401 ? "unauthorized" : "http";
             } else if (!"hue_refresh".equals(m)) return "method";
             hueCall(c, "GET", v2 ? "/clip/v2/resource/light" : "v1:/lights", null);
             hueRooms(c, v2);
             return null;
         } catch (Hue.HueErr e) { hueStatusErr(c, e.code); return e.code; }
         catch (Throwable t) { hueStatusErr(c, "unreachable"); return "unreachable"; }
+    }
+    /* ---------- Socle, tuile Volets : état des volets et commandes (canal privé WidgetProvider) ----------
+       somfy_refresh : relit /setup/devices et garde un résumé (20 volets au plus : url, nom, type, ouverture %, commandes connues) ;
+       somfy_cmd : arg JSON {u: [urls] ou "all", a: open|close|stop|my|pos, p: 0-100 (pos = % d'ouverture)}, puis relecture. */
+    static final java.util.regex.Pattern MOVERS = java.util.regex.Pattern.compile("^(RollerShutter|ExteriorScreen|Screen|Awning|Pergola|Shutter|Blind|ExteriorVenetianBlind|VenetianBlind|Curtain|Window|SwingingShutter)$");
+    static Object somfyState(JSONObject d, String n) {
+        JSONArray st = d.optJSONArray("states"); for (int i = 0; st != null && i < st.length(); i++) { JSONObject x = st.optJSONObject(i); if (x != null && n.equals(x.optString("name"))) return x.opt("value"); } return null;
+    }
+    static String somfyDo(Context c, String m, String arg) {
+        JSONObject cf = somfyLoad(c);
+        if (cf == null) { try { WidgetProvider.putSomfy(c, "{\"set\":false}"); } catch (Throwable t) { } return "notset"; }
+        String ip = cf.optString("ip"), pin = cf.optString("pin"), tok = cf.optString("token"); int port = cf.optInt("port", 8443);
+        try {
+            if ("somfy_cmd".equals(m)) {
+                JSONObject a = new JSONObject(arg); String act = a.optString("a"); int pos = Math.max(0, Math.min(100, a.optInt("p", 50)));
+                if (!act.matches("open|close|stop|my|pos")) return "method";
+                JSONArray devs = new JSONObject(WidgetProvider.prefs(c).getString("somfy", "{}")).optJSONArray("devs");
+                java.util.HashSet<String> want = new java.util.HashSet<>(); boolean all = "all".equals(a.optString("u"));
+                JSONArray ul = a.optJSONArray("u"); for (int i = 0; ul != null && i < ul.length(); i++) want.add(ul.optString(i));
+                JSONArray acts = new JSONArray();
+                for (int i = 0; devs != null && i < devs.length(); i++) {
+                    JSONObject d = devs.getJSONObject(i); String u = d.optString("u"); if (!all && !want.contains(u)) continue;
+                    if (all && !"volet".equals(d.optString("k"))) continue;   // « tout ouvrir / fermer » : les volets, pas les stores bannes
+                    JSONObject cm = d.optJSONObject("c"); if (cm == null) continue; boolean banne = d.optString("ui").matches("Awning|Pergola");
+                    JSONObject cmd = null;
+                    if ("open".equals(act)) cmd = banne && cm.optBoolean("deploy") ? new JSONObject().put("name", "deploy") : cm.optBoolean("open") ? new JSONObject().put("name", "open") : cm.optBoolean("up") ? new JSONObject().put("name", "up") : null;
+                    else if ("close".equals(act)) cmd = banne && cm.optBoolean("undeploy") ? new JSONObject().put("name", "undeploy") : cm.optBoolean("close") ? new JSONObject().put("name", "close") : cm.optBoolean("down") ? new JSONObject().put("name", "down") : null;
+                    else if ("stop".equals(act)) cmd = cm.optBoolean("stop") ? new JSONObject().put("name", "stop") : cm.optBoolean("my") ? new JSONObject().put("name", "my") : null;
+                    else if ("my".equals(act)) cmd = cm.optBoolean("my") ? new JSONObject().put("name", "my") : null;
+                    else if ("pos".equals(act)) cmd = banne && cm.optBoolean("setDeployment") ? new JSONObject().put("name", "setDeployment").put("parameters", new JSONArray().put(pos))
+                        : cm.optBoolean("setClosure") ? new JSONObject().put("name", "setClosure").put("parameters", new JSONArray().put(100 - pos)) : null;
+                    if (cmd != null) acts.put(new JSONObject().put("deviceURL", u).put("commands", new JSONArray().put(cmd)));
+                }
+                if (acts.length() == 0) return "none";
+                Hue.Resp r = Somfy.http(ip, port, pin, tok, "POST", "/exec/apply", new JSONObject().put("label", "Socle").put("actions", acts).toString(), 8000);
+                if (r.code == 401 || r.code == 403) { somfyErr(c, "unauthorized"); return "unauthorized"; }
+                if (r.code >= 400) { somfyErr(c, "http"); return "http"; }
+                try { Thread.sleep(2500); } catch (Throwable t) { }
+            }
+            Hue.Resp r = Somfy.http(ip, port, pin, tok, "GET", "/setup/devices", null, 8000);
+            if (r.code == 401 || r.code == 403) { somfyErr(c, "unauthorized"); return "unauthorized"; }
+            if (r.code != 200) { somfyErr(c, "http"); return "http"; }
+            JSONArray l = new JSONArray(r.body), devs = new JSONArray();
+            for (int i = 0; i < l.length() && devs.length() < 20; i++) {
+                JSONObject d = l.optJSONObject(i); if (d == null) continue; JSONObject def = d.optJSONObject("definition"); if (def == null) continue;
+                String ui = def.optString("uiClass"); JSONArray cl = def.optJSONArray("commands"); JSONObject cm = new JSONObject();
+                for (int j = 0; cl != null && j < cl.length(); j++) { String n = cl.optJSONObject(j) != null ? cl.optJSONObject(j).optString("commandName") : ""; if (n.matches("open|close|stop|my|up|down|deploy|undeploy|setClosure|setDeployment")) cm.put(n, true); }
+                if (!(MOVERS.matcher(ui).matches() || (cm.optBoolean("open") && cm.optBoolean("close")))) continue;
+                String u = d.optString("deviceURL"); if (!u.matches("[a-z0-9]+://[A-Za-z0-9_\\-./#:]{1,180}")) continue;
+                String name = d.optString("label", "Volet"); boolean banne = ui.matches("Awning|Pergola");
+                Object clo = somfyState(d, "core:ClosureState"), dep = somfyState(d, "core:DeploymentState"), oc = somfyState(d, "core:OpenClosedState");
+                Integer open = banne && dep instanceof Number ? ((Number) dep).intValue() : clo instanceof Number ? 100 - ((Number) clo).intValue() : null;
+                String n2 = java.text.Normalizer.normalize(name.toLowerCase(), java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+                String kind = banne || n2.matches(".*\\b(banne|terrasse|pergola|toile)\\b.*") ? "banne" : (n2.matches(".*\\b(volet|persienne).*") || ui.matches("RollerShutter|Shutter|SwingingShutter")) && !n2.contains("store") ? "volet" : "store";
+                JSONObject o = new JSONObject().put("u", u).put("n", name).put("ui", ui).put("k", kind).put("c", cm).put("ok", d.optBoolean("available", true));
+                if (open != null) o.put("pos", Math.max(0, Math.min(100, open))); else if (oc instanceof String) o.put("oc", oc);
+                devs.put(o);
+            }
+            WidgetProvider.putSomfy(c, new JSONObject().put("set", true).put("at", System.currentTimeMillis()).put("devs", devs).toString());
+            return null;
+        } catch (Hue.HueErr e) { somfyErr(c, e.code); return e.code; }
+        catch (Throwable t) { somfyErr(c, "unreachable"); return "unreachable"; }
+    }
+    static void somfyErr(Context c, String err) {
+        try { JSONObject s = new JSONObject(WidgetProvider.prefs(c).getString("somfy", "{}")); WidgetProvider.putSomfy(c, s.put("set", true).put("err", err).put("errAt", System.currentTimeMillis()).toString()); } catch (Throwable t) { }
     }
     static void hueStatusErr(Context c, String err) { try { WidgetProvider.putHue(c, new JSONObject().put("paired", hueLoad(c) != null).put("err", err).put("at", System.currentTimeMillis()).toString()); } catch (Throwable t) { } }
     /** Socle (WidgetProvider.call, permission « signature ») : relire l'état, ou tout éteindre, sans ouvrir Majordome */
