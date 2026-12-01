@@ -356,6 +356,8 @@
   function ctx() { var c = { now: now(), names: wakeWords(), routines: S.routines.map(function (r) { return { id: r.id, name: r.name, phrase: r.phrase }; }) }; if (MJ.ctxExtra) try { Object.assign(c, MJ.ctxExtra()); } catch (e) { } return c; }
   function handle(text, via) {
     text = String(text || '').trim(); if (!text) return Promise.resolve();
+    // commandes de l'écran (mj-visage.js : « plein écran »…) avant le reste
+    if (!MJ.wait && MJ.preHandle) { try { if (MJ.preHandle(text, via)) { status('Prêt'); return Promise.resolve(); } } catch (e) { } }
     MJ.voiceTurn = via === 'voice';
     $('heard').textContent = '« ' + text + ' »'; $('heard').className = '';
     if (MJ.wait) {

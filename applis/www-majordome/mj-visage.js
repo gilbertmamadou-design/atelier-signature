@@ -47,6 +47,14 @@
     if (prevAns) try { prevAns(o); } catch (e) { }
   };
 
+  // « plein écran », « quitte le plein écran » : le modèle seul (sphère, réacteur…) avec les infos dans les coins
+  MJ.preHandle = function (text) {
+    var t = String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    if (!/\b(plein ecran|mode plein)\b/.test(t)) return false;
+    post({ t: 'plein', on: !/\b(quitte|quitter|sors|sortir|ferme|fermer|arrete|enleve)\b/.test(t) });
+    return true;
+  };
+
   // menu ☰ de l'écran : les boutons de la barre du haut de Majordome qui sont disponibles ici
   var MENU = [['bHome', 'Lumières'], ['bStores', 'Volets et stores'], ['bLists', 'Notes et listes'], ['bHist', 'Historique'], ['applis', 'Toutes les applis'], ['bHelp', 'Ce que je sais faire'], ['bSet', 'Réglages']];
   function menuItems() {

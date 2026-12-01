@@ -288,6 +288,9 @@
     var want = S.saver && BAT.on && !BAT.charging ? 600 : 1100;
     if (FJ.orb && FJ.orbCount !== want) makeOrb(want);
   }
+  // plein écran (fj-plus.js) : changer de modèle sans ouvrir les réglages
+  FJ.FORMES = FORMES; FJ.FORME_NOMS = FORME_NOMS;
+  FJ.forme = function (v) { S.forme = FORMES.indexOf(v) >= 0 ? v : 'sphere'; FJ.save(); makeOrb(FJ.orbCount || 1100); FJ.apply(); };
   function makeOrb(n) {
     var old = FJ.orb, st = old ? old.get() : 'idle';
     if (old) old.stop();
