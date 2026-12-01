@@ -35,6 +35,7 @@
   var C = lsGet(KEY, null) || {};
   if (!Array.isArray(C.scenes) || !C.scenes.length) C.scenes = DEF_SCENES;
   if (C.cams == null) C.cams = true; if (C.agenda == null) C.agenda = true;
+  if (C.auto == null) C.auto = /Android/i.test(navigator.userAgent) && Math.min(screen.width, screen.height) >= 600;   // tablette : Station au démarrage
   if (C.nuitDe == null) C.nuitDe = 22; if (C.nuitA == null) C.nuitA = 7;
   function save() { lsSet(KEY, C); }
 

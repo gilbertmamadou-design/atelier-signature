@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<script>/* tablette au mur : Majordome s'ouvre directement sur la Station, page légère sans le noyau ni l'écran Jarvis */
-try { if (!/[?&]complet=1/.test(location.search) && window.MAGMajordome && window.MAGMajordome.stationCall && (JSON.parse(localStorage.getItem('majordome:station') || '{}') || {}).auto) location.replace('station.html'); } catch (e) { }</script>
+<script>/* tablette (ou réglage de la Station) : Majordome s'ouvre directement sur la Station, page légère sans le noyau ni l'écran Jarvis */
+try { if (!/[?&]complet=1/.test(location.search) && window.MAGMajordome && window.MAGMajordome.stationCall && (function (c) { return c.auto != null ? c.auto : /Android/i.test(navigator.userAgent) && Math.min(screen.width, screen.height) >= 600; })(JSON.parse(localStorage.getItem('majordome:station') || '{}') || {})) location.replace('station.html'); } catch (e) { }</script>
 <meta charset="utf-8">
 <script>
 /* Accueil complet : Majordome s'ouvre sur l'interface de Socle (socle.html), qui l'affiche lui-même en page principale

@@ -61,6 +61,8 @@
   // (animations réduites, sans effets avancés ni animation de démarrage, 10 images/s, sphère allégée) ; réglable ensuite dans Écran › Effets
   var TABLETTE = dansMj && /Android/i.test(navigator.userAgent) && Math.min(screen.width, screen.height) >= 600;
   if (TABLETTE && !S.legerTab) { S.legerTab = true; S.reduce = true; S.fx = 0; S.fx2 = false; S.boot = false; S.fpsMax = 10; try { localStorage.setItem(KEY.set, JSON.stringify(S)); } catch (e) { } }
+  // tablette : aucune animation (on s'y sert des boutons) ; l'écran est dessiné puis figé
+  if (TABLETTE) setTimeout(function () { if (FJ.loop) FJ.loop.setPaused(true); }, 2500);
   FJ.save = function () { lsSet(KEY.set, S); };
 
   /* ---------------- Les réglages tiennent-ils ? (témoin ⚙ › À propos) ----------------
