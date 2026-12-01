@@ -95,7 +95,7 @@
   root.innerHTML =
     '<div class="st-top"><div><div class="st-h" id="stH">--:--</div><div class="st-d" id="stD"></div></div>' +
     '<div class="st-wx" id="stWx"></div>' +
-    '<div class="st-tools"><button type="button" id="stCam" aria-label="Caméras">Caméras</button><button type="button" id="stSet" aria-label="Réglages de la Station">⚙</button><button type="button" id="stClose" aria-label="Quitter la Station">✕</button></div></div>' +
+    '<div class="st-tools"><button type="button" id="stActu" aria-label="Actualités">Actualités</button><button type="button" id="stCam" aria-label="Caméras">Caméras</button><button type="button" id="stSet" aria-label="Réglages de la Station">⚙</button><button type="button" id="stClose" aria-label="Quitter la Station">✕</button></div></div>' +
     '<div id="stVig" hidden></div>' +
     '<div class="st-sec"><h3><span>Scènes</span></h3><div class="st-scn" id="stScn"></div></div>' +
     '<div class="st-main"><div class="st-sec"><h3><span>Lumières</span><button type="button" data-st="alloff">Tout éteindre</button></h3><div id="stLum"></div></div>' +
@@ -186,7 +186,7 @@
       return '<div><span>' + esc(j.charAt(0).toUpperCase() + j.slice(1)) + (e.all ? '' : ' ' + hm(e.b)) + '</span>' + esc(e.t || 'Sans titre') + '</div>';
     }).join('') : '<div style="color:#9fb0bf">Rien de prévu dans les 3 jours.</div>';
   }
-  function dessiner() { dessinerHeure(); dessinerLum(); dessinerVol(); $('stCam').hidden = !C.cams || !B.camerasShow; $('stClose').hidden = !!C.auto; }
+  function dessiner() { dessinerHeure(); dessinerLum(); dessinerVol(); $('stCam').hidden = !C.cams || !B.camerasShow; $('stActu').hidden = !C.infos.actu || !B.appLaunch; $('stClose').hidden = !!C.auto; }
 
   /* ---------------- météo : dernière lue par Majordome, rafraîchie toutes les 30 min ---------------- */
   var WX = null, WXN = { 0: 'Ciel clair', 1: 'Plutôt dégagé', 2: 'Peu nuageux', 3: 'Couvert', 45: 'Brouillard', 48: 'Brouillard', 51: 'Bruine', 53: 'Bruine', 55: 'Bruine', 61: 'Pluie faible', 63: 'Pluie', 65: 'Forte pluie', 66: 'Pluie verglaçante', 67: 'Pluie verglaçante', 71: 'Neige faible', 73: 'Neige', 75: 'Forte neige', 80: 'Averses', 81: 'Averses', 82: 'Fortes averses', 85: 'Averses de neige', 86: 'Averses de neige', 95: 'Orages', 96: 'Orages', 99: 'Orages' };
@@ -315,7 +315,7 @@
     el.textContent = '⚠ Vigilance ' + VIG.list.join(', ') + ' · ' + VIG.dep;
   }
   function actus(force) {
-    var sec = $('stActS');
+    var sec = $('stActS'); sec.hidden = true; return;   // remplacé par le bouton Actualités (l'appli s'ouvre)
     if (!C.infos.actu || !window.MAGActualites) { sec.hidden = true; return; }
     if (ACT && !force && Date.now() - ACT.at < 30 * 60000) return montreActus();
     get('https://www.franceinfo.fr/titres.rss', function (xml) {
@@ -394,7 +394,7 @@
       '<div class="st-row"><span>Prévisions heure par heure, vent, soleil</span><input type="checkbox" data-inf="prev"' + (C.infos.prev ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
       '<div class="st-row"><span>Qualité de l\'air, pollens, UV</span><input type="checkbox" data-inf="air"' + (C.infos.air ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
       '<div class="st-row"><span>Vigilance Météo (jaune, orange, rouge)</span><input type="checkbox" data-inf="vig"' + (C.infos.vig ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
-      '<div class="st-row"><span>Actualités (franceinfo, 4 titres)</span><input type="checkbox" data-inf="actu"' + (C.infos.actu ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
+      '<div class="st-row"><span>Bouton Actualités (ouvre l\'appli)</span><input type="checkbox" data-inf="actu"' + (C.infos.actu ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
       '<div class="st-row"><span>Batterie de la tablette</span><input type="checkbox" data-inf="bat"' + (C.infos.bat ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
       '<div class="st-row"><span>Bouton Caméras</span><input type="checkbox" id="stOCam"' + (C.cams ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
       '<div class="st-row"><span>Agenda (3 prochains jours)</span><input type="checkbox" id="stOAg"' + (C.agenda ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
@@ -531,6 +531,7 @@
   // quitter : retour à Majordome complet (la page est rechargée sans la redirection vers la Station)
   $('stClose').onclick = function () { fermer(); location.replace('index.html?complet=1'); };
   $('stSet').onclick = feuilleReglages;
+  $('stActu').onclick = function () { var r = ''; try { r = B.appLaunch('fr.magformation13.actualites', '', 'Actualités'); } catch (e) { r = 'err'; } if (r === 'absent') toast('Installe l\'appli Actualités sur la tablette'); else if (r === 'err') toast('Actualités indisponibles'); };
   $('stCam').onclick = function () { var r = ''; try { r = B.camerasShow(''); } catch (e) { r = 'err'; } if (r === 'absent') toast('Installe l\'appli Caméras'); else if (r && r !== 'ok') toast('Caméras indisponibles'); };
 
   /* ---------------- image de fond : dégradés intégrés ou photo de la tablette (réduite, gardée sur la tablette) ---------------- */
