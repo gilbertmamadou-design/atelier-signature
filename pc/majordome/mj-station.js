@@ -36,6 +36,7 @@
   if (!Array.isArray(C.scenes) || !C.scenes.length) C.scenes = DEF_SCENES;
   if (C.cams == null) C.cams = true; if (C.agenda == null) C.agenda = true;
   if (C.auto == null) C.auto = /Android/i.test(navigator.userAgent) && Math.min(screen.width, screen.height) >= 600;   // tablette : Station au démarrage
+  C.infos = Object.assign({ prev: true, air: true, vig: true, actu: true, bat: true }, C.infos || {});
   if (C.nuitDe == null) C.nuitDe = 22; if (C.nuitA == null) C.nuitA = 7;
   function save() { lsSet(KEY, C); }
 
@@ -70,6 +71,11 @@
     '.st-ag{display:grid;gap:8px}.st-ag div{background:#141c25;border-radius:16px;padding:12px 16px;display:flex;gap:14px;font-size:17px}.st-ag div span{color:#7cc4f5;min-width:120px}' +
     '.st-msg{color:#ff9a8a;font-size:15px;margin:-4px 0 10px}' +
     '.st-vide{color:#9fb0bf;font-size:16px;padding:16px;background:#10161d;border-radius:16px}' +
+    '.st-inf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}.st-inf>div{background:#141c25;border-radius:18px;padding:14px 16px}' +
+    '.st-inf h4{margin:0 0 8px;font-size:14px;font-weight:500;color:#9fb0bf;letter-spacing:.06em;text-transform:uppercase}.st-inf .st-kv{display:flex;justify-content:space-between;gap:14px;padding:3px 0;font-size:16px;text-align:right}.st-inf .st-kv span{color:#9fb0bf;flex:none;text-align:left}' +
+    '.st-hr{display:flex;gap:6px;overflow-x:auto}.st-hr div{flex:1 0 54px;text-align:center;font-size:14px;color:#9fb0bf}.st-hr b{display:block;font-size:19px;font-weight:400;color:#e8eef3;margin:2px 0}.st-hr i{font-style:normal;color:#7cc4f5}' +
+    '#stVig{margin-top:14px;border-radius:16px;padding:12px 16px;font-size:17px}#stVig.j{background:#5a4a00;color:#ffe680}#stVig.o{background:#6b3500;color:#ffc58a}#stVig.r{background:#6b0f0f;color:#ffb0b0}' +
+    '.st-pluie{color:#7cc4f5;font-size:16px;margin-top:6px}' +
     '#stNuit{position:fixed;inset:0;z-index:58;background:#000;color:#6f8597;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}' +
     '#stNuit[hidden]{display:none}#stNuit b{font-size:min(28vw,220px);font-weight:200;line-height:1}#stNuit span{font-size:22px}' +
     '#stSheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}#stSheet[hidden]{display:none}' +
@@ -90,10 +96,13 @@
     '<div class="st-top"><div><div class="st-h" id="stH">--:--</div><div class="st-d" id="stD"></div></div>' +
     '<div class="st-wx" id="stWx"></div>' +
     '<div class="st-tools"><button type="button" id="stCam" aria-label="Caméras">Caméras</button><button type="button" id="stSet" aria-label="Réglages de la Station">⚙</button><button type="button" id="stClose" aria-label="Quitter la Station">✕</button></div></div>' +
+    '<div id="stVig" hidden></div>' +
     '<div class="st-sec"><h3><span>Scènes</span></h3><div class="st-scn" id="stScn"></div></div>' +
     '<div class="st-main"><div class="st-sec"><h3><span>Lumières</span><button type="button" data-st="alloff">Tout éteindre</button></h3><div id="stLum"></div></div>' +
     '<div class="st-sec"><h3><span>Volets</span><button type="button" data-st="vall" data-a="open">Tout ▲</button><button type="button" data-st="vall" data-a="close">Tout ▼</button></h3><div id="stVol"></div></div></div>' +
-    '<div class="st-sec" id="stAgS"><h3><span>Agenda</span></h3><div class="st-ag" id="stAg"></div></div>';
+    '<div class="st-sec" id="stInfS"><h3><span>Aujourd\'hui</span></h3><div class="st-inf" id="stInf"></div></div>' +
+    '<div class="st-sec" id="stAgS"><h3><span>Agenda</span></h3><div class="st-ag" id="stAg"></div></div>' +
+    '<div class="st-sec" id="stActS" hidden><h3><span>Actualités</span></h3><div class="st-ag" id="stAct"></div></div>';
   document.body.appendChild(root);
   var nuit = document.createElement('div'); nuit.id = 'stNuit'; nuit.hidden = true; nuit.innerHTML = '<b id="stNH"></b><span id="stND"></span>'; document.body.appendChild(nuit);
   var sheet = document.createElement('div'); sheet.id = 'stSheet'; sheet.hidden = true; sheet.innerHTML = '<div id="stSB"></div>'; document.body.appendChild(sheet);
@@ -154,7 +163,8 @@
   function hm(ms) { var d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function dessinerAgenda() {
     var sec = $('stAgS'), A = window.MAGAgenda;
-    if (!C.agenda || !A || !A.instances || (A.perm && !A.perm())) { sec.hidden = true; return; }
+    if (!C.agenda || !A || !A.instances) { sec.hidden = true; return; }
+    if (A.perm && !A.perm()) { sec.hidden = false; $('stAg').innerHTML = '<div style="color:#9fb0bf;align-items:center">L\'agenda de la tablette n\'est pas encore autorisé.<button type="button" data-agp="1" style="margin-left:auto;background:#1f4a6b;border-radius:12px;padding:10px 16px">Autoriser l\'agenda</button></div>'; return; }
     var t = Date.now(), l = [];
     try { l = JSON.parse(A.instances(t, t + 3 * 86400000)) || []; } catch (e) { l = []; }
     l = l.filter(function (e) { return e.e > t; }).sort(function (a, b) { return a.b - b.b; }).slice(0, 4);
@@ -180,10 +190,136 @@
     var k = C.lieu ? C.lieu.lat + ',' + C.lieu.lon : c && c.k;
     if (!k) { if (!meteo.gps && navigator.geolocation) { meteo.gps = 1; navigator.geolocation.getCurrentPosition(function (p) { C.lieu = { lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2), nom: '' }; save(); meteo(); }, function () { }, { timeout: 15000, maximumAge: 3600000 }); } return; }
     if (!navigator.onLine) return;
-    if (src && src === mine && mine.k === k && Date.now() - src.at < 30 * 60000) return;
+    if (src && src === mine && mine.k === k && mine.d.hourly && Date.now() - src.at < 30 * 60000) return;
     var ll = k.split(',');
-    fetch('https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(ll[0]) + '&longitude=' + encodeURIComponent(ll[1]) + '&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1')
-      .then(function (r) { return r.json(); }).then(function (d) { if (d && d.current) { lsSet(KEY + '-meteo', { at: Date.now(), d: d, k: k, where: C.lieu ? C.lieu.nom : c && c.where }); meteo(); } }).catch(function () { });
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(ll[0]) + '&longitude=' + encodeURIComponent(ll[1]) +
+      '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,relative_humidity_2m,precipitation' +
+      '&minutely_15=precipitation&hourly=temperature_2m,precipitation_probability,weather_code&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max,weather_code' +
+      '&timezone=auto&forecast_days=2&forecast_minutely_15=8&wind_speed_unit=kmh')
+      .then(function (r) { return r.json(); }).then(function (d) { if (d && d.current) { lsSet(KEY + '-meteo', { at: Date.now(), d: d, k: k, where: C.lieu ? C.lieu.nom : c && c.where }); meteo(); infos(); if (!VIG) vigilance(true); } }).catch(function () { });
+  }
+
+  /* ---------------- Aujourd'hui : prévisions, vent, soleil, lune, air, pollens, UV, batterie ---------------- */
+  var AIR = null, BAT = null;
+  function wmoIc(c) { return c == null ? '' : c === 0 ? '☀' : c <= 2 ? '⛅' : c === 3 ? '☁' : c <= 48 ? '≋' : c <= 67 || (c >= 80 && c <= 82) ? '☂' : c <= 77 || c === 85 || c === 86 ? '❄' : '⚡'; }
+  function lune() {
+    var j = ((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000) % 29.530588853; if (j < 0) j += 29.53;   // nouvelle lune de référence : 6 janvier 2000
+    var n = j < 1.8 ? 'Nouvelle lune' : j < 5.5 ? 'Premier croissant' : j < 9.2 ? 'Premier quartier' : j < 12.9 ? 'Gibbeuse croissante' : j < 16.6 ? 'Pleine lune' : j < 20.3 ? 'Gibbeuse décroissante' : j < 24 ? 'Dernier quartier' : j < 27.7 ? 'Dernier croissant' : 'Nouvelle lune';
+    var pl = 14.77 - j; if (pl < 0) pl += 29.53; pl = Math.round(pl);
+    return n + (pl > 0 && pl < 30 && n !== 'Pleine lune' ? ' · pleine lune dans ' + pl + ' j' : '');
+  }
+  function infos() {
+    var sec = $('stInfS'), m = lsGet(KEY + '-meteo', null), d = m && m.d, out = '';
+    if (d && d.hourly && C.infos.prev) {
+      var cu = d.current || {}, h = d.hourly, now = Date.now(), i0 = 0;
+      for (var i = 0; i < h.time.length; i++) if (Date.parse(h.time[i]) <= now) i0 = i;
+      var hr = '';
+      for (var j = i0 + 1; j < Math.min(h.time.length, i0 + 9); j++) hr += '<div>' + new Date(Date.parse(h.time[j])).getHours() + ' h<b>' + Math.round(h.temperature_2m[j]) + '°</b><i>' + wmoIc(h.weather_code[j]) + '</i><br>' + (h.precipitation_probability[j] != null ? h.precipitation_probability[j] + ' %' : '') + '</div>';
+      var pluie = '';
+      if (d.minutely_15 && d.minutely_15.precipitation) {
+        var q = d.minutely_15, k0 = -1;
+        for (var z = 0; z < q.time.length; z++) if (Date.parse(q.time[z]) > now - 15 * 60000 && q.precipitation[z] >= 0.1) { k0 = z; break; }
+        if (k0 >= 0) { var dm = Math.max(0, Math.round((Date.parse(q.time[k0]) - now) / 60000)); pluie = '<div class="st-pluie">☂ ' + (dm <= 5 ? 'Il pleut ou va pleuvoir' : 'Pluie dans ' + dm + ' min') + '</div>'; }
+      }
+      out += '<div><h4>Prochaines heures</h4><div class="st-hr">' + hr + '</div>' + pluie + '</div>';
+      var dl = d.daily || {}, hm2 = function (s) { var x = new Date(Date.parse(s)); return pad(x.getHours()) + ':' + pad(x.getMinutes()); };
+      out += '<div><h4>Maintenant</h4>' +
+        '<div class="st-kv"><span>Ressenti</span>' + Math.round(cu.apparent_temperature) + '°</div>' +
+        '<div class="st-kv"><span>Vent</span>' + Math.round(cu.wind_speed_10m) + ' km/h' + (cu.wind_gusts_10m > cu.wind_speed_10m + 10 ? ' · rafales ' + Math.round(cu.wind_gusts_10m) : '') + '</div>' +
+        '<div class="st-kv"><span>Humidité</span>' + Math.round(cu.relative_humidity_2m) + ' %</div>' +
+        (dl.sunrise ? '<div class="st-kv"><span>Soleil</span>↑ ' + hm2(dl.sunrise[0]) + ' · ↓ ' + hm2(dl.sunset[0]) + '</div>' : '') +
+        '<div class="st-kv"><span>Lune</span>' + esc(lune()) + '</div>' +
+        (dl.temperature_2m_max && dl.temperature_2m_max.length > 1 ? '<div class="st-kv"><span>Demain</span>' + wmoIc(dl.weather_code ? dl.weather_code[1] : null) + ' ' + Math.round(dl.temperature_2m_min[1]) + '° / ' + Math.round(dl.temperature_2m_max[1]) + '°' + (dl.precipitation_probability_max ? ' · pluie ' + dl.precipitation_probability_max[1] + ' %' : '') + '</div>' : '') +
+        '</div>';
+    }
+    if (C.infos.air && (AIR || (d && d.daily && d.daily.uv_index_max))) {
+      var uv = d && d.daily && d.daily.uv_index_max ? Math.round(d.daily.uv_index_max[0]) : null, a = AIR && AIR.current || {};
+      var aqiTxt = function (v) { return v == null ? '' : v <= 20 ? 'bonne' : v <= 40 ? 'correcte' : v <= 60 ? 'moyenne' : v <= 80 ? 'mauvaise' : 'très mauvaise'; };
+      var pol = [['grass_pollen', 'Graminées'], ['birch_pollen', 'Bouleau'], ['olive_pollen', 'Olivier'], ['ragweed_pollen', 'Ambroisie'], ['alder_pollen', 'Aulne'], ['mugwort_pollen', 'Armoise']]
+        .filter(function (p) { return a[p[0]] != null && a[p[0]] >= 10; }).map(function (p) { return p[1] + (a[p[0]] >= 50 ? ' (fort)' : ''); });
+      out += '<div><h4>Air et soleil</h4>' +
+        (a.european_aqi != null ? '<div class="st-kv"><span>Qualité de l\'air</span>' + aqiTxt(a.european_aqi) + ' (' + Math.round(a.european_aqi) + ')</div>' : '') +
+        (AIR ? '<div class="st-kv"><span>Pollens</span>' + (pol.length ? esc(pol.join(', ')) : 'faibles') + '</div>' : '') +
+        (uv != null ? '<div class="st-kv"><span>UV max</span>' + uv + (uv >= 6 ? ' · protection' : '') + '</div>' : '') + '</div>';
+    }
+    if (C.infos.bat && BAT) out += '<div><h4>Tablette</h4><div class="st-kv"><span>Batterie</span>' + Math.round(BAT.level * 100) + ' %' + (BAT.charging ? ' · en charge' : ' · sur batterie') + '</div></div>';
+    sec.hidden = !out; $('stInf').innerHTML = out;
+    // qualité de l'air : une fois par heure
+    var k = m && m.k;
+    if (C.infos.air && k && navigator.onLine && (!AIR || AIR.k !== k || Date.now() - AIR.at > 3600000) && !infos.air) {
+      infos.air = 1; var ll = k.split(',');
+      fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + encodeURIComponent(ll[0]) + '&longitude=' + encodeURIComponent(ll[1]) + '&current=european_aqi,grass_pollen,birch_pollen,olive_pollen,ragweed_pollen,alder_pollen,mugwort_pollen&timezone=auto')
+        .then(function (r) { return r.json(); }).then(function (x) { infos.air = 0; if (x && x.current) { AIR = { at: Date.now(), k: k, current: x.current }; infos(); } }).catch(function () { infos.air = 0; });
+    }
+  }
+  try { if (navigator.getBattery) navigator.getBattery().then(function (b) { var f = function () { BAT = { level: b.level, charging: b.charging }; if (!root.hidden) infos(); }; f(); b.addEventListener('levelchange', f); b.addEventListener('chargingchange', f); }); } catch (e) { }
+
+  /* vigilance Météo-France (flux MeteoAlarm, département le plus proche) et titres franceinfo : par le pont Actualités d'Android */
+  var HW = {}, VIG = null, ACT = null;
+  window.actuHttp = function (key, code, body) { var f = HW[key]; if (f) { delete HW[key]; f(code === 200 ? body : null); } };
+  function get(url, cb) { var A = window.MAGActualites; if (!A || !A.http) return cb(null); var key = 'st' + Date.now() + Math.random().toString(36).slice(2, 6); HW[key] = cb; setTimeout(function () { if (HW[key]) { delete HW[key]; cb(null); } }, 25000); try { A.http(key, url); } catch (e) { delete HW[key]; cb(null); } }
+  // département du lieu : par l'API officielle (geo.api.gouv.fr), sinon la préfecture la plus proche
+  function dept(cb) {
+    var m = lsGet(KEY + '-meteo', null), k = m && m.k, D2 = window.MJDepts || []; if (!k || !D2.length) return cb(null);
+    var byCode = function (code) { return D2.filter(function (x) { return x.code === code; })[0] || null; };
+    if (C.dep && C.dep.k === k) return cb(byCode(C.dep.code));
+    var ll = k.split(','), la = +ll[0], lo = +ll[1];
+    get('https://geo.api.gouv.fr/communes?lat=' + la + '&lon=' + lo + '&fields=codeDepartement&format=json', function (t) {
+      var code = null; try { var r = JSON.parse(t || '[]'); code = r[0] && r[0].codeDepartement; } catch (e) { }
+      if (code && byCode(code)) { C.dep = { k: k, code: code }; save(); return cb(byCode(code)); }
+      var best = null, bd = 1e9;
+      D2.forEach(function (x) { var dx = (x.lon - lo) * Math.cos(la * Math.PI / 180), dy = x.lat - la, v = dx * dx + dy * dy; if (v < bd) { bd = v; best = x; } });
+      cb(best);
+    });
+  }
+  function vigilance(force) {
+    var el = $('stVig');
+    if (!C.infos.vig) { el.hidden = true; return; }
+    if (VIG && !force && Date.now() - VIG.at < 30 * 60000) return montreVig();
+    dept(function (dp) { if (dp) vigDe(dp); });
+  }
+  function vigDe(dp) {
+    get('https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-france', function (xml) {
+      if (!xml) return;
+      try {
+        var doc = new DOMParser().parseFromString(xml, 'application/xml'), es = doc.getElementsByTagName('entry'), lv = 0, ph = {}, geo = 'FR' + ('000' + dp.code).slice(-3), dn = norm(dp.name);
+        for (var i = 0; i < es.length; i++) {
+          var e = es[i], txt = function (tag) { var x = e.getElementsByTagName(tag)[0]; return x ? x.textContent : ''; };
+          var area = norm(txt('cap:areaDesc')), vals = [].map.call(e.getElementsByTagName('value'), function (v) { return v.textContent.trim(); });
+          if (area !== dn && vals.indexOf(geo) < 0) continue;
+          var exp = Date.parse(txt('cap:expires')); if (exp && exp < Date.now()) continue;
+          var al = txt('cap:awareness_level') + ' ' + txt('title'), mm = /(\d)\s*;\s*(green|yellow|orange|red)/i.exec(al), l = mm ? +mm[1] : /red/i.test(al) ? 4 : /orange/i.test(al) ? 3 : /yellow/i.test(al) ? 2 : 1;
+          if (l < 2) continue;
+          var ev = norm(txt('cap:event') || txt('title')), nm = /thunder|orage/.test(ev) ? 'orages' : /wind|vent/.test(ev) ? 'vent violent' : /rain|pluie/.test(ev) ? 'pluie-inondation' : /flood|crue/.test(ev) ? 'crues' : /snow|ice|neige|verglas/.test(ev) ? 'neige-verglas' : /heat|canicule|high temp/.test(ev) ? 'canicule' : /cold|froid|low temp/.test(ev) ? 'grand froid' : /avalanche/.test(ev) ? 'avalanches' : /coast|vague|submersion/.test(ev) ? 'vagues-submersion' : 'météo';
+          ph[nm] = Math.max(ph[nm] || 0, l); lv = Math.max(lv, l);
+        }
+        VIG = { at: Date.now(), lv: lv, dep: dp.name, list: Object.keys(ph).sort(function (a, b) { return ph[b] - ph[a]; }).map(function (k2) { return { 2: 'jaune', 3: 'orange', 4: 'rouge' }[ph[k2]] + ' ' + k2; }) };
+        montreVig();
+      } catch (e) { }
+    });
+  }
+  function montreVig() {
+    var el = $('stVig'); if (!VIG || VIG.lv < 2 || !C.infos.vig) { el.hidden = true; return; }
+    el.className = VIG.lv >= 4 ? 'r' : VIG.lv === 3 ? 'o' : 'j'; el.hidden = false;
+    el.textContent = '⚠ Vigilance ' + VIG.list.join(', ') + ' · ' + VIG.dep;
+  }
+  function actus(force) {
+    var sec = $('stActS');
+    if (!C.infos.actu || !window.MAGActualites) { sec.hidden = true; return; }
+    if (ACT && !force && Date.now() - ACT.at < 30 * 60000) return montreActus();
+    get('https://www.franceinfo.fr/titres.rss', function (xml) {
+      if (!xml) return;
+      try {
+        var doc = new DOMParser().parseFromString(xml, 'application/xml'), it = doc.getElementsByTagName('item'), l = [];
+        for (var i = 0; i < it.length && l.length < 4; i++) { var t = it[i].getElementsByTagName('title')[0], ln = it[i].getElementsByTagName('link')[0]; if (t) l.push({ t: t.textContent.trim(), u: ln ? ln.textContent.trim() : '' }); }
+        ACT = { at: Date.now(), l: l }; montreActus();
+      } catch (e) { }
+    });
+  }
+  function montreActus() {
+    var sec = $('stActS'); if (!ACT || !ACT.l.length) { sec.hidden = true; return; }
+    sec.hidden = false;
+    $('stAct').innerHTML = ACT.l.map(function (x) { return '<div' + (x.u ? ' data-news="' + esc(x.u) + '"' : '') + ' style="cursor:pointer">' + esc(x.t) + '</div>'; }).join('');
   }
 
   /* ---------------- actions ---------------- */
@@ -242,6 +378,11 @@
     });
     h += '<div style="margin-top:18px;font-size:18px;color:#7cc4f5">Affichage</div>' +
       '<div class="st-row"><span>Ville pour la météo</span><input id="stVille" value="' + esc(C.lieu && C.lieu.nom || '') + '" placeholder="Lamanon" style="background:#1d2833;color:#e8eef3;border:0;border-radius:10px;padding:8px;width:11em"></div>' +
+      '<div class="st-row"><span>Prévisions heure par heure, vent, soleil</span><input type="checkbox" data-inf="prev"' + (C.infos.prev ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
+      '<div class="st-row"><span>Qualité de l\'air, pollens, UV</span><input type="checkbox" data-inf="air"' + (C.infos.air ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
+      '<div class="st-row"><span>Vigilance Météo (jaune, orange, rouge)</span><input type="checkbox" data-inf="vig"' + (C.infos.vig ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
+      '<div class="st-row"><span>Actualités (franceinfo, 4 titres)</span><input type="checkbox" data-inf="actu"' + (C.infos.actu ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
+      '<div class="st-row"><span>Batterie de la tablette</span><input type="checkbox" data-inf="bat"' + (C.infos.bat ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
       '<div class="st-row"><span>Bouton Caméras</span><input type="checkbox" id="stOCam"' + (C.cams ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
       '<div class="st-row"><span>Agenda (3 prochains jours)</span><input type="checkbox" id="stOAg"' + (C.agenda ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
       '<div class="st-row"><span>Horloge de nuit de</span><select id="stNDe">' + heures(C.nuitDe) + '</select><span style="flex:0">à</span><select id="stNA">' + heures(C.nuitA) + '</select></div>' +
@@ -257,6 +398,7 @@
       s.volets = sv ? sv.value : ''; s.off = !!(so && so.checked); s.pieces = {};
       [].forEach.call(sb.querySelectorAll('[data-sp="' + i + '"]'), function (el) { if (el.value !== '') s.pieces[el.dataset.n] = +el.value; });
     });
+    [].forEach.call(sb.querySelectorAll('[data-inf]'), function (el) { C.infos[el.dataset.inf] = el.checked; });
     C.cams = $('stOCam').checked; C.agenda = $('stOAg').checked; C.auto = $('stOAuto').checked;
     C.nuitDe = +$('stNDe').value; C.nuitA = +$('stNA').value;
     var v = ($('stVille').value || '').trim();
@@ -264,7 +406,7 @@
       var x = d && d.results && d.results[0]; if (!x) return toast('Ville « ' + v + ' » introuvable');
       C.lieu = { lat: +x.latitude.toFixed(2), lon: +x.longitude.toFixed(2), nom: x.name }; save(); meteo();
     }).catch(function () { toast('Météo : pas de connexion'); });
-    save(); fermerFeuille(); dessiner(); dessinerAgenda(); toast('Réglages enregistrés');
+    save(); fermerFeuille(); dessiner(); dessinerAgenda(); infos(); vigilance(true); actus(true); toast('Réglages enregistrés');
   }
 
   /* ---------------- Connexions : pont Philips Hue et boîtier Somfy TaHoma (sans passer par Majordome complet) ----------------
@@ -355,6 +497,8 @@
     if ((t = e.target.closest('[data-pb]'))) { call('hue_bri', t.dataset.pb + ':' + t.dataset.v); toast('Luminosité ' + t.dataset.v + ' %'); relire(2500); return; }
     if ((t = e.target.closest('[data-poff]'))) { call('hue_off', t.dataset.poff); toast('Éteinte'); fermerFeuille(); relire(2500); return; }
     if ((t = e.target.closest('[data-hs]'))) { call('hue_scene', t.dataset.hs + ':' + t.dataset.room); toast('Scène « ' + t.textContent + ' »'); relire(2500); return; }
+    if ((t = e.target.closest('[data-agp]'))) { var AG = window.MAGAgenda; if (AG && AG.blocked && AG.blocked()) { toast('Autorise « Agenda » dans les autorisations de Majordome'); try { B.appInfo(); } catch (x) { } } else if (AG && AG.ask) AG.ask(); return; }
+    if ((t = e.target.closest('[data-news]'))) { try { window.MAGActualites.openUrl(t.dataset.news); } catch (x) { } return; }
     if ((t = e.target.closest('[data-cx]'))) return connexion(t.dataset.cx, t.dataset.ip, t.dataset.port, t.dataset.pin);
     if (e.target.closest('[data-fermer]')) return fermerFeuille();
     if (e.target.closest('[data-enreg]')) return enregistrer();
@@ -392,7 +536,7 @@
   function ouvrir() {
     root.hidden = false; dernierToucher = Date.now();
     try { B.stationEcran(true, -1); } catch (e) { }
-    lire(); dessinerScenes(); dessiner(); meteo(); dessinerAgenda(); rafraichir(true);
+    lire(); dessinerScenes(); dessiner(); meteo(); infos(); dessinerAgenda(); vigilance(false); actus(false); rafraichir(true);
     clearInterval(tick);
     tick = setInterval(function () {
       if (root.hidden) return;
@@ -400,14 +544,15 @@
       if (!enNuit && heureDeNuit() && Date.now() - dernierToucher > 60000 && sheet.hidden) nuitOn(true);
       if (enNuit && !heureDeNuit()) nuitOn(false);
       var s = new Date().getSeconds();
-      if (!enNuit) { rafraichir(false); if (s < 5) { meteo(); dessinerAgenda(); } }
+      if (!enNuit) { rafraichir(false); if (s < 5) { meteo(); infos(); dessinerAgenda(); vigilance(false); actus(false); } }
     }, 5000);
   }
   function fermer() {
     root.hidden = true; nuitOn(false); fermerFeuille(); clearInterval(tick);
     try { B.stationEcran(false, -1); } catch (e) { }
   }
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && !root.hidden) { lire(); dessiner(); rafraichir(true); } });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && !root.hidden) { lire(); dessiner(); dessinerAgenda(); rafraichir(true); } });
+  window.agendaEvent = function () { setTimeout(dessinerAgenda, 300); };
   window.Station = { open: ouvrir, close: fermer };
   ouvrir();
 })();
