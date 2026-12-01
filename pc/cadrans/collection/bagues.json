@@ -1,0 +1,101 @@
+{
+ "id": "bagues",
+ "appId": 1093243,
+ "nom": "Bagues",
+ "fond": "uni",
+ "c1": "#000000",
+ "c2": "#0c0c0c",
+ "accent": "#ffffff",
+ "texte": "#ffffff",
+ "doux": "#8a8a8a",
+ "anneau": "aucun",
+ "police": "legere",
+ "aod": "heure_date",
+ "calques": [],
+ "blocs": [
+  {
+   "t": "bague",
+   "x": 30,
+   "y": 240,
+   "r": 215,
+   "unite": "m",
+   "repere": 90,
+   "taille": 24,
+   "couleur": "texte",
+   "marque": "cadre",
+   "marqueCoul": "#ffffff",
+   "police": "nette"
+  },
+  {
+   "t": "bague",
+   "x": 30,
+   "y": 240,
+   "r": 148,
+   "unite": "s",
+   "repere": 90,
+   "taille": 15,
+   "couleur": "doux",
+   "marque": "aucune",
+   "police": "nette"
+  },
+  {
+   "t": "heure",
+   "partie": "h",
+   "x": 82,
+   "y": 240,
+   "taille": 84,
+   "police": "legere",
+   "couleur": "texte"
+  },
+  {
+   "t": "date",
+   "format": "court",
+   "x": 388,
+   "y": 240,
+   "taille": 16,
+   "couleur": "texte",
+   "jour": "#ffffff",
+   "cadre": true
+  },
+  {
+   "t": "info",
+   "d": "coeur",
+   "x": 322,
+   "y": 104,
+   "style": "jauge",
+   "taille": "s",
+   "couleur": "#ff3d8b",
+   "barre": true
+  },
+  {
+   "t": "info",
+   "d": "calories",
+   "x": 410,
+   "y": 170,
+   "style": "jauge",
+   "taille": "s",
+   "couleur": "#ff8a1a",
+   "barre": true
+  },
+  {
+   "t": "info",
+   "d": "batterie",
+   "x": 410,
+   "y": 312,
+   "style": "jauge",
+   "taille": "s",
+   "couleur": "#3ddc5a",
+   "barre": true
+  },
+  {
+   "t": "info",
+   "d": "pas",
+   "x": 322,
+   "y": 378,
+   "style": "jauge",
+   "taille": "s",
+   "couleur": "#2f7dff",
+   "barre": true
+  }
+ ]
+}
