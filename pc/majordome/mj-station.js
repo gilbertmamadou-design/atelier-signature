@@ -50,7 +50,8 @@
     '.st-h{font-size:64px;font-weight:300;line-height:1;letter-spacing:.02em}' +
     '.st-d{color:#9fb0bf;font-size:17px;margin-top:4px}' +
     '.st-wx{margin-left:auto;text-align:right}.st-wx b{font-size:34px;font-weight:400}.st-wx small{display:block;color:#9fb0bf;font-size:15px}' +
-    '.st-tools{display:flex;gap:10px;align-self:flex-start}' +
+    '.st-tc{align-self:flex-start;display:flex;flex-direction:column;align-items:flex-end;gap:8px}.st-tools{display:flex;gap:10px}' +
+    '.st-bat{display:flex;align-items:center;gap:8px;font-size:15px;color:#9fb0bf}.st-bat .g{position:relative;width:46px;height:20px;border:2px solid #9fb0bf;border-radius:5px;padding:2px}.st-bat .g::after{content:"";position:absolute;right:-6px;top:5px;width:3px;height:7px;background:#9fb0bf;border-radius:0 2px 2px 0}.st-bat .g i{display:block;height:100%;border-radius:2px;background:#5fd38a}.st-bat.bas .g i{background:#ff7a6a}' +
     '.st-tools button{min-width:54px;height:54px;border-radius:16px;background:#141c25;font-size:15px;padding:0 14px}' +
     '.st-sec{margin-top:16px}.st-sec h3{margin:0 0 10px;font-size:15px;font-weight:500;color:#9fb0bf;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:10px}' +
     '.st-sec h3 span{flex:1}.st-sec h3 button{text-transform:none;letter-spacing:0;background:#141c25;border-radius:12px;padding:10px 16px;font-size:15px;color:#e8eef3}' +
@@ -68,7 +69,7 @@
     '.st-v b{font-size:18px;font-weight:500;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st-v small{color:#9fb0bf;font-size:15px}' +
     '.st-bar{height:6px;border-radius:3px;background:#24303c;margin:8px 0 10px;overflow:hidden}.st-bar i{display:block;height:100%;background:#7cc4f5}' +
     '.st-vb{display:flex;gap:8px}.st-vb button{flex:1;height:52px;border-radius:14px;background:#1d2833;font-size:18px}' +
-    '.st-ag{display:grid;gap:8px}.st-ag div{background:var(--st-c1);border-radius:16px;padding:12px 16px;display:flex;gap:14px;font-size:17px}.st-ag div span{color:#7cc4f5;min-width:120px}' +
+    '.st-ag{display:grid;gap:8px}.st-ag div{background:var(--st-c1);border-radius:16px;padding:12px 16px;display:flex;gap:14px;font-size:17px}.st-ag div span{color:#7cc4f5;min-width:165px}' +
     '.st-msg{color:#ff9a8a;font-size:15px;margin:-4px 0 10px}' +
     '.st-vide{color:#9fb0bf;font-size:16px;padding:16px;background:var(--st-c1);border-radius:16px}' +
     '.st-inf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}.st-inf>div{background:var(--st-c1);border-radius:18px;padding:14px 16px}' +
@@ -95,7 +96,7 @@
   root.innerHTML =
     '<div class="st-top"><div><div class="st-h" id="stH">--:--</div><div class="st-d" id="stD"></div></div>' +
     '<div class="st-wx" id="stWx"></div>' +
-    '<div class="st-tools"><button type="button" id="stActu" aria-label="Actualités">Actualités</button><button type="button" id="stCam" aria-label="Caméras">Caméras</button><button type="button" id="stSet" aria-label="Réglages de la Station">⚙</button><button type="button" id="stClose" aria-label="Quitter la Station">✕</button></div></div>' +
+    '<div class="st-tc"><div class="st-tools"><button type="button" id="stActu" aria-label="Actualités">Actualités</button><button type="button" id="stCam" aria-label="Caméras">Caméras</button><button type="button" id="stSet" aria-label="Réglages de la Station">⚙</button><button type="button" id="stClose" aria-label="Quitter la Station">✕</button></div><div class="st-bat" id="stBat" hidden></div></div></div>' +
     '<div id="stVig" hidden></div>' +
     '<div class="st-sec"><h3><span>Scènes</span></h3><div class="st-scn" id="stScn"></div></div>' +
     '<div class="st-main"><div class="st-sec"><h3><span>Lumières</span><button type="button" data-st="alloff">Tout éteindre</button></h3><div id="stLum"></div></div>' +
@@ -177,14 +178,14 @@
     if (!C.agenda || !A || !A.instances) { sec.hidden = true; return; }
     if (A.perm && !A.perm()) { sec.hidden = false; $('stAg').innerHTML = '<div style="color:#9fb0bf;align-items:center">L\'agenda de la tablette n\'est pas encore autorisé.<button type="button" data-agp="1" style="margin-left:auto;background:#1f4a6b;border-radius:12px;padding:10px 16px">Autoriser l\'agenda</button></div>'; return; }
     var t = Date.now(), l = [];
-    try { l = JSON.parse(A.instances(t, t + 3 * 86400000)) || []; } catch (e) { l = []; }
-    l = l.filter(function (e) { return e.e > t; }).sort(function (a, b) { return a.b - b.b; }).slice(0, 4);
+    try { l = JSON.parse(A.instances(t - 86400000, t + 7 * 86400000)) || []; } catch (e) { l = []; }
+    l = l.filter(function (e) { return e.e > t; }).sort(function (a, b) { return a.b - b.b; }).slice(0, 5);
     sec.hidden = false;
     var auj = new Date().toDateString(), dem = new Date(t + 86400000).toDateString();
     $('stAg').innerHTML = l.length ? l.map(function (e) {
-      var ds = new Date(e.b).toDateString(), j = ds === auj ? 'Aujourd\'hui' : ds === dem ? 'Demain' : JOURS[new Date(e.b).getDay()];
+      var db = new Date(e.b), ds = db.toDateString(), j = e.all && db.getTime() < t ? 'Aujourd\'hui' : ds === auj ? 'Aujourd\'hui' : ds === dem ? 'Demain' : JOURS[db.getDay()] + ' ' + db.getDate();
       return '<div><span>' + esc(j.charAt(0).toUpperCase() + j.slice(1)) + (e.all ? '' : ' ' + hm(e.b)) + '</span>' + esc(e.t || 'Sans titre') + '</div>';
-    }).join('') : '<div style="color:#9fb0bf">Rien de prévu dans les 3 jours.</div>';
+    }).join('') : '<div style="color:#9fb0bf">Rien de prévu dans les 7 jours.</div>';
   }
   function dessiner() { dessinerHeure(); dessinerLum(); dessinerVol(); $('stCam').hidden = !C.cams || !B.camerasShow; $('stActu').hidden = !C.infos.actu || !B.appLaunch; $('stClose').hidden = !!C.auto; }
 
@@ -253,7 +254,7 @@
         (AIR ? '<div class="st-kv"><span>Pollens</span>' + (pol.length ? esc(pol.join(', ')) : 'faibles') + '</div>' : '') +
         (uv != null ? '<div class="st-kv"><span>UV max</span>' + uv + (uv >= 6 ? ' · protection' : '') + '</div>' : '') + '</div>';
     }
-    if (C.infos.bat && BAT) out += '<div><h4>Tablette</h4><div class="st-kv"><span>Batterie</span>' + Math.round(BAT.level * 100) + ' %' + (BAT.charging ? ' · en charge' : ' · sur batterie') + '</div></div>';
+    montreBat();
     sec.hidden = !out; $('stInf').innerHTML = out;
     // qualité de l'air : une fois par heure
     var k = m && m.k;
@@ -262,6 +263,11 @@
       fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + encodeURIComponent(ll[0]) + '&longitude=' + encodeURIComponent(ll[1]) + '&current=european_aqi,grass_pollen,birch_pollen,olive_pollen,ragweed_pollen,alder_pollen,mugwort_pollen&timezone=auto')
         .then(function (r) { return r.json(); }).then(function (x) { infos.air = 0; if (x && x.current) { AIR = { at: Date.now(), k: k, current: x.current }; infos(); } }).catch(function () { infos.air = 0; });
     }
+  }
+  function montreBat() {
+    var el = $('stBat'); if (!C.infos.bat || !BAT) { el.hidden = true; return; }
+    var p = Math.round(BAT.level * 100); el.hidden = false; el.className = 'st-bat' + (p <= 20 && !BAT.charging ? ' bas' : '');
+    el.innerHTML = (BAT.charging ? '⚡ ' : '') + p + ' %<span class="g"><i style="width:' + p + '%"></i></span>';
   }
   try { if (navigator.getBattery) navigator.getBattery().then(function (b) { var f = function () { BAT = { level: b.level, charging: b.charging }; if (!root.hidden) infos(); }; f(); b.addEventListener('levelchange', f); b.addEventListener('chargingchange', f); }); } catch (e) { }
 
@@ -395,9 +401,9 @@
       '<div class="st-row"><span>Qualité de l\'air, pollens, UV</span><input type="checkbox" data-inf="air"' + (C.infos.air ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
       '<div class="st-row"><span>Vigilance Météo (jaune, orange, rouge)</span><input type="checkbox" data-inf="vig"' + (C.infos.vig ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
       '<div class="st-row"><span>Bouton Actualités (ouvre l\'appli)</span><input type="checkbox" data-inf="actu"' + (C.infos.actu ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
-      '<div class="st-row"><span>Batterie de la tablette</span><input type="checkbox" data-inf="bat"' + (C.infos.bat ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
+      '<div class="st-row"><span>Jauge de batterie (sous Actualités et Caméras)</span><input type="checkbox" data-inf="bat"' + (C.infos.bat ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
       '<div class="st-row"><span>Bouton Caméras</span><input type="checkbox" id="stOCam"' + (C.cams ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
-      '<div class="st-row"><span>Agenda (3 prochains jours)</span><input type="checkbox" id="stOAg"' + (C.agenda ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
+      '<div class="st-row"><span>Agenda (7 prochains jours)</span><input type="checkbox" id="stOAg"' + (C.agenda ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
       '<div class="st-row"><span>Horloge de nuit de</span><select id="stNDe">' + heures(C.nuitDe) + '</select><span style="flex:0">à</span><select id="stNA">' + heures(C.nuitA) + '</select></div>' +
       '<div class="st-row"><span>Ouvrir Majordome directement sur la Station (décoché : bouton ✕ pour revenir à Majordome complet)</span><input type="checkbox" id="stOAuto"' + (C.auto ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
       '<button type="button" class="st-ok" data-enreg="1">Enregistrer</button>';
