@@ -78,6 +78,8 @@
     '#stSheet .st-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #1f2a35}#stSheet .st-row>span{flex:1}' +
     '#stSheet select{font:inherit;font-size:16px;background:#1d2833;color:#e8eef3;border:0;border-radius:10px;padding:8px 10px}' +
     '#stSheet .st-chips{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}#stSheet .st-chips button{background:#1d2833;border-radius:14px;padding:14px 18px;font-size:17px}' +
+    '#stSheet,#stToast,#stNuit{font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}#stSheet button{font:inherit;color:#e8eef3;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+    '#stSheet input{font:inherit}#stSheet .st-cxb{background:#1d2833;border-radius:12px;padding:10px 14px;font-size:15px;margin-left:6px}' +
     '#stSheet .st-ok{width:100%;height:54px;border-radius:16px;background:#1f4a6b;font-size:18px;margin-top:16px}' +
     '#stToast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:61;background:#1f4a6b;color:#fff;padding:12px 20px;border-radius:14px;font-size:17px;pointer-events:none;opacity:0;transition:opacity .25s}#stToast.on{opacity:1}';
   document.head.appendChild(st);
@@ -113,7 +115,7 @@
     call('hue_refresh'); call('somfy_refresh');
     relire(3500);
   }
-  function errTxt(e) { return e === 'unauthorized' ? 'clé refusée : refais le réglage dans Majordome' : e === 'unreachable' ? 'pas de réponse (Wi-Fi de la maison ?)' : 'erreur ' + e; }
+  function errTxt(e) { return e === 'unauthorized' ? 'clé refusée : refais la connexion avec ⚙ › Connexions' : e === 'unreachable' ? 'pas de réponse (Wi-Fi de la maison ?)' : 'erreur ' + e; }
 
   /* ---------------- dessin ---------------- */
   function dessinerHeure() {
@@ -127,7 +129,7 @@
   function dessinerLum() {
     var r = rooms(), h = '';
     if (D.hue && D.hue.err) h += '<div class="st-msg">Pont Hue : ' + esc(errTxt(D.hue.err)) + '</div>';
-    if (!D.hue) h += '<div class="st-vide">Lumières : jumelle le pont Philips Hue dans les réglages de Majordome.</div>';
+    if (!D.hue) h += '<div class="st-vide">Lumières : jumelle le pont Philips Hue avec ⚙ › Connexions.</div>';
     else if (!r.length) h += '<div class="st-vide">Lecture des pièces…</div>';
     else h += '<div class="st-grid">' + r.map(function (x) {
       return '<button type="button" class="st-l' + (x.on ? ' on' : '') + '" data-lr="' + esc(x.id) + '"><b>' + esc(x.name) + '</b><small>' + (x.on ? 'Allumée' + (x.bri != null ? ' · ' + x.bri + ' %' : '') : 'Éteinte') + '</small><span class="st-more" data-lm="' + esc(x.id) + '" role="button" aria-label="Réglages de ' + esc(x.name) + '">⋯</span></button>';
@@ -138,7 +140,7 @@
   function dessinerVol() {
     var l = devs(), s = D.somfy, h = '';
     if (s && s.err) h += '<div class="st-msg">TaHoma : ' + esc(errTxt(s.err)) + '</div>';
-    if (!s || s.set === false) h += '<div class="st-vide">' + (s ? 'Volets : connecte le boîtier Somfy TaHoma dans les réglages de Majordome.' : 'Lecture des volets…') + '</div>';
+    if (!s || s.set === false) h += '<div class="st-vide">' + (s ? 'Volets : connecte le boîtier Somfy TaHoma avec ⚙ › Connexions.' : 'Lecture des volets…') + '</div>';
     else if (!l.length) h += '<div class="st-vide">' + (s.at ? 'Aucun volet trouvé.' : 'Lecture des volets…') + '</div>';
     else h += '<div class="st-grid" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr))">' + l.map(function (v) {
       var u = esc(v.u);
@@ -162,23 +164,25 @@
       return '<div><span>' + esc(j.charAt(0).toUpperCase() + j.slice(1)) + (e.all ? '' : ' ' + hm(e.b)) + '</span>' + esc(e.t || 'Sans titre') + '</div>';
     }).join('') : '<div style="color:#9fb0bf">Rien de prévu dans les 3 jours.</div>';
   }
-  function dessiner() { dessinerHeure(); dessinerLum(); dessinerVol(); $('stCam').hidden = !C.cams || !B.camerasShow; }
+  function dessiner() { dessinerHeure(); dessinerLum(); dessinerVol(); $('stCam').hidden = !C.cams || !B.camerasShow; $('stClose').hidden = !!C.auto; }
 
   /* ---------------- météo : dernière lue par Majordome, rafraîchie toutes les 30 min ---------------- */
   var WX = null, WXN = { 0: 'Ciel clair', 1: 'Plutôt dégagé', 2: 'Peu nuageux', 3: 'Couvert', 45: 'Brouillard', 48: 'Brouillard', 51: 'Bruine', 53: 'Bruine', 55: 'Bruine', 61: 'Pluie faible', 63: 'Pluie', 65: 'Forte pluie', 66: 'Pluie verglaçante', 67: 'Pluie verglaçante', 71: 'Neige faible', 73: 'Neige', 75: 'Forte neige', 80: 'Averses', 81: 'Averses', 82: 'Fortes averses', 85: 'Averses de neige', 86: 'Averses de neige', 95: 'Orages', 96: 'Orages', 99: 'Orages' };
   function meteo() {
     var c = lsGet('majordome:meteo', null), mine = lsGet(KEY + '-meteo', null);
-    var src = mine && (!c || mine.at > c.at) ? mine : c;
+    var src = mine && (C.lieu || !c || mine.at > c.at) ? mine : c;
     if (src && src.d && src.d.current) {
       var cu = src.d.current, dl = src.d.daily || {};
       WX = { t: Math.round(cu.temperature_2m), txt: WXN[cu.weather_code] || '', where: String(src.where || '').replace(/^à /, ''), mx: dl.temperature_2m_max ? Math.round(dl.temperature_2m_max[0]) : null, mn: dl.temperature_2m_min ? Math.round(dl.temperature_2m_min[0]) : null };
       $('stWx').innerHTML = '<b>' + WX.t + '°</b> ' + esc(WX.txt) + '<small>' + (WX.mn != null ? WX.mn + '° / ' + WX.mx + '°' : '') + (WX.where ? ' · ' + esc(WX.where) : '') + '</small>';
-    } else $('stWx').innerHTML = '<small>Demande la météo une fois à Majordome</small>';
-    var k = c && c.k; if (!k || !navigator.onLine) return;
-    if (src && Date.now() - src.at < 30 * 60000) return;
+    } else $('stWx').innerHTML = '<small>Météo : choisis ta ville avec ⚙</small>';
+    var k = C.lieu ? C.lieu.lat + ',' + C.lieu.lon : c && c.k;
+    if (!k) { if (!meteo.gps && navigator.geolocation) { meteo.gps = 1; navigator.geolocation.getCurrentPosition(function (p) { C.lieu = { lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2), nom: '' }; save(); meteo(); }, function () { }, { timeout: 15000, maximumAge: 3600000 }); } return; }
+    if (!navigator.onLine) return;
+    if (src && src === mine && mine.k === k && Date.now() - src.at < 30 * 60000) return;
     var ll = k.split(',');
     fetch('https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(ll[0]) + '&longitude=' + encodeURIComponent(ll[1]) + '&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1')
-      .then(function (r) { return r.json(); }).then(function (d) { if (d && d.current) { lsSet(KEY + '-meteo', { at: Date.now(), d: d, where: c.where }); meteo(); } }).catch(function () { });
+      .then(function (r) { return r.json(); }).then(function (d) { if (d && d.current) { lsSet(KEY + '-meteo', { at: Date.now(), d: d, k: k, where: C.lieu ? C.lieu.nom : c && c.where }); meteo(); } }).catch(function () { });
   }
 
   /* ---------------- actions ---------------- */
@@ -225,7 +229,7 @@
   function feuilleReglages() {
     var noms = rooms().map(function (r) { return r.name; });
     C.scenes.forEach(function (s) { Object.keys(s.pieces || {}).forEach(function (k) { if (!noms.some(function (n) { return norm(n) === norm(k); }) && !trouverPiece(k)) noms.push(k); }); });
-    var h = '<h2>Réglages de la Station</h2>';
+    var h = '<h2>Réglages de la Station</h2>' + connexionsHtml();
     C.scenes.forEach(function (s, i) {
       h += '<div style="margin-top:14px;font-size:18px;color:#7cc4f5">' + esc(s.ic) + ' ' + esc(s.nom) + '</div>';
       h += '<div class="st-row"><span>Volets</span><select data-sv="' + i + '"><option value="">Ne rien faire</option><option value="open"' + (s.volets === 'open' ? ' selected' : '') + '>Tout ouvrir</option><option value="close"' + (s.volets === 'close' ? ' selected' : '') + '>Tout fermer</option></select></div>';
@@ -236,16 +240,17 @@
       });
     });
     h += '<div style="margin-top:18px;font-size:18px;color:#7cc4f5">Affichage</div>' +
+      '<div class="st-row"><span>Ville pour la météo</span><input id="stVille" value="' + esc(C.lieu && C.lieu.nom || '') + '" placeholder="Lamanon" style="background:#1d2833;color:#e8eef3;border:0;border-radius:10px;padding:8px;width:11em"></div>' +
       '<div class="st-row"><span>Bouton Caméras</span><input type="checkbox" id="stOCam"' + (C.cams ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
       '<div class="st-row"><span>Agenda (3 prochains jours)</span><input type="checkbox" id="stOAg"' + (C.agenda ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
       '<div class="st-row"><span>Horloge de nuit de</span><select id="stNDe">' + heures(C.nuitDe) + '</select><span style="flex:0">à</span><select id="stNA">' + heures(C.nuitA) + '</select></div>' +
-      '<div class="st-row"><span>Ouvrir Majordome directement sur la Station (tablette au mur)</span><input type="checkbox" id="stOAuto"' + (C.auto ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
+      '<div class="st-row"><span>Ouvrir Majordome directement sur la Station (décoché : bouton ✕ pour revenir à Majordome complet)</span><input type="checkbox" id="stOAuto"' + (C.auto ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
       '<button type="button" class="st-ok" data-enreg="1">Enregistrer</button>';
     ouvrirFeuille(h);
   }
   function heures(v) { var h = '<option value="-1"' + (v === -1 ? ' selected' : '') + '>jamais</option>'; for (var i = 0; i < 24; i++) h += '<option value="' + i + '"' + (+v === i ? ' selected' : '') + '>' + i + ' h</option>'; return h; }
   function enregistrer() {
-    var sb = $('stSB');
+    var sb = $('stSB'); if (!sb.querySelector('[data-enreg]')) return;
     C.scenes.forEach(function (s, i) {
       var sv = sb.querySelector('[data-sv="' + i + '"]'), so = sb.querySelector('[data-so="' + i + '"]');
       s.volets = sv ? sv.value : ''; s.off = !!(so && so.checked); s.pieces = {};
@@ -253,8 +258,83 @@
     });
     C.cams = $('stOCam').checked; C.agenda = $('stOAg').checked; C.auto = $('stOAuto').checked;
     C.nuitDe = +$('stNDe').value; C.nuitA = +$('stNA').value;
+    var v = ($('stVille').value || '').trim();
+    if (v && (!C.lieu || C.lieu.nom !== v)) fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=fr&format=json&name=' + encodeURIComponent(v)).then(function (r) { return r.json(); }).then(function (d) {
+      var x = d && d.results && d.results[0]; if (!x) return toast('Ville « ' + v + ' » introuvable');
+      C.lieu = { lat: +x.latitude.toFixed(2), lon: +x.longitude.toFixed(2), nom: x.name }; save(); meteo();
+    }).catch(function () { toast('Météo : pas de connexion'); });
     save(); fermerFeuille(); dessiner(); dessinerAgenda(); toast('Réglages enregistrés');
   }
+
+  /* ---------------- Connexions : pont Philips Hue et boîtier Somfy TaHoma (sans passer par Majordome complet) ----------------
+     Pont Hue : recherche sur le Wi-Fi (puis par le service de Philips), jumelage en appuyant sur le bouton du pont.
+     TaHoma : recherche du boîtier (adresse et code PIN), jeton du mode développeur créé dans l'appli TaHoma by Somfy.
+     Les clés restent dans la partie Android (fichiers privés), jamais dans la page. Réponses par window.majordomeEvent. */
+  function info(f) { try { return JSON.parse(B[f]() || '{}') || {}; } catch (e) { return {}; } }
+  var CX = { hue: [], somfy: [], hueMsg: '', sfMsg: '' };
+  function connexionsHtml() {
+    var h = info('hueInfo'), s = info('somfyInfo'), o = '<div id="stCx"><div style="margin-top:4px;font-size:18px;color:#7cc4f5">Connexions</div>';
+    o += '<div class="st-row"><span><b>Philips Hue</b><br><small style="color:#9fb0bf">' + (h.paired ? 'Jumelé : ' + esc(h.name || 'pont') + ' (' + esc(h.ip) + ')' : 'Pas encore jumelé') + '</small></span>' +
+      '<button type="button" class="st-cxb" data-cx="hue-cherche">' + (h.paired ? 'Rechercher à nouveau' : 'Rechercher le pont') + '</button>' + (h.paired ? '<button type="button" class="st-cxb" data-cx="hue-oubli">Oublier</button>' : '') + '</div>';
+    if (CX.hueMsg) o += '<div style="color:#f5b83d;padding:6px 0">' + esc(CX.hueMsg) + '</div>';
+    CX.hue.forEach(function (p) { o += '<div class="st-row"><span>Pont ' + esc(p.name || '') + ' · ' + esc(p.ip) + '</span><button type="button" class="st-cxb" data-cx="hue-pair" data-ip="' + esc(p.ip) + '">Jumeler</button></div>'; });
+    o += '<div class="st-row"><span><b>Somfy TaHoma</b><br><small style="color:#9fb0bf">' + (s.set ? 'Connecté : ' + esc(s.ip) + ' (PIN ' + esc(s.pin) + ')' : 'Pas encore connecté') + '</small></span>' +
+      '<button type="button" class="st-cxb" data-cx="sf-cherche">Rechercher le boîtier</button>' + (s.set ? '<button type="button" class="st-cxb" data-cx="sf-oubli">Oublier</button>' : '') + '</div>';
+    if (CX.sfMsg) o += '<div style="color:#f5b83d;padding:6px 0">' + esc(CX.sfMsg) + '</div>';
+    var b0 = CX.somfy[0] || (s.set ? { ip: s.ip, port: s.port, pin: s.pin } : null);
+    if (b0 || CX.somfy.length) {
+      o += '<div style="color:#9fb0bf;font-size:15px;margin:6px 0">Dans l\'appli <b>TaHoma by Somfy</b> : Paramètres de la box, touche 7 fois le code PIN, Mode développeur, Générer un jeton, puis colle-le ici.</div>' +
+        '<div class="st-row"><span>Adresse</span><input id="stSfIp" value="' + esc(b0 ? b0.ip : '') + '" style="font:inherit;background:#1d2833;color:#e8eef3;border:0;border-radius:10px;padding:8px;width:11em"></div>' +
+        '<div class="st-row"><span>Code PIN</span><input id="stSfPin" value="' + esc(b0 ? b0.pin : '') + '" style="font:inherit;background:#1d2833;color:#e8eef3;border:0;border-radius:10px;padding:8px;width:11em"></div>' +
+        '<div class="st-row"><span>Jeton' + (s.set ? ' (vide = garder l\'actuel)' : '') + '</span><input id="stSfTok" type="password" autocomplete="off" style="font:inherit;background:#1d2833;color:#e8eef3;border:0;border-radius:10px;padding:8px;width:11em"></div>' +
+        '<input type="hidden" id="stSfPort" value="' + esc(b0 && b0.port ? b0.port : 8443) + '"><button type="button" class="st-ok" data-cx="sf-connecte" style="margin-top:8px">Connecter le boîtier</button>';
+    }
+    return o + '</div>';
+  }
+  function majCx() { var el = $('stCx'); if (el) el.outerHTML = connexionsHtml(); }
+  function connexion(k, ip) {
+    if (k === 'hue-cherche') { CX.hue = []; CX.hueMsg = 'Recherche du pont sur le Wi-Fi…'; majCx(); try { B.hueDiscover(false); } catch (e) { } return; }
+    if (k === 'hue-pair') { CX.hueMsg = 'Appuie sur le gros bouton rond du pont Hue…'; majCx(); try { B.huePair(ip); } catch (e) { } return; }
+    if (k === 'hue-oubli') { try { B.hueForget(); } catch (e) { } CX.hueMsg = 'Pont oublié'; majCx(); lire(); dessiner(); return; }
+    if (k === 'sf-cherche') { CX.somfy = []; CX.sfMsg = 'Recherche du boîtier sur le Wi-Fi…'; majCx(); try { B.somfyDiscover(); } catch (e) { } return; }
+    if (k === 'sf-oubli') { try { B.somfyForget(); } catch (e) { } call('somfy_refresh'); CX.somfy = []; CX.sfMsg = 'Boîtier oublié'; majCx(); relire(1500); return; }
+    if (k === 'sf-connecte') {
+      var ipv = ($('stSfIp').value || '').trim(), pin = ($('stSfPin').value || '').trim(), tok = ($('stSfTok').value || '').trim(), port = +$('stSfPort').value || 8443;
+      if (!ipv || !pin) { CX.sfMsg = 'Adresse et code PIN nécessaires : touche « Rechercher le boîtier »'; return majCx(); }
+      if (!tok && !info('somfyInfo').set) { CX.sfMsg = 'Colle le jeton créé dans l\'appli TaHoma by Somfy'; return majCx(); }
+      CX.sfMsg = 'Connexion au boîtier…'; majCx();
+      try { B.somfySet(ipv, port, pin, tok); } catch (e) { }
+    }
+  }
+  var hueDejaCloud = false;
+  window.majordomeEvent = function (type, json) {
+    var o = {}; try { o = JSON.parse(json) || {}; } catch (e) { }
+    if (type === 'hue') {
+      if (o.op === 'discover') {
+        (o.list || []).forEach(function (p) { if (p && p.ip && !CX.hue.some(function (x) { return x.ip === p.ip; })) CX.hue.push(p); });
+        if (!CX.hue.length && !hueDejaCloud) { hueDejaCloud = true; CX.hueMsg = 'Pas trouvé sur le Wi-Fi, recherche par Philips…'; try { B.hueDiscover(true); } catch (e) { } }
+        else CX.hueMsg = CX.hue.length ? 'Pont trouvé : touche « Jumeler »' : 'Aucun pont trouvé' + (o.err ? ' (' + o.err + ')' : '') + '. Vérifie que la tablette est sur le Wi-Fi de la maison.';
+        if (CX.hue.length) hueDejaCloud = false;
+        majCx();
+      } else if (o.op === 'pair') {
+        if (o.state === 'wait') CX.hueMsg = 'Appuie sur le gros bouton rond du pont Hue… (' + (o.left || '') + ' s)';
+        else if (o.state === 'ok') { CX.hueMsg = 'Pont jumelé'; CX.hue = []; toast('Pont Hue jumelé'); rafraichir(true); }
+        else CX.hueMsg = 'Jumelage refusé' + (o.msg ? ' : ' + o.msg : '') + '. Réessaie en appuyant sur le bouton du pont.';
+        majCx();
+      }
+    } else if (type === 'somfy') {
+      if (o.op === 'discover') {
+        CX.somfy = (o.list || []).filter(function (p) { return p && p.ip; });
+        CX.sfMsg = CX.somfy.length ? 'Boîtier trouvé : colle le jeton, puis « Connecter le boîtier »' : 'Aucun boîtier trouvé' + (o.err ? ' (' + o.err + ')' : '') + '. Tu peux taper son adresse et son code PIN.';
+        if (!CX.somfy.length) CX.somfy = [{ ip: '', pin: '', port: 8443 }];
+        majCx();
+      } else if (o.op === 'set') {
+        if (o.ok) { CX.sfMsg = 'Boîtier connecté'; CX.somfy = []; toast('TaHoma connecté'); call('somfy_refresh'); relire(3000); }
+        else CX.sfMsg = o.err === 'unauthorized' ? 'Le boîtier refuse le jeton : crée-en un nouveau dans l\'appli TaHoma' : o.err === 'pin' ? 'Code PIN incorrect' : 'Connexion impossible (' + (o.err || 'erreur') + ')';
+        majCx();
+      }
+    }
+  };
 
   /* ---------------- clics ---------------- */
   function clic(e) {
@@ -274,6 +354,7 @@
     if ((t = e.target.closest('[data-pb]'))) { call('hue_bri', t.dataset.pb + ':' + t.dataset.v); toast('Luminosité ' + t.dataset.v + ' %'); relire(2500); return; }
     if ((t = e.target.closest('[data-poff]'))) { call('hue_off', t.dataset.poff); toast('Éteinte'); fermerFeuille(); relire(2500); return; }
     if ((t = e.target.closest('[data-hs]'))) { call('hue_scene', t.dataset.hs + ':' + t.dataset.room); toast('Scène « ' + t.textContent + ' »'); relire(2500); return; }
+    if ((t = e.target.closest('[data-cx]'))) return connexion(t.dataset.cx, t.dataset.ip, t.dataset.port, t.dataset.pin);
     if (e.target.closest('[data-fermer]')) return fermerFeuille();
     if (e.target.closest('[data-enreg]')) return enregistrer();
   }
