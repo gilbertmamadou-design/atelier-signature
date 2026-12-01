@@ -12,10 +12,11 @@
    ===================================================================== */
 (function () {
   'use strict';
-  var MJ = window.Majordome; if (!MJ || !MJ._) return;
+  // page légère station.html : seul ce fichier est chargé (ni le noyau de Majordome, ni l'écran Jarvis)
+  var MJ = window.Majordome || {};
   var B = window.MAGMajordome || null;
   if (!B || !B.stationCall || !B.stationData) return;   // Android seulement
-  var X = MJ._, esc = X.esc || function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var KEY = 'majordome:station';
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
@@ -238,7 +239,7 @@
       '<div class="st-row"><span>Bouton Caméras</span><input type="checkbox" id="stOCam"' + (C.cams ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
       '<div class="st-row"><span>Agenda (3 prochains jours)</span><input type="checkbox" id="stOAg"' + (C.agenda ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
       '<div class="st-row"><span>Horloge de nuit de</span><select id="stNDe">' + heures(C.nuitDe) + '</select><span style="flex:0">à</span><select id="stNA">' + heures(C.nuitA) + '</select></div>' +
-      '<div class="st-row"><span>Ouvrir Majordome sur la Station (tablette au mur)</span><input type="checkbox" id="stOAuto"' + (C.auto ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
+      '<div class="st-row"><span>Ouvrir Majordome directement sur la Station (tablette au mur)</span><input type="checkbox" id="stOAuto"' + (C.auto ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
       '<button type="button" class="st-ok" data-enreg="1">Enregistrer</button>';
     ouvrirFeuille(h);
   }
@@ -285,7 +286,8 @@
     if (e.target.id === 'stBri') { call('hue_bri', e.target.dataset.id + ':' + e.target.value); relire(2500); }
     if (e.target.id === 'stPos') volets([e.target.dataset.u], 'pos', +e.target.value);
   });
-  $('stClose').onclick = function () { fermer(); };
+  // quitter : retour à Majordome complet (la page est rechargée sans la redirection vers la Station)
+  $('stClose').onclick = function () { fermer(); location.replace('index.html?complet=1'); };
   $('stSet').onclick = feuilleReglages;
   $('stCam').onclick = function () { var r = ''; try { r = B.camerasShow(''); } catch (e) { r = 'err'; } if (r === 'absent') toast('Installe l\'appli Caméras'); else if (r && r !== 'ok') toast('Caméras indisponibles'); };
 
@@ -307,7 +309,6 @@
   var tick = 0;
   function ouvrir() {
     root.hidden = false; dernierToucher = Date.now();
-    if (MJ.visage && MJ.visage.pause) MJ.visage.pause();
     try { B.stationEcran(true, -1); } catch (e) { }
     lire(); dessinerScenes(); dessiner(); meteo(); dessinerAgenda(); rafraichir(true);
     clearInterval(tick);
@@ -322,10 +323,9 @@
   }
   function fermer() {
     root.hidden = true; nuitOn(false); fermerFeuille(); clearInterval(tick);
-    if (MJ.visage && MJ.visage.reprise) MJ.visage.reprise();
     try { B.stationEcran(false, -1); } catch (e) { }
   }
   document.addEventListener('visibilitychange', function () { if (!document.hidden && !root.hidden) { lire(); dessiner(); rafraichir(true); } });
-  MJ.station = { open: ouvrir, close: fermer, actif: function () { return !root.hidden; } };
-  if (C.auto) setTimeout(ouvrir, 400);
+  window.Station = { open: ouvrir, close: fermer };
+  ouvrir();
 })();

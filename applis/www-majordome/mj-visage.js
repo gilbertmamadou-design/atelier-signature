@@ -30,7 +30,7 @@
   var fr = document.createElement('iframe');
   fr.id = 'visage'; fr.title = 'Majordome';
   // Station tablette ouverte au démarrage : l'écran Jarvis n'est chargé qu'en quittant la Station (tablettes modestes)
-  var auto = false; try { auto = !!(JSON.parse(localStorage.getItem('majordome:station') || '{}') || {}).auto && !!MJ.station; } catch (e) { }
+  var auto = false;
   fr.src = auto ? 'about:blank' : SRC;
   fr.setAttribute('allow', 'autoplay; fullscreen; microphone; camera');
   document.body.appendChild(fr);
@@ -69,13 +69,13 @@
   function menuItems() {
     return MENU.filter(function (m) {
       if (m[0] === 'applis') return !!(MJ.lanceur && MJ.lanceur.open);
-      if (m[0] === 'station') return !!MJ.station;
+      if (m[0] === 'station') return !!(window.MAGMajordome && window.MAGMajordome.stationCall);
       var b = document.getElementById(m[0]); return b && !b.hidden;
     }).map(function (m) { return { id: m[0], label: m[1] }; });
   }
   function action(id) {
     if (id === 'bSet') return X.settingsSheet();
-    if (id === 'station') return MJ.station && MJ.station.open();
+    if (id === 'station') { location.href = 'station.html'; return; }
     if (id === 'applis') {
       if (MJ.lanceur && MJ.lanceur.open) MJ.lanceur.open();
       return;
