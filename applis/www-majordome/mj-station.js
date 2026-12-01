@@ -55,8 +55,14 @@
     '.st-sec{margin-top:16px}.st-sec h3{margin:0 0 10px;font-size:15px;font-weight:500;color:#9fb0bf;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:10px}' +
     '.st-sec h3 span{flex:1}.st-sec h3 button{text-transform:none;letter-spacing:0;background:#141c25;border-radius:12px;padding:10px 16px;font-size:15px;color:#e8eef3}' +
     '.st-scn{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}' +
-    '.st-scn button{height:60px;border-radius:18px;background:var(--st-c2);font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px}' +
-    '.st-scn button svg{width:24px;height:24px;flex:none;color:#7cc4f5}.st-scn button.ok{background:#1f4a6b}' +
+    '.st-scn button{height:60px;border-radius:18px;background:var(--st-c2);border:1px solid rgba(255,255,255,.08)!important;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px}' +
+    '.st-scn button svg{width:26px;height:26px;flex:none}.st-scn button.ok{filter:brightness(1.5)}' +
+    '.st-scn [data-id=matin]{background:rgba(255,190,60,.34);color:#ffe2a6}.st-scn [data-id=matin] svg{color:#ffc93c}' +
+    '.st-scn [data-id=soiree]{background:rgba(255,120,60,.34);color:#ffd0b5}.st-scn [data-id=soiree] svg{color:#ff8a4c}' +
+    '.st-scn [data-id=film]{background:rgba(170,110,255,.36);color:#e2d2ff}.st-scn [data-id=film] svg{color:#b98cff}' +
+    '.st-scn [data-id=pars]{background:rgba(255,90,100,.32);color:#ffc7cc}.st-scn [data-id=pars] svg{color:#ff6b78}' +
+    '.st-scn [data-id=nuit]{background:rgba(90,120,255,.36);color:#cdd6ff}.st-scn [data-id=nuit] svg{color:#8aa0ff}' +
+    '.st-scn [data-id=autre] svg{color:#7cc4f5}' +
     '.st-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 22px}' +
     '.st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}' +
     '.st-l{position:relative;height:104px;border-radius:20px;background:var(--st-c1);text-align:left;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between}' +
@@ -68,12 +74,16 @@
     '.st-v b{font-size:18px;font-weight:500;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st-v small{color:#9fb0bf;font-size:15px}' +
     '.st-bar{height:6px;border-radius:3px;background:#24303c;margin:8px 0 10px;overflow:hidden}.st-bar i{display:block;height:100%;background:#7cc4f5}' +
     '.st-vb{display:flex;gap:8px}.st-vb button{flex:1;height:52px;border-radius:14px;background:#1d2833;font-size:18px}' +
+    '#station .st-vb button[data-vc=open]{background:rgba(70,200,130,.22);color:#8ff0b8}#station .st-vb button[data-vc=stop]{background:rgba(255,200,70,.18);color:#ffd77a}#station .st-vb button[data-vc=close]{background:rgba(80,150,255,.22);color:#9cc6ff}' +
+    '#station [data-st=alloff]{background:rgba(255,90,100,.22)!important;color:#ffc7cc}#station [data-st=vall][data-a=open]{background:rgba(70,200,130,.22)!important;color:#8ff0b8}#station [data-st=vall][data-a=close]{background:rgba(80,150,255,.22)!important;color:#9cc6ff}' +
+    '#station #stActu{background:rgba(255,110,80,.25);color:#ffd0c2}#station #stCam{background:rgba(60,200,200,.22);color:#a8f0f0}#station #stSet{background:rgba(150,160,180,.2)}' +
+    '.st-l:not(.on){box-shadow:inset 0 0 0 1px rgba(245,184,61,.18)}' +
     '.st-ag{display:grid;gap:8px}.st-ag div{background:var(--st-c1);border-radius:16px;padding:12px 16px;display:flex;gap:14px;font-size:17px}.st-ag div span{color:#7cc4f5;min-width:165px}' +
     '.st-msg{color:#ff9a8a;font-size:15px;margin:-4px 0 10px}' +
     '.st-vide{color:#9fb0bf;font-size:16px;padding:16px;background:var(--st-c1);border-radius:16px}' +
     '.st-inf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}.st-inf>div{background:var(--st-c1);border-radius:18px;padding:14px 16px}' +
     '.st-inf h4{margin:0 0 8px;font-size:14px;font-weight:500;color:#9fb0bf;letter-spacing:.06em;text-transform:uppercase}.st-inf .st-kv{display:flex;justify-content:space-between;gap:14px;padding:3px 0;font-size:16px;text-align:right}.st-inf .st-kv span{color:#9fb0bf;flex:none;text-align:left}' +
-    '.st-hr{display:flex;gap:6px;overflow-x:auto}.st-hr div{flex:1 0 54px;text-align:center;font-size:14px;color:#9fb0bf}.st-hr b{display:block;font-size:19px;font-weight:400;color:#e8eef3;margin:2px 0}.st-hr i{font-style:normal;color:#7cc4f5}' +
+    '.st-hr{display:flex;gap:6px;overflow-x:auto}.st-hr div{flex:1 0 54px;text-align:center;font-size:14px;color:#9fb0bf}.st-hr b{display:block;font-size:19px;font-weight:400;color:#e8eef3;margin:2px 0}.st-hr i{font-style:normal;display:block;height:30px}' +
     '#stVig{margin-top:14px;border-radius:16px;padding:12px 16px;font-size:17px}#stVig.j{background:#5a4a00;color:#ffe680}#stVig.o{background:#6b3500;color:#ffc58a}#stVig.r{background:#6b0f0f;color:#ffb0b0}' +
     '.st-pluie{color:#7cc4f5;font-size:16px;margin-top:6px}' +
     '#stNuit{position:fixed;inset:0;z-index:58;background:#000;color:#6f8597;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}' +
@@ -145,7 +155,7 @@
   };
   function icone(s) { return SVG + (ICS[s.id] || ICS.autre) + '</svg>'; }
   function dessinerScenes() {
-    $('stScn').innerHTML = C.scenes.map(function (s, i) { return '<button type="button" data-scn="' + i + '">' + icone(s) + esc(s.nom) + '</button>'; }).join('');
+    $('stScn').innerHTML = C.scenes.map(function (s, i) { return '<button type="button" data-scn="' + i + '" data-id="' + esc(ICS[s.id] ? s.id : 'autre') + '">' + icone(s) + esc(s.nom) + '</button>'; }).join('');
   }
   function dessinerLum() {
     var r = rooms(), h = '';
@@ -196,7 +206,7 @@
     if (src && src.d && src.d.current) {
       var cu = src.d.current, dl = src.d.daily || {};
       WX = { t: Math.round(cu.temperature_2m), txt: WXN[cu.weather_code] || '', where: String(src.where || '').replace(/^à /, ''), mx: dl.temperature_2m_max ? Math.round(dl.temperature_2m_max[0]) : null, mn: dl.temperature_2m_min ? Math.round(dl.temperature_2m_min[0]) : null };
-      $('stWx').innerHTML = '<b>' + WX.t + '°</b> ' + esc(WX.txt) + '<small>' + (WX.mn != null ? WX.mn + '° / ' + WX.mx + '°' : '') + (WX.where ? ' · ' + esc(WX.where) : '') + '</small>';
+      $('stWx').innerHTML = wmoIc(cu.weather_code, nuitA(Date.now()), 40) + ' <b>' + WX.t + '°</b> ' + esc(WX.txt) + '<small>' + (WX.mn != null ? WX.mn + '° / ' + WX.mx + '°' : '') + (WX.where ? ' · ' + esc(WX.where) : '') + '</small>';
     } else $('stWx').innerHTML = '<small>Météo : choisis ta ville avec ⚙</small>';
     var k = C.lieu ? C.lieu.lat + ',' + C.lieu.lon : c && c.k;
     if (!k) { if (!meteo.gps && navigator.geolocation) { meteo.gps = 1; navigator.geolocation.getCurrentPosition(function (p) { C.lieu = { lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2), nom: '' }; save(); meteo(); }, function () { }, { timeout: 15000, maximumAge: 3600000 }); } return; }
@@ -212,7 +222,22 @@
 
   /* ---------------- Aujourd'hui : prévisions, vent, soleil, lune, air, pollens, UV, batterie ---------------- */
   var AIR = null, BAT = null;
-  function wmoIc(c) { return c == null ? '' : c === 0 ? '☀' : c <= 2 ? '⛅' : c === 3 ? '☁' : c <= 48 ? '≋' : c <= 67 || (c >= 80 && c <= 82) ? '☂' : c <= 77 || c === 85 || c === 86 ? '❄' : '⚡'; }
+  // icônes météo en couleur (soleil jaune, nuages gris, pluie bleue, neige blanche, orage, brouillard) ; nuit = lune
+  function wmoIc(c, nuit, px) {
+    if (c == null) return '';
+    var z = px || 26, o = '<svg viewBox="0 0 32 32" width="' + z + '" height="' + z + '" style="vertical-align:middle">';
+    var sol = nuit ? '<path d="M20 5a9 9 0 1 0 8 12A8 8 0 0 1 20 5z" fill="#cfd8ff"/>' : '<circle cx="12" cy="12" r="6" fill="#ffc93c"/><g stroke="#ffc93c" stroke-width="2" stroke-linecap="round"><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2 2M17.4 17.4l2 2M4.6 19.4l2-2M17.4 6.6l2-2"/></g>';
+    var nu = function (f) { return '<path d="M9 27h15a6 6 0 0 0 .6-12A8 8 0 0 0 9.2 16.6 5.2 5.2 0 0 0 9 27z" fill="' + f + '"/>'; };
+    var gouttes = '<g stroke="#4fb3ff" stroke-width="2.2" stroke-linecap="round"><path d="M11 28l-1.5 3M17 28l-1.5 3M23 28l-1.5 3"/></g>';
+    if (c === 0) return o + (nuit ? '<path d="M18 4a11 11 0 1 0 10 15A10 10 0 0 1 18 4z" fill="#cfd8ff"/>' : '<g transform="translate(4 4)">' + sol + '</g>') + '</svg>';
+    if (c <= 2) return o + sol + nu('#d7dee6') + '</svg>';
+    if (c === 3) return o + '<path d="M7 16h11a5 5 0 0 0 .4-10A6.5 6.5 0 0 0 6.8 8 4.2 4.2 0 0 0 7 16z" fill="#8fa0b2"/>' + nu('#c3ccd6') + '</svg>';
+    if (c <= 48) return o + '<g stroke="#b8c4d0" stroke-width="2.4" stroke-linecap="round"><path d="M4 10h24M7 16h20M4 22h22M9 28h16"/></g></svg>';
+    if (c <= 67 || (c >= 80 && c <= 82)) return '<svg viewBox="0 0 32 34" width="' + z + '" height="' + z + '" style="vertical-align:middle">' + (c >= 80 ? sol : '') + nu(c >= 80 ? '#c3ccd6' : '#9fb0c2').replace(/27/g, '25').replace('Z', 'z') + gouttes.replace(/28/g, '27') + '</svg>';
+    if (c <= 77 || c === 85 || c === 86) return o + nu('#dfe6ee').replace(/27/g, '22') + '<g fill="#ffffff"><circle cx="10" cy="27" r="1.8"/><circle cx="16" cy="29" r="1.8"/><circle cx="22" cy="27" r="1.8"/></g></svg>';
+    return o + nu('#7d8a99').replace(/27/g, '22') + '<path d="M17 19l-5 7h4l-2 6 7-9h-4l2-4z" fill="#ffd23c"/></svg>';
+  }
+  function nuitA(t) { var m = lsGet(KEY + '-meteo', null), dl = m && m.d && m.d.daily; if (!dl || !dl.sunrise) { var h = new Date(t).getHours(); return h < 7 || h >= 19; } var lv = Date.parse(dl.sunrise[0]), co = Date.parse(dl.sunset[0]), x = new Date(t), y = new Date(lv); var mins = x.getHours() * 60 + x.getMinutes(); return mins < y.getHours() * 60 + y.getMinutes() || mins >= new Date(co).getHours() * 60 + new Date(co).getMinutes(); }
   function lune() {
     var j = ((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000) % 29.530588853; if (j < 0) j += 29.53;   // nouvelle lune de référence : 6 janvier 2000
     var n = j < 1.8 ? 'Nouvelle lune' : j < 5.5 ? 'Premier croissant' : j < 9.2 ? 'Premier quartier' : j < 12.9 ? 'Gibbeuse croissante' : j < 16.6 ? 'Pleine lune' : j < 20.3 ? 'Gibbeuse décroissante' : j < 24 ? 'Dernier quartier' : j < 27.7 ? 'Dernier croissant' : 'Nouvelle lune';
@@ -225,7 +250,7 @@
       var cu = d.current || {}, h = d.hourly, now = Date.now(), i0 = 0;
       for (var i = 0; i < h.time.length; i++) if (Date.parse(h.time[i]) <= now) i0 = i;
       var hr = '';
-      for (var j = i0 + 1; j < Math.min(h.time.length, i0 + 9); j++) hr += '<div>' + new Date(Date.parse(h.time[j])).getHours() + ' h<b>' + Math.round(h.temperature_2m[j]) + '°</b><i>' + wmoIc(h.weather_code[j]) + '</i><br>' + (h.precipitation_probability[j] != null ? h.precipitation_probability[j] + ' %' : '') + '</div>';
+      for (var j = i0 + 1; j < Math.min(h.time.length, i0 + 9); j++) hr += '<div>' + new Date(Date.parse(h.time[j])).getHours() + ' h<b>' + Math.round(h.temperature_2m[j]) + '°</b><i>' + wmoIc(h.weather_code[j], nuitA(Date.parse(h.time[j])), 28) + '</i><br>' + (h.precipitation_probability[j] != null ? h.precipitation_probability[j] + ' %' : '') + '</div>';
       var pluie = '';
       if (d.minutely_15 && d.minutely_15.precipitation) {
         var q = d.minutely_15, k0 = -1;
@@ -240,7 +265,7 @@
         '<div class="st-kv"><span>Humidité</span>' + Math.round(cu.relative_humidity_2m) + ' %</div>' +
         (dl.sunrise ? '<div class="st-kv"><span>Soleil</span>↑ ' + hm2(dl.sunrise[0]) + ' · ↓ ' + hm2(dl.sunset[0]) + '</div>' : '') +
         '<div class="st-kv"><span>Lune</span>' + esc(lune()) + '</div>' +
-        (dl.temperature_2m_max && dl.temperature_2m_max.length > 1 ? '<div class="st-kv"><span>Demain</span>' + wmoIc(dl.weather_code ? dl.weather_code[1] : null) + ' ' + Math.round(dl.temperature_2m_min[1]) + '° / ' + Math.round(dl.temperature_2m_max[1]) + '°' + (dl.precipitation_probability_max ? ' · pluie ' + dl.precipitation_probability_max[1] + ' %' : '') + '</div>' : '') +
+        (dl.temperature_2m_max && dl.temperature_2m_max.length > 1 ? '<div class="st-kv"><span>Demain</span>' + wmoIc(dl.weather_code ? dl.weather_code[1] : null, false, 22) + ' ' + Math.round(dl.temperature_2m_min[1]) + '° / ' + Math.round(dl.temperature_2m_max[1]) + '°' + (dl.precipitation_probability_max ? ' · pluie ' + dl.precipitation_probability_max[1] + ' %' : '') + '</div>' : '') +
         '</div>';
     }
     if (C.infos.air && (AIR || (d && d.daily && d.daily.uv_index_max))) {
