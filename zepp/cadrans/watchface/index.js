@@ -147,6 +147,14 @@ const FAIRE = {
     return creer(widget.IMG_CLICK, { x: w.x, y: w.y, w: w.w, h: w.h, src: 'images/zone.png', type: t, show_level: NORMAL })
   },
   time(w, show) {
+    // heures, minutes ou secondes seules : deux chiffres placés librement (Atelier : bloc Heure › « Heures seules »…)
+    if (w.part) {
+      const ch = serie(w.dossier, 10), p = w.part === 'h' ? 'hour' : w.part === 'm' ? 'minute' : 'second'
+      const o = { show_level: show, aod: w.aod }
+      o[p + '_zero'] = 1; o[p + '_startX'] = w.x; o[p + '_startY'] = w.y; o[p + '_array'] = ch; o[p + '_space'] = 0; o[p + '_align'] = align.LEFT
+      if (p !== 'hour') o[p + '_follow'] = 0
+      return creer(widget.IMG_TIME, o)
+    }
     const ch = serie(w.dossier, 10), dp = 'images/' + w.dossier + '/dp.png'
     const o = {
       hour_zero: 1, hour_startX: w.x, hour_startY: w.y, hour_array: ch, hour_space: 0, hour_align: align.LEFT,
@@ -184,6 +192,13 @@ const FAIRE = {
     })
     if (a) ANIMS.push(a)
     return a
+  },
+  // bague tournante : un disque gradué qui tourne comme une aiguille (minutes, secondes ou heures) autour de son centre
+  bague(w, show) {
+    const v = 'images/vide.png', o = { show_level: show, aod: w.aod }
+    const met = (k, on) => { o[k + '_centerX'] = w.cx; o[k + '_centerY'] = w.cy; o[k + '_posX'] = on ? w.px : 0; o[k + '_posY'] = on ? w.py : 0; o[k + '_path'] = on ? w.src : v }
+    met('hour', w.u === 'h'); met('minute', w.u === 'm'); if (w.u === 's') met('second', true)
+    return creer(widget.TIME_POINTER, o)
   },
   pointer(w, show) {
     const cx = w.cx == null ? 240 : w.cx, cy = w.cy == null ? 240 : w.cy

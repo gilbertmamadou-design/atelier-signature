@@ -37,6 +37,8 @@ test('fond, heure et AOD présents', () => {
 })
 test('aiguilles : centre et pivots dans l\'image', () => {
   for (const w of de('TIME_POINTER')) {
+    assert.ok(w.o.hour_centerX >= 0 && w.o.hour_centerX <= 480 && w.o.hour_centerY >= 0 && w.o.hour_centerY <= 480)
+    if ([w.o.hour_path, w.o.minute_path].includes('images/vide.png')) continue   // bague tournante : un seul disque, les autres aiguilles vides
     assert.ok(w.o.hour_centerX >= 0 && w.o.hour_centerX <= 480 && w.o.minute_centerY >= 0 && w.o.minute_centerY <= 480)
     assert.equal(w.o.hour_centerX, w.o.minute_centerX)
     assert.ok(w.o.hour_posY > 20 && w.o.minute_posY > w.o.hour_posY)
@@ -47,5 +49,5 @@ test('données : chaque nombre a sa police complète', () => {
   for (const w of de('IMG_LEVEL')) assert.equal(w.o.image_array.length, w.o.image_length)
 })
 test('secondes : 10 chiffres si présentes', () => {
-  for (const w of de('IMG_TIME')) if (w.o.second_array) { assert.equal(w.o.second_array.length, 10); assert.ok(w.o.second_startX > w.o.hour_startX) }
+  for (const w of de('IMG_TIME')) if (w.o.second_array) { assert.equal(w.o.second_array.length, 10); if (w.o.hour_array) assert.ok(w.o.second_startX > w.o.hour_startX) }
 })
