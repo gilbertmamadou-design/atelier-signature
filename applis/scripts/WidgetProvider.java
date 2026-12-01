@@ -36,6 +36,12 @@ public class WidgetProvider extends ContentProvider {
         widgetsChanged(c);
     }
 
+    // Majordome : volets roulants TaHoma (tuile Volets de Socle), tenu par MajordomeBridge.somfyDo
+    static void putSomfy(Context c, String json) {
+        prefs(c).edit().putString("somfy", json).apply();
+        try { c.getContentResolver().notifyChange(Uri.parse("content://" + c.getPackageName() + ".widget/data"), null); } catch (Exception e) { }
+    }
+
     // Sauvegarde : chaque appli MAG peut déposer une copie complète de ses données (JSON), lue par l'appli Sauvegarde
     static void putBackup(Context c, String json) {
         prefs(c).edit().putString("backup", json).putLong("backupAt", System.currentTimeMillis()).apply();
@@ -58,6 +64,8 @@ public class WidgetProvider extends ContentProvider {
             o.put("at", prefs(c).getLong("at", 0));
             String hue = prefs(c).getString("hue", "");
             if (!hue.isEmpty()) try { o.put("hue", new JSONObject(hue)); } catch (Exception e) { }
+            String somfy = prefs(c).getString("somfy", "");
+            if (!somfy.isEmpty()) try { o.put("somfy", new JSONObject(somfy)); } catch (Exception e) { }
             // Toile : état du fond d'écran, tenu par la partie native
             SharedPreferences t = c.getSharedPreferences("toile", Context.MODE_PRIVATE);
             if (t.contains("folder") || t.contains("msg")) {
@@ -97,7 +105,8 @@ public class WidgetProvider extends ContentProvider {
                 } else b.putBoolean("ok", false);
             }
             // Majordome : lumières Philips Hue (relire l'état, tout éteindre) sans ouvrir l'appli ; la clé du pont reste chez Majordome
-            else if ("hue_refresh".equals(method) || "hue_all_off".equals(method) || "hue_room".equals(method)) {
+            else if ("hue_refresh".equals(method) || "hue_all_off".equals(method) || "hue_room".equals(method) || "hue_bri".equals(method) || "hue_scene".equals(method)
+                     || "somfy_refresh".equals(method) || "somfy_cmd".equals(method)) {
                 Class<?> k = Class.forName(c.getPackageName() + ".MajordomeBridge");
                 Object r = k.getMethod("widgetCall", Context.class, String.class, String.class).invoke(null, c, method, arg);
                 b.putBoolean("ok", Boolean.TRUE.equals(r));

@@ -669,5 +669,61 @@
     autoTheme();
     setTimeout(function () { renderMonde(); loadAir(); FJ.relayout(); }, 3000);
   }
+
+  /* ---------------- Plein écran : le modèle seul (sphère, réacteur, onde, atome, cristal) et les infos dans les coins ----------------
+     Bouton ⛶ de la barre, menu ☰ de Majordome « Plein écran », ou à la voix « plein écran » / « quitte le plein écran ».
+     Coins : heure et date ; météo ; agenda (sinon actualités) ; système (PC) ou batterie et réseau (téléphone).
+     En haut : ‹ Modèle › pour changer de modèle, ✕ pour revenir. Les coins sont recopiés des panneaux toutes les 2 s. */
+  var PL = { t: 0 };
+  function sansId(h) { return String(h || '').replace(/\s(id|aria-live|role)="[^"]*"/g, ''); }
+  function coin(id, titre, corps) { var b = $(id); if (!b) return; b.innerHTML = corps ? '<span class="pl-t">' + esc(titre) + '</span>' + corps : ''; b.hidden = !corps; }
+  function pleinMaj() {
+    if (!doc.documentElement.classList.contains('plein')) return;
+    var tm = $('clkTime'), dt = $('clkDate'), wk = $('clkWeek');
+    coin('plTL', 'Heure', '<div class="pl-h">' + esc(tm ? tm.textContent : '') + '</div><div>' + esc(dt ? dt.textContent : '') + '</div><div class="pl-m">' + esc(wk ? wk.textContent : '') + '</div>');
+    var wx = $('wxNow'), wo = $('wxWhere');
+    coin('plTR', 'Météo' + (wo && wo.textContent && wo.textContent !== '…' ? ' · ' + wo.textContent : ''), wx && wx.textContent.trim() ? '<div class="pl-wx">' + sansId(wx.innerHTML) + '</div>' : '');
+    var ag = $('agList'), pa = $('pAgenda'), li = ag && pa && !pa.hidden ? [].slice.call(ag.querySelectorAll('li')).slice(0, 4) : [];
+    if (li.length) coin('plBL', 'Agenda', '<ul>' + li.map(function (x) { return '<li>' + esc(x.textContent.replace(/\s+/g, ' ').trim()) + '</li>'; }).join('') + '</ul>');
+    else { var nw = $('newsList'), ni = nw ? [].slice.call(nw.querySelectorAll('li')).slice(0, 3) : []; coin('plBL', 'Actualités', ni.length ? '<ul>' + ni.map(function (x) { return '<li>' + esc(x.textContent.replace(/\s+/g, ' ').trim().slice(0, 90)) + '</li>'; }).join('') + '</ul>' : ''); }
+    var ps = $('pSys'), g = $('gauges'), h = '';
+    if (ps && !ps.hidden && g && g.innerHTML) h += '<div class="pl-g">' + sansId(g.innerHTML) + '</div>';
+    var nd = $('netDown'), nu = $('netUp'), net = $('net'); if (net && !net.hidden && nd) h += '<div class="pl-m">↓ ' + esc(nd.textContent) + ' · ↑ ' + esc(nu ? nu.textContent : '') + '</div>';
+    var br = $('batRow'), cb = $('clkBat');
+    if (br && !br.hidden && br.textContent) h += '<div class="pl-bat">' + sansId(br.innerHTML) + '</div>'; else if (cb && !cb.hidden) h += '<div class="pl-bat">' + sansId(cb.innerHTML) + '</div>';
+    coin('plBR', ps && !ps.hidden && g && g.innerHTML ? 'Système' : 'Appareil', h);
+    var fn = FJ.FORMES || [], i = Math.max(0, fn.indexOf(S.forme || 'sphere')); var nm = $('plNom'); if (nm) nm.textContent = (FJ.FORME_NOMS || [])[i] || 'Sphère';
+  }
+  FJ.plein = function (on) {
+    var r = doc.documentElement; on = on == null ? !r.classList.contains('plein') : !!on;
+    if (on && !$('plBox')) {
+      var box = el('div', { id: 'plBox' });
+      box.innerHTML = '<div class="pl-c" id="plTL" hidden></div><div class="pl-c" id="plTR" hidden></div><div class="pl-c" id="plBL" hidden></div><div class="pl-c" id="plBR" hidden></div>' +
+        '<div id="plBar"><button type="button" data-pl="-1" aria-label="Modèle précédent">‹</button><b id="plNom"></b><button type="button" data-pl="1" aria-label="Modèle suivant">›</button><button type="button" data-pl="x" aria-label="Quitter le plein écran" title="Quitter le plein écran">✕</button></div>';
+      box.onclick = function (e) {
+        var b = e.target.closest('[data-pl]'); if (!b) return;
+        if (b.dataset.pl === 'x') return FJ.plein(false);
+        var fn = FJ.FORMES || ['sphere'], i = fn.indexOf(S.forme || 'sphere'); i = (i + (+b.dataset.pl) + fn.length) % fn.length;
+        if (FJ.forme) FJ.forme(fn[i]); pleinMaj();
+      };
+      doc.body.appendChild(box);
+    }
+    r.classList.toggle('plein', on); S.plein = on; FJ.save();
+    clearInterval(PL.t); if (on) { PL.t = setInterval(pleinMaj, 2000); pleinMaj(); }
+    setTimeout(function () { if (FJ.relayout) FJ.relayout(); }, 60);
+  };
+  function pleinBoot() {
+    var bar = $('bar'), gear = $('gear');
+    if (bar && gear && !$('pleinBtn')) {
+      var b = el('button', { type: 'button', id: 'pleinBtn', class: 'ib', title: 'Plein écran : le modèle seul, les infos dans les coins', 'aria-label': 'Plein écran' },
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>');
+      b.onclick = function () { FJ.plein(true); };
+      bar.insertBefore(b, gear);
+    }
+    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && doc.documentElement.classList.contains('plein') && $('sheet').hidden) FJ.plein(false); });
+    if (S.plein) FJ.plein(true);
+  }
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', function () { setTimeout(pleinBoot, 0); }); else setTimeout(pleinBoot, 0);
+
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 0); }); else setTimeout(boot, 0);
 })(window);

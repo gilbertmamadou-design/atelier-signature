@@ -172,3 +172,30 @@ html.fj-deplace .pan.dep-drag { cursor: grabbing; opacity: .92; box-shadow: 0 0 
 #mjMenu { position: fixed; z-index: 11; width: 220px; display: grid; padding: .3em; background: #030c16f2; border: 1px solid rgb(var(--c) / .6); box-shadow: 0 0 2em rgb(var(--c) / .25); }
 #mjMenu button { text-align: left; padding: .7em .9em; color: rgb(var(--ink)); background: none; border: 0; font: inherit; cursor: pointer; }
 #mjMenu button:hover, #mjMenu button:focus-visible { background: rgb(var(--c) / .14); outline: none; }
+
+/* ---------- Plein écran : le modèle seul, les infos dans les coins ---------- */
+html.plein #cols, html.plein #keys, html.plein #timers:empty, html.plein #free { display: none !important; }
+html.plein #hud { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: minmax(0, 1fr) auto !important; grid-template-areas: "s" "d" !important; height: 100dvh !important; overflow: hidden !important; }
+html.plein #stage { grid-area: s !important; min-height: 0; }
+html.plein #dock { grid-area: d !important; opacity: 0; transition: opacity .35s; }
+html.plein #dock:hover, html.plein #dock:focus-within, html.plein #hud.talk #dock { opacity: 1; }
+#plBox { display: none; }
+html.plein #plBox { display: block; position: fixed; inset: 0; z-index: 6; pointer-events: none; }
+.pl-c { position: absolute; max-width: min(19em, 42vw); padding: .55em .75em; font-size: clamp(11px, 1.5vmin, 15px); line-height: 1.35; color: rgb(var(--ink)); background: #020a13a8; border: 1px solid rgb(var(--c) / .35); box-shadow: 0 0 1.4em rgb(var(--c) / .12); }
+.pl-c::before, .pl-c::after { content: ''; position: absolute; width: .8em; height: .8em; border: 2px solid rgb(var(--c)); }
+#plTL { top: max(12px, env(safe-area-inset-top)); left: 12px; } #plTL::before { top: -2px; left: -2px; border-right: 0; border-bottom: 0; } #plTL::after { display: none; }
+#plTR { top: max(12px, env(safe-area-inset-top)); right: 12px; text-align: right; } #plTR::before { top: -2px; right: -2px; border-left: 0; border-bottom: 0; } #plTR::after { display: none; }
+#plBL { bottom: max(12px, env(safe-area-inset-bottom)); left: 12px; } #plBL::before { bottom: -2px; left: -2px; border-right: 0; border-top: 0; } #plBL::after { display: none; }
+#plBR { bottom: max(12px, env(safe-area-inset-bottom)); right: 12px; text-align: right; } #plBR::before { bottom: -2px; right: -2px; border-left: 0; border-top: 0; } #plBR::after { display: none; }
+.pl-t { display: block; font-size: .78em; letter-spacing: .14em; text-transform: uppercase; color: rgb(var(--c)); margin-bottom: .2em; }
+.pl-h { font-size: 2.4em; font-weight: 300; letter-spacing: .04em; line-height: 1.05; }
+.pl-m { opacity: .7; font-size: .9em; }
+.pl-c ul { margin: 0; padding: 0; list-style: none; } .pl-c li { margin: .15em 0; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.pl-wx { font-size: .9em; } .pl-wx * { max-width: 100%; } .pl-wx svg { width: 2.4em; height: 2.4em; }
+.pl-g { display: flex; gap: .4em; justify-content: flex-end; } .pl-g .gauge { width: 4.2em; } .pl-g svg { width: 100%; height: auto; } .pl-g .gs { display: none; }
+.pl-bat { display: flex; gap: .4em; align-items: center; justify-content: flex-end; } .pl-bat svg { width: 1.3em; height: 1.3em; } .pl-bat .bar { width: 4em; }
+#plBar { position: absolute; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: .3em; pointer-events: auto; padding: .2em .3em; background: #020a1380; border: 1px solid rgb(var(--c) / .3); opacity: .55; transition: opacity .3s; }
+#plBar:hover, #plBar:focus-within { opacity: 1; }
+#plBar b { min-width: 6.5em; text-align: center; font-weight: 500; font-size: .9em; color: rgb(var(--ink)); letter-spacing: .06em; }
+#plBar button { width: 2.2em; height: 2.2em; border: 0; background: none; color: rgb(var(--c)); font-size: 1.05em; cursor: pointer; }
+@media (orientation: portrait) { #plBar { top: auto; bottom: max(12px, env(safe-area-inset-bottom)); } #plBL, #plBR { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 3.4em); } }

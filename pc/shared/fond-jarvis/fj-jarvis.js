@@ -185,6 +185,7 @@
     if ((m = /\b(?:theme|couleur)(?: en)? (cyan|bleu|vert|ambre|orange|rouge)\b/.exec(t)) || (m = /^(?:passe|mets)(?: toi| le fond)? en (cyan|bleu|vert|ambre|orange|rouge)$/.exec(t))) { S.theme = THEME_W[m[1]]; FJ.save(); FJ.apply(); FJ.hud.redrawStatic(); return answer(ack('Thème ' + m[1] + '.')).done; }
     if (/\b(disposition|mode|affichage) (?:complete?|complet)\b/.test(t)) { S.layout = 'complet'; FJ.save(); FJ.apply(); return answer(ack('Disposition complète.')).done; }
     if (/\b(disposition|mode|affichage) epuree?\b/.test(t)) { S.layout = 'epure'; FJ.save(); FJ.apply(); return answer(ack('Disposition épurée.')).done; }
+    if (FJ.plein && /\b(plein ecran|mode plein)\b/.test(t)) { var po = !/\b(quitte|quitter|sors|sortir|ferme|fermer|arrete)\b/.test(t); FJ.plein(po); return answer(ack(po ? 'Plein écran.' : 'Écran normal.')).done; }
     if (/\b(sphere seule|juste la sphere|seulement la sphere|mode sphere)\b/.test(t)) { S.layout = 'sphere'; FJ.save(); FJ.apply(); return answer(ack('Sphère seule.')).done; }
     if ((m = /^(?:ouvre|lance|demarre|affiche)(?: moi)? (?:l appli |l application )?(majordome|jarvis)$/.exec(t)) || t === deacc('ouvre ' + FJ.aiName())) return openLink(FJ.suiteUrl('majordome'), 'Majordome');
     if (/\b(eteins|eteindre|arrete|arreter|redemarre|redemarrer|verrouille|verrouiller|mets en veille|mettre en veille|veille)\b.*\b(ordinateur|ordi|pc|windows|session|machine)\b/.test(t) || /^(?:mise en veille|arret du pc|eteins tout)$/.test(t)) {
@@ -211,6 +212,7 @@
       if (m.t === 'entendu') { mjEntendu(m.text, m.fin); return; }
       // Majordome › Réglages › Écran : ouvre l'onglet voulu des réglages de l'écran ; liste du menu ☰
       if (m.t === 'reglagesEcran') { FJ.settings(m.tab || 'ecran'); return; }
+      if (m.t === 'plein') { if (FJ.plein) FJ.plein(!!m.on); return; }
       if (m.t === 'menu') { mjMenuItems = m.items || []; if (mjMenuOpen) mjMenu(true); return; }
       var pd = CV.pend[m.id];
       if (m.t === 'ack' && pd) { pd.ack = true; return; }
@@ -799,10 +801,10 @@
     var box = $('mjMenu');
     if (!on) { if (box) box.remove(); mjMenuOpen = false; doc.removeEventListener('pointerdown', mjMenuOut, true); return; }
     if (!box) { box = doc.createElement('div'); box.id = 'mjMenu'; box.setAttribute('role', 'menu'); doc.body.appendChild(box); }
-    box.innerHTML = (mjMenuItems.length ? mjMenuItems : [{ id: 'bSet', label: 'Réglages' }]).map(function (it) {
+    box.innerHTML = [{ id: 'plein', label: 'Plein écran (modèle seul)' }].concat(mjMenuItems.length ? mjMenuItems : [{ id: 'bSet', label: 'Réglages' }]).map(function (it) {
       return '<button type="button" role="menuitem" data-mja="' + esc(it.id) + '">' + esc(it.label) + '</button>';
     }).join('');
-    box.onclick = function (e) { var b = e.target.closest('[data-mja]'); if (!b) return; mjMenu(false); FJ.mjPost({ t: 'action', id: b.dataset.mja }); };
+    box.onclick = function (e) { var b = e.target.closest('[data-mja]'); if (!b) return; mjMenu(false); if (b.dataset.mja === 'plein') return FJ.plein && FJ.plein(true); FJ.mjPost({ t: 'action', id: b.dataset.mja }); };
     var r = $('mjBtn').getBoundingClientRect();
     box.style.left = Math.max(8, Math.min(innerWidth - 230, r.left + r.width / 2 - 110)) + 'px';
     box.style.bottom = Math.max(8, innerHeight - r.top + 8) + 'px';
