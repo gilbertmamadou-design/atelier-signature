@@ -29,11 +29,20 @@
   document.head.appendChild(st);
 
   var fr = document.createElement('iframe');
-  fr.id = 'visage'; fr.title = 'Majordome'; fr.src = SRC;
+  fr.id = 'visage'; fr.title = 'Majordome';
+  // Station tablette ouverte au démarrage : l'écran Jarvis n'est chargé qu'en quittant la Station (tablettes modestes)
+  var auto = false; try { auto = !!(JSON.parse(localStorage.getItem('majordome:station') || '{}') || {}).auto && !!MJ.station; } catch (e) { }
+  fr.src = auto ? 'about:blank' : SRC;
   fr.setAttribute('allow', 'autoplay; fullscreen; microphone; camera');
   document.body.appendChild(fr);
   document.documentElement.classList.add('visage-on');
-  MJ.visage = { actif: function () { return true; }, cadre: fr };
+  // la sphère et les effets de la page de Majordome, cachés sous l'écran Jarvis, ne tournent plus pour rien
+  try { if (MJ.orb && MJ.orb.stop) MJ.orb.stop(); } catch (e) { }
+  var enPause = auto;
+  MJ.visage = { actif: function () { return true; }, cadre: fr,
+    // Station ouverte : l'écran Jarvis (sphère, effets, panneaux) est déchargé, puis rechargé en la quittant
+    pause: function () { if (enPause) return; enPause = true; fr.src = 'about:blank'; fr.style.visibility = 'hidden'; },
+    reprise: function () { if (!enPause) return; enPause = false; fr.style.visibility = ''; fr.src = SRC; } };
 
   /* ---------------- canal avec l'écran ---------------- */
   var bc = new BroadcastChannel('mag-visage'), pending = 0, cur = '', taire = false;

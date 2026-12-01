@@ -307,6 +307,7 @@
   var tick = 0;
   function ouvrir() {
     root.hidden = false; dernierToucher = Date.now();
+    if (MJ.visage && MJ.visage.pause) MJ.visage.pause();
     try { B.stationEcran(true, -1); } catch (e) { }
     lire(); dessinerScenes(); dessiner(); meteo(); dessinerAgenda(); rafraichir(true);
     clearInterval(tick);
@@ -321,6 +322,7 @@
   }
   function fermer() {
     root.hidden = true; nuitOn(false); fermerFeuille(); clearInterval(tick);
+    if (MJ.visage && MJ.visage.reprise) MJ.visage.reprise();
     try { B.stationEcran(false, -1); } catch (e) { }
   }
   document.addEventListener('visibilitychange', function () { if (!document.hidden && !root.hidden) { lire(); dessiner(); rafraichir(true); } });
