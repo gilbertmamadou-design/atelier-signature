@@ -56,6 +56,10 @@
   };
   var S = FJ.S = Object.assign({}, DEF, lsGet(KEY.set, {}));
   S.panels = Object.assign({}, DEF.panels, S.panels || {});
+  // tablette (écran de Majordome sur Android, côté court ≥ 600 px) : tous les effets visuels coupés au premier lancement
+  // (animations réduites, sans effets avancés ni animation de démarrage, 10 images/s, sphère allégée) ; réglable ensuite dans Écran › Effets
+  var TABLETTE = dansMj && /Android/i.test(navigator.userAgent) && Math.min(screen.width, screen.height) >= 600;
+  if (TABLETTE && !S.legerTab) { S.legerTab = true; S.reduce = true; S.fx = 0; S.fx2 = false; S.boot = false; S.fpsMax = 10; try { localStorage.setItem(KEY.set, JSON.stringify(S)); } catch (e) { } }
   FJ.save = function () { lsSet(KEY.set, S); };
 
   /* ---------------- Les réglages tiennent-ils ? (témoin ⚙ › À propos) ----------------
@@ -284,7 +288,7 @@
     if (S.saver && BAT.on && !BAT.charging) f = Math.min(f, 15);
     if (S.reduce) f = Math.min(f, 10);
     FJ.loop.setFps(f);
-    var want = S.saver && BAT.on && !BAT.charging ? 600 : 1100;
+    var want = (S.saver && BAT.on && !BAT.charging) || (TABLETTE && S.reduce) ? 600 : 1100;
     if (FJ.orb && FJ.orbCount !== want) makeOrb(want);
   }
   // plein écran (fj-plus.js) : changer de modèle sans ouvrir les réglages
