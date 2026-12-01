@@ -1,0 +1,329 @@
+/* COPIE GÉNÉRÉE par pc/build-pc.py depuis applis/www-majordome/mj-station.js : ne pas modifier ici. */
+/* =====================================================================
+   Majordome › Station (tablette) : télécommande tactile de la maison, sans la voix.
+   - Gros boutons : scènes (Matin, Soirée, Film, Je pars, Nuit, à régler soi-même), lumières par pièce
+     (appui = allumer / éteindre, ⋯ = luminosité et scènes Hue), volets (▲ ■ ▼, position, tout ouvrir / fermer).
+   - Autour : heure, météo (dernière lue par Majordome, rafraîchie ici), agenda et caméras (au choix).
+   - Écran toujours allumé ; la nuit (heures réglables), après une minute sans toucher : grande horloge et
+     luminosité au plus bas ; un toucher réveille.
+   - Passe par la partie Android de Majordome (pont Hue et boîtier TaHoma déjà réglés), comme les tuiles de Socle :
+     B.stationCall(méthode, arg) et B.stationData() ; pas de micro.
+   Entrée : menu ☰ › Station tablette ; réglage « Ouvrir Majordome sur la Station » pour une tablette au mur.
+   ===================================================================== */
+(function () {
+  'use strict';
+  var MJ = window.Majordome; if (!MJ || !MJ._) return;
+  var B = window.MAGMajordome || null;
+  if (!B || !B.stationCall || !B.stationData) return;   // Android seulement
+  var X = MJ._, esc = X.esc || function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var KEY = 'majordome:station';
+  function lsGet(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+  function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(); }
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  var JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'], MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+
+  var DEF_SCENES = [
+    { id: 'matin', nom: 'Matin', ic: '☀', volets: 'open', off: false, pieces: { cuisine: 70 } },
+    { id: 'soiree', nom: 'Soirée', ic: '◐', volets: 'close', off: false, pieces: { salon: 60, cuisine: 50 } },
+    { id: 'film', nom: 'Film', ic: '▶', volets: 'close', off: false, pieces: { salon: 15, cuisine: 0 } },
+    { id: 'pars', nom: 'Je pars', ic: '⏻', volets: 'close', off: true, pieces: {} },
+    { id: 'nuit', nom: 'Nuit', ic: '☾', volets: 'close', off: true, pieces: {} }
+  ];
+  var C = lsGet(KEY, null) || {};
+  if (!Array.isArray(C.scenes) || !C.scenes.length) C.scenes = DEF_SCENES;
+  if (C.cams == null) C.cams = true; if (C.agenda == null) C.agenda = true;
+  if (C.nuitDe == null) C.nuitDe = 22; if (C.nuitA == null) C.nuitA = 7;
+  function save() { lsSet(KEY, C); }
+
+  /* ---------------- affichage ---------------- */
+  var st = document.createElement('style');
+  st.textContent =
+    '#station{position:fixed;inset:0;z-index:50;background:#070b10;color:#e8eef3;font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 18px 18px;-webkit-user-select:none;user-select:none}' +
+    '#station[hidden]{display:none}' +
+    '#station button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+    '.st-top{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap}' +
+    '.st-h{font-size:64px;font-weight:300;line-height:1;letter-spacing:.02em}' +
+    '.st-d{color:#9fb0bf;font-size:17px;margin-top:4px}' +
+    '.st-wx{margin-left:auto;text-align:right}.st-wx b{font-size:34px;font-weight:400}.st-wx small{display:block;color:#9fb0bf;font-size:15px}' +
+    '.st-tools{display:flex;gap:10px;align-self:flex-start}' +
+    '.st-tools button{min-width:54px;height:54px;border-radius:16px;background:#141c25;font-size:15px;padding:0 14px}' +
+    '.st-sec{margin-top:20px}.st-sec h3{margin:0 0 10px;font-size:15px;font-weight:500;color:#9fb0bf;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:10px}' +
+    '.st-sec h3 span{flex:1}.st-sec h3 button{text-transform:none;letter-spacing:0;background:#141c25;border-radius:12px;padding:10px 16px;font-size:15px;color:#e8eef3}' +
+    '.st-scn{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}' +
+    '.st-scn button{height:86px;border-radius:20px;background:#16212c;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}' +
+    '.st-scn button i{font-style:normal;font-size:24px;color:#7cc4f5}.st-scn button.ok{background:#1f4a6b}' +
+    '.st-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 22px}' +
+    '.st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}' +
+    '.st-l{position:relative;height:104px;border-radius:20px;background:#141c25;text-align:left;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between}' +
+    '.st-l b{font-size:19px;font-weight:500;padding-right:34px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st-l small{color:#9fb0bf;font-size:15px}' +
+    '.st-l.on{background:#f5b83d;color:#2b1c00}.st-l.on small{color:#5c3d00}' +
+    '.st-l .st-more{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.08);font-size:20px;line-height:40px;text-align:center}' +
+    '.st-l.on .st-more{background:rgba(0,0,0,.12)}' +
+    '.st-v{border-radius:20px;background:#141c25;padding:14px 16px}' +
+    '.st-v b{font-size:18px;font-weight:500;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st-v small{color:#9fb0bf;font-size:15px}' +
+    '.st-bar{height:6px;border-radius:3px;background:#24303c;margin:8px 0 10px;overflow:hidden}.st-bar i{display:block;height:100%;background:#7cc4f5}' +
+    '.st-vb{display:flex;gap:8px}.st-vb button{flex:1;height:52px;border-radius:14px;background:#1d2833;font-size:18px}' +
+    '.st-ag{display:grid;gap:8px}.st-ag div{background:#141c25;border-radius:16px;padding:12px 16px;display:flex;gap:14px;font-size:17px}.st-ag div span{color:#7cc4f5;min-width:120px}' +
+    '.st-msg{color:#ff9a8a;font-size:15px;margin:-4px 0 10px}' +
+    '.st-vide{color:#9fb0bf;font-size:16px;padding:16px;background:#10161d;border-radius:16px}' +
+    '#stNuit{position:fixed;inset:0;z-index:58;background:#000;color:#6f8597;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}' +
+    '#stNuit[hidden]{display:none}#stNuit b{font-size:min(28vw,220px);font-weight:200;line-height:1}#stNuit span{font-size:22px}' +
+    '#stSheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}#stSheet[hidden]{display:none}' +
+    '#stSheet>div{width:min(640px,100%);max-height:88vh;overflow:auto;background:#121a22;border-radius:24px 24px 0 0;padding:20px 22px 28px}' +
+    '#stSheet h2{margin:0 0 12px;font-size:22px;font-weight:500}' +
+    '#stSheet input[type=range]{width:100%;height:44px;accent-color:#f5b83d}' +
+    '#stSheet .st-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #1f2a35}#stSheet .st-row>span{flex:1}' +
+    '#stSheet select{font:inherit;font-size:16px;background:#1d2833;color:#e8eef3;border:0;border-radius:10px;padding:8px 10px}' +
+    '#stSheet .st-chips{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}#stSheet .st-chips button{background:#1d2833;border-radius:14px;padding:14px 18px;font-size:17px}' +
+    '#stSheet .st-ok{width:100%;height:54px;border-radius:16px;background:#1f4a6b;font-size:18px;margin-top:16px}' +
+    '#stToast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:61;background:#1f4a6b;color:#fff;padding:12px 20px;border-radius:14px;font-size:17px;pointer-events:none;opacity:0;transition:opacity .25s}#stToast.on{opacity:1}';
+  document.head.appendChild(st);
+
+  var root = document.createElement('div'); root.id = 'station'; root.hidden = true;
+  root.innerHTML =
+    '<div class="st-top"><div><div class="st-h" id="stH">--:--</div><div class="st-d" id="stD"></div></div>' +
+    '<div class="st-wx" id="stWx"></div>' +
+    '<div class="st-tools"><button type="button" id="stCam" aria-label="Caméras">Caméras</button><button type="button" id="stSet" aria-label="Réglages de la Station">⚙</button><button type="button" id="stClose" aria-label="Quitter la Station">✕</button></div></div>' +
+    '<div class="st-sec"><h3><span>Scènes</span></h3><div class="st-scn" id="stScn"></div></div>' +
+    '<div class="st-main"><div class="st-sec"><h3><span>Lumières</span><button type="button" data-st="alloff">Tout éteindre</button></h3><div id="stLum"></div></div>' +
+    '<div class="st-sec"><h3><span>Volets</span><button type="button" data-st="vall" data-a="open">Tout ▲</button><button type="button" data-st="vall" data-a="close">Tout ▼</button></h3><div id="stVol"></div></div></div>' +
+    '<div class="st-sec" id="stAgS"><h3><span>Agenda</span></h3><div class="st-ag" id="stAg"></div></div>';
+  document.body.appendChild(root);
+  var nuit = document.createElement('div'); nuit.id = 'stNuit'; nuit.hidden = true; nuit.innerHTML = '<b id="stNH"></b><span id="stND"></span>'; document.body.appendChild(nuit);
+  var sheet = document.createElement('div'); sheet.id = 'stSheet'; sheet.hidden = true; sheet.innerHTML = '<div id="stSB"></div>'; document.body.appendChild(sheet);
+  var toastEl = document.createElement('div'); toastEl.id = 'stToast'; document.body.appendChild(toastEl);
+  var toastT = 0;
+  function toast(t) { toastEl.textContent = t; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove('on'); }, 2200); }
+
+  /* ---------------- données (partie Android de Majordome) ---------------- */
+  var D = {};
+  function lire() { try { D = JSON.parse(B.stationData() || '{}') || {}; } catch (e) { D = {}; } }
+  function rooms() { return D.hue && Array.isArray(D.hue.rooms) ? D.hue.rooms : []; }
+  function devs() { return D.somfy && Array.isArray(D.somfy.devs) ? D.somfy.devs : []; }
+  function call(m, arg) { try { return !!B.stationCall(m, arg == null ? '' : String(arg)); } catch (e) { return false; } }
+  var relT = 0;
+  function relire(ms) { clearTimeout(relT); relT = setTimeout(function () { lire(); dessiner(); }, ms || 2500); }
+  var lastRefresh = 0;
+  function rafraichir(force) {
+    if (!force && Date.now() - lastRefresh < 25000) return;
+    lastRefresh = Date.now();
+    call('hue_refresh'); call('somfy_refresh');
+    relire(3500);
+  }
+  function errTxt(e) { return e === 'unauthorized' ? 'clé refusée : refais le réglage dans Majordome' : e === 'unreachable' ? 'pas de réponse (Wi-Fi de la maison ?)' : 'erreur ' + e; }
+
+  /* ---------------- dessin ---------------- */
+  function dessinerHeure() {
+    var d = new Date(), h = pad(d.getHours()) + ':' + pad(d.getMinutes()), j = JOURS[d.getDay()] + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()];
+    $('stH').textContent = h; $('stD').textContent = j.charAt(0).toUpperCase() + j.slice(1);
+    $('stNH').textContent = h; $('stND').textContent = j + (WX ? ' · ' + WX.t + '°' : '');
+  }
+  function dessinerScenes() {
+    $('stScn').innerHTML = C.scenes.map(function (s, i) { return '<button type="button" data-scn="' + i + '"><i>' + esc(s.ic || '●') + '</i>' + esc(s.nom) + '</button>'; }).join('');
+  }
+  function dessinerLum() {
+    var r = rooms(), h = '';
+    if (D.hue && D.hue.err) h += '<div class="st-msg">Pont Hue : ' + esc(errTxt(D.hue.err)) + '</div>';
+    if (!D.hue) h += '<div class="st-vide">Lumières : jumelle le pont Philips Hue dans les réglages de Majordome.</div>';
+    else if (!r.length) h += '<div class="st-vide">Lecture des pièces…</div>';
+    else h += '<div class="st-grid">' + r.map(function (x) {
+      return '<button type="button" class="st-l' + (x.on ? ' on' : '') + '" data-lr="' + esc(x.id) + '"><b>' + esc(x.name) + '</b><small>' + (x.on ? 'Allumée' + (x.bri != null ? ' · ' + x.bri + ' %' : '') : 'Éteinte') + '</small><span class="st-more" data-lm="' + esc(x.id) + '" role="button" aria-label="Réglages de ' + esc(x.name) + '">⋯</span></button>';
+    }).join('') + '</div>';
+    $('stLum').innerHTML = h;
+  }
+  function posTxt(v) { return v.pos != null ? (v.pos >= 98 ? 'Ouvert' : v.pos <= 2 ? 'Fermé' : 'Ouvert à ' + v.pos + ' %') : v.oc === 'open' ? 'Ouvert' : v.oc === 'closed' ? 'Fermé' : ''; }
+  function dessinerVol() {
+    var l = devs(), s = D.somfy, h = '';
+    if (s && s.err) h += '<div class="st-msg">TaHoma : ' + esc(errTxt(s.err)) + '</div>';
+    if (!s || s.set === false) h += '<div class="st-vide">' + (s ? 'Volets : connecte le boîtier Somfy TaHoma dans les réglages de Majordome.' : 'Lecture des volets…') + '</div>';
+    else if (!l.length) h += '<div class="st-vide">' + (s.at ? 'Aucun volet trouvé.' : 'Lecture des volets…') + '</div>';
+    else h += '<div class="st-grid" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr))">' + l.map(function (v) {
+      var u = esc(v.u);
+      return '<div class="st-v"><b>' + esc(v.n) + '</b><small>' + esc(posTxt(v) || ' ') + '</small><div class="st-bar"><i style="width:' + (v.pos != null ? v.pos : v.oc === 'open' ? 100 : 0) + '%"></i></div>' +
+        '<div class="st-vb"><button type="button" data-vc="open" data-u="' + u + '" aria-label="Ouvrir">▲</button><button type="button" data-vc="stop" data-u="' + u + '" aria-label="Stop">■</button><button type="button" data-vc="close" data-u="' + u + '" aria-label="Fermer">▼</button>' +
+        (v.c && (v.c.setClosure || v.c.setDeployment || v.c.my) ? '<button type="button" data-vm="' + u + '" aria-label="Position" style="flex:.7">⋯</button>' : '') + '</div></div>';
+    }).join('') + '</div>';
+    $('stVol').innerHTML = h;
+  }
+  function hm(ms) { var d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function dessinerAgenda() {
+    var sec = $('stAgS'), A = window.MAGAgenda;
+    if (!C.agenda || !A || !A.instances || (A.perm && !A.perm())) { sec.hidden = true; return; }
+    var t = Date.now(), l = [];
+    try { l = JSON.parse(A.instances(t, t + 3 * 86400000)) || []; } catch (e) { l = []; }
+    l = l.filter(function (e) { return e.e > t; }).sort(function (a, b) { return a.b - b.b; }).slice(0, 4);
+    sec.hidden = false;
+    var auj = new Date().toDateString(), dem = new Date(t + 86400000).toDateString();
+    $('stAg').innerHTML = l.length ? l.map(function (e) {
+      var ds = new Date(e.b).toDateString(), j = ds === auj ? 'Aujourd\'hui' : ds === dem ? 'Demain' : JOURS[new Date(e.b).getDay()];
+      return '<div><span>' + esc(j.charAt(0).toUpperCase() + j.slice(1)) + (e.all ? '' : ' ' + hm(e.b)) + '</span>' + esc(e.t || 'Sans titre') + '</div>';
+    }).join('') : '<div style="color:#9fb0bf">Rien de prévu dans les 3 jours.</div>';
+  }
+  function dessiner() { dessinerHeure(); dessinerLum(); dessinerVol(); $('stCam').hidden = !C.cams || !B.camerasShow; }
+
+  /* ---------------- météo : dernière lue par Majordome, rafraîchie toutes les 30 min ---------------- */
+  var WX = null, WXN = { 0: 'Ciel clair', 1: 'Plutôt dégagé', 2: 'Peu nuageux', 3: 'Couvert', 45: 'Brouillard', 48: 'Brouillard', 51: 'Bruine', 53: 'Bruine', 55: 'Bruine', 61: 'Pluie faible', 63: 'Pluie', 65: 'Forte pluie', 66: 'Pluie verglaçante', 67: 'Pluie verglaçante', 71: 'Neige faible', 73: 'Neige', 75: 'Forte neige', 80: 'Averses', 81: 'Averses', 82: 'Fortes averses', 85: 'Averses de neige', 86: 'Averses de neige', 95: 'Orages', 96: 'Orages', 99: 'Orages' };
+  function meteo() {
+    var c = lsGet('majordome:meteo', null), mine = lsGet(KEY + '-meteo', null);
+    var src = mine && (!c || mine.at > c.at) ? mine : c;
+    if (src && src.d && src.d.current) {
+      var cu = src.d.current, dl = src.d.daily || {};
+      WX = { t: Math.round(cu.temperature_2m), txt: WXN[cu.weather_code] || '', where: String(src.where || '').replace(/^à /, ''), mx: dl.temperature_2m_max ? Math.round(dl.temperature_2m_max[0]) : null, mn: dl.temperature_2m_min ? Math.round(dl.temperature_2m_min[0]) : null };
+      $('stWx').innerHTML = '<b>' + WX.t + '°</b> ' + esc(WX.txt) + '<small>' + (WX.mn != null ? WX.mn + '° / ' + WX.mx + '°' : '') + (WX.where ? ' · ' + esc(WX.where) : '') + '</small>';
+    } else $('stWx').innerHTML = '<small>Demande la météo une fois à Majordome</small>';
+    var k = c && c.k; if (!k || !navigator.onLine) return;
+    if (src && Date.now() - src.at < 30 * 60000) return;
+    var ll = k.split(',');
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(ll[0]) + '&longitude=' + encodeURIComponent(ll[1]) + '&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1')
+      .then(function (r) { return r.json(); }).then(function (d) { if (d && d.current) { lsSet(KEY + '-meteo', { at: Date.now(), d: d, where: c.where }); meteo(); } }).catch(function () { });
+  }
+
+  /* ---------------- actions ---------------- */
+  function trouverPiece(nom) { var n = norm(nom); return rooms().filter(function (r) { return norm(r.name) === n; })[0] || rooms().filter(function (r) { return norm(r.name).indexOf(n) >= 0; })[0]; }
+  function lancerScene(s) {
+    var n = 0;
+    if (s.off) { call('hue_all_off'); n++; }
+    Object.keys(s.pieces || {}).forEach(function (k) {
+      var r = trouverPiece(k), v = s.pieces[k]; if (!r || v == null || v === '') return;
+      if (+v > 0) call('hue_bri', r.id + ':' + Math.round(+v)); else call('hue_off', r.id);
+      n++;
+    });
+    if (s.volets === 'open' || s.volets === 'close') { call('somfy_cmd', JSON.stringify({ u: 'all', a: s.volets })); n++; }
+    toast(n ? 'Scène « ' + s.nom + ' »' : 'Scène « ' + s.nom + ' » vide : règle-la avec ⚙');
+    relire(2500); setTimeout(function () { rafraichir(true); }, 25000);
+  }
+  function volets(u, a, p) {
+    if (!call('somfy_cmd', JSON.stringify({ u: u, a: a, p: p }))) return toast('Volets indisponibles');
+    toast({ open: 'Ouverture…', close: 'Fermeture…', stop: 'Arrêt', my: 'Position favorite…', pos: 'Réglage à ' + p + ' %…' }[a]);
+    relire(4500); setTimeout(function () { lastRefresh = 0; rafraichir(true); }, 25000);
+  }
+
+  /* ---------------- feuilles (pièce, volet, réglages) ---------------- */
+  function ouvrirFeuille(h) { $('stSB').innerHTML = h; sheet.hidden = false; }
+  function fermerFeuille() { sheet.hidden = true; $('stSB').innerHTML = ''; }
+  sheet.addEventListener('click', function (e) { if (e.target === sheet) fermerFeuille(); });
+  function feuillePiece(id) {
+    var r = rooms().filter(function (x) { return x.id === id; })[0]; if (!r) return;
+    var b = r.bri != null ? r.bri : 60;
+    ouvrirFeuille('<h2>' + esc(r.name) + '</h2><div style="color:#9fb0bf">Luminosité <b id="stBv">' + b + ' %</b></div><input type="range" min="1" max="100" value="' + b + '" id="stBri" data-id="' + esc(r.id) + '">' +
+      '<div class="st-chips"><button type="button" data-pb="' + esc(r.id) + '" data-v="20">20 %</button><button type="button" data-pb="' + esc(r.id) + '" data-v="50">50 %</button><button type="button" data-pb="' + esc(r.id) + '" data-v="100">100 %</button><button type="button" data-poff="' + esc(r.id) + '">Éteindre</button></div>' +
+      (r.scenes && r.scenes.length ? '<div style="color:#9fb0bf;margin-top:8px">Scènes Hue</div><div class="st-chips">' + r.scenes.map(function (s) { return '<button type="button" data-hs="' + esc(s.id) + '" data-room="' + esc(r.id) + '">' + esc(s.name) + '</button>'; }).join('') + '</div>' : '') +
+      '<button type="button" class="st-ok" data-fermer="1">Fermer</button>');
+  }
+  function feuilleVolet(u) {
+    var v = devs().filter(function (x) { return x.u === u; })[0]; if (!v) return;
+    var p = v.pos != null ? v.pos : 50, e = esc(u);
+    ouvrirFeuille('<h2>' + esc(v.n) + '</h2><div style="color:#9fb0bf">' + esc(posTxt(v) || 'Position inconnue') + '</div>' +
+      (v.c && (v.c.setClosure || v.c.setDeployment) ? '<div style="color:#9fb0bf;margin-top:10px">Ouverture <b id="stPv">' + p + ' %</b></div><input type="range" min="0" max="100" step="5" value="' + p + '" id="stPos" data-u="' + e + '">' : '') +
+      '<div class="st-chips">' + (v.c && v.c.my ? '<button type="button" data-vc="my" data-u="' + e + '">★ Position favorite</button>' : '') + '</div>' +
+      '<button type="button" class="st-ok" data-fermer="1">Fermer</button>');
+  }
+  var OPTS = '<option value="">—</option><option value="0">Éteinte</option>' + [10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map(function (v) { return '<option value="' + v + '">' + v + ' %</option>'; }).join('');
+  function feuilleReglages() {
+    var noms = rooms().map(function (r) { return r.name; });
+    C.scenes.forEach(function (s) { Object.keys(s.pieces || {}).forEach(function (k) { if (!noms.some(function (n) { return norm(n) === norm(k); }) && !trouverPiece(k)) noms.push(k); }); });
+    var h = '<h2>Réglages de la Station</h2>';
+    C.scenes.forEach(function (s, i) {
+      h += '<div style="margin-top:14px;font-size:18px;color:#7cc4f5">' + esc(s.ic) + ' ' + esc(s.nom) + '</div>';
+      h += '<div class="st-row"><span>Volets</span><select data-sv="' + i + '"><option value="">Ne rien faire</option><option value="open"' + (s.volets === 'open' ? ' selected' : '') + '>Tout ouvrir</option><option value="close"' + (s.volets === 'close' ? ' selected' : '') + '>Tout fermer</option></select></div>';
+      h += '<div class="st-row"><span>Éteindre toutes les lumières d\'abord</span><input type="checkbox" data-so="' + i + '"' + (s.off ? ' checked' : '') + ' style="width:26px;height:26px"></div>';
+      noms.forEach(function (n) {
+        var k = Object.keys(s.pieces || {}).filter(function (x) { return norm(x) === norm(n) || (trouverPiece(x) && norm(trouverPiece(x).name) === norm(n)); })[0], v = k != null ? String(s.pieces[k]) : '';
+        h += '<div class="st-row"><span>' + esc(n) + '</span><select data-sp="' + i + '" data-n="' + esc(n) + '">' + OPTS.replace('value="' + v + '"', 'value="' + v + '" selected') + '</select></div>';
+      });
+    });
+    h += '<div style="margin-top:18px;font-size:18px;color:#7cc4f5">Affichage</div>' +
+      '<div class="st-row"><span>Bouton Caméras</span><input type="checkbox" id="stOCam"' + (C.cams ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
+      '<div class="st-row"><span>Agenda (3 prochains jours)</span><input type="checkbox" id="stOAg"' + (C.agenda ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
+      '<div class="st-row"><span>Horloge de nuit de</span><select id="stNDe">' + heures(C.nuitDe) + '</select><span style="flex:0">à</span><select id="stNA">' + heures(C.nuitA) + '</select></div>' +
+      '<div class="st-row"><span>Ouvrir Majordome sur la Station (tablette au mur)</span><input type="checkbox" id="stOAuto"' + (C.auto ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
+      '<button type="button" class="st-ok" data-enreg="1">Enregistrer</button>';
+    ouvrirFeuille(h);
+  }
+  function heures(v) { var h = '<option value="-1"' + (v === -1 ? ' selected' : '') + '>jamais</option>'; for (var i = 0; i < 24; i++) h += '<option value="' + i + '"' + (+v === i ? ' selected' : '') + '>' + i + ' h</option>'; return h; }
+  function enregistrer() {
+    var sb = $('stSB');
+    C.scenes.forEach(function (s, i) {
+      var sv = sb.querySelector('[data-sv="' + i + '"]'), so = sb.querySelector('[data-so="' + i + '"]');
+      s.volets = sv ? sv.value : ''; s.off = !!(so && so.checked); s.pieces = {};
+      [].forEach.call(sb.querySelectorAll('[data-sp="' + i + '"]'), function (el) { if (el.value !== '') s.pieces[el.dataset.n] = +el.value; });
+    });
+    C.cams = $('stOCam').checked; C.agenda = $('stOAg').checked; C.auto = $('stOAuto').checked;
+    C.nuitDe = +$('stNDe').value; C.nuitA = +$('stNA').value;
+    save(); fermerFeuille(); dessiner(); dessinerAgenda(); toast('Réglages enregistrés');
+  }
+
+  /* ---------------- clics ---------------- */
+  function clic(e) {
+    var t;
+    if ((t = e.target.closest('[data-lm]'))) { e.stopPropagation(); return feuillePiece(t.dataset.lm); }
+    if ((t = e.target.closest('[data-lr]'))) {
+      var r = rooms().filter(function (x) { return x.id === t.dataset.lr; })[0];
+      if (!call('hue_room', t.dataset.lr)) return toast('Pont Hue indisponible');
+      if (r) { r.on = !r.on; dessinerLum(); }
+      return relire(2500);
+    }
+    if ((t = e.target.closest('[data-scn]'))) { var s = C.scenes[+t.dataset.scn]; if (s) { t.classList.add('ok'); setTimeout(function () { t.classList.remove('ok'); }, 900); lancerScene(s); } return; }
+    if ((t = e.target.closest('[data-vc]'))) return volets([t.dataset.u], t.dataset.vc);
+    if ((t = e.target.closest('[data-vm]'))) return feuilleVolet(t.dataset.vm);
+    if ((t = e.target.closest('[data-st="alloff"]'))) { if (call('hue_all_off')) { toast('Tout s\'éteint'); rooms().forEach(function (x) { x.on = false; }); dessinerLum(); relire(2500); } else toast('Pont Hue indisponible'); return; }
+    if ((t = e.target.closest('[data-st="vall"]'))) return volets('all', t.dataset.a);
+    if ((t = e.target.closest('[data-pb]'))) { call('hue_bri', t.dataset.pb + ':' + t.dataset.v); toast('Luminosité ' + t.dataset.v + ' %'); relire(2500); return; }
+    if ((t = e.target.closest('[data-poff]'))) { call('hue_off', t.dataset.poff); toast('Éteinte'); fermerFeuille(); relire(2500); return; }
+    if ((t = e.target.closest('[data-hs]'))) { call('hue_scene', t.dataset.hs + ':' + t.dataset.room); toast('Scène « ' + t.textContent + ' »'); relire(2500); return; }
+    if (e.target.closest('[data-fermer]')) return fermerFeuille();
+    if (e.target.closest('[data-enreg]')) return enregistrer();
+  }
+  root.addEventListener('click', clic); sheet.addEventListener('click', clic);
+  sheet.addEventListener('input', function (e) {
+    if (e.target.id === 'stBri') $('stBv').textContent = e.target.value + ' %';
+    if (e.target.id === 'stPos') $('stPv').textContent = e.target.value + ' %';
+  });
+  sheet.addEventListener('change', function (e) {
+    if (e.target.id === 'stBri') { call('hue_bri', e.target.dataset.id + ':' + e.target.value); relire(2500); }
+    if (e.target.id === 'stPos') volets([e.target.dataset.u], 'pos', +e.target.value);
+  });
+  $('stClose').onclick = function () { fermer(); };
+  $('stSet').onclick = feuilleReglages;
+  $('stCam').onclick = function () { var r = ''; try { r = B.camerasShow(''); } catch (e) { r = 'err'; } if (r === 'absent') toast('Installe l\'appli Caméras'); else if (r && r !== 'ok') toast('Caméras indisponibles'); };
+
+  /* ---------------- veille de nuit ---------------- */
+  var dernierToucher = Date.now(), enNuit = false;
+  function heureDeNuit() {
+    if (C.nuitDe < 0) return false;
+    var h = new Date().getHours(); return C.nuitDe > C.nuitA ? (h >= C.nuitDe || h < C.nuitA) : (h >= C.nuitDe && h < C.nuitA);
+  }
+  function nuitOn(on) {
+    if (on === enNuit) return; enNuit = on; nuit.hidden = !on;
+    try { B.stationEcran(true, on ? 0.02 : -1); } catch (e) { }
+  }
+  function toucher() { dernierToucher = Date.now(); if (enNuit) { nuitOn(false); rafraichir(true); } }
+  ['pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function () { if (!root.hidden) toucher(); }, true); });
+  nuit.addEventListener('click', function (e) { e.stopPropagation(); });
+
+  /* ---------------- ouvrir / fermer ---------------- */
+  var tick = 0;
+  function ouvrir() {
+    root.hidden = false; dernierToucher = Date.now();
+    try { B.stationEcran(true, -1); } catch (e) { }
+    lire(); dessinerScenes(); dessiner(); meteo(); dessinerAgenda(); rafraichir(true);
+    clearInterval(tick);
+    tick = setInterval(function () {
+      if (root.hidden) return;
+      dessinerHeure();
+      if (!enNuit && heureDeNuit() && Date.now() - dernierToucher > 60000 && sheet.hidden) nuitOn(true);
+      if (enNuit && !heureDeNuit()) nuitOn(false);
+      var s = new Date().getSeconds();
+      if (!enNuit) { rafraichir(false); if (s < 5) { meteo(); dessinerAgenda(); } }
+    }, 5000);
+  }
+  function fermer() {
+    root.hidden = true; nuitOn(false); fermerFeuille(); clearInterval(tick);
+    try { B.stationEcran(false, -1); } catch (e) { }
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && !root.hidden) { lire(); dessiner(); rafraichir(true); } });
+  MJ.station = { open: ouvrir, close: fermer, actif: function () { return !root.hidden; } };
+  if (C.auto) setTimeout(ouvrir, 400);
+})();

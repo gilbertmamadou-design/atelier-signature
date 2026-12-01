@@ -56,15 +56,17 @@
   };
 
   // menu ☰ de l'écran : les boutons de la barre du haut de Majordome qui sont disponibles ici
-  var MENU = [['bHome', 'Lumières'], ['bStores', 'Volets et stores'], ['bLists', 'Notes et listes'], ['bHist', 'Historique'], ['applis', 'Toutes les applis'], ['bHelp', 'Ce que je sais faire'], ['bSet', 'Réglages']];
+  var MENU = [['station', 'Station tablette'], ['bHome', 'Lumières'], ['bStores', 'Volets et stores'], ['bLists', 'Notes et listes'], ['bHist', 'Historique'], ['applis', 'Toutes les applis'], ['bHelp', 'Ce que je sais faire'], ['bSet', 'Réglages']];
   function menuItems() {
     return MENU.filter(function (m) {
       if (m[0] === 'applis') return !!(MJ.lanceur && MJ.lanceur.open);
+      if (m[0] === 'station') return !!MJ.station;
       var b = document.getElementById(m[0]); return b && !b.hidden;
     }).map(function (m) { return { id: m[0], label: m[1] }; });
   }
   function action(id) {
     if (id === 'bSet') return X.settingsSheet();
+    if (id === 'station') return MJ.station && MJ.station.open();
     if (id === 'applis') {
       if (MJ.lanceur && MJ.lanceur.open) MJ.lanceur.open();
       return;

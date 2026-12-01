@@ -1915,6 +1915,13 @@ public class MajordomeBridge {
             HX.execute(new Runnable() { public void run() { hueDo(c, m, arg); } });
             return true;
         }
+        // Station : éteindre une pièce (sans bascule)
+        if ("hue_off".equals(m)) {
+            final Context c = c0.getApplicationContext();
+            if (hueLoad(c) == null || arg == null || !arg.matches("[A-Za-z0-9\\-]{1,64}")) return false;
+            HX.execute(new Runnable() { public void run() { hueDo(c, m, arg); } });
+            return true;
+        }
         if (!"hue_room".equals(m)) return widgetCall(c0, m);
         final Context c = c0.getApplicationContext();
         final JSONObject o = hueLoad(c);
@@ -1944,6 +1951,10 @@ public class MajordomeBridge {
                     for (int i = 0; d != null && i < d.length(); i++) { JSONObject x = d.getJSONObject(i); JSONObject ow = x.optJSONObject("owner"); if (ow != null && "bridge_home".equals(ow.optString("rtype"))) home = x.optString("id"); }
                     if (home != null && home.matches("[0-9a-fA-F\\-]{8,64}")) hueCall(c, "PUT", "/clip/v2/resource/grouped_light/" + home, "{\"on\":{\"on\":false}}");
                 } else hueCall(c, "PUT", "v1:/groups/0/action", "{\"on\":false}");
+            } else if ("hue_off".equals(m)) {
+                Hue.Resp x = v2 ? hueCall(c, "PUT", "/clip/v2/resource/grouped_light/" + arg, "{\"on\":{\"on\":false}}")
+                    : hueCall(c, "PUT", "v1:/groups/" + arg + "/action", "{\"on\":false}");
+                if (x.code >= 400) return x.code == 403 || x.code == 401 ? "unauthorized" : "http";
             } else if ("hue_bri".equals(m)) {
                 String[] p = arg.split(":"); int pct = Math.max(1, Math.min(100, Integer.parseInt(p[1].replaceAll("[^0-9]", "").isEmpty() ? "50" : p[1].replaceAll("[^0-9]", ""))));
                 Hue.Resp x = v2 ? hueCall(c, "PUT", "/clip/v2/resource/grouped_light/" + p[0], "{\"on\":{\"on\":true},\"dimming\":{\"brightness\":" + pct + "}}")
@@ -2198,6 +2209,29 @@ public class MajordomeBridge {
             try (java.io.FileOutputStream out = new java.io.FileOutputStream(t)) { out.write(o.toString().getBytes("UTF-8")); }
             if (!t.renameTo(f)) { f.delete(); if (!t.renameTo(f)) throw new Exception("save"); }
         }
+    }
+    /* ---------- Station (tablette) : mêmes commandes que les tuiles de Socle, sans passer par Socle ---------- */
+    @JavascriptInterface public boolean stationCall(String m, String arg) {
+        if (m == null || !m.matches("hue_refresh|hue_all_off|hue_room|hue_bri|hue_scene|hue_off|somfy_refresh|somfy_cmd")) return false;
+        return widgetCall(a, m, arg == null ? "" : arg);
+    }
+    @JavascriptInterface public String stationData() {
+        JSONObject o = new JSONObject();
+        try {
+            String h = WidgetProvider.prefs(a).getString("hue", ""); if (!h.isEmpty()) o.put("hue", new JSONObject(h));
+            String s = WidgetProvider.prefs(a).getString("somfy", ""); if (!s.isEmpty()) o.put("somfy", new JSONObject(s));
+        } catch (Throwable t) { }
+        return o.toString();
+    }
+    // écran toujours allumé pendant la Station ; luminosité de la fenêtre (-1 = celle du système), baissée la nuit
+    @JavascriptInterface public void stationEcran(final boolean awake, final float bri) {
+        ui.post(new Runnable() { public void run() {
+            try {
+                android.view.Window w = a.getWindow();
+                if (awake) w.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else w.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                android.view.WindowManager.LayoutParams lp = w.getAttributes(); lp.screenBrightness = bri < 0 ? -1f : Math.max(0.01f, Math.min(1f, bri)); w.setAttributes(lp);
+            } catch (Throwable t) { }
+        } });
     }
     @JavascriptInterface public String somfyInfo() {
         try {
