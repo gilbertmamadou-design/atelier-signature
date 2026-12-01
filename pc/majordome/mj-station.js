@@ -43,8 +43,8 @@
   /* ---------------- affichage ---------------- */
   var st = document.createElement('style');
   st.textContent =
-    '#station{position:fixed;inset:0;z-index:50;background:#070b10;color:#e8eef3;font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 18px 18px;-webkit-user-select:none;user-select:none}' +
-    '#station[hidden]{display:none}' +
+    '#station{--st-c1:#141c25;--st-c2:#16212c;position:fixed;inset:0;z-index:50;background:#070b10 center/cover no-repeat;color:#e8eef3;font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 18px 18px;-webkit-user-select:none;user-select:none}' +
+    '#station[hidden]{display:none}#station.fond{--st-c1:rgba(16,24,33,.78);--st-c2:rgba(22,33,44,.8)}#station.fond .st-tools button,#station.fond .st-sec h3 button,#station.fond .st-vb button{background:rgba(29,40,51,.85)}#station.fond .st-sec h3,#station.fond .st-d{text-shadow:0 1px 3px #000}' +
     '#station button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
     '.st-top{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap}' +
     '.st-h{font-size:64px;font-weight:300;line-height:1;letter-spacing:.02em}' +
@@ -52,26 +52,26 @@
     '.st-wx{margin-left:auto;text-align:right}.st-wx b{font-size:34px;font-weight:400}.st-wx small{display:block;color:#9fb0bf;font-size:15px}' +
     '.st-tools{display:flex;gap:10px;align-self:flex-start}' +
     '.st-tools button{min-width:54px;height:54px;border-radius:16px;background:#141c25;font-size:15px;padding:0 14px}' +
-    '.st-sec{margin-top:20px}.st-sec h3{margin:0 0 10px;font-size:15px;font-weight:500;color:#9fb0bf;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:10px}' +
+    '.st-sec{margin-top:16px}.st-sec h3{margin:0 0 10px;font-size:15px;font-weight:500;color:#9fb0bf;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:10px}' +
     '.st-sec h3 span{flex:1}.st-sec h3 button{text-transform:none;letter-spacing:0;background:#141c25;border-radius:12px;padding:10px 16px;font-size:15px;color:#e8eef3}' +
     '.st-scn{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}' +
-    '.st-scn button{height:86px;border-radius:20px;background:#16212c;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}' +
-    '.st-scn button i{font-style:normal;font-size:24px;color:#7cc4f5}.st-scn button.ok{background:#1f4a6b}' +
+    '.st-scn button{height:60px;border-radius:18px;background:var(--st-c2);font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px}' +
+    '.st-scn button svg{width:24px;height:24px;flex:none;color:#7cc4f5}.st-scn button.ok{background:#1f4a6b}' +
     '.st-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 22px}' +
     '.st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}' +
-    '.st-l{position:relative;height:104px;border-radius:20px;background:#141c25;text-align:left;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between}' +
+    '.st-l{position:relative;height:104px;border-radius:20px;background:var(--st-c1);text-align:left;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between}' +
     '.st-l b{font-size:19px;font-weight:500;padding-right:34px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st-l small{color:#9fb0bf;font-size:15px}' +
     '.st-l.on{background:#f5b83d;color:#2b1c00}.st-l.on small{color:#5c3d00}' +
     '.st-l .st-more{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.08);font-size:20px;line-height:40px;text-align:center}' +
     '.st-l.on .st-more{background:rgba(0,0,0,.12)}' +
-    '.st-v{border-radius:20px;background:#141c25;padding:14px 16px}' +
+    '.st-v{border-radius:20px;background:var(--st-c1);padding:14px 16px}' +
     '.st-v b{font-size:18px;font-weight:500;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st-v small{color:#9fb0bf;font-size:15px}' +
     '.st-bar{height:6px;border-radius:3px;background:#24303c;margin:8px 0 10px;overflow:hidden}.st-bar i{display:block;height:100%;background:#7cc4f5}' +
     '.st-vb{display:flex;gap:8px}.st-vb button{flex:1;height:52px;border-radius:14px;background:#1d2833;font-size:18px}' +
-    '.st-ag{display:grid;gap:8px}.st-ag div{background:#141c25;border-radius:16px;padding:12px 16px;display:flex;gap:14px;font-size:17px}.st-ag div span{color:#7cc4f5;min-width:120px}' +
+    '.st-ag{display:grid;gap:8px}.st-ag div{background:var(--st-c1);border-radius:16px;padding:12px 16px;display:flex;gap:14px;font-size:17px}.st-ag div span{color:#7cc4f5;min-width:120px}' +
     '.st-msg{color:#ff9a8a;font-size:15px;margin:-4px 0 10px}' +
-    '.st-vide{color:#9fb0bf;font-size:16px;padding:16px;background:#10161d;border-radius:16px}' +
-    '.st-inf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}.st-inf>div{background:#141c25;border-radius:18px;padding:14px 16px}' +
+    '.st-vide{color:#9fb0bf;font-size:16px;padding:16px;background:var(--st-c1);border-radius:16px}' +
+    '.st-inf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}.st-inf>div{background:var(--st-c1);border-radius:18px;padding:14px 16px}' +
     '.st-inf h4{margin:0 0 8px;font-size:14px;font-weight:500;color:#9fb0bf;letter-spacing:.06em;text-transform:uppercase}.st-inf .st-kv{display:flex;justify-content:space-between;gap:14px;padding:3px 0;font-size:16px;text-align:right}.st-inf .st-kv span{color:#9fb0bf;flex:none;text-align:left}' +
     '.st-hr{display:flex;gap:6px;overflow-x:auto}.st-hr div{flex:1 0 54px;text-align:center;font-size:14px;color:#9fb0bf}.st-hr b{display:block;font-size:19px;font-weight:400;color:#e8eef3;margin:2px 0}.st-hr i{font-style:normal;color:#7cc4f5}' +
     '#stVig{margin-top:14px;border-radius:16px;padding:12px 16px;font-size:17px}#stVig.j{background:#5a4a00;color:#ffe680}#stVig.o{background:#6b3500;color:#ffc58a}#stVig.r{background:#6b0f0f;color:#ffb0b0}' +
@@ -100,8 +100,8 @@
     '<div class="st-sec"><h3><span>Scènes</span></h3><div class="st-scn" id="stScn"></div></div>' +
     '<div class="st-main"><div class="st-sec"><h3><span>Lumières</span><button type="button" data-st="alloff">Tout éteindre</button></h3><div id="stLum"></div></div>' +
     '<div class="st-sec"><h3><span>Volets</span><button type="button" data-st="vall" data-a="open">Tout ▲</button><button type="button" data-st="vall" data-a="close">Tout ▼</button></h3><div id="stVol"></div></div></div>' +
-    '<div class="st-sec" id="stInfS"><h3><span>Aujourd\'hui</span></h3><div class="st-inf" id="stInf"></div></div>' +
     '<div class="st-sec" id="stAgS"><h3><span>Agenda</span></h3><div class="st-ag" id="stAg"></div></div>' +
+    '<div class="st-sec" id="stInfS"><h3><span>Aujourd\'hui</span></h3><div class="st-inf" id="stInf"></div></div>' +
     '<div class="st-sec" id="stActS" hidden><h3><span>Actualités</span></h3><div class="st-ag" id="stAct"></div></div>';
   document.body.appendChild(root);
   var nuit = document.createElement('div'); nuit.id = 'stNuit'; nuit.hidden = true; nuit.innerHTML = '<b id="stNH"></b><span id="stND"></span>'; document.body.appendChild(nuit);
@@ -133,8 +133,19 @@
     $('stH').textContent = h; $('stD').textContent = j.charAt(0).toUpperCase() + j.slice(1);
     $('stNH').textContent = h; $('stND').textContent = j + (WX ? ' · ' + WX.t + '°' : '');
   }
+  // icônes dessinées (les symboles comme ⏻ manquent dans certaines polices de tablette)
+  var SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
+  var ICS = {
+    matin: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    soiree: '<path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 6V3M5.6 9.6 3.5 7.5M18.4 9.6l2.1-2.1"/>',
+    film: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',
+    pars: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+    nuit: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+    autre: '<circle cx="12" cy="12" r="8"/>'
+  };
+  function icone(s) { return SVG + (ICS[s.id] || ICS.autre) + '</svg>'; }
   function dessinerScenes() {
-    $('stScn').innerHTML = C.scenes.map(function (s, i) { return '<button type="button" data-scn="' + i + '"><i>' + esc(s.ic || '●') + '</i>' + esc(s.nom) + '</button>'; }).join('');
+    $('stScn').innerHTML = C.scenes.map(function (s, i) { return '<button type="button" data-scn="' + i + '">' + icone(s) + esc(s.nom) + '</button>'; }).join('');
   }
   function dessinerLum() {
     var r = rooms(), h = '';
@@ -368,7 +379,7 @@
     C.scenes.forEach(function (s) { Object.keys(s.pieces || {}).forEach(function (k) { if (!noms.some(function (n) { return norm(n) === norm(k); }) && !trouverPiece(k)) noms.push(k); }); });
     var h = '<h2>Réglages de la Station</h2>' + connexionsHtml();
     C.scenes.forEach(function (s, i) {
-      h += '<div style="margin-top:14px;font-size:18px;color:#7cc4f5">' + esc(s.ic) + ' ' + esc(s.nom) + '</div>';
+      h += '<div style="margin-top:14px;font-size:18px;color:#7cc4f5;display:flex;align-items:center;gap:8px"><span style="width:22px;height:22px;display:inline-flex">' + icone(s) + '</span>' + esc(s.nom) + '</div>';
       h += '<div class="st-row"><span>Volets</span><select data-sv="' + i + '"><option value="">Ne rien faire</option><option value="open"' + (s.volets === 'open' ? ' selected' : '') + '>Tout ouvrir</option><option value="close"' + (s.volets === 'close' ? ' selected' : '') + '>Tout fermer</option></select></div>';
       h += '<div class="st-row"><span>Éteindre toutes les lumières d\'abord</span><input type="checkbox" data-so="' + i + '"' + (s.off ? ' checked' : '') + ' style="width:26px;height:26px"></div>';
       noms.forEach(function (n) {
@@ -377,6 +388,8 @@
       });
     });
     h += '<div style="margin-top:18px;font-size:18px;color:#7cc4f5">Affichage</div>' +
+      '<div class="st-row"><span>Image de fond</span><select id="stFond"><option value="">Aucune</option><option value="aube"' + (C.fond === 'aube' ? ' selected' : '') + '>Aube bleue</option><option value="nuit"' + (C.fond === 'nuit' ? ' selected' : '') + '>Ciel de nuit</option><option value="photo"' + (C.fond === 'photo' ? ' selected' : '') + '>Ma photo</option></select></div>' +
+      '<div class="st-row"><span>Ma photo de fond</span><button type="button" class="st-cxb" data-photo="1">' + (lsGet(KEY + '-photo', null) ? 'Changer la photo' : 'Choisir une photo') + '</button><input type="file" id="stPhoto" accept="image/*" hidden></div>' +
       '<div class="st-row"><span>Ville pour la météo</span><input id="stVille" value="' + esc(C.lieu && C.lieu.nom || '') + '" placeholder="Lamanon" style="background:#1d2833;color:#e8eef3;border:0;border-radius:10px;padding:8px;width:11em"></div>' +
       '<div class="st-row"><span>Prévisions heure par heure, vent, soleil</span><input type="checkbox" data-inf="prev"' + (C.infos.prev ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
       '<div class="st-row"><span>Qualité de l\'air, pollens, UV</span><input type="checkbox" data-inf="air"' + (C.infos.air ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
@@ -399,6 +412,7 @@
       [].forEach.call(sb.querySelectorAll('[data-sp="' + i + '"]'), function (el) { if (el.value !== '') s.pieces[el.dataset.n] = +el.value; });
     });
     [].forEach.call(sb.querySelectorAll('[data-inf]'), function (el) { C.infos[el.dataset.inf] = el.checked; });
+    C.fond = $('stFond').value; appliquerFond();
     C.cams = $('stOCam').checked; C.agenda = $('stOAg').checked; C.auto = $('stOAuto').checked;
     C.nuitDe = +$('stNDe').value; C.nuitA = +$('stNA').value;
     var v = ($('stVille').value || '').trim();
@@ -497,6 +511,7 @@
     if ((t = e.target.closest('[data-pb]'))) { call('hue_bri', t.dataset.pb + ':' + t.dataset.v); toast('Luminosité ' + t.dataset.v + ' %'); relire(2500); return; }
     if ((t = e.target.closest('[data-poff]'))) { call('hue_off', t.dataset.poff); toast('Éteinte'); fermerFeuille(); relire(2500); return; }
     if ((t = e.target.closest('[data-hs]'))) { call('hue_scene', t.dataset.hs + ':' + t.dataset.room); toast('Scène « ' + t.textContent + ' »'); relire(2500); return; }
+    if (e.target.closest('[data-photo]')) { $('stPhoto').click(); return; }
     if ((t = e.target.closest('[data-agp]'))) { var AG = window.MAGAgenda; if (AG && AG.blocked && AG.blocked()) { toast('Autorise « Agenda » dans les autorisations de Majordome'); try { B.appInfo(); } catch (x) { } } else if (AG && AG.ask) AG.ask(); return; }
     if ((t = e.target.closest('[data-news]'))) { try { window.MAGActualites.openUrl(t.dataset.news); } catch (x) { } return; }
     if ((t = e.target.closest('[data-cx]'))) return connexion(t.dataset.cx, t.dataset.ip, t.dataset.port, t.dataset.pin);
@@ -509,6 +524,7 @@
     if (e.target.id === 'stPos') $('stPv').textContent = e.target.value + ' %';
   });
   sheet.addEventListener('change', function (e) {
+    if (e.target.id === 'stPhoto' && e.target.files && e.target.files[0]) return chargerPhoto(e.target.files[0]);
     if (e.target.id === 'stBri') { call('hue_bri', e.target.dataset.id + ':' + e.target.value); relire(2500); }
     if (e.target.id === 'stPos') volets([e.target.dataset.u], 'pos', +e.target.value);
   });
@@ -516,6 +532,37 @@
   $('stClose').onclick = function () { fermer(); location.replace('index.html?complet=1'); };
   $('stSet').onclick = feuilleReglages;
   $('stCam').onclick = function () { var r = ''; try { r = B.camerasShow(''); } catch (e) { r = 'err'; } if (r === 'absent') toast('Installe l\'appli Caméras'); else if (r && r !== 'ok') toast('Caméras indisponibles'); };
+
+  /* ---------------- image de fond : dégradés intégrés ou photo de la tablette (réduite, gardée sur la tablette) ---------------- */
+  var FONDS = {
+    aube: 'radial-gradient(ellipse at 20% 0%,#2a5a86 0%,transparent 55%),radial-gradient(ellipse at 90% 100%,#5a3a6e 0%,transparent 50%),linear-gradient(160deg,#0d2438,#081018 70%)',
+    nuit: 'radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 33% 72%,#cfe 50%,transparent 51%),radial-gradient(1.5px 1.5px at 58% 30%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 77% 64%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 88% 12%,#dde 50%,transparent 51%),radial-gradient(1.5px 1.5px at 45% 88%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 6% 52%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 68% 8%,#fff 50%,transparent 51%),radial-gradient(ellipse at 50% 120%,#1b3a5c 0%,transparent 60%),linear-gradient(#03060c,#0a1422)'
+  };
+  function appliquerFond() {
+    var p = C.fond === 'photo' ? lsGet(KEY + '-photo', null) : null;
+    var img = p ? 'linear-gradient(rgba(5,9,14,.45),rgba(5,9,14,.72)),url(' + p + ')' : FONDS[C.fond] || '';
+    root.style.backgroundImage = img;
+    root.classList.toggle('fond', !!img);
+  }
+  function chargerPhoto(f) {
+    var r = new FileReader();
+    r.onload = function () {
+      var im = new Image();
+      im.onload = function () {
+        var k = Math.min(1, 1600 / Math.max(im.width, im.height)), cv = document.createElement('canvas');
+        cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+        var q = 0.8, url = cv.toDataURL('image/jpeg', q);
+        while (url.length > 1500000 && q > 0.4) { q -= 0.1; url = cv.toDataURL('image/jpeg', q); }
+        try { localStorage.setItem(KEY + '-photo', JSON.stringify(url)); } catch (e) { return toast('Photo trop lourde'); }
+        C.fond = 'photo'; save(); appliquerFond(); var sel = $('stFond'); if (sel) sel.value = 'photo';
+        toast('Photo de fond enregistrée');
+      };
+      im.onerror = function () { toast('Image illisible'); };
+      im.src = r.result;
+    };
+    r.readAsDataURL(f);
+  }
 
   /* ---------------- veille de nuit ---------------- */
   var dernierToucher = Date.now(), enNuit = false;
@@ -536,7 +583,7 @@
   function ouvrir() {
     root.hidden = false; dernierToucher = Date.now();
     try { B.stationEcran(true, -1); } catch (e) { }
-    lire(); dessinerScenes(); dessiner(); meteo(); infos(); dessinerAgenda(); vigilance(false); actus(false); rafraichir(true);
+    appliquerFond(); lire(); dessinerScenes(); dessiner(); meteo(); infos(); dessinerAgenda(); vigilance(false); actus(false); rafraichir(true);
     clearInterval(tick);
     tick = setInterval(function () {
       if (root.hidden) return;
