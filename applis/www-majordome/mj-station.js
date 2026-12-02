@@ -39,6 +39,7 @@
   if (!Array.isArray(C.progs)) C.progs = [];
   C.vent = Object.assign({ on: true, seuil: 40 }, C.vent || {});
   C.abs = Object.assign({ on: false, pieces: [], fin: 23 }, C.abs || {});
+  C.charge = Object.assign({ prise: '', min: 30, max: 80 }, C.charge || {});
   if (!Array.isArray(C.poub)) C.poub = [];
   C.infos = Object.assign({ courses: true, miniradio: true, temps: true }, C.infos);
   C.veille = Object.assign({ quand: 'nuit', delai: 60, lum: 0.02, aff: 'meteo' }, C.veille || {});
@@ -348,7 +349,32 @@
     var p = Math.round(BAT.level * 100); el.hidden = false; el.className = 'st-bat' + (p <= 20 && !BAT.charging ? ' bas' : '');
     el.innerHTML = (BAT.charging ? '⚡ ' : '') + p + ' %<span class="g"><i style="width:' + p + '%"></i></span>';
   }
-  try { if (navigator.getBattery) navigator.getBattery().then(function (b) { var f = function () { BAT = { level: b.level, charging: b.charging }; if (!root.hidden) infos(); }; f(); b.addEventListener('levelchange', f); b.addEventListener('chargingchange', f); }); } catch (e) { }
+  /* Charge de la tablette : une prise connectée (Hue ou TaHoma) allume le chargeur sous le seuil bas et le coupe au seuil haut,
+     pour ne pas garder la batterie à 100 % en permanence (elle s'use et chauffe moins). */
+  var CH = { at: 0, w: null, msg: '' };
+  function prisesDispo() {
+    var l = [];
+    rooms().forEach(function (r) { (r.lamps || []).forEach(function (x) { l.push({ v: 'h:' + x.id, n: 'Hue · ' + r.name + ' › ' + x.name }); }); });
+    (D.somfy && Array.isArray(D.somfy.plugs) ? D.somfy.plugs : []).forEach(function (p) { l.push({ v: 's:' + p.u, n: 'TaHoma · ' + p.n }); });
+    return l;
+  }
+  function prise(on) {
+    var p = C.charge.prise || '', id = p.slice(2);
+    if (p.indexOf('h:') === 0) return call('hue_lamp', id + ':' + (on ? 'on' : 'off'));
+    if (p.indexOf('s:') === 0) return call('somfy_cmd', JSON.stringify({ a: on ? 'on' : 'off', u: [id] }));
+    return false;
+  }
+  function hm() { var d = new Date(); return d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function chargeCheck() {
+    if (!C.charge.prise || !BAT) return;
+    var p = Math.round(BAT.level * 100), w = null;
+    if (p <= C.charge.min && !BAT.charging) w = true; else if (p >= C.charge.max && BAT.charging) w = false;
+    if (w === null || (CH.w === w && Date.now() - CH.at < 5 * 60000)) return;   // nouvel essai toutes les 5 min si la prise n'a pas réagi
+    CH.w = w; CH.at = Date.now(); prise(w);
+    CH.msg = (w ? 'chargeur allumé à ' : 'chargeur coupé à ') + hm() + ' (' + p + ' %)';
+  }
+  setInterval(chargeCheck, 60000);
+  try { if (navigator.getBattery) navigator.getBattery().then(function (b) { var f = function () { BAT = { level: b.level, charging: b.charging }; chargeCheck(); if (!root.hidden) infos(); }; f(); b.addEventListener('levelchange', f); b.addEventListener('chargingchange', f); }); } catch (e) { }
 
   /* vigilance Météo-France (flux MeteoAlarm, département le plus proche) et titres franceinfo : par le pont Actualités d'Android */
   var HW = {}, VIG = null, ACT = null;
@@ -1062,6 +1088,14 @@
     var jours = ['', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'], h = '';
     h += '<div style="margin-top:18px;font-size:18px;color:#7cc4f5">Store et vent</div>' +
       '<div class="st-row"><span>Rentrer le store si les rafales dépassent</span><select id="stVS">' + [0, 30, 35, 40, 45, 50, 60].map(function (v) { return '<option value="' + v + '"' + ((C.vent.on ? C.vent.seuil : 0) === v ? ' selected' : '') + '>' + (v ? v + ' km/h' : 'jamais') + '</option>'; }).join('') + '</select></div>';
+    var pd = prisesDispo();
+    h += '<div style="margin-top:18px;font-size:18px;color:#7cc4f5">Charge de la tablette (protège la batterie)</div>' +
+      '<div class="st-row"><span>Prise connectée du chargeur</span><select id="stChP"><option value="">aucune (toujours branchée)</option>' + pd.map(function (x) { return '<option value="' + esc(x.v) + '"' + (C.charge.prise === x.v ? ' selected' : '') + '>' + esc(x.n) + '</option>'; }).join('') +
+      (C.charge.prise && !pd.some(function (x) { return x.v === C.charge.prise; }) ? '<option value="' + esc(C.charge.prise) + '" selected>prise choisie (introuvable pour le moment)</option>' : '') + '</select></div>' +
+      '<div class="st-row"><span>Allumer le chargeur sous</span><select id="stChMin">' + [20, 25, 30, 35, 40, 50].map(function (v) { return '<option value="' + v + '"' + (C.charge.min === v ? ' selected' : '') + '>' + v + ' %</option>'; }).join('') + '</select></div>' +
+      '<div class="st-row"><span>Couper le chargeur à</span><select id="stChMax">' + [60, 70, 75, 80, 85, 90].map(function (v) { return '<option value="' + v + '"' + (C.charge.max === v ? ' selected' : '') + '>' + v + ' %</option>'; }).join('') + '</select></div>' +
+      '<div class="st-row"><span style="opacity:.75">' + (BAT ? 'Batterie ' + Math.round(BAT.level * 100) + ' %' + (BAT.charging ? ', en charge' : ', sur batterie') : 'Niveau de batterie illisible') + (CH.msg ? ' · ' + esc(CH.msg) : '') + '</span>' + (C.charge.prise ? '<span><button type="button" class="st-cxb" data-chp="1">Allumer</button> <button type="button" class="st-cxb" data-chp="0">Couper</button></span>' : '') + '</div>' +
+      (pd.length ? '' : '<div class="st-row"><span style="opacity:.75">Aucune prise trouvée : vérifie Hue et TaHoma dans ⚙ › Connexions, puis ↻.</span></div>');
     h += '<div style="margin-top:18px;font-size:18px;color:#7cc4f5">Absence (simulation de présence)</div>' +
       '<div class="st-row"><span>Pièces à allumer à tour de rôle</span></div><div class="st-chips">' + rooms().map(function (r) { return '<button type="button" class="st-pj' + (C.abs.pieces.indexOf(r.name) >= 0 ? ' on' : '') + '" data-abp="' + esc(r.name) + '">' + esc(r.name) + '</button>'; }).join('') + '</div>' +
       '<div class="st-row"><span>Tout éteindre vers</span><select id="stAbF">' + [21, 22, 23, 0, 1].map(function (v) { return '<option value="' + v + '"' + (C.abs.fin === v ? ' selected' : '') + '>' + v + ' h</option>'; }).join('') + '</select></div>';
@@ -1083,12 +1117,15 @@
     var vs = +$('stVS').value; C.vent = { on: vs > 0, seuil: vs || C.vent.seuil };
     C.abs.fin = +$('stAbF').value;
     C.coNote = $('stCoN').value || '';
+    var mn = +$('stChMin').value, mx = +$('stChMax').value; if (mx - mn < 20) mn = Math.max(20, mx - 20);
+    C.charge = { prise: $('stChP').value || '', min: mn, max: mx }; CH.w = null; setTimeout(chargeCheck, 500);
     C.abs.pieces = [].filter.call($('stSB').querySelectorAll('[data-abp]'), function (b) { return b.classList.contains('on'); }).map(function (b) { return b.dataset.abp; });
     setTimeout(function () { dessinerCourses(); dessinerRadio(); dessinerPoub(); ventCheck(true); }, 0);
   }
   function clicPlus(e) {
     var t;
     if ((t = e.target.closest('[data-abp]'))) { t.classList.toggle('on'); return true; }
+    if ((t = e.target.closest('[data-chp]'))) { var on = t.dataset.chp === '1'; toast(prise(on) ? (on ? 'Chargeur allumé' : 'Chargeur coupé') : 'La prise ne répond pas'); return true; }
     if ((t = e.target.closest('#stAbs'))) { C.abs.on = !C.abs.on; save(); majAbs(); ABS = {}; lsSet(KEY + '-absence', ABS); toast(C.abs.on ? 'Absence : la maison aura l\'air habitée ce soir' : 'Absence arrêtée'); if (C.abs.on) absenceTick(); return true; }
     if ((t = e.target.closest('[data-st="coadd"]'))) { coAjouter(); return true; }
     if ((t = e.target.closest('[data-coi]'))) { var id = t.dataset.coi; majNote(function (n) { (n.items || []).forEach(function (x) { if (x.id === id) x.c = !x.c; }); }); return true; }

@@ -2045,11 +2045,16 @@ public class MajordomeBridge {
         try {
             if ("somfy_cmd".equals(m)) {
                 JSONObject a = new JSONObject(arg); String act = a.optString("a"); int pos = Math.max(0, Math.min(100, a.optInt("p", 50)));
-                if (!act.matches("open|close|stop|my|pos")) return "method";
+                if (!act.matches("open|close|stop|my|pos|on|off")) return "method";
                 JSONArray devs = new JSONObject(WidgetProvider.prefs(c).getString("somfy", "{}")).optJSONArray("devs");
                 java.util.HashSet<String> want = new java.util.HashSet<>(); boolean all = "all".equals(a.optString("u"));
                 JSONArray ul = a.optJSONArray("u"); for (int i = 0; ul != null && i < ul.length(); i++) want.add(ul.optString(i));
                 JSONArray acts = new JSONArray();
+                if (act.matches("on|off")) {   // prises connectées TaHoma (charge de la tablette)
+                    JSONArray pl = new JSONObject(WidgetProvider.prefs(c).getString("somfy", "{}")).optJSONArray("plugs");
+                    for (int i = 0; pl != null && i < pl.length(); i++) { String u = pl.getJSONObject(i).optString("u"); if (want.contains(u)) acts.put(new JSONObject().put("deviceURL", u).put("commands", new JSONArray().put(new JSONObject().put("name", act)))); }
+                    devs = null;
+                }
                 for (int i = 0; devs != null && i < devs.length(); i++) {
                     JSONObject d = devs.getJSONObject(i); String u = d.optString("u"); if (!all && !want.contains(u)) continue;
                     if (all && !"volet".equals(d.optString("k"))) continue;   // « tout ouvrir / fermer » : les volets, pas les stores bannes
@@ -2072,11 +2077,16 @@ public class MajordomeBridge {
             Hue.Resp r = somfyTry(ip, port, pin, tok, "GET", "/setup/devices", null);
             if (r.code == 401 || r.code == 403) { somfyErr(c, "unauthorized"); return "unauthorized"; }
             if (r.code != 200) { somfyErr(c, "http"); return "http"; }
-            JSONArray l = new JSONArray(r.body), devs = new JSONArray();
+            JSONArray l = new JSONArray(r.body), devs = new JSONArray(), plugs = new JSONArray();
             for (int i = 0; i < l.length() && devs.length() < 20; i++) {
                 JSONObject d = l.optJSONObject(i); if (d == null) continue; JSONObject def = d.optJSONObject("definition"); if (def == null) continue;
                 String ui = def.optString("uiClass"); JSONArray cl = def.optJSONArray("commands"); JSONObject cm = new JSONObject();
-                for (int j = 0; cl != null && j < cl.length(); j++) { String n = cl.optJSONObject(j) != null ? cl.optJSONObject(j).optString("commandName") : ""; if (n.matches("open|close|stop|my|up|down|deploy|undeploy|setClosure|setDeployment")) cm.put(n, true); }
+                for (int j = 0; cl != null && j < cl.length(); j++) { String n = cl.optJSONObject(j) != null ? cl.optJSONObject(j).optString("commandName") : ""; if (n.matches("open|close|stop|my|up|down|deploy|undeploy|setClosure|setDeployment|on|off")) cm.put(n, true); }
+                if ("OnOff".equals(ui) && cm.optBoolean("on") && cm.optBoolean("off") && plugs.length() < 20) {   // prise connectée
+                    String pu = d.optString("deviceURL"); Object os = somfyState(d, "core:OnOffState");
+                    if (pu.matches("[a-z0-9]+://[A-Za-z0-9_\\-./#:]{1,180}")) plugs.put(new JSONObject().put("u", pu).put("n", d.optString("label", "Prise")).put("on", "on".equals(os)));
+                    continue;
+                }
                 if (!(MOVERS.matcher(ui).matches() || (cm.optBoolean("open") && cm.optBoolean("close")))) continue;
                 String u = d.optString("deviceURL"); if (!u.matches("[a-z0-9]+://[A-Za-z0-9_\\-./#:]{1,180}")) continue;
                 String name = d.optString("label", "Volet"); boolean banne = ui.matches("Awning|Pergola");
@@ -2090,7 +2100,7 @@ public class MajordomeBridge {
                 if (open != null) o.put("pos", Math.max(0, Math.min(100, open))); else if (oc instanceof String) o.put("oc", oc);
                 devs.put(o);
             }
-            WidgetProvider.putSomfy(c, new JSONObject().put("set", true).put("at", System.currentTimeMillis()).put("devs", devs).toString());
+            WidgetProvider.putSomfy(c, new JSONObject().put("set", true).put("at", System.currentTimeMillis()).put("devs", devs).put("plugs", plugs).toString());
             return null;
         } catch (Hue.HueErr e) { somfyErr(c, e.code); return e.code; }
         catch (Throwable t) { String e = "read:" + t.getClass().getSimpleName(); somfyErr(c, e); return e; }
