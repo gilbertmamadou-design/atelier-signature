@@ -35,7 +35,8 @@
   if (!Array.isArray(C.scenes) || !C.scenes.length) C.scenes = DEF_SCENES;
   if (C.cams == null) C.cams = true; if (C.agenda == null) C.agenda = true;
   if (C.auto == null) C.auto = /Android/i.test(navigator.userAgent) && Math.min(screen.width, screen.height) >= 600;   // tablette : Station au démarrage
-  C.infos = Object.assign({ prev: true, air: true, vig: true, actu: true, bat: true }, C.infos || {});
+  C.infos = Object.assign({ prev: true, air: true, vig: true, actu: true, bat: true, clim: true, radio: true }, C.infos || {});
+  if (!Array.isArray(C.progs)) C.progs = [];
   if (C.nuitDe == null) C.nuitDe = 22; if (C.nuitA == null) C.nuitA = 7;
   function save() { lsSet(KEY, C); }
 
@@ -54,9 +55,9 @@
     '.st-tools button{min-width:54px;height:54px;border-radius:16px;background:#141c25;font-size:15px;padding:0 14px}' +
     '.st-sec{margin-top:16px}.st-sec h3{margin:0 0 10px;font-size:15px;font-weight:500;color:#9fb0bf;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:10px}' +
     '.st-sec h3 span{flex:1}.st-sec h3 button{text-transform:none;letter-spacing:0;background:#141c25;border-radius:12px;padding:10px 16px;font-size:15px;color:#e8eef3}' +
-    '.st-scn{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}' +
-    '.st-scn button{height:60px;border-radius:18px;background:var(--st-c2);border:1px solid rgba(255,255,255,.08)!important;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px}' +
-    '.st-scn button svg{width:26px;height:26px;flex:none}.st-scn button.ok{filter:brightness(1.5)}' +
+    '.st-scn{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}' +
+    '.st-scn button{height:44px;border-radius:14px;background:var(--st-c2);border:1px solid rgba(255,255,255,.08)!important;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}' +
+    '.st-scn button svg{width:20px;height:20px;flex:none}.st-scn button.ok{filter:brightness(1.5)}' +
     '.st-scn [data-id=matin]{background:rgba(255,190,60,.34);color:#ffe2a6}.st-scn [data-id=matin] svg{color:#ffc93c}' +
     '.st-scn [data-id=soiree]{background:rgba(255,120,60,.34);color:#ffd0b5}.st-scn [data-id=soiree] svg{color:#ff8a4c}' +
     '.st-scn [data-id=film]{background:rgba(170,110,255,.36);color:#e2d2ff}.st-scn [data-id=film] svg{color:#b98cff}' +
@@ -76,7 +77,7 @@
     '.st-vb{display:flex;gap:8px}.st-vb button{flex:1;height:52px;border-radius:14px;background:#1d2833;font-size:18px}' +
     '#station .st-vb button[data-vc=open]{background:rgba(70,200,130,.22);color:#8ff0b8}#station .st-vb button[data-vc=stop]{background:rgba(255,200,70,.18);color:#ffd77a}#station .st-vb button[data-vc=close]{background:rgba(80,150,255,.22);color:#9cc6ff}' +
     '#station [data-st=alloff]{background:rgba(255,90,100,.22)!important;color:#ffc7cc}#station [data-st=vall][data-a=open]{background:rgba(70,200,130,.22)!important;color:#8ff0b8}#station [data-st=vall][data-a=close]{background:rgba(80,150,255,.22)!important;color:#9cc6ff}' +
-    '#station #stActu{background:rgba(255,110,80,.25);color:#ffd0c2}#station #stCam{background:rgba(60,200,200,.22);color:#a8f0f0}#station #stSet{background:rgba(150,160,180,.2)}' +
+    '#station #stClim{background:rgba(80,170,255,.25);color:#cfe6ff}#station #stRadio{background:rgba(255,80,160,.24);color:#ffd0e8}#station #stActu{background:rgba(255,110,80,.25);color:#ffd0c2}#station #stCam{background:rgba(60,200,200,.22);color:#a8f0f0}#station #stSet{background:rgba(150,160,180,.2)}' +
     '.st-l:not(.on){box-shadow:inset 0 0 0 1px rgba(245,184,61,.18)}' +
     '.st-ag{display:grid;gap:8px}.st-ag div{background:var(--st-c1);border-radius:16px;padding:12px 16px;display:flex;gap:14px;font-size:17px}.st-ag div span{color:#7cc4f5;min-width:165px}' +
     '.st-msg{color:#ff9a8a;font-size:15px;margin:-4px 0 10px}' +
@@ -94,6 +95,7 @@
     '#stSheet input[type=range]{width:100%;height:44px;accent-color:#f5b83d}' +
     '#stSheet .st-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #1f2a35}#stSheet .st-row>span{flex:1}' +
     '#stSheet select{font:inherit;font-size:16px;background:#1d2833;color:#e8eef3;border:0;border-radius:10px;padding:8px 10px}' +
+    '#stSheet .st-row[hidden]{display:none}#stSheet .st-pj{min-width:52px}#stSheet .st-pj.on{background:#1f4a6b!important;color:#cfe6ff}' +
     '#stSheet .st-chips{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}#stSheet .st-chips button{background:#1d2833;border-radius:14px;padding:14px 18px;font-size:17px}' +
     '#stSheet,#stToast,#stNuit{font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}#stSheet button{font:inherit;color:#e8eef3;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
     '#stSheet input{font:inherit}#stSheet .st-cxb{background:#1d2833;border-radius:12px;padding:10px 14px;font-size:15px;margin-left:6px}' +
@@ -105,7 +107,7 @@
   root.innerHTML =
     '<div class="st-top"><div><div class="st-h" id="stH">--:--</div><div class="st-d" id="stD"></div></div>' +
     '<div class="st-wx" id="stWx"></div>' +
-    '<div class="st-tc"><div class="st-tools"><button type="button" id="stActu" aria-label="Actualités">Actualités</button><button type="button" id="stCam" aria-label="Caméras">Caméras</button><button type="button" id="stSet" aria-label="Réglages de la Station">⚙</button><button type="button" id="stClose" aria-label="Quitter la Station">✕</button></div><div class="st-bat" id="stBat" hidden></div></div></div>' +
+    '<div class="st-tc"><div class="st-tools"><button type="button" id="stClim" aria-label="Climatisation">Clim</button><button type="button" id="stRadio" aria-label="Radio">Radio</button><button type="button" id="stActu" aria-label="Actualités">Actualités</button><button type="button" id="stCam" aria-label="Caméras">Caméras</button><button type="button" id="stSet" aria-label="Réglages de la Station">⚙</button><button type="button" id="stClose" aria-label="Quitter la Station">✕</button></div><div class="st-bat" id="stBat" hidden></div></div></div>' +
     '<div id="stVig" hidden></div>' +
     '<div class="st-sec"><h3><span>Scènes</span></h3><div class="st-scn" id="stScn"></div></div>' +
     '<div class="st-main"><div class="st-sec"><h3><span>Lumières</span><button type="button" data-st="alloff">Tout éteindre</button></h3><div id="stLum"></div></div>' +
@@ -196,7 +198,7 @@
       return '<div><span>' + esc(j.charAt(0).toUpperCase() + j.slice(1)) + (e.all ? '' : ' ' + hm(e.b)) + '</span>' + esc(e.t || 'Sans titre') + '</div>';
     }).join('') : '<div style="color:#9fb0bf">Rien de prévu dans les 7 jours.</div>';
   }
-  function dessiner() { dessinerHeure(); dessinerLum(); dessinerVol(); $('stCam').hidden = !C.cams || !B.camerasShow; $('stActu').hidden = !C.infos.actu || !B.appLaunch; $('stClose').hidden = !!C.auto; }
+  function dessiner() { dessinerHeure(); dessinerLum(); dessinerVol(); $('stCam').hidden = !C.cams || !B.camerasShow; $('stActu').hidden = !C.infos.actu || !B.appLaunch; $('stClim').hidden = !C.infos.clim || !B.appLaunch; $('stRadio').hidden = !C.infos.radio || !B.appLaunch; $('stClose').hidden = !!C.auto; }
 
   /* ---------------- météo : dernière lue par Majordome, rafraîchie toutes les 30 min ---------------- */
   var WX = null, WXN = { 0: 'Ciel clair', 1: 'Plutôt dégagé', 2: 'Peu nuageux', 3: 'Couvert', 45: 'Brouillard', 48: 'Brouillard', 51: 'Bruine', 53: 'Bruine', 55: 'Bruine', 61: 'Pluie faible', 63: 'Pluie', 65: 'Forte pluie', 66: 'Pluie verglaçante', 67: 'Pluie verglaçante', 71: 'Neige faible', 73: 'Neige', 75: 'Forte neige', 80: 'Averses', 81: 'Averses', 82: 'Fortes averses', 85: 'Averses de neige', 86: 'Averses de neige', 95: 'Orages', 96: 'Orages', 99: 'Orages' };
@@ -407,7 +409,7 @@
   function feuilleReglages() {
     var noms = rooms().map(function (r) { return r.name; });
     C.scenes.forEach(function (s) { Object.keys(s.pieces || {}).forEach(function (k) { if (!noms.some(function (n) { return norm(n) === norm(k); }) && !trouverPiece(k)) noms.push(k); }); });
-    var h = '<h2>Réglages de la Station</h2>' + connexionsHtml();
+    var h = '<h2>Réglages de la Station</h2>' + connexionsHtml() + progsHtml();
     C.scenes.forEach(function (s, i) {
       h += '<div style="margin-top:14px;font-size:18px;color:#7cc4f5;display:flex;align-items:center;gap:8px"><span style="width:22px;height:22px;display:inline-flex">' + icone(s) + '</span>' + esc(s.nom) + '</div>';
       h += '<div class="st-row"><span>Volets</span><select data-sv="' + i + '"><option value="">Ne rien faire</option><option value="open"' + (s.volets === 'open' ? ' selected' : '') + '>Tout ouvrir</option><option value="close"' + (s.volets === 'close' ? ' selected' : '') + '>Tout fermer</option></select></div>';
@@ -424,6 +426,8 @@
       '<div class="st-row"><span>Prévisions heure par heure, vent, soleil</span><input type="checkbox" data-inf="prev"' + (C.infos.prev ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
       '<div class="st-row"><span>Qualité de l\'air, pollens, UV</span><input type="checkbox" data-inf="air"' + (C.infos.air ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
       '<div class="st-row"><span>Vigilance Météo (jaune, orange, rouge)</span><input type="checkbox" data-inf="vig"' + (C.infos.vig ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
+      '<div class="st-row"><span>Bouton Clim (ouvre Panasonic Comfort Cloud)</span><input type="checkbox" data-inf="clim"' + (C.infos.clim ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
+      '<div class="st-row"><span>Bouton Radio (ouvre l\'appli Radio)</span><input type="checkbox" data-inf="radio"' + (C.infos.radio ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
       '<div class="st-row"><span>Bouton Actualités (ouvre l\'appli)</span><input type="checkbox" data-inf="actu"' + (C.infos.actu ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
       '<div class="st-row"><span>Jauge de batterie (sous Actualités et Caméras)</span><input type="checkbox" data-inf="bat"' + (C.infos.bat ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
       '<div class="st-row"><span>Bouton Caméras</span><input type="checkbox" id="stOCam"' + (C.cams ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
@@ -450,7 +454,80 @@
       var x = d && d.results && d.results[0]; if (!x) return toast('Ville « ' + v + ' » introuvable');
       C.lieu = { lat: +x.latitude.toFixed(2), lon: +x.longitude.toFixed(2), nom: x.name }; save(); meteo();
     }).catch(function () { toast('Météo : pas de connexion'); });
-    save(); fermerFeuille(); dessiner(); dessinerAgenda(); infos(); vigilance(true); actus(true); toast('Réglages enregistrés');
+    save(); syncProg(); fermerFeuille(); dessiner(); dessinerAgenda(); infos(); vigilance(true); actus(true); toast('Réglages enregistrés');
+  }
+
+  /* ---------------- Programmes : heures et jours (ex. du lundi au vendredi, 8 h, ouvrir tous les volets) ----------------
+     Gardés ici (C.progs) et transmis à la partie Android de Majordome (alarmes) : ils tournent même Station fermée,
+     tablette allumée et sur le Wi-Fi de la maison. Les scènes sont traduites en commandes à chaque enregistrement. */
+  var JC = ['', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+  function joursTxt(j) {
+    j = (j || []).slice().sort(); var k = j.join(',');
+    return k === '1,2,3,4,5,6,7' ? 'Tous les jours' : k === '1,2,3,4,5' ? 'Lun–Ven' : k === '6,7' ? 'Week-end' : j.map(function (x) { return JC[x]; }).join(', ') || 'aucun jour';
+  }
+  function momentTxt(p) { return p.sol ? (p.sol === 'lever' ? 'Lever du soleil' : 'Coucher du soleil') + (p.dec ? (p.dec > 0 ? ' + ' : ' − ') + Math.abs(p.dec) + ' min' : '') : pad(p.h) + ':' + pad(p.m); }
+  function actions() {
+    var l = [['vopen', 'Ouvrir tous les volets'], ['vclose', 'Fermer tous les volets'], ['off', 'Éteindre toutes les lumières']];
+    C.scenes.forEach(function (s) { l.push(['scene:' + s.id, 'Scène ' + s.nom]); });
+    devs().forEach(function (v) { l.push(['v1:open:' + v.u, 'Ouvrir ' + v.n]); l.push(['v1:close:' + v.u, 'Fermer ' + v.n]); });
+    return l;
+  }
+  function actTxt(a) { var x = actions().filter(function (y) { return y[0] === a; })[0]; return x ? x[1] : a.indexOf('v1:') === 0 ? (a.split(':')[1] === 'open' ? 'Ouvrir un volet' : 'Fermer un volet') : a; }
+  function compile(p) {
+    var a = p.act || '', st = [];
+    if (a === 'vopen' || a === 'vclose') st.push(['somfy_cmd', JSON.stringify({ u: 'all', a: a === 'vopen' ? 'open' : 'close' })]);
+    else if (a === 'off') st.push(['hue_all_off', '']);
+    else if (a.indexOf('v1:') === 0) { var q = a.split(':'), u = q.slice(2).join(':'); st.push(['somfy_cmd', JSON.stringify({ u: [u], a: q[1] })]); }
+    else if (a.indexOf('scene:') === 0) {
+      var s = C.scenes.filter(function (x) { return x.id === a.slice(6); })[0];
+      if (s) {
+        if (s.off) st.push(['hue_all_off', '']);
+        Object.keys(s.pieces || {}).forEach(function (k) { var r = trouverPiece(k), v = s.pieces[k]; if (!r || v == null || v === '') return; st.push(+v > 0 ? ['hue_bri', r.id + ':' + Math.round(+v)] : ['hue_off', r.id]); });
+        if (s.volets === 'open' || s.volets === 'close') st.push(['somfy_cmd', JSON.stringify({ u: 'all', a: s.volets })]);
+      }
+    }
+    return st;
+  }
+  function syncProg() {
+    if (!B.stationProg) return;
+    var m = lsGet(KEY + '-meteo', null), k = C.lieu ? [C.lieu.lat, C.lieu.lon] : m && m.k ? m.k.split(',').map(Number) : [0, 0];
+    try { B.stationProg(JSON.stringify({ lat: +k[0] || 0, lon: +k[1] || 0, list: C.progs.map(function (p) { return { id: p.id, on: p.on !== false, h: p.h, m: p.m, sol: p.sol || '', dec: p.dec || 0, jours: p.jours, nom: actTxt(p.act), steps: compile(p) }; }) })); } catch (e) { }
+  }
+  function progsHtml() {
+    var nx = {}; try { nx = JSON.parse(B.stationProgNext ? B.stationProgNext() : '{}') || {}; } catch (e) { }
+    var o = '<div id="stPg"><div style="margin-top:18px;font-size:18px;color:#7cc4f5">Programmes (heures et jours)</div>';
+    if (!B.stationProg) return o + '<div style="color:#9fb0bf">Disponible dans l\'appli Majordome sur Android.</div></div>';
+    C.progs.forEach(function (p, i) {
+      var n = nx[p.id], d = n ? new Date(n) : null;
+      o += '<div class="st-row"><span><b>' + esc(joursTxt(p.jours)) + ' · ' + esc(momentTxt(p)) + '</b><br><small style="color:#9fb0bf">' + esc(actTxt(p.act)) + (p.on !== false && d ? ' · prochain : ' + JOURS[d.getDay()].slice(0, 3) + '. ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) : p.on === false ? ' · en pause' : '') + '</small></span>' +
+        '<input type="checkbox" data-pon="' + i + '"' + (p.on !== false ? ' checked' : '') + ' style="width:26px;height:26px" aria-label="Actif">' +
+        '<button type="button" class="st-cxb" data-ptest="' + i + '">Essayer</button><button type="button" class="st-cxb" data-pedit="' + i + '">Modifier</button><button type="button" class="st-cxb" data-pdel="' + i + '" aria-label="Supprimer">✕</button></div>';
+    });
+    return o + '<button type="button" class="st-cxb" data-padd="1" style="margin:8px 0 0">+ Ajouter un programme</button></div>';
+  }
+  function majProgs() { var el = $('stPg'); if (el) el.outerHTML = progsHtml(); }
+  function feuilleProg(i) {
+    var p = i >= 0 ? C.progs[i] : { h: 8, m: 0, sol: '', dec: 0, jours: [1, 2, 3, 4, 5], act: 'vopen', on: true };
+    var js = '';
+    for (var d = 1; d <= 7; d++) js += '<button type="button" class="st-pj' + (p.jours.indexOf(d) >= 0 ? ' on' : '') + '" data-pj="' + d + '">' + JC[d] + '</button>';
+    var h = '<h2>' + (i >= 0 ? 'Modifier le programme' : 'Nouveau programme') + '</h2>' +
+      '<div class="st-row"><span>Moment</span><select id="stPSol"><option value=""' + (!p.sol ? ' selected' : '') + '>À une heure</option><option value="lever"' + (p.sol === 'lever' ? ' selected' : '') + '>Lever du soleil</option><option value="coucher"' + (p.sol === 'coucher' ? ' selected' : '') + '>Coucher du soleil</option></select></div>' +
+      '<div class="st-row" id="stPHeure"' + (p.sol ? ' hidden' : '') + '><span>Heure</span><input type="time" id="stPH" value="' + pad(p.h) + ':' + pad(p.m) + '" style="font:inherit;font-size:20px;background:#1d2833;color:#e8eef3;border:0;border-radius:10px;padding:8px"></div>' +
+      '<div class="st-row" id="stPDec"' + (p.sol ? '' : ' hidden') + '><span>Décalage</span><select id="stPD">' + [-60, -45, -30, -15, 0, 15, 30, 45, 60].map(function (v) { return '<option value="' + v + '"' + ((p.dec || 0) === v ? ' selected' : '') + '>' + (v === 0 ? 'à l\'heure exacte' : (v > 0 ? v + ' min après' : -v + ' min avant')) + '</option>'; }).join('') + '</select></div>' +
+      '<div style="color:#9fb0bf;margin-top:12px">Jours</div><div class="st-chips">' + js + '</div>' +
+      '<div class="st-chips" style="margin-top:0"><button type="button" data-pjp="1,2,3,4,5">Lun–Ven</button><button type="button" data-pjp="6,7">Week-end</button><button type="button" data-pjp="1,2,3,4,5,6,7">Tous les jours</button></div>' +
+      '<div class="st-row"><span>Action</span><select id="stPA">' + actions().map(function (x) { return '<option value="' + esc(x[0]) + '"' + (x[0] === p.act ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select></div>' +
+      '<input type="hidden" id="stPI" value="' + i + '">' +
+      '<button type="button" class="st-ok" data-psave="1">Enregistrer le programme</button><button type="button" class="st-ok" data-pback="1" style="background:#1d2833;margin-top:8px">Retour aux réglages</button>';
+    ouvrirFeuille(h);
+  }
+  function enregProg() {
+    var sb = $('stSB'), i = +$('stPI').value, jours = [].filter.call(sb.querySelectorAll('[data-pj]'), function (b) { return b.classList.contains('on'); }).map(function (b) { return +b.dataset.pj; });
+    if (!jours.length) return toast('Choisis au moins un jour');
+    var sol = $('stPSol').value, hm = ($('stPH').value || '08:00').split(':');
+    var p = { id: i >= 0 ? C.progs[i].id : 'p' + Date.now().toString(36), on: i >= 0 ? C.progs[i].on !== false : true, h: +hm[0] || 0, m: +hm[1] || 0, sol: sol, dec: sol ? +$('stPD').value : 0, jours: jours, act: $('stPA').value };
+    if (i >= 0) C.progs[i] = p; else C.progs.push(p);
+    save(); syncProg(); toast('Programme enregistré'); feuilleReglages();
   }
 
   /* ---------------- Connexions : pont Philips Hue et boîtier Somfy TaHoma (sans passer par Majordome complet) ----------------
@@ -542,6 +619,14 @@
     if ((t = e.target.closest('[data-poff]'))) { call('hue_off', t.dataset.poff); toast('Éteinte'); fermerFeuille(); relire(2500); return; }
     if ((t = e.target.closest('[data-hs]'))) { call('hue_scene', t.dataset.hs + ':' + t.dataset.room); toast('Scène « ' + t.textContent + ' »'); relire(2500); return; }
     if (e.target.closest('[data-photo]')) { $('stPhoto').click(); return; }
+    if ((t = e.target.closest('[data-padd]'))) return feuilleProg(-1);
+    if ((t = e.target.closest('[data-pedit]'))) return feuilleProg(+t.dataset.pedit);
+    if ((t = e.target.closest('[data-pdel]'))) { C.progs.splice(+t.dataset.pdel, 1); save(); syncProg(); majProgs(); return; }
+    if ((t = e.target.closest('[data-ptest]'))) { var pp = C.progs[+t.dataset.ptest]; if (pp) { syncProg(); try { B.stationProgTest(pp.id); } catch (x) { } toast('Programme lancé'); relire(4000); } return; }
+    if ((t = e.target.closest('[data-pj]'))) { t.classList.toggle('on'); return; }
+    if ((t = e.target.closest('[data-pjp]'))) { var v = t.dataset.pjp.split(','); [].forEach.call($('stSB').querySelectorAll('[data-pj]'), function (b) { b.classList.toggle('on', v.indexOf(b.dataset.pj) >= 0); }); return; }
+    if (e.target.closest('[data-psave]')) return enregProg();
+    if (e.target.closest('[data-pback]')) return feuilleReglages();
     if ((t = e.target.closest('[data-agp]'))) { var AG = window.MAGAgenda; if (AG && AG.blocked && AG.blocked()) { toast('Autorise « Agenda » dans les autorisations de Majordome'); try { B.appInfo(); } catch (x) { } } else if (AG && AG.ask) AG.ask(); return; }
     if ((t = e.target.closest('[data-news]'))) { try { window.MAGActualites.openUrl(t.dataset.news); } catch (x) { } return; }
     if ((t = e.target.closest('[data-cx]'))) return connexion(t.dataset.cx, t.dataset.ip, t.dataset.port, t.dataset.pin);
@@ -554,6 +639,8 @@
     if (e.target.id === 'stPos') $('stPv').textContent = e.target.value + ' %';
   });
   sheet.addEventListener('change', function (e) {
+    if (e.target.dataset && e.target.dataset.pon != null) { var p0 = C.progs[+e.target.dataset.pon]; if (p0) { p0.on = e.target.checked; save(); syncProg(); majProgs(); } return; }
+    if (e.target.id === 'stPSol') { $('stPHeure').hidden = e.target.value !== ''; $('stPDec').hidden = e.target.value === ''; return; }
     if (e.target.id === 'stPhoto' && e.target.files && e.target.files[0]) return chargerPhoto(e.target.files[0]);
     if (e.target.id === 'stBri') { call('hue_bri', e.target.dataset.id + ':' + e.target.value); relire(2500); }
     if (e.target.id === 'stPos') volets([e.target.dataset.u], 'pos', +e.target.value);
@@ -561,6 +648,9 @@
   // quitter : retour à Majordome complet (la page est rechargée sans la redirection vers la Station)
   $('stClose').onclick = function () { fermer(); location.replace('index.html?complet=1'); };
   $('stSet').onclick = feuilleReglages;
+  function lance(pkg, nom) { var r = ''; try { r = B.appLaunch(pkg, '', nom); } catch (e) { r = 'err'; } if (r === 'absent') toast('Installe l\'appli ' + nom + ' sur la tablette'); else if (r === 'err') toast(nom + ' indisponible'); }
+  $('stClim').onclick = function () { lance('com.panasonic.ACCsmart', 'Panasonic Comfort Cloud'); };
+  $('stRadio').onclick = function () { lance('fr.magformation13.radio', 'Radio'); };
   $('stActu').onclick = function () { var r = ''; try { r = B.appLaunch('fr.magformation13.actualites', '', 'Actualités'); } catch (e) { r = 'err'; } if (r === 'absent') toast('Installe l\'appli Actualités sur la tablette'); else if (r === 'err') toast('Actualités indisponibles'); };
   $('stCam').onclick = function () { var r = ''; try { r = B.camerasShow(''); } catch (e) { r = 'err'; } if (r === 'absent') toast('Installe l\'appli Caméras'); else if (r && r !== 'ok') toast('Caméras indisponibles'); };
 
@@ -615,6 +705,7 @@
     root.hidden = false; dernierToucher = Date.now();
     try { B.stationEcran(true, -1); } catch (e) { }
     appliquerFond(); lire(); dessinerScenes(); dessiner(); meteo(); infos(); dessinerAgenda(); vigilance(false); actus(false); rafraichir(true);
+    if (C.progs.length) setTimeout(function () { if (rooms().length || devs().length) syncProg(); }, 8000);   // scènes traduites avec les pièces à jour
     clearInterval(tick);
     tick = setInterval(function () {
       if (root.hidden) return;

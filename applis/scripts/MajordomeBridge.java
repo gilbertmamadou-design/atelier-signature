@@ -1025,6 +1025,7 @@ public class MajordomeBridge {
             try {
                 if ("mj.TICK".equals(act) || "mj.NET".equals(act) || "mj.REV1".equals(act) || "mj.REV2".equals(act)) { autoRun(c, act, in, goAsync()); return; }
                 if ("android.app.action.NEXT_ALARM_CLOCK_CHANGED".equals(act)) { reveilArm(c, autoConf(c)); return; }
+                if ("mj.PROG".equals(act)) { progRun(c, in.getStringExtra("pid"), goAsync()); return; }
                 if ("mj.RING".equals(act) && id != null) {
                     JSONObject all = alarms(c), o = all.optJSONObject(id);
                     if (o == null) return;
@@ -1070,6 +1071,8 @@ public class MajordomeBridge {
                     if (watchOn(c)) Montre.sync(c);
                     // automatismes : contrôle périodique, rappel réseau, réveil en douceur
                     autoArm(c);
+                    // programmes de la Station tablette (heures et jours)
+                    progArm(c);
                 }
             } catch (Throwable t) { }
         }
@@ -2210,6 +2213,89 @@ public class MajordomeBridge {
             if (!t.renameTo(f)) { f.delete(); if (!t.renameTo(f)) throw new Exception("save"); }
         }
     }
+    /* ---------- Station (tablette) : programmes à heure fixe ou au lever / coucher du soleil, certains jours ----------
+       prefs « station_prog » = {lat, lon, list:[{id, on, h, m, sol: ""|"lever"|"coucher", dec (min), jours:[1..7] (1 = lundi), nom, steps:[[méthode, arg], …]}]}
+       Une alarme par programme (codes 7200 à 7231), reprogrammée après chaque déclenchement, au démarrage et à chaque enregistrement. */
+    @JavascriptInterface public String stationProg(String json) {
+        try { JSONObject o = new JSONObject(json); if (o.optJSONArray("list") == null || o.getJSONArray("list").length() > 32) return "err";
+            WidgetProvider.prefs(a).edit().putString("station_prog", o.toString()).apply(); return progArm(a.getApplicationContext()); }
+        catch (Throwable t) { return "err"; }
+    }
+    @JavascriptInterface public String stationProgNext() {
+        try { JSONObject o = new JSONObject(WidgetProvider.prefs(a).getString("station_prog", "{}")), r = new JSONObject(); JSONArray l = o.optJSONArray("list"); long now = System.currentTimeMillis();
+            for (int i = 0; l != null && i < l.length(); i++) { JSONObject p = l.getJSONObject(i); long t = progNext(p, o.optDouble("lat", 0), o.optDouble("lon", 0), now); if (t > 0) r.put(p.optString("id"), t); }
+            return r.toString(); } catch (Throwable t) { return "{}"; }
+    }
+    @JavascriptInterface public void stationProgTest(final String id) { progRun(a.getApplicationContext(), id, null); }
+    static PendingIntent progPi(Context c, int i, String id) {
+        return PendingIntent.getBroadcast(c, 7200 + i, new Intent(c, Rappel.class).setAction("mj.PROG").putExtra("pid", id == null ? "" : id), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+    static String progArm(Context c) {
+        AlarmManager m = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        for (int i = 0; i < 32; i++) try { m.cancel(progPi(c, i, null)); } catch (Throwable t) { }
+        int n = 0;
+        try {
+            JSONObject o = new JSONObject(WidgetProvider.prefs(c).getString("station_prog", "{}")); JSONArray l = o.optJSONArray("list"); long now = System.currentTimeMillis();
+            for (int i = 0; l != null && i < l.length() && i < 32; i++) {
+                JSONObject p = l.getJSONObject(i); if (!p.optBoolean("on", true)) continue;
+                long t = progNext(p, o.optDouble("lat", 0), o.optDouble("lon", 0), now); if (t <= 0) continue;
+                exactAt(c, t, progPi(c, i, p.optString("id"))); n++;
+            }
+        } catch (Throwable t) { }
+        return "ok:" + n;
+    }
+    // prochaine occurrence (ms) d'un programme, après « now » ; 0 si aucune dans les 8 jours
+    static long progNext(JSONObject p, double lat, double lon, long now) {
+        JSONArray j = p.optJSONArray("jours"); boolean[] jo = new boolean[8];
+        for (int i = 0; j != null && i < j.length(); i++) { int d = j.optInt(i); if (d >= 1 && d <= 7) jo[d] = true; }
+        String sol = p.optString("sol", "");
+        for (int d = 0; d <= 8; d++) {
+            java.util.Calendar k = java.util.Calendar.getInstance(); k.setTimeInMillis(now); k.add(java.util.Calendar.DAY_OF_MONTH, d);
+            int dow = ((k.get(java.util.Calendar.DAY_OF_WEEK) + 5) % 7) + 1;   // 1 = lundi … 7 = dimanche
+            if (!jo[dow]) continue;
+            long t;
+            if (sol.equals("lever") || sol.equals("coucher")) { t = soleil(k, lat, lon, sol.equals("lever")); if (t <= 0) continue; t += p.optInt("dec", 0) * 60000L; }
+            else { k.set(java.util.Calendar.HOUR_OF_DAY, Math.max(0, Math.min(23, p.optInt("h")))); k.set(java.util.Calendar.MINUTE, Math.max(0, Math.min(59, p.optInt("m")))); k.set(java.util.Calendar.SECOND, 0); k.set(java.util.Calendar.MILLISECOND, 0); t = k.getTimeInMillis(); }
+            if (t > now + 20000) return t;
+        }
+        return 0;
+    }
+    // lever / coucher du soleil (algorithme de l'almanach nautique, précision ~1 min) pour le jour de « day »
+    static long soleil(java.util.Calendar day, double lat, double lon, boolean lever) {
+        if (lat == 0 && lon == 0) return 0;
+        double R = Math.PI / 180; int N = day.get(java.util.Calendar.DAY_OF_YEAR); double lh = lon / 15;
+        double t = N + ((lever ? 6 : 18) - lh) / 24, M = 0.9856 * t - 3.289;
+        double L = M + 1.916 * Math.sin(M * R) + 0.020 * Math.sin(2 * M * R) + 282.634; L = ((L % 360) + 360) % 360;
+        double RA = Math.atan(0.91764 * Math.tan(L * R)) / R; RA = ((RA % 360) + 360) % 360;
+        RA = (RA + Math.floor(L / 90) * 90 - Math.floor(RA / 90) * 90) / 15;
+        double sd = 0.39782 * Math.sin(L * R), cd = Math.cos(Math.asin(sd));
+        double ch = (Math.cos(90.833 * R) - sd * Math.sin(lat * R)) / (cd * Math.cos(lat * R)); if (ch > 1 || ch < -1) return 0;
+        double H = (lever ? 360 - Math.acos(ch) / R : Math.acos(ch) / R) / 15, T = H + RA - 0.06571 * t - 6.622, UT = ((T - lh) % 24 + 24) % 24;
+        java.util.Calendar u = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")); u.clear();
+        u.set(day.get(java.util.Calendar.YEAR), day.get(java.util.Calendar.MONTH), day.get(java.util.Calendar.DAY_OF_MONTH), 0, 0, 0);
+        return u.getTimeInMillis() + Math.round(UT * 3600000);
+    }
+    static void progRun(final Context c, final String id, final BroadcastReceiver.PendingResult pr) {
+        new Thread(new Runnable() { public void run() {
+            try {
+                JSONObject o = new JSONObject(WidgetProvider.prefs(c).getString("station_prog", "{}")); JSONArray l = o.optJSONArray("list");
+                for (int i = 0; l != null && i < l.length(); i++) {
+                    JSONObject p = l.getJSONObject(i); if (!p.optString("id").equals(id)) continue;
+                    JSONArray st = p.optJSONArray("steps");
+                    for (int k = 0; st != null && k < st.length(); k++) {
+                        JSONArray s = st.optJSONArray(k); if (s == null) continue; String m = s.optString(0), arg = s.optString(1, "");
+                        try {
+                            if (m.startsWith("hue_")) { if (hueLoad(c) != null) hueDo(c, m, arg); }
+                            else if (m.equals("somfy_cmd")) { if (somfyLoad(c) != null) { if (!WidgetProvider.prefs(c).contains("somfy")) somfyDo(c, "somfy_refresh", ""); somfyDo(c, m, arg); } }
+                        } catch (Throwable t) { }
+                    }
+                }
+            } catch (Throwable t) { }
+            progArm(c);
+            if (pr != null) try { pr.finish(); } catch (Throwable t) { }
+        } }).start();
+    }
+
     /* ---------- Station (tablette) : mêmes commandes que les tuiles de Socle, sans passer par Socle ---------- */
     @JavascriptInterface public boolean stationCall(String m, String arg) {
         if (m == null || !m.matches("hue_refresh|hue_all_off|hue_room|hue_bri|hue_scene|hue_off|somfy_refresh|somfy_cmd")) return false;
