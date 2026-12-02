@@ -473,9 +473,23 @@
     devs().forEach(function (v) { l.push(['v1:open:' + v.u, 'Ouvrir ' + v.n]); l.push(['v1:close:' + v.u, 'Fermer ' + v.n]); });
     return l;
   }
+  function progTxt(p) {
+    if (p.mode !== 'multi') return actTxt(p.act);
+    var o = [], f = [], l = [];
+    Object.keys(p.vol || {}).forEach(function (u) { var v = devs().filter(function (d) { return d.u === u; })[0], n = v ? v.n : 'volet'; (p.vol[u] === 'open' ? o : f).push(n); });
+    Object.keys(p.lum || {}).forEach(function (k) { l.push(k + (+p.lum[k] > 0 ? ' ' + p.lum[k] + ' %' : ' éteinte')); });
+    return [o.length ? 'Ouvrir ' + o.join(', ') : '', f.length ? 'Fermer ' + f.join(', ') : '', l.join(', ')].filter(Boolean).join(' · ') || 'Rien de choisi';
+  }
   function actTxt(a) { var x = actions().filter(function (y) { return y[0] === a; })[0]; return x ? x[1] : a.indexOf('v1:') === 0 ? (a.split(':')[1] === 'open' ? 'Ouvrir un volet' : 'Fermer un volet') : a; }
   function compile(p) {
     var a = p.act || '', st = [];
+    if (p.mode === 'multi') {
+      var grp = { open: [], close: [] };
+      Object.keys(p.vol || {}).forEach(function (u) { if (grp[p.vol[u]]) grp[p.vol[u]].push(u); });
+      Object.keys(p.lum || {}).forEach(function (k) { var r = trouverPiece(k), v = p.lum[k]; if (!r || v == null || v === '') return; st.push(+v > 0 ? ['hue_bri', r.id + ':' + Math.round(+v)] : ['hue_off', r.id]); });
+      ['open', 'close'].forEach(function (x) { if (grp[x].length) st.push(['somfy_cmd', JSON.stringify({ u: grp[x], a: x })]); });
+      return st;
+    }
     if (a === 'vopen' || a === 'vclose') st.push(['somfy_cmd', JSON.stringify({ u: 'all', a: a === 'vopen' ? 'open' : 'close' })]);
     else if (a === 'off') st.push(['hue_all_off', '']);
     else if (a.indexOf('v1:') === 0) { var q = a.split(':'), u = q.slice(2).join(':'); st.push(['somfy_cmd', JSON.stringify({ u: [u], a: q[1] })]); }
@@ -492,7 +506,7 @@
   function syncProg() {
     if (!B.stationProg) return;
     var m = lsGet(KEY + '-meteo', null), k = C.lieu ? [C.lieu.lat, C.lieu.lon] : m && m.k ? m.k.split(',').map(Number) : [0, 0];
-    try { B.stationProg(JSON.stringify({ lat: +k[0] || 0, lon: +k[1] || 0, list: C.progs.map(function (p) { return { id: p.id, on: p.on !== false, h: p.h, m: p.m, sol: p.sol || '', dec: p.dec || 0, jours: p.jours, nom: actTxt(p.act), steps: compile(p) }; }) })); } catch (e) { }
+    try { B.stationProg(JSON.stringify({ lat: +k[0] || 0, lon: +k[1] || 0, list: C.progs.map(function (p) { return { id: p.id, on: p.on !== false, h: p.h, m: p.m, sol: p.sol || '', dec: p.dec || 0, jours: p.jours, nom: progTxt(p), steps: compile(p) }; }) })); } catch (e) { }
   }
   function progsHtml() {
     var nx = {}; try { nx = JSON.parse(B.stationProgNext ? B.stationProgNext() : '{}') || {}; } catch (e) { }
@@ -500,7 +514,7 @@
     if (!B.stationProg) return o + '<div style="color:#9fb0bf">Disponible dans l\'appli Majordome sur Android.</div></div>';
     C.progs.forEach(function (p, i) {
       var n = nx[p.id], d = n ? new Date(n) : null;
-      o += '<div class="st-row"><span><b>' + esc(joursTxt(p.jours)) + ' · ' + esc(momentTxt(p)) + '</b><br><small style="color:#9fb0bf">' + esc(actTxt(p.act)) + (p.on !== false && d ? ' · prochain : ' + JOURS[d.getDay()].slice(0, 3) + '. ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) : p.on === false ? ' · en pause' : '') + '</small></span>' +
+      o += '<div class="st-row"><span><b>' + esc(joursTxt(p.jours)) + ' · ' + esc(momentTxt(p)) + '</b><br><small style="color:#9fb0bf">' + esc(progTxt(p)) + (p.on !== false && d ? ' · prochain : ' + JOURS[d.getDay()].slice(0, 3) + '. ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) : p.on === false ? ' · en pause' : '') + '</small></span>' +
         '<input type="checkbox" data-pon="' + i + '"' + (p.on !== false ? ' checked' : '') + ' style="width:26px;height:26px" aria-label="Actif">' +
         '<button type="button" class="st-cxb" data-ptest="' + i + '">Essayer</button><button type="button" class="st-cxb" data-pedit="' + i + '">Modifier</button><button type="button" class="st-cxb" data-pdel="' + i + '" aria-label="Supprimer">✕</button></div>';
     });
@@ -517,16 +531,33 @@
       '<div class="st-row" id="stPDec"' + (p.sol ? '' : ' hidden') + '><span>Décalage</span><select id="stPD">' + [-60, -45, -30, -15, 0, 15, 30, 45, 60].map(function (v) { return '<option value="' + v + '"' + ((p.dec || 0) === v ? ' selected' : '') + '>' + (v === 0 ? 'à l\'heure exacte' : (v > 0 ? v + ' min après' : -v + ' min avant')) + '</option>'; }).join('') + '</select></div>' +
       '<div style="color:#9fb0bf;margin-top:12px">Jours</div><div class="st-chips">' + js + '</div>' +
       '<div class="st-chips" style="margin-top:0"><button type="button" data-pjp="1,2,3,4,5">Lun–Ven</button><button type="button" data-pjp="6,7">Week-end</button><button type="button" data-pjp="1,2,3,4,5,6,7">Tous les jours</button></div>' +
-      '<div class="st-row"><span>Action</span><select id="stPA">' + actions().map(function (x) { return '<option value="' + esc(x[0]) + '"' + (x[0] === p.act ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="st-row"><span>Type</span><select id="stPM"><option value=""' + (p.mode !== 'multi' ? ' selected' : '') + '>Une action (ou une scène)</option><option value="multi"' + (p.mode === 'multi' ? ' selected' : '') + '>Choix multiple (volets et lumières)</option></select></div>' +
+      '<div class="st-row" id="stPAr"' + (p.mode === 'multi' ? ' hidden' : '') + '><span>Action</span><select id="stPA">' + actions().map(function (x) { return '<option value="' + esc(x[0]) + '"' + (x[0] === p.act ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select></div>' +
+      '<div id="stPMul"' + (p.mode === 'multi' ? '' : ' hidden') + '>' + multiHtml(p) + '</div>' +
       '<input type="hidden" id="stPI" value="' + i + '">' +
       '<button type="button" class="st-ok" data-psave="1">Enregistrer le programme</button><button type="button" class="st-ok" data-pback="1" style="background:#1d2833;margin-top:8px">Retour aux réglages</button>';
     ouvrirFeuille(h);
+  }
+  function multiHtml(p) {
+    var h = '<div style="color:#9fb0bf;margin-top:12px">Volets</div>', vs = devs(), rs = rooms();
+    if (!vs.length) h += '<div style="color:#9fb0bf;font-size:15px">Aucun volet lu pour l\'instant.</div>';
+    vs.forEach(function (v) { var c = (p.vol || {})[v.u] || ''; h += '<div class="st-row"><span>' + esc(v.n) + '</span><select data-mv="' + esc(v.u) + '"><option value="">—</option><option value="open"' + (c === 'open' ? ' selected' : '') + '>Ouvrir</option><option value="close"' + (c === 'close' ? ' selected' : '') + '>Fermer</option></select></div>'; });
+    h += '<div style="color:#9fb0bf;margin-top:12px">Lumières</div>';
+    if (!rs.length) h += '<div style="color:#9fb0bf;font-size:15px">Aucune pièce lue pour l\'instant.</div>';
+    rs.forEach(function (r) { var c = (p.lum || {})[r.name], v = c == null ? '' : String(c); h += '<div class="st-row"><span>' + esc(r.name) + '</span><select data-ml="' + esc(r.name) + '">' + OPTS.replace('value="' + v + '"', 'value="' + v + '" selected') + '</select></div>'; });
+    return h;
   }
   function enregProg() {
     var sb = $('stSB'), i = +$('stPI').value, jours = [].filter.call(sb.querySelectorAll('[data-pj]'), function (b) { return b.classList.contains('on'); }).map(function (b) { return +b.dataset.pj; });
     if (!jours.length) return toast('Choisis au moins un jour');
     var sol = $('stPSol').value, hm = ($('stPH').value || '08:00').split(':');
     var p = { id: i >= 0 ? C.progs[i].id : 'p' + Date.now().toString(36), on: i >= 0 ? C.progs[i].on !== false : true, h: +hm[0] || 0, m: +hm[1] || 0, sol: sol, dec: sol ? +$('stPD').value : 0, jours: jours, act: $('stPA').value };
+    if ($('stPM').value === 'multi') {
+      p.mode = 'multi'; p.vol = {}; p.lum = {};
+      [].forEach.call(sb.querySelectorAll('[data-mv]'), function (el) { if (el.value) p.vol[el.dataset.mv] = el.value; });
+      [].forEach.call(sb.querySelectorAll('[data-ml]'), function (el) { if (el.value !== '') p.lum[el.dataset.ml] = +el.value; });
+      if (!Object.keys(p.vol).length && !Object.keys(p.lum).length) return toast('Choisis au moins un volet ou une lumière');
+    }
     if (i >= 0) C.progs[i] = p; else C.progs.push(p);
     save(); syncProg(); toast('Programme enregistré'); feuilleReglages();
   }
@@ -641,6 +672,7 @@
   });
   sheet.addEventListener('change', function (e) {
     if (e.target.dataset && e.target.dataset.pon != null) { var p0 = C.progs[+e.target.dataset.pon]; if (p0) { p0.on = e.target.checked; save(); syncProg(); majProgs(); } return; }
+    if (e.target.id === 'stPM') { $('stPAr').hidden = e.target.value === 'multi'; $('stPMul').hidden = e.target.value !== 'multi'; return; }
     if (e.target.id === 'stPSol') { $('stPHeure').hidden = e.target.value !== ''; $('stPDec').hidden = e.target.value === ''; return; }
     if (e.target.id === 'stPhoto' && e.target.files && e.target.files[0]) return chargerPhoto(e.target.files[0]);
     if (e.target.id === 'stBri') { call('hue_bri', e.target.dataset.id + ':' + e.target.value); relire(2500); }
