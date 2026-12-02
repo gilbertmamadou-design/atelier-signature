@@ -71,7 +71,7 @@
     '.st-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 22px}' +
     '.st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}' +
     '.st-l{position:relative;height:104px;border-radius:20px;background:var(--st-c1);text-align:left;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between}' +
-    '.st-l b{font-size:19px;font-weight:500;padding-right:34px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st-l small{color:#9fb0bf;font-size:15px}' +
+    '.st-l b{font-size:18px;font-weight:500;padding-right:36px;overflow:hidden;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}.st-l small{color:#9fb0bf;font-size:15px}' +
     '.st-l.on{background:#f5b83d;color:#2b1c00}.st-l.on small{color:#5c3d00}' +
     '.st-l .st-more{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.08);font-size:20px;line-height:40px;text-align:center}' +
     '.st-l.on .st-more{background:rgba(0,0,0,.12)}' +
@@ -91,6 +91,8 @@
     '.st-hr{display:flex;gap:6px;overflow-x:auto}.st-hr div{flex:1 0 54px;text-align:center;font-size:14px;color:#9fb0bf}.st-hr b{display:block;font-size:19px;font-weight:400;color:#e8eef3;margin:2px 0}.st-hr i{font-style:normal;display:block;height:30px}' +
     '#stVig{margin-top:14px;border-radius:16px;padding:12px 16px;font-size:17px}#stVig.j{background:#5a4a00;color:#ffe680}#stVig.o{background:#6b3500;color:#ffc58a}#stVig.r{background:#6b0f0f;color:#ffb0b0}' +
     '.st-pluie{color:#7cc4f5;font-size:16px;margin-top:6px}' +
+    '@media (orientation:portrait){.st-tc{margin-left:0;width:100%;flex-direction:row;align-items:center;justify-content:space-between;margin-top:12px}.st-tools{flex-wrap:wrap}.st-tools button{height:48px;min-width:48px}#station .st-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.st-h{font-size:58px}}' +
+    '@media (orientation:landscape) and (max-width:1100px){.st-tools button{padding:0 10px;font-size:14px;height:48px;min-width:48px}.st-wx{margin-left:18px}}' +
     '#stNuit{position:fixed;inset:0;z-index:58;background:#000;color:#6f8597;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}' +
     '#stNuit[hidden]{display:none}#stNuit b{font-size:min(28vw,220px);font-weight:200;line-height:1}#stNuit span{font-size:22px}' +
     '#stSheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}#stSheet[hidden]{display:none}' +
