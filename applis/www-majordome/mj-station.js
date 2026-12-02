@@ -86,6 +86,7 @@
     '.st-vb{display:flex;gap:8px}.st-vb button{flex:1;height:52px;border-radius:14px;background:#1d2833;font-size:18px}' +
     '#station .st-vb button[data-vc=open]{background:rgba(70,200,130,.22);color:#8ff0b8}#station .st-vb button[data-vc=stop]{background:rgba(255,200,70,.18);color:#ffd77a}#station .st-vb button[data-vc=close]{background:rgba(80,150,255,.22);color:#9cc6ff}' +
     '#station [data-st=alloff]{background:rgba(255,90,100,.22)!important;color:#ffc7cc}#station [data-st=vall][data-a=open]{background:rgba(70,200,130,.22)!important;color:#8ff0b8}#station [data-st=vall][data-a=close]{background:rgba(80,150,255,.22)!important;color:#9cc6ff}' +
+    '#station #stApps{background:rgba(124,196,245,.22);color:#d4ecff}.st-apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}.st-apps button{background:#1d2833;border-radius:16px;padding:16px 8px;font-size:16px;min-height:64px}.st-apps button.mag{background:#1f3550;color:#d4ecff}' +
     '#station #stClim{background:rgba(80,170,255,.25);color:#cfe6ff}#station #stRadio{background:rgba(255,80,160,.24);color:#ffd0e8}#station #stActu{background:rgba(255,110,80,.25);color:#ffd0c2}#station #stCam{background:rgba(60,200,200,.22);color:#a8f0f0}#station #stSet{background:rgba(150,160,180,.2)}' +
     '.st-l:not(.on){box-shadow:inset 0 0 0 1px rgba(245,184,61,.18)}' +
     '.st-ag{display:grid;gap:8px}.st-ag div{background:var(--st-c1);border-radius:16px;padding:12px 16px;display:flex;gap:14px;font-size:17px}.st-ag div span{color:#7cc4f5;min-width:165px}' +
@@ -97,7 +98,7 @@
     '#stVig{margin-top:14px;border-radius:16px;padding:12px 16px;font-size:17px}#stVig.j{background:#5a4a00;color:#ffe680}#stVig.o{background:#6b3500;color:#ffc58a}#stVig.r{background:#6b0f0f;color:#ffb0b0}' +
     '.st-pluie{color:#7cc4f5;font-size:16px;margin-top:6px}' +
     '@media (orientation:portrait){.st-tc{margin-left:0;width:100%;flex-direction:row;align-items:center;justify-content:space-between;margin-top:12px}.st-tools{flex-wrap:wrap}.st-tools button{height:48px;min-width:48px}#station .st-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.st-h{font-size:58px}}' +
-    '@media (orientation:landscape) and (max-width:1100px){.st-tools{gap:6px}.st-tools button{padding:0 8px;font-size:13px;height:46px;min-width:44px}#station #stRef{font-size:19px}.st-wx{margin-left:16px}.st-h{font-size:56px}}' +
+    '@media (orientation:landscape) and (max-width:1100px){.st-tools{gap:6px}.st-tools button{padding:0 8px;font-size:13px;height:46px;min-width:44px}#station #stRef{font-size:19px}#station #stMin{font-size:0}#station #stMin::before{content:"⏱";font-size:20px}#station #stActu{font-size:0}#station #stActu::before{content:"Actus";font-size:13px}.st-tools button{padding:0 7px}.st-wx{margin-left:14px}.st-h{font-size:56px}}' +
     '#stNuit.v-noir b,#stNuit.v-noir span{display:none}#stNuit span svg{vertical-align:middle;opacity:.8}' +
     '.st-lune{font-size:14px;color:#c9d3dc;margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.st-lune span{display:inline-flex;align-items:center;gap:3px}#station #stRef{font-size:22px;background:rgba(150,160,180,.2)}#stRef.tourne{animation:stTr 1s linear}@keyframes stTr{to{transform:rotate(360deg)}}' +
     '#station #stMin{background:rgba(255,200,70,.25);color:#ffe2a0}#station #stTimP{background:#f5b83d;color:#2b1c00;font-weight:600;font-variant-numeric:tabular-nums;font-size:18px}' +
@@ -108,6 +109,7 @@
     '#station #stAbs{background:rgba(150,160,180,.18);color:#e8eef3}#station #stAbs.on{background:rgba(70,200,130,.35);color:#c8ffd9}' +
     '.st-coadd{display:flex;gap:8px;margin-bottom:10px}.st-coadd input{flex:1;font:inherit;font-size:17px;background:var(--st-c1);color:#e8eef3;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px}.st-coadd button{width:52px;border-radius:14px;background:#1f4a6b;font-size:24px}' +
     '.st-col{display:flex;flex-wrap:wrap;gap:8px}.st-coi{background:var(--st-c1);border-radius:14px;padding:10px 14px;font-size:17px;display:flex;align-items:center;gap:8px}.st-coi i{font-style:normal;width:22px;height:22px;border-radius:6px;border:2px solid #7cc4f5;display:inline-grid;place-items:center;font-size:14px;color:#7cc4f5}.st-coi.fait{opacity:.5;text-decoration:line-through}' +
+    '#station #stCoSy{text-transform:none;letter-spacing:0;font-size:14px;padding:8px 12px;border-radius:12px}#station #stCoSy.sy-non{background:rgba(255,160,60,.25);color:#ffd2a6}#station #stCoSy.sy-ok{background:rgba(70,200,130,.18);color:#b8f0cf}' +
     '.st-coclr{margin-top:10px;background:none;color:#9fb0bf;font-size:15px;text-decoration:underline}' +
     '.st-ra{display:flex;flex-wrap:wrap;gap:8px}.st-ra button{background:rgba(255,80,160,.18);color:#ffd0e8;border-radius:14px;padding:10px 14px;font-size:16px}.st-ra button.on{background:rgba(255,80,160,.5);color:#fff}' +
     '#stNuit{position:fixed;inset:0;z-index:58;background:#000;color:#6f8597;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}' +
@@ -130,13 +132,13 @@
   root.innerHTML =
     '<div class="st-top"><div><div class="st-h" id="stH">--:--</div><div class="st-d" id="stD"></div></div>' +
     '<div class="st-wx" id="stWx"></div>' +
-    '<div class="st-tc"><div class="st-tools"><button type="button" id="stTimP" hidden></button><button type="button" id="stMin" aria-label="Minuteur">Minuteur</button><button type="button" id="stClim" aria-label="Climatisation">Clim</button><button type="button" id="stRadio" aria-label="Radio">Radio</button><button type="button" id="stActu" aria-label="Actualités">Actualités</button><button type="button" id="stCam" aria-label="Caméras">Caméras</button><button type="button" id="stRef" aria-label="Actualiser" title="Actualiser">↻</button><button type="button" id="stSet" aria-label="Réglages de la Station">⚙</button><button type="button" id="stClose" aria-label="Quitter la Station">✕</button></div><div class="st-bat" id="stBat" hidden></div></div></div>' +
+    '<div class="st-tc"><div class="st-tools"><button type="button" id="stTimP" hidden></button><button type="button" id="stMin" aria-label="Minuteur">Minuteur</button><button type="button" id="stClim" aria-label="Climatisation">Clim</button><button type="button" id="stRadio" aria-label="Radio">Radio</button><button type="button" id="stActu" aria-label="Actualités">Actualités</button><button type="button" id="stCam" aria-label="Caméras">Caméras</button><button type="button" id="stApps" aria-label="Toutes les applis">Applis</button><button type="button" id="stRef" aria-label="Actualiser" title="Actualiser">↻</button><button type="button" id="stSet" aria-label="Réglages de la Station">⚙</button><button type="button" id="stClose" aria-label="Quitter la Station">✕</button></div><div class="st-bat" id="stBat" hidden></div></div></div>' +
     '<div id="stVig" hidden></div><div id="stVent" class="st-ban" hidden></div><div id="stPoub" class="st-ban" hidden></div>' +
     '<div class="st-sec"><h3><span>Scènes</span><button type="button" id="stAbs" title="Simulation de présence">Absence : non</button></h3><div class="st-scn" id="stScn"></div></div>' +
     '<div class="st-main"><div class="st-sec"><h3><span>Lumières</span><button type="button" data-st="alloff">Tout éteindre</button></h3><div id="stLum"></div></div>' +
     '<div class="st-sec"><h3><span>Volets</span><button type="button" data-st="vall" data-a="open">Tout ▲</button><button type="button" data-st="vall" data-a="close">Tout ▼</button></h3><div id="stVol"></div></div></div>' +
     '<div class="st-sec" id="stAgS"><h3><span>Agenda</span></h3><div class="st-ag" id="stAg"></div></div>' +
-    '<div class="st-main"><div class="st-sec" id="stCoS"><h3><span>Courses</span></h3><div id="stCo"></div></div>' +
+    '<div class="st-main"><div class="st-sec" id="stCoS"><h3><span>Courses</span><button type="button" id="stCoSy" data-cosync="1"></button></h3><div id="stCo"></div></div>' +
     '<div class="st-sec" id="stRaS"><h3><span>Radio</span><button type="button" data-st="rstop">■ Arrêter</button></h3><div id="stRa"></div></div></div>' +
     '<div class="st-sec" id="stInfS"><h3><span>Aujourd\'hui</span></h3><div class="st-inf" id="stInf"></div></div>' +
     '<div class="st-sec" id="stActS" hidden><h3><span>Actualités</span></h3><div class="st-ag" id="stAct"></div></div>';
@@ -204,7 +206,7 @@
     }).join('') + '</div>';
     $('stLum').innerHTML = h;
   }
-  function posTxt(v) { return v.pos != null ? (v.pos >= 98 ? 'Ouvert' : v.pos <= 2 ? 'Fermé' : 'Ouvert à ' + v.pos + ' %') : v.oc === 'open' ? 'Ouvert' : v.oc === 'closed' ? 'Fermé' : ''; }
+  function posTxt(v) { var bn = v.k === 'banne' || /Awning|Pergola/.test(v.ui || ''), o = bn ? 'Sorti' : 'Ouvert', f = bn ? 'Rentré' : 'Fermé'; return v.pos != null ? (v.pos >= 98 ? o : v.pos <= 2 ? f : o + ' à ' + v.pos + ' %') : v.oc === 'open' ? o : v.oc === 'closed' ? f : ''; }
   function dessinerVol() {
     var l = devs(), s = D.somfy, h = '';
     if (s && s.err) h += '<div class="st-msg">TaHoma : ' + esc(errTxt(s.err)) + '</div>';
@@ -750,6 +752,7 @@
     if ((t = e.target.closest('[data-st="vall"]'))) return volets('all', t.dataset.a);
     if ((t = e.target.closest('[data-pb]'))) { call('hue_bri', t.dataset.pb + ':' + t.dataset.v); toast('Luminosité ' + t.dataset.v + ' %'); relire(2500); return; }
     if ((t = e.target.closest('[data-poff]'))) { call('hue_off', t.dataset.poff); toast('Éteinte'); fermerFeuille(); relire(2500); return; }
+    if ((t = e.target.closest('[data-app]'))) { var r0 = ''; try { r0 = B.appLaunch(t.dataset.app, t.dataset.cls || '', t.textContent); } catch (x) { r0 = 'err'; } if (r0 !== 'ok' && r0 !== 'notif') toast('Ouverture impossible'); else fermerFeuille(); return; }
     if (clicPlus(e)) return;
     if ((t = e.target.closest('[data-mgo]'))) return lancerMinuteur(+t.dataset.mgo, t.dataset.mnom || '');
     if ((t = e.target.closest('[data-mlib]'))) { var mv = Math.max(1, Math.min(600, +$('stMLib').value || 0)); return lancerMinuteur(mv, ''); }
@@ -794,6 +797,15 @@
   // quitter : retour à Majordome complet (la page est rechargée sans la redirection vers la Station)
   $('stClose').onclick = function () { fermer(); location.replace('index.html?complet=1'); };
   $('stSet').onclick = feuilleReglages;
+  // Applis : toutes les applis de la tablette, celles de la suite MAG (Carnet, Budget, Agenda…) en premier
+  $('stApps').onclick = function () {
+    var l = []; try { l = JSON.parse(B.appList ? B.appList() : '[]') || []; } catch (e) { }
+    var mag = l.filter(function (a) { return /^fr\.magformation13\./.test(a.pkg); }), autres = l.filter(function (a) { return !/^fr\.magformation13\./.test(a.pkg); });
+    var b = function (a, c) { return '<button type="button" class="' + c + '" data-app="' + esc(a.pkg) + '" data-cls="' + esc(a.cls || '') + '">' + esc(a.label) + '</button>'; };
+    ouvrirFeuille('<h2>Applis</h2>' + (mag.length ? '<div style="color:#9fb0bf;margin:4px 0 8px">Ma suite</div><div class="st-apps">' + mag.map(function (a) { return b(a, 'mag'); }).join('') + '</div>' : '') +
+      (autres.length ? '<div style="color:#9fb0bf;margin:14px 0 8px">Autres applis</div><div class="st-apps">' + autres.map(function (a) { return b(a, ''); }).join('') + '</div>' : '') +
+      (l.length ? '' : '<div class="st-vide">Liste des applis indisponible.</div>') + '<button type="button" class="st-ok" data-fermer="1">Fermer</button>');
+  };
 
   /* ---------------- Minuteur (œufs et autres) : fin gardée sur la tablette, sonnerie et écran clignotant ---------------- */
   var OEUFS = [['Œuf à la coque', 3], ['Œuf mollet', 6], ['Œuf dur', 9], ['Œuf poché', 3.5]];
@@ -845,6 +857,7 @@
     lastRefresh = 0; rafraichir(true);
     var m = lsGet(KEY + '-meteo', null); if (m) { m.at = 0; lsSet(KEY + '-meteo', m); } meteo();
     AIR = null; infos(); vigilance(true); dessinerAgenda(); toast('Actualisation…');
+    try { if (window.MAGSync && MAGSync.actif()) MAGSync.synchroniser().then(function () { dessinerCourses(); }); } catch (e) { }
   };
   function lance(pkg, nom) { var r = ''; try { r = B.appLaunch(pkg, '', nom); } catch (e) { r = 'err'; } if (r === 'absent') toast('Installe l\'appli ' + nom + ' sur la tablette'); else if (r === 'err') toast(nom + ' indisponible'); }
   $('stClim').onclick = function () { lance('com.panasonic.ACCsmart', 'Panasonic Comfort Cloud'); };
@@ -929,24 +942,46 @@
     lsSet(KEY + '-absence', ABS);
   }
 
-  /* =============== Courses : la liste « courses » de Majordome (synchronisée avec le téléphone par mag-sync) =============== */
-  function listes() { var l = lsGet('majordome:listes', null) || {}; if (!Array.isArray(l.notes)) l.notes = []; if (!l.lists || typeof l.lists !== 'object') l.lists = {}; if (!Array.isArray(l.lists.course)) l.lists.course = []; return l; }
+  /* =============== Courses : une note-liste de l'appli Carnet (synchronisée avec Carnet du téléphone et du PC par mag-sync) ===============
+     Les notes de Carnet arrivent ici par la synchronisation chiffrée (même clé et même phrase secrète) et sont gardées dans
+     « carnet.notes.v1 », au même format que Carnet : {id, type:'list', title, items:[{id, t, c}], updated…}. */
+  var CK = 'carnet.notes.v1';
+  function cuid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function notes() { var l = lsGet(CK, []); return Array.isArray(l) ? l : []; }
+  function listesCarnet() { return notes().filter(function (n) { return n && n.type === 'list' && !n.trashed && !n.archived; }); }
+  function noteCourses(creer) {
+    var l = notes(), n = l.filter(function (x) { return x && x.id === C.coNote && !x.trashed; })[0] || l.filter(function (x) { return x && x.type === 'list' && !x.trashed && !x.archived && /^courses?$/.test(norm(x.title)); })[0];
+    if (!n && creer) { var t = Date.now(); n = { id: cuid(), type: 'list', title: 'Courses', text: '', items: [], color: '', pinned: true, archived: false, trashed: 0, labels: [], images: [], reminder: null, created: t, updated: t }; l.unshift(n); lsSet(CK, l); }
+    return n ? { l: l, n: n } : null;
+  }
+  function majNote(fn) { var x = noteCourses(true); fn(x.n); x.n.items = (x.n.items || []).filter(function (i) { return i && (i.t || '').trim(); }); x.n.updated = Date.now(); lsSet(CK, x.l); dessinerCourses(); synchro(); }
   var syncT = 0;
   function synchro() { clearTimeout(syncT); syncT = setTimeout(function () { try { if (window.MAGSync && MAGSync.actif()) MAGSync.synchroniser(); } catch (e) { } }, 1500); }
+  // état de la synchronisation de la liste avec le téléphone (mag-sync : clé GitHub + phrase secrète communes)
+  function etatSync() {
+    var b = $('stCoSy'); if (!b) return;
+    var M = window.MAGSync;
+    if (!M || !M.actif()) { b.textContent = '⚠ Pas synchronisée · Régler'; b.className = 'sy-non'; return; }
+    var e = M.etat();
+    if (e.enCours) { b.textContent = '⟳ Synchronisation…'; b.className = ''; return; }
+    if (e.err) { b.textContent = '⚠ ' + e.err; b.className = 'sy-non'; return; }
+    if (!e.pret) { b.textContent = '⚠ Synchro incomplète · Régler'; b.className = 'sy-non'; return; }
+    var d = e.at ? new Date(e.at) : null; b.textContent = '✓ Synchronisée' + (d ? ' à ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) : ''); b.className = 'sy-ok';
+  }
   function dessinerCourses() {
-    var sec = $('stCoS'); if (!C.infos.courses) { sec.hidden = true; return; } sec.hidden = false;
-    var l = listes().lists.course, a = l.filter(function (x) { return !x.done; }), f = l.filter(function (x) { return x.done; });
+    var sec = $('stCoS'); if (!C.infos.courses) { sec.hidden = true; return; } sec.hidden = false; etatSync();
+    var x0 = noteCourses(false), l = x0 ? (x0.n.items || []).filter(function (i) { return i && (i.t || '').trim(); }).map(function (i) { return { id: i.id, t: i.t, done: !!i.c }; }) : [], a = l.filter(function (x) { return !x.done; }), f = l.filter(function (x) { return x.done; });
+    var tt = $('stCoS').querySelector('h3 span'); if (tt) tt.textContent = x0 ? x0.n.title || 'Courses' : 'Courses';
     $('stCo').innerHTML = '<div class="st-coadd"><input id="stCoIn" placeholder="Ajouter (pain, lait…)" maxlength="60"><button type="button" data-st="coadd">＋</button></div>' +
       (a.length || f.length ? '<div class="st-col">' + a.concat(f.slice(0, 6)).map(function (x) { return '<button type="button" class="st-coi' + (x.done ? ' fait' : '') + '" data-coi="' + esc(x.id) + '"><i>' + (x.done ? '✓' : '') + '</i>' + esc(x.t) + '</button>'; }).join('') + '</div>' +
         (f.length ? '<button type="button" class="st-coclr" data-st="coclr">Retirer les ' + f.length + ' achat' + (f.length > 1 ? 's' : '') + ' coché' + (f.length > 1 ? 's' : '') + '</button>' : '') : '<div class="st-vide">La liste est vide.</div>');
   }
   function coAjouter() {
     var v = ($('stCoIn').value || '').trim(); if (!v) return;
-    var L = listes(), uid = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-    v.split(/\s*,\s*/).forEach(function (t, i) { if (t && !L.lists.course.some(function (x) { return !x.done && norm(x.t) === norm(t); })) L.lists.course.push({ id: uid + i, t: t, done: false, at: Date.now() }); });
-    lsSet('majordome:listes', L); dessinerCourses(); synchro(); setTimeout(function () { var i = $('stCoIn'); if (i) i.focus(); }, 50);
+    majNote(function (n) { n.items = n.items || []; v.split(/\s*,\s*/).forEach(function (t) { if (t && !n.items.some(function (x) { return !x.c && norm(x.t) === norm(t); })) { var k = -1; n.items.forEach(function (x, j) { if (!x.c) k = j; }); n.items.splice(k + 1, 0, { id: cuid(), t: t, c: false }); } }); });
+    setTimeout(function () { var i = $('stCoIn'); if (i) i.focus(); }, 50);
   }
-  window.addEventListener('storage', function (e) { if (e.key === 'majordome:listes') dessinerCourses(); });
+  window.addEventListener('storage', function (e) { if (e.key === CK) dessinerCourses(); });
 
   /* =============== Mini-radio (lecture dans la Station) =============== */
   var RA = [['France Inter', 'https://icecast.radiofrance.fr/franceinter-midfi.mp3'], ['franceinfo', 'https://icecast.radiofrance.fr/franceinfo-midfi.mp3'], ['FIP', 'https://icecast.radiofrance.fr/fip-midfi.mp3'],
@@ -1038,7 +1073,8 @@
       '<select id="stPbF"><option value="1">chaque semaine</option><option value="2">semaines paires</option><option value="3">semaines impaires</option></select><button type="button" class="st-cxb" data-pbadd="1">＋</button></div>';
     h += '<div style="margin-top:18px;font-size:18px;color:#7cc4f5">Courses, radio, températures</div>' +
       '<div class="st-row"><span>Liste de courses</span><input type="checkbox" data-inf="courses"' + (C.infos.courses ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
-      '<div class="st-row"><span>Synchroniser la liste avec le téléphone' + (window.MAGSync && MAGSync.actif() ? ' (activée)' : '') + '</span><button type="button" class="st-cxb" data-msync="1">Réglages de synchronisation</button></div>' +
+      '<div class="st-row"><span>Liste de Carnet affichée</span><select id="stCoN"><option value="">« Courses » (créée si besoin)</option>' + listesCarnet().map(function (n) { return '<option value="' + esc(n.id) + '"' + (C.coNote === n.id ? ' selected' : '') + '>' + esc(n.title || 'Liste sans titre') + '</option>'; }).join('') + '</select></div>' +
+      '<div class="st-row"><span>Synchroniser avec Carnet (téléphone, PC)' + (window.MAGSync && MAGSync.actif() ? ' (activée)' : '') + '</span><button type="button" class="st-cxb" data-msync="1">Réglages de synchronisation</button></div>' +
       '<div class="st-row"><span>Mini-radio</span><input type="checkbox" data-inf="miniradio"' + (C.infos.miniradio ? ' checked' : '') + ' style="width:26px;height:26px"></div>' +
       '<div class="st-row"><span>Températures des capteurs Hue</span><input type="checkbox" data-inf="temps"' + (C.infos.temps ? ' checked' : '') + ' style="width:26px;height:26px"></div>';
     return h;
@@ -1046,6 +1082,7 @@
   function enregPlus() {
     var vs = +$('stVS').value; C.vent = { on: vs > 0, seuil: vs || C.vent.seuil };
     C.abs.fin = +$('stAbF').value;
+    C.coNote = $('stCoN').value || '';
     C.abs.pieces = [].filter.call($('stSB').querySelectorAll('[data-abp]'), function (b) { return b.classList.contains('on'); }).map(function (b) { return b.dataset.abp; });
     setTimeout(function () { dessinerCourses(); dessinerRadio(); dessinerPoub(); ventCheck(true); }, 0);
   }
@@ -1054,14 +1091,15 @@
     if ((t = e.target.closest('[data-abp]'))) { t.classList.toggle('on'); return true; }
     if ((t = e.target.closest('#stAbs'))) { C.abs.on = !C.abs.on; save(); majAbs(); ABS = {}; lsSet(KEY + '-absence', ABS); toast(C.abs.on ? 'Absence : la maison aura l\'air habitée ce soir' : 'Absence arrêtée'); if (C.abs.on) absenceTick(); return true; }
     if ((t = e.target.closest('[data-st="coadd"]'))) { coAjouter(); return true; }
-    if ((t = e.target.closest('[data-coi]'))) { var L = listes(), it = L.lists.course.filter(function (x) { return x.id === t.dataset.coi; })[0]; if (it) { it.done = !it.done; it.at = Date.now(); lsSet('majordome:listes', L); dessinerCourses(); synchro(); } return true; }
-    if ((t = e.target.closest('[data-st="coclr"]'))) { var L2 = listes(); L2.lists.course = L2.lists.course.filter(function (x) { return !x.done; }); lsSet('majordome:listes', L2); dessinerCourses(); synchro(); return true; }
+    if ((t = e.target.closest('[data-coi]'))) { var id = t.dataset.coi; majNote(function (n) { (n.items || []).forEach(function (x) { if (x.id === id) x.c = !x.c; }); }); return true; }
+    if ((t = e.target.closest('[data-st="coclr"]'))) { majNote(function (n) { n.items = (n.items || []).filter(function (x) { return !x.c; }); }); return true; }
     if ((t = e.target.closest('[data-ra]'))) { raJouer(t.dataset.ra); return true; }
     if ((t = e.target.closest('[data-st="rstop"]'))) { raStop(); return true; }
     if ((t = e.target.closest('[data-pbadd]'))) { var n = ($('stPbN').value || '').trim(); if (!n) { toast('Donne un nom (jaune, verre…)'); return true; } var fq = $('stPbF').value; collecter(); C.poub.push({ nom: n, coul: $('stPbC').value, jour: +$('stPbJ').value, freq: fq === '1' ? '1' : '2', par: fq === '3' ? 1 : 0 }); save(); dessinerPoub(); feuilleReglages(); return true; }
     if ((t = e.target.closest('[data-pbdel]'))) { collecter(); C.poub.splice(+t.dataset.pbdel, 1); save(); dessinerPoub(); feuilleReglages(); return true; }
     if ((t = e.target.closest('[data-phadd]'))) { $('stPhs').click(); return true; }
     if ((t = e.target.closest('[data-phclr]'))) { effacerPhotos(); return true; }
+    if ((t = e.target.closest('[data-cosync]'))) { var M = window.MAGSync; if (!M || !M.actif() || !M.etat().pret || M.etat().err) { if (M) M.ouvrir(); else toast('Synchronisation indisponible'); } else { M.synchroniser().then(function () { dessinerCourses(); }); etatSync(); } return true; }
     if ((t = e.target.closest('[data-msync]'))) { if (window.MAGSync) MAGSync.ouvrir(); else toast('Synchronisation indisponible'); return true; }
     return false;
   }
@@ -1102,6 +1140,7 @@
       var s = new Date().getSeconds();
       if (!enNuit) { rafraichir(false); if (s < 5) { meteo(); infos(); dessinerAgenda(); vigilance(false); actus(false); } }
       if (s < 5) { ventCheck(false); absenceTick(); dessinerPoub(); }
+      etatSync();
     }, 5000);
   }
   function fermer() {
