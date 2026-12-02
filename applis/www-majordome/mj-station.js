@@ -93,9 +93,9 @@
     '#stVig{margin-top:14px;border-radius:16px;padding:12px 16px;font-size:17px}#stVig.j{background:#5a4a00;color:#ffe680}#stVig.o{background:#6b3500;color:#ffc58a}#stVig.r{background:#6b0f0f;color:#ffb0b0}' +
     '.st-pluie{color:#7cc4f5;font-size:16px;margin-top:6px}' +
     '@media (orientation:portrait){.st-tc{margin-left:0;width:100%;flex-direction:row;align-items:center;justify-content:space-between;margin-top:12px}.st-tools{flex-wrap:wrap}.st-tools button{height:48px;min-width:48px}#station .st-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.st-h{font-size:58px}}' +
-    '@media (orientation:landscape) and (max-width:1100px){.st-tools button{padding:0 10px;font-size:14px;height:48px;min-width:48px}.st-wx{margin-left:18px}}' +
+    '@media (orientation:landscape) and (max-width:1100px){.st-tools{gap:6px}.st-tools button{padding:0 8px;font-size:13px;height:46px;min-width:44px}#station #stRef{font-size:19px}.st-wx{margin-left:16px}.st-h{font-size:56px}}' +
     '#stNuit.v-noir b,#stNuit.v-noir span{display:none}#stNuit span svg{vertical-align:middle;opacity:.8}' +
-    '.st-lune{font-size:14px;color:#c9d3dc;margin-top:4px;display:flex;align-items:center;gap:6px}#station #stRef{font-size:22px;background:rgba(150,160,180,.2)}#stRef.tourne{animation:stTr 1s linear}@keyframes stTr{to{transform:rotate(360deg)}}' +
+    '.st-lune{font-size:14px;color:#c9d3dc;margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.st-lune span{display:inline-flex;align-items:center;gap:3px}#station #stRef{font-size:22px;background:rgba(150,160,180,.2)}#stRef.tourne{animation:stTr 1s linear}@keyframes stTr{to{transform:rotate(360deg)}}' +
     '#station #stMin{background:rgba(255,200,70,.25);color:#ffe2a0}#station #stTimP{background:#f5b83d;color:#2b1c00;font-weight:600;font-variant-numeric:tabular-nums;font-size:18px}' +
     '#stSonne{position:fixed;inset:0;z-index:70;background:rgba(40,25,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;color:#ffe2a0;font:600 34px system-ui,sans-serif;text-align:center;animation:stCl 1s infinite}#stSonne[hidden]{display:none}' +
     '#stSonne button{font:inherit;font-size:26px;background:#f5b83d;color:#2b1c00;border:0;border-radius:20px;padding:18px 48px}@keyframes stCl{50%{background:rgba(90,55,0,.95)}}' +
@@ -230,7 +230,7 @@
     if (src && src.d && src.d.current) {
       var cu = src.d.current, dl = src.d.daily || {};
       WX = { t: Math.round(cu.temperature_2m), ic: wmoIc(cu.weather_code, nuitA(Date.now()), 30), txt: WXN[cu.weather_code] || '', where: String(src.where || '').replace(/^à /, ''), mx: dl.temperature_2m_max ? Math.round(dl.temperature_2m_max[0]) : null, mn: dl.temperature_2m_min ? Math.round(dl.temperature_2m_min[0]) : null };
-      $('stWx').innerHTML = wmoIc(cu.weather_code, nuitA(Date.now()), 40) + ' <b>' + WX.t + '°</b> ' + esc(WX.txt) + '<small>' + (WX.mn != null ? WX.mn + '° / ' + WX.mx + '°' : '') + (WX.where ? ' · ' + esc(WX.where) : '') + '</small>' + '<div class="st-lune">' + luneSvg(22) + ' ' + esc(lune().split(' · ')[0]) + '</div>';
+      $('stWx').innerHTML = wmoIc(cu.weather_code, nuitA(Date.now()), 40) + ' <b>' + WX.t + '°</b> ' + esc(WX.txt) + '<small>' + (WX.mn != null ? WX.mn + '° / ' + WX.mx + '°' : '') + (WX.where ? ' · ' + esc(WX.where) : '') + '</small>' + '<div class="st-lune">' + soleilHtml(dl) + luneSvg(22) + ' ' + esc(lune().split(' · ')[0]) + '</div>';
     } else $('stWx').innerHTML = '<small>Météo : choisis ta ville avec ⚙</small><div class="st-lune">' + luneSvg(22) + ' ' + esc(lune().split(' · ')[0]) + '</div>';
     var k = C.lieu ? C.lieu.lat + ',' + C.lieu.lon : c && c.k;
     if (!k) { if (!meteo.gps && navigator.geolocation) { meteo.gps = 1; navigator.geolocation.getCurrentPosition(function (p) { C.lieu = { lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2), nom: '' }; save(); meteo(); }, function () { }, { timeout: 15000, maximumAge: 3600000 }); } return; }
@@ -262,6 +262,13 @@
     return o + nu('#7d8a99').replace(/27/g, '22') + '<path d="M17 19l-5 7h4l-2 6 7-9h-4l2-4z" fill="#ffd23c"/></svg>';
   }
   function nuitA(t) { var m = lsGet(KEY + '-meteo', null), dl = m && m.d && m.d.daily; if (!dl || !dl.sunrise) { var h = new Date(t).getHours(); return h < 7 || h >= 19; } var lv = Date.parse(dl.sunrise[0]), co = Date.parse(dl.sunset[0]), x = new Date(t), y = new Date(lv); var mins = x.getHours() * 60 + x.getMinutes(); return mins < y.getHours() * 60 + y.getMinutes() || mins >= new Date(co).getHours() * 60 + new Date(co).getMinutes(); }
+  // lever et coucher du soleil du jour (prévisions Open-Meteo), petits soleils dessinés
+  function soleilHtml(dl) {
+    if (!dl || !dl.sunrise || !dl.sunset) return '';
+    var f = function (s) { var x = new Date(Date.parse(s)); return pad(x.getHours()) + ':' + pad(x.getMinutes()); };
+    var ic = function (up) { return '<svg viewBox="0 0 24 24" width="22" height="22" style="vertical-align:middle"><path d="M3 17h18" stroke="#ffb35c" stroke-width="2" stroke-linecap="round"/><path d="M7 17a5 5 0 0 1 10 0" fill="#ffc93c"/><path d="M12 ' + (up ? '9V3m-3 3 3-3 3 3' : '3v6m-3-3 3 3 3-3') + '" stroke="#ffc93c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'; };
+    return '<span title="Lever du soleil">' + ic(true) + ' ' + f(dl.sunrise[0]) + '</span><span title="Coucher du soleil" style="margin-right:10px">' + ic(false) + ' ' + f(dl.sunset[0]) + '</span>';
+  }
   function luneJ() { var j = ((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000) % 29.530588853; return j < 0 ? j + 29.53 : j; }
   // la lune du jour, dessinée : partie éclairée à droite quand elle croît, à gauche quand elle décroît
   function luneSvg(z) {
