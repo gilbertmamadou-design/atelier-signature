@@ -95,6 +95,10 @@
     '@media (orientation:portrait){.st-tc{margin-left:0;width:100%;flex-direction:row;align-items:center;justify-content:space-between;margin-top:12px}.st-tools{flex-wrap:wrap}.st-tools button{height:48px;min-width:48px}#station .st-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.st-h{font-size:58px}}' +
     '@media (orientation:landscape) and (max-width:1100px){.st-tools button{padding:0 10px;font-size:14px;height:48px;min-width:48px}.st-wx{margin-left:18px}}' +
     '#stNuit.v-noir b,#stNuit.v-noir span{display:none}#stNuit span svg{vertical-align:middle;opacity:.8}' +
+    '.st-lune{font-size:14px;color:#c9d3dc;margin-top:4px;display:flex;align-items:center;gap:6px}#station #stRef{font-size:22px;background:rgba(150,160,180,.2)}#stRef.tourne{animation:stTr 1s linear}@keyframes stTr{to{transform:rotate(360deg)}}' +
+    '#station #stMin{background:rgba(255,200,70,.25);color:#ffe2a0}#station #stTimP{background:#f5b83d;color:#2b1c00;font-weight:600;font-variant-numeric:tabular-nums;font-size:18px}' +
+    '#stSonne{position:fixed;inset:0;z-index:70;background:rgba(40,25,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;color:#ffe2a0;font:600 34px system-ui,sans-serif;text-align:center;animation:stCl 1s infinite}#stSonne[hidden]{display:none}' +
+    '#stSonne button{font:inherit;font-size:26px;background:#f5b83d;color:#2b1c00;border:0;border-radius:20px;padding:18px 48px}@keyframes stCl{50%{background:rgba(90,55,0,.95)}}' +
     '#stNuit{position:fixed;inset:0;z-index:58;background:#000;color:#6f8597;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}' +
     '#stNuit[hidden]{display:none}#stNuit b{font-size:min(28vw,220px);font-weight:200;line-height:1}#stNuit span{font-size:22px}' +
     '#stSheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}#stSheet[hidden]{display:none}' +
@@ -115,7 +119,7 @@
   root.innerHTML =
     '<div class="st-top"><div><div class="st-h" id="stH">--:--</div><div class="st-d" id="stD"></div></div>' +
     '<div class="st-wx" id="stWx"></div>' +
-    '<div class="st-tc"><div class="st-tools"><button type="button" id="stClim" aria-label="Climatisation">Clim</button><button type="button" id="stRadio" aria-label="Radio">Radio</button><button type="button" id="stActu" aria-label="Actualités">Actualités</button><button type="button" id="stCam" aria-label="Caméras">Caméras</button><button type="button" id="stSet" aria-label="Réglages de la Station">⚙</button><button type="button" id="stClose" aria-label="Quitter la Station">✕</button></div><div class="st-bat" id="stBat" hidden></div></div></div>' +
+    '<div class="st-tc"><div class="st-tools"><button type="button" id="stTimP" hidden></button><button type="button" id="stMin" aria-label="Minuteur">Minuteur</button><button type="button" id="stClim" aria-label="Climatisation">Clim</button><button type="button" id="stRadio" aria-label="Radio">Radio</button><button type="button" id="stActu" aria-label="Actualités">Actualités</button><button type="button" id="stCam" aria-label="Caméras">Caméras</button><button type="button" id="stRef" aria-label="Actualiser" title="Actualiser">↻</button><button type="button" id="stSet" aria-label="Réglages de la Station">⚙</button><button type="button" id="stClose" aria-label="Quitter la Station">✕</button></div><div class="st-bat" id="stBat" hidden></div></div></div>' +
     '<div id="stVig" hidden></div>' +
     '<div class="st-sec"><h3><span>Scènes</span></h3><div class="st-scn" id="stScn"></div></div>' +
     '<div class="st-main"><div class="st-sec"><h3><span>Lumières</span><button type="button" data-st="alloff">Tout éteindre</button></h3><div id="stLum"></div></div>' +
@@ -151,7 +155,7 @@
   function dessinerHeure() {
     var d = new Date(), h = pad(d.getHours()) + ':' + pad(d.getMinutes()), j = JOURS[d.getDay()] + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()];
     $('stH').textContent = h; $('stD').textContent = j.charAt(0).toUpperCase() + j.slice(1);
-    $('stNH').textContent = h; $('stND').innerHTML = esc(j) + (WX && C.veille.aff === 'meteo' ? ' · ' + (WX.ic || '') + ' ' + WX.t + '° ' + esc(WX.txt) : '');
+    $('stNH').textContent = h; $('stND').innerHTML = esc(j) + (WX && C.veille.aff === 'meteo' ? ' · ' + (WX.ic || '') + ' ' + WX.t + '° ' + esc(WX.txt) : '') + (C.veille.aff !== 'noir' ? ' · ' + luneSvg(26) : '');
   }
   // icônes dessinées (les symboles comme ⏻ manquent dans certaines polices de tablette)
   var SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
@@ -226,8 +230,8 @@
     if (src && src.d && src.d.current) {
       var cu = src.d.current, dl = src.d.daily || {};
       WX = { t: Math.round(cu.temperature_2m), ic: wmoIc(cu.weather_code, nuitA(Date.now()), 30), txt: WXN[cu.weather_code] || '', where: String(src.where || '').replace(/^à /, ''), mx: dl.temperature_2m_max ? Math.round(dl.temperature_2m_max[0]) : null, mn: dl.temperature_2m_min ? Math.round(dl.temperature_2m_min[0]) : null };
-      $('stWx').innerHTML = wmoIc(cu.weather_code, nuitA(Date.now()), 40) + ' <b>' + WX.t + '°</b> ' + esc(WX.txt) + '<small>' + (WX.mn != null ? WX.mn + '° / ' + WX.mx + '°' : '') + (WX.where ? ' · ' + esc(WX.where) : '') + '</small>';
-    } else $('stWx').innerHTML = '<small>Météo : choisis ta ville avec ⚙</small>';
+      $('stWx').innerHTML = wmoIc(cu.weather_code, nuitA(Date.now()), 40) + ' <b>' + WX.t + '°</b> ' + esc(WX.txt) + '<small>' + (WX.mn != null ? WX.mn + '° / ' + WX.mx + '°' : '') + (WX.where ? ' · ' + esc(WX.where) : '') + '</small>' + '<div class="st-lune">' + luneSvg(22) + ' ' + esc(lune().split(' · ')[0]) + '</div>';
+    } else $('stWx').innerHTML = '<small>Météo : choisis ta ville avec ⚙</small><div class="st-lune">' + luneSvg(22) + ' ' + esc(lune().split(' · ')[0]) + '</div>';
     var k = C.lieu ? C.lieu.lat + ',' + C.lieu.lon : c && c.k;
     if (!k) { if (!meteo.gps && navigator.geolocation) { meteo.gps = 1; navigator.geolocation.getCurrentPosition(function (p) { C.lieu = { lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2), nom: '' }; save(); meteo(); }, function () { }, { timeout: 15000, maximumAge: 3600000 }); } return; }
     if (!navigator.onLine) return;
@@ -258,8 +262,15 @@
     return o + nu('#7d8a99').replace(/27/g, '22') + '<path d="M17 19l-5 7h4l-2 6 7-9h-4l2-4z" fill="#ffd23c"/></svg>';
   }
   function nuitA(t) { var m = lsGet(KEY + '-meteo', null), dl = m && m.d && m.d.daily; if (!dl || !dl.sunrise) { var h = new Date(t).getHours(); return h < 7 || h >= 19; } var lv = Date.parse(dl.sunrise[0]), co = Date.parse(dl.sunset[0]), x = new Date(t), y = new Date(lv); var mins = x.getHours() * 60 + x.getMinutes(); return mins < y.getHours() * 60 + y.getMinutes() || mins >= new Date(co).getHours() * 60 + new Date(co).getMinutes(); }
+  function luneJ() { var j = ((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000) % 29.530588853; return j < 0 ? j + 29.53 : j; }
+  // la lune du jour, dessinée : partie éclairée à droite quand elle croît, à gauche quand elle décroît
+  function luneSvg(z) {
+    var p = luneJ() / 29.530588853, r = 10, c = 12, rx = Math.abs(r * Math.cos(2 * Math.PI * p)).toFixed(2), cr = p < 0.5;
+    var d = 'M' + c + ' ' + (c - r) + 'A' + r + ' ' + r + ' 0 0 ' + (cr ? 1 : 0) + ' ' + c + ' ' + (c + r) + 'A' + rx + ' ' + r + ' 0 0 ' + (cr ? (p < 0.25 ? 0 : 1) : (p < 0.75 ? 0 : 1)) + ' ' + c + ' ' + (c - r) + 'Z';
+    return '<svg viewBox="0 0 24 24" width="' + z + '" height="' + z + '" style="vertical-align:middle"><title>' + esc(lune()) + '</title><circle cx="12" cy="12" r="10" fill="#2a3442"/><path d="' + d + '" fill="#f2efe2"/><circle cx="12" cy="12" r="10" fill="none" stroke="#f2efe2" stroke-opacity=".35"/></svg>';
+  }
   function lune() {
-    var j = ((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000) % 29.530588853; if (j < 0) j += 29.53;   // nouvelle lune de référence : 6 janvier 2000
+    var j = luneJ();
     var n = j < 1.8 ? 'Nouvelle lune' : j < 5.5 ? 'Premier croissant' : j < 9.2 ? 'Premier quartier' : j < 12.9 ? 'Gibbeuse croissante' : j < 16.6 ? 'Pleine lune' : j < 20.3 ? 'Gibbeuse décroissante' : j < 24 ? 'Dernier quartier' : j < 27.7 ? 'Dernier croissant' : 'Nouvelle lune';
     var pl = 14.77 - j; if (pl < 0) pl += 29.53; pl = Math.round(pl);
     return n + (pl > 0 && pl < 30 && n !== 'Pleine lune' ? ' · pleine lune dans ' + pl + ' j' : '');
@@ -714,6 +725,10 @@
     if ((t = e.target.closest('[data-st="vall"]'))) return volets('all', t.dataset.a);
     if ((t = e.target.closest('[data-pb]'))) { call('hue_bri', t.dataset.pb + ':' + t.dataset.v); toast('Luminosité ' + t.dataset.v + ' %'); relire(2500); return; }
     if ((t = e.target.closest('[data-poff]'))) { call('hue_off', t.dataset.poff); toast('Éteinte'); fermerFeuille(); relire(2500); return; }
+    if ((t = e.target.closest('[data-mgo]'))) return lancerMinuteur(+t.dataset.mgo, t.dataset.mnom || '');
+    if ((t = e.target.closest('[data-mlib]'))) { var mv = Math.max(1, Math.min(600, +$('stMLib').value || 0)); return lancerMinuteur(mv, ''); }
+    if ((t = e.target.closest('[data-mplus]'))) { if (MT) { MT.fin += +t.dataset.mplus * 60000; lsSet(KEY + '-minuteur', MT); minuteurTick(); feuilleMinuteur(); } return; }
+    if ((t = e.target.closest('[data-mstop]'))) { MT = null; lsSet(KEY + '-minuteur', null); minuteurTick(); fermerFeuille(); toast('Minuteur annulé'); return; }
     if ((t = e.target.closest('[data-ct]'))) { call('hue_ct', t.dataset.ct + ':' + t.dataset.v); toast('Blanc ' + t.textContent.toLowerCase()); relire(2500); return; }
     if ((t = e.target.closest('[data-xy]'))) { call('hue_xy', t.dataset.xy + ':' + t.dataset.v); toast(t.textContent); relire(2500); return; }
     if ((t = e.target.closest('[data-sadd]'))) { collecter(); C.scenes.push({ id: 's' + Date.now().toString(36), nom: 'Nouvelle scène', ico: 'maison', volets: '', off: false, pieces: {} }); save(); dessinerScenes(); feuilleReglages(); setTimeout(function () { var x = $('stSB').querySelector('[data-snom="' + (C.scenes.length - 1) + '"]'); if (x) { x.scrollIntoView({ block: 'center' }); x.select(); } }, 50); return; }
@@ -752,6 +767,58 @@
   // quitter : retour à Majordome complet (la page est rechargée sans la redirection vers la Station)
   $('stClose').onclick = function () { fermer(); location.replace('index.html?complet=1'); };
   $('stSet').onclick = feuilleReglages;
+
+  /* ---------------- Minuteur (œufs et autres) : fin gardée sur la tablette, sonnerie et écran clignotant ---------------- */
+  var OEUFS = [['Œuf à la coque', 3], ['Œuf mollet', 6], ['Œuf dur', 9], ['Œuf poché', 3.5]];
+  var MT = lsGet(KEY + '-minuteur', null), mtT = 0, sonT = 0, actx = null;
+  var sonne = document.createElement('div'); sonne.id = 'stSonne'; sonne.hidden = true; sonne.innerHTML = '<div id="stSonT">C\'est prêt !</div><button type="button" id="stSonOk">Arrêter</button>'; document.body.appendChild(sonne);
+  function mmss(ms) { var s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + pad(s % 60); }
+  function bip() {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.25, 0.5].forEach(function (d) { var o = actx.createOscillator(), g = actx.createGain(); o.type = 'square'; o.frequency.value = 880; g.gain.value = 0.25; o.connect(g); g.connect(actx.destination); o.start(actx.currentTime + d); o.stop(actx.currentTime + d + 0.15); });
+    } catch (e) { }
+    try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) { }
+  }
+  function minuteurTick() {
+    var p = $('stTimP');
+    if (!MT) { p.hidden = true; clearInterval(mtT); mtT = 0; return; }
+    var reste = MT.fin - Date.now();
+    p.hidden = false; p.textContent = '⏱ ' + mmss(reste); var mr = $('stMReste'); if (mr) mr.textContent = mmss(reste);
+    if (reste <= 0) {
+      var nom = MT.nom; MT = null; lsSet(KEY + '-minuteur', null); p.hidden = true; clearInterval(mtT); mtT = 0;
+      if (enNuit) nuitOn(false);
+      $('stSonT').textContent = (nom ? nom + ' : ' : '') + 'c\'est prêt !'; sonne.hidden = false;
+      bip(); clearInterval(sonT); var n = 0; sonT = setInterval(function () { bip(); if (++n > 80) arreterSonnerie(); }, 1500);
+    }
+  }
+  function arreterSonnerie() { clearInterval(sonT); sonT = 0; sonne.hidden = true; }
+  $('stSonOk').onclick = arreterSonnerie;
+  function lancerMinuteur(min, nom) {
+    MT = { fin: Date.now() + Math.round(min * 60000), nom: nom || '' }; lsSet(KEY + '-minuteur', MT);
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) { }   // son autorisé dès le toucher
+    clearInterval(mtT); mtT = setInterval(minuteurTick, 500); minuteurTick(); fermerFeuille();
+    toast((nom ? nom + ' : ' : 'Minuteur ') + (min % 1 ? Math.floor(min) + ' min 30' : min + ' min'));
+  }
+  function feuilleMinuteur() {
+    var h = '<h2>Minuteur</h2>';
+    if (MT) h += '<div style="font-size:44px;font-weight:300;text-align:center;margin:6px 0" id="stMReste">' + mmss(MT.fin - Date.now()) + '</div><div style="text-align:center;color:#9fb0bf">' + esc(MT.nom || 'En cours') + '</div>' +
+      '<div class="st-chips" style="justify-content:center"><button type="button" data-mplus="1">+ 1 min</button><button type="button" data-mplus="5">+ 5 min</button><button type="button" data-mstop="1">Annuler</button></div>';
+    h += '<div style="color:#9fb0bf;margin-top:10px">Œufs (dans l\'eau bouillante)</div><div class="st-chips">' + OEUFS.map(function (o) { return '<button type="button" data-mgo="' + o[1] + '" data-mnom="' + esc(o[0]) + '">' + esc(o[0]) + ' · ' + (o[1] % 1 ? Math.floor(o[1]) + ' min 30' : o[1] + ' min') + '</button>'; }).join('') + '</div>' +
+      '<div style="color:#9fb0bf;margin-top:10px">Autres durées</div><div class="st-chips">' + [1, 2, 5, 10, 15, 20, 30, 45, 60].map(function (m) { return '<button type="button" data-mgo="' + m + '">' + (m < 60 ? m + ' min' : '1 h') + '</button>'; }).join('') + '</div>' +
+      '<div class="st-row"><span>Durée au choix (minutes)</span><input type="number" id="stMLib" min="1" max="600" value="12" style="width:6em;font:inherit;font-size:20px;background:#1d2833;color:#e8eef3;border:0;border-radius:10px;padding:8px"><button type="button" class="st-cxb" data-mlib="1">Lancer</button></div>' +
+      '<button type="button" class="st-ok" data-fermer="1">Fermer</button>';
+    ouvrirFeuille(h);
+  }
+  $('stMin').onclick = feuilleMinuteur; $('stTimP').onclick = feuilleMinuteur;
+  if (MT) { if (MT.fin > Date.now() - 60000) { mtT = setInterval(minuteurTick, 500); } else { MT = null; lsSet(KEY + '-minuteur', null); } }
+  // ↻ : tout relire maintenant (lumières, volets, météo, air, vigilance, agenda)
+  $('stRef').onclick = function () {
+    var b = $('stRef'); b.classList.add('tourne'); setTimeout(function () { b.classList.remove('tourne'); }, 1200);
+    lastRefresh = 0; rafraichir(true);
+    var m = lsGet(KEY + '-meteo', null); if (m) { m.at = 0; lsSet(KEY + '-meteo', m); } meteo();
+    AIR = null; infos(); vigilance(true); dessinerAgenda(); toast('Actualisation…');
+  };
   function lance(pkg, nom) { var r = ''; try { r = B.appLaunch(pkg, '', nom); } catch (e) { r = 'err'; } if (r === 'absent') toast('Installe l\'appli ' + nom + ' sur la tablette'); else if (r === 'err') toast(nom + ' indisponible'); }
   $('stClim').onclick = function () { lance('com.panasonic.ACCsmart', 'Panasonic Comfort Cloud'); };
   $('stRadio').onclick = function () { lance('fr.magformation13.radio', 'Radio'); };
