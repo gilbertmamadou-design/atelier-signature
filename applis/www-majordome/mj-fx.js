@@ -128,8 +128,8 @@
   }
   /* boucle à 30 images/s au plus, arrêtée quand l'appli est cachée */
   var raf = 0, last = 0;
-  function loop(t) { raf = 0; if (document.hidden) return; if (t - last >= 32) { last = t; try { draw(t); } catch (e) { } } if (on()) raf = requestAnimationFrame(loop); else g.clearRect(0, 0, W, H); }
-  function kick() { if (!raf && !document.hidden) raf = requestAnimationFrame(loop); }
+  function loop(t) { raf = 0; if (document.hidden || document.documentElement.classList.contains('visage-on')) return; if (t - last >= 32) { last = t; try { draw(t); } catch (e) { } } if (on()) raf = requestAnimationFrame(loop); else g.clearRect(0, 0, W, H); }
+  function kick() { if (!raf && !document.hidden && !document.documentElement.classList.contains('visage-on')) raf = requestAnimationFrame(loop); }
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { lireAcc(); kick(); } });
   window.addEventListener('resize', function () { size(); });
   kick();

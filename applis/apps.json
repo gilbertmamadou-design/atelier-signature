@@ -268,6 +268,14 @@
   "file": "Actualites.apk"
  },
  {
+  "app": "radio",
+  "web": "www-radio",
+  "appid": "fr.magformation13.radio",
+  "name": "Radio",
+  "icons": "android-icons-radio",
+  "file": "Radio.apk"
+ },
+ {
   "app": "presentation",
   "web": "www-presentation",
   "appid": "fr.magformation13.presentation",

@@ -105,7 +105,7 @@ public class WidgetProvider extends ContentProvider {
                 } else b.putBoolean("ok", false);
             }
             // Majordome : lumières Philips Hue (relire l'état, tout éteindre) sans ouvrir l'appli ; la clé du pont reste chez Majordome
-            else if ("hue_refresh".equals(method) || "hue_all_off".equals(method) || "hue_room".equals(method) || "hue_bri".equals(method) || "hue_scene".equals(method)
+            else if ("hue_refresh".equals(method) || "hue_all_off".equals(method) || "hue_room".equals(method) || "hue_bri".equals(method) || "hue_scene".equals(method) || "hue_off".equals(method)
                      || "somfy_refresh".equals(method) || "somfy_cmd".equals(method)) {
                 Class<?> k = Class.forName(c.getPackageName() + ".MajordomeBridge");
                 Object r = k.getMethod("widgetCall", Context.class, String.class, String.class).invoke(null, c, method, arg);

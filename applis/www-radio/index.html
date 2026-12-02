@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Radio</title>
+<meta name="theme-color" content="#120c14">
+<!-- Radio : radios en direct. Lecture par le service Android (pont MAGRadio, RadioBridge.java) : le son continue écran éteint,
+     notification avec Arrêter. Annuaire mondial des radios (radio-browser.info, libre) pour chercher et ajouter des stations ;
+     les adresses des stations sans flux connu sont trouvées dans cet annuaire au premier lancement puis gardées.
+     Hors Android (PC), lecture par le lecteur audio de la page. Favoris et dernière station gardés sur l'appareil. -->
+<style>
+:root{color-scheme:dark;--bg:#120c14;--bg2:#1d1420;--bg3:#2a1d2f;--line:#ffffff14;--tx:#f6eef5;--tx2:#c3b3c2;--tx3:#8d7c8c;--acc:#ec4878;--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer;padding:0}[hidden]{display:none!important}
+header{padding:calc(14px + env(safe-area-inset-top)) 18px 6px;display:flex;align-items:center;gap:10px}
+header h1{margin:0;font-size:24px;font-weight:800;flex:1}
+.ib{width:44px;height:44px;border-radius:14px;background:var(--bg2);display:grid;place-items:center}
+.ib svg{width:22px;height:22px}
+main{padding:6px 18px calc(150px + env(safe-area-inset-bottom));max-width:960px;margin:0 auto}
+h2{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);margin:22px 0 10px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.st{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:12px;text-align:left;display:flex;flex-direction:column;gap:10px;min-height:118px}
+.st.on{border-color:var(--acc);background:#2b1422}
+.lg{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:17px;color:#fff;overflow:hidden;flex:none}
+.lg img{width:100%;height:100%;object-fit:contain;background:#fff}
+.st b{font-size:15.5px;line-height:1.25}.st small{color:var(--tx3);font-size:12.5px}
+.fav{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--tx3);font-size:18px}
+.fav.oui{color:#ffc93c}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px;margin-left:6px}.eq i{width:3px;background:var(--acc);border-radius:2px;animation:eq 1s infinite ease-in-out}
+.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}
+@keyframes eq{0%,100%{height:4px}50%{height:14px}}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#1d1420f2;border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:14px;backdrop-filter:blur(10px)}
+#bar .nm{flex:1;min-width:0}#bar .nm b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bar .nm small{color:var(--tx2)}
+#pp{width:62px;height:62px;border-radius:50%;background:var(--acc);display:grid;place-items:center;flex:none}
+#pp svg{width:28px;height:28px;fill:#fff}
+#tm{height:44px;border-radius:14px;background:var(--bg3);padding:0 14px;font-size:14px;color:var(--tx2)}
+#search{display:flex;gap:8px;margin-top:8px}
+#search input{flex:1;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);padding:0 14px;font-size:16px;outline:none}
+#search button{height:48px;border-radius:14px;background:var(--acc);padding:0 18px;font-weight:600}
+.msg{color:var(--tx3);padding:8px 2px}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#3a2140;padding:10px 18px;border-radius:12px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}#toast.on{opacity:1}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{padding:8px 14px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font-size:14px}.chips button.on{background:var(--acc);border-color:var(--acc)}
+</style>
+</head>
+<body>
+<header><h1>Radio</h1><button class="ib" id="bSearch" aria-label="Chercher une radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></header>
+<main>
+  <section id="secSearch" hidden>
+    <div id="search"><input id="q" type="search" placeholder="Nom de la radio, ville, style…" autocomplete="off"><button id="go">Chercher</button></div>
+    <div class="grid" id="res" style="margin-top:12px"></div>
+  </section>
+  <h2>Mes radios</h2>
+  <div class="grid" id="favs"></div>
+  <h2>Toutes les radios</h2>
+  <div class="chips" id="cats"></div>
+  <div class="grid" id="all" style="margin-top:12px"></div>
+</main>
+<div id="bar">
+  <div class="lg" id="bLg" style="background:#3a2140">♪</div>
+  <div class="nm"><b id="bNm">Choisis une radio</b><small id="bSt">Prêt</small></div>
+  <button id="tm" aria-label="Arrêt automatique">Minuterie</button>
+  <button id="pp" aria-label="Lecture"><svg viewBox="0 0 24 24" id="ppI"><path d="M8 5v14l11-7z"/></svg></button>
+</div>
+<div id="toast"></div>
+<audio id="au" preload="none"></audio>
+<script>
+'use strict';
+var R = window.MAGRadio || null, $ = function (id) { return document.getElementById(id); };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function lsGet(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+var tT = 0; function toast(t) { var e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tT); tT = setTimeout(function () { e.classList.remove('on'); }, 2200); }
+
+/* Stations proposées. Radio France : flux officiels ; les autres : adresse trouvée dans l'annuaire au premier lancement (q = nom cherché). */
+var RF = 'https://icecast.radiofrance.fr/';
+var BASE = [
+  { id: 'inter', n: 'France Inter', c: 'Radio France', col: '#e2001a', u: RF + 'franceinter-midfi.mp3' },
+  { id: 'info', n: 'franceinfo', c: 'Radio France', col: '#ffb400', u: RF + 'franceinfo-midfi.mp3' },
+  { id: 'culture', n: 'France Culture', c: 'Radio France', col: '#7a2a8c', u: RF + 'franceculture-midfi.mp3' },
+  { id: 'musique', n: 'France Musique', c: 'Radio France', col: '#d6006f', u: RF + 'francemusique-midfi.mp3' },
+  { id: 'fip', n: 'FIP', c: 'Radio France', col: '#e2007a', u: RF + 'fip-midfi.mp3' },
+  { id: 'mouv', n: 'Mouv\'', c: 'Radio France', col: '#00b5e2', u: RF + 'mouv-midfi.mp3' },
+  { id: 'provence', n: 'ici Provence', c: 'Locales', col: '#0f4c81', u: RF + 'fbprovence-midfi.mp3' },
+  { id: 'vaucluse', n: 'ici Vaucluse', c: 'Locales', col: '#0f4c81', u: RF + 'fbvaucluse-midfi.mp3' },
+  { id: 'rtl', n: 'RTL', c: 'Généralistes', col: '#e30613', q: 'RTL' },
+  { id: 'europe1', n: 'Europe 1', c: 'Généralistes', col: '#0b2a63', q: 'Europe 1' },
+  { id: 'rmc', n: 'RMC', c: 'Généralistes', col: '#0a3a8a', q: 'RMC' },
+  { id: 'sud', n: 'Sud Radio', c: 'Généralistes', col: '#e94e1b', q: 'Sud Radio' },
+  { id: 'nrj', n: 'NRJ', c: 'Musique', col: '#e2001a', q: 'NRJ' },
+  { id: 'nostalgie', n: 'Nostalgie', c: 'Musique', col: '#6c2d91', q: 'Nostalgie' },
+  { id: 'cherie', n: 'Chérie FM', c: 'Musique', col: '#e5007e', q: 'Chérie FM' },
+  { id: 'rfm', n: 'RFM', c: 'Musique', col: '#00a0e3', q: 'RFM' },
+  { id: 'rtl2', n: 'RTL2', c: 'Musique', col: '#e30613', q: 'RTL2' },
+  { id: 'funradio', n: 'Fun Radio', c: 'Musique', col: '#ff6600', q: 'Fun Radio' },
+  { id: 'skyrock', n: 'Skyrock', c: 'Musique', col: '#111111', q: 'Skyrock' },
+  { id: 'virage', n: 'Virage Radio', c: 'Musique', col: '#d4003c', q: 'Virage Radio' },
+  { id: 'jazz', n: 'TSF Jazz', c: 'Musique', col: '#1d1d1b', q: 'TSF Jazz' },
+  { id: 'classique', n: 'Radio Classique', c: 'Musique', col: '#7a1f2b', q: 'Radio Classique' },
+  { id: 'rfi', n: 'RFI', c: 'Généralistes', col: '#d3001f', q: 'RFI Monde' }
+];
+var CATS = ['Tout', 'Radio France', 'Généralistes', 'Musique', 'Locales', 'Ajoutées'];
+var S = lsGet('radio:etat', null) || {};
+if (!Array.isArray(S.favs)) S.favs = ['inter', 'info', 'provence', 'rtl', 'nostalgie', 'fip'];
+if (!Array.isArray(S.perso)) S.perso = [];
+S.urls = S.urls || {}; S.cat = S.cat || 'Tout';
+function save() { lsSet('radio:etat', S); }
+function stations() { return BASE.concat(S.perso.map(function (p) { return Object.assign({ c: 'Ajoutées' }, p); })); }
+function byId(id) { return stations().filter(function (x) { return x.id === id; })[0]; }
+var ETAT = { playing: false, buffering: false, nom: '', url: '', err: '' };
+
+function initiales(n) { return String(n).replace(/[^A-Za-zÀ-ÿ0-9 ]/g, '').split(/\s+/).map(function (w) { return w[0]; }).join('').slice(0, 3).toUpperCase() || '♪'; }
+function logo(s) { return s.logo ? '<img src="' + esc(s.logo) + '" alt="" onerror="this.parentNode.textContent=\'' + esc(initiales(s.n)) + '\'">' : esc(initiales(s.n)); }
+function carte(s, opt) {
+  var on = S.cur === s.id && (ETAT.playing || ETAT.buffering), fav = S.favs.indexOf(s.id) >= 0;
+  return '<button class="st' + (on ? ' on' : '') + '" data-play="' + esc(s.id) + '"><span class="lg" style="background:' + esc(s.col || '#3a2140') + '">' + logo(s) + '</span>' +
+    '<span><b>' + esc(s.n) + (on && ETAT.playing ? '<span class="eq"><i></i><i></i><i></i></span>' : '') + '</b><br><small>' + esc(s.sub || s.c || '') + '</small></span>' +
+    '<span class="fav' + (fav ? ' oui' : '') + '" data-fav="' + esc(s.id) + '" role="button" aria-label="Favori">' + (fav ? '★' : '☆') + '</span></button>';
+}
+function dessiner() {
+  var favs = S.favs.map(byId).filter(Boolean);
+  $('favs').innerHTML = favs.length ? favs.map(carte).join('') : '<div class="msg">Touche ☆ sur une radio pour l\'ajouter ici.</div>';
+  $('cats').innerHTML = CATS.map(function (c) { return '<button data-cat="' + esc(c) + '"' + (S.cat === c ? ' class="on"' : '') + '>' + esc(c) + '</button>'; }).join('');
+  var l = stations().filter(function (s) { return S.cat === 'Tout' || s.c === S.cat; });
+  $('all').innerHTML = l.length ? l.map(carte).join('') : '<div class="msg">Aucune radio ajoutée : touche la loupe pour en chercher.</div>';
+  var s = byId(S.cur);
+  $('bNm').textContent = s ? s.n : 'Choisis une radio';
+  $('bLg').innerHTML = s ? logo(s) : '♪'; $('bLg').style.background = s ? s.col || '#3a2140' : '#3a2140';
+  $('bSt').textContent = ETAT.buffering ? 'Connexion…' : ETAT.playing ? 'En direct' + (ETAT.fin ? ' · arrêt à ' + hm(ETAT.fin) : '') : ETAT.err ? 'Flux indisponible' : s ? 'Arrêtée' : 'Prêt';
+  $('ppI').innerHTML = ETAT.playing || ETAT.buffering ? '<rect x="6" y="6" width="12" height="12" rx="1.5"/>' : '<path d="M8 5v14l11-7z"/>';
+  $('tm').textContent = ETAT.fin ? 'Arrêt ' + hm(ETAT.fin) : 'Minuterie';
+}
+function hm(t) { var d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+
+/* annuaire radio-browser.info (libre, plusieurs serveurs miroirs) */
+var MIR = ['https://de1.api.radio-browser.info', 'https://fi1.api.radio-browser.info', 'https://at1.api.radio-browser.info', 'https://nl1.api.radio-browser.info'];
+function annuaire(chemin) {
+  var i = 0;
+  return new Promise(function (ok, ko) {
+    (function essai() {
+      if (i >= MIR.length) return ko(new Error('annuaire'));
+      fetch(MIR[i++] + chemin, { headers: { 'Accept': 'application/json' } }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(ok).catch(essai);
+    })();
+  });
+}
+function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+function trouverFlux(s) {
+  return annuaire('/json/stations/search?name=' + encodeURIComponent(s.q || s.n) + '&countrycode=FR&hidebroken=true&order=votes&reverse=true&limit=15').then(function (l) {
+    var n = norm(s.q || s.n), best = (l || []).filter(function (x) { return norm(x.name) === n; })[0] || (l || []).filter(function (x) { return norm(x.name).indexOf(n) === 0; })[0] || (l || [])[0];
+    if (!best || !best.url_resolved) throw new Error('introuvable');
+    S.urls[s.id] = best.url_resolved; if (best.favicon && !s.logo) S.urls[s.id + ':logo'] = best.favicon; save();
+    return best.url_resolved;
+  });
+}
+function urlDe(s) { return s.u || S.urls[s.id] || ''; }
+
+/* lecture */
+var au = $('au'), essais = {};
+function jouer(id) {
+  var s = byId(id); if (!s) return;
+  S.cur = id; save(); ETAT = { playing: false, buffering: true, nom: s.n, url: '', err: '' }; dessiner();
+  var u = urlDe(s);
+  (u ? Promise.resolve(u) : trouverFlux(s)).then(function (url) {
+    if (R) { var r = R.play(url, s.n, s.logo || ''); if (r !== 'ok') { ETAT.buffering = false; ETAT.err = r; dessiner(); toast('Lecture impossible'); } }
+    else { au.src = url; au.play().catch(function () { echec(s); }); }
+  }).catch(function () { ETAT.buffering = false; ETAT.err = 'introuvable'; dessiner(); toast('Flux de « ' + s.n + ' » introuvable'); });
+}
+function echec(s) {
+  // le flux connu ne répond plus : nouvelle recherche dans l'annuaire, une seule fois
+  if (s && !essais[s.id]) { essais[s.id] = 1; delete S.urls[s.id]; save(); var q = Object.assign({}, s); delete q.u; return trouverFlux(q).then(function (url) {
+    if (R) R.play(url, s.n, ''); else { au.src = url; au.play().catch(function () { }); } }).catch(function () { ETAT.err = 'flux'; ETAT.buffering = false; dessiner(); toast('« ' + s.n + ' » ne répond pas'); }); }
+  ETAT.err = 'flux'; ETAT.buffering = false; dessiner(); toast('« ' + (s ? s.n : 'Radio') + ' » ne répond pas');
+}
+function arreter() { if (R) R.stop(); else { au.pause(); au.removeAttribute('src'); au.load(); ETAT.playing = false; ETAT.buffering = false; dessiner(); } }
+window.radioEvent = function (o) {
+  var avant = ETAT; ETAT = o || ETAT;
+  if (o && o.err === 'flux' && !avant.err) { var s = byId(S.cur); if (s && !essais[s.id]) { ETAT.buffering = true; echec(s); } }
+  if (o && o.playing) essais = {};
+  dessiner();
+};
+au.addEventListener('playing', function () { ETAT = { playing: true, buffering: false, nom: '', url: au.src, err: '' }; essais = {}; dessiner(); });
+au.addEventListener('waiting', function () { ETAT.buffering = true; dessiner(); });
+au.addEventListener('error', function () { if (au.getAttribute('src')) echec(byId(S.cur)); });
+
+/* clics */
+document.addEventListener('click', function (e) {
+  var t = e.target.closest('[data-fav]');
+  if (t) { e.stopPropagation(); var id = t.dataset.fav, i = S.favs.indexOf(id); if (i >= 0) S.favs.splice(i, 1); else S.favs.push(id); save(); dessiner(); return; }
+  t = e.target.closest('[data-add]');
+  if (t) { var r = RES[+t.dataset.add]; if (!r) return; var nid = 'rb-' + r.stationuuid; if (!byId(nid)) S.perso.push({ id: nid, n: r.name.trim().slice(0, 60), u: r.url_resolved, logo: r.favicon || '', sub: [r.state, r.tags].filter(Boolean).join(' · ').slice(0, 50), col: '#3a2140' }); if (S.favs.indexOf(nid) < 0) S.favs.push(nid); save(); dessiner(); toast('« ' + r.name.trim() + ' » ajoutée'); if (e.target.closest('[data-addplay]')) jouer(nid); return; }
+  t = e.target.closest('[data-play]');
+  if (t) { var id2 = t.dataset.play; if (S.cur === id2 && (ETAT.playing || ETAT.buffering)) arreter(); else jouer(id2); return; }
+  t = e.target.closest('[data-cat]');
+  if (t) { S.cat = t.dataset.cat; save(); dessiner(); return; }
+});
+$('pp').onclick = function () { if (ETAT.playing || ETAT.buffering) arreter(); else if (S.cur) jouer(S.cur); else toast('Choisis une radio'); };
+var MINS = [0, 15, 30, 60, 90];
+var mi = 0;
+$('tm').onclick = function () {
+  if (!R) return toast('Minuterie disponible sur Android');
+  if (!(ETAT.playing || ETAT.buffering)) return toast('Lance d\'abord une radio');
+  mi = ETAT.fin ? (mi + 1) % MINS.length : 1; var m = MINS[mi];
+  R.minuterie(m); toast(m ? 'Arrêt dans ' + m + ' min' : 'Minuterie annulée');
+};
+
+/* recherche */
+var RES = [];
+$('bSearch').onclick = function () { var s = $('secSearch'); s.hidden = !s.hidden; if (!s.hidden) $('q').focus(); };
+function chercher() {
+  var q = $('q').value.trim(); if (!q) return;
+  $('res').innerHTML = '<div class="msg">Recherche…</div>';
+  annuaire('/json/stations/search?name=' + encodeURIComponent(q) + '&hidebroken=true&order=votes&reverse=true&limit=30').then(function (l) {
+    RES = (l || []).filter(function (x) { return x.url_resolved && /^https?:/.test(x.url_resolved); });
+    $('res').innerHTML = RES.length ? RES.map(function (r, i) {
+      var s = { n: r.name.trim(), logo: r.favicon, col: '#3a2140' };
+      return '<button class="st" data-add="' + i + '" data-addplay="1"><span class="lg" style="background:#3a2140">' + logo(s) + '</span><span><b>' + esc(s.n.slice(0, 60)) + '</b><br><small>' + esc([r.country, r.state, (r.tags || '').split(',').slice(0, 2).join(', ')].filter(Boolean).join(' · ')) + '</small></span><span class="fav" data-add="' + i + '" role="button" aria-label="Ajouter">＋</span></button>';
+    }).join('') : '<div class="msg">Aucune radio trouvée.</div>';
+  }).catch(function () { $('res').innerHTML = '<div class="msg">Annuaire injoignable : vérifie la connexion.</div>'; });
+}
+$('go').onclick = chercher; $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') chercher(); });
+
+/* logos trouvés dans l'annuaire */
+BASE.forEach(function (s) { if (S.urls[s.id + ':logo']) s.logo = S.urls[s.id + ':logo']; });
+if (R) { try { ETAT = JSON.parse(R.state()) || ETAT; } catch (e) { } }
+dessiner();
+document.addEventListener('visibilitychange', function () { if (!document.hidden && R) { try { ETAT = JSON.parse(R.state()) || ETAT; } catch (e) { } dessiner(); } });
+</script>
+</body>
+</html>

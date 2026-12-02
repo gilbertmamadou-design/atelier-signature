@@ -1025,6 +1025,7 @@ public class MajordomeBridge {
             try {
                 if ("mj.TICK".equals(act) || "mj.NET".equals(act) || "mj.REV1".equals(act) || "mj.REV2".equals(act)) { autoRun(c, act, in, goAsync()); return; }
                 if ("android.app.action.NEXT_ALARM_CLOCK_CHANGED".equals(act)) { reveilArm(c, autoConf(c)); return; }
+                if ("mj.PROG".equals(act)) { progRun(c, in.getStringExtra("pid"), goAsync()); return; }
                 if ("mj.RING".equals(act) && id != null) {
                     JSONObject all = alarms(c), o = all.optJSONObject(id);
                     if (o == null) return;
@@ -1070,6 +1071,8 @@ public class MajordomeBridge {
                     if (watchOn(c)) Montre.sync(c);
                     // automatismes : contrôle périodique, rappel réseau, réveil en douceur
                     autoArm(c);
+                    // programmes de la Station tablette (heures et jours)
+                    progArm(c);
                 }
             } catch (Throwable t) { }
         }
@@ -1868,6 +1871,16 @@ public class MajordomeBridge {
                         JSONArray l = sc.get(gr.optString("rid")); if (l == null) { l = new JSONArray(); sc.put(gr.optString("rid"), l); }
                         if (l.length() < 8) l.put(new JSONObject().put("id", x.optString("id")).put("name", x.optJSONObject("metadata") != null ? x.getJSONObject("metadata").optString("name") : "Scène")); }
                 } catch (Throwable t) { }
+                // lampes de chaque pièce (Station : réglage lampe par lampe), rattachées par leur appareil
+                java.util.HashMap<String, JSONArray> lamps = new java.util.HashMap<>();
+                try {
+                    JSONArray l0 = new JSONObject(hueCall(c, "GET", "/clip/v2/resource/light", null).body).optJSONArray("data");
+                    for (int i = 0; l0 != null && i < l0.length(); i++) { JSONObject x = l0.getJSONObject(i); JSONObject ow = x.optJSONObject("owner"); if (ow == null) continue;
+                        JSONObject lo = new JSONObject().put("id", x.optString("id")).put("name", x.optJSONObject("metadata") != null ? x.getJSONObject("metadata").optString("name") : "Lampe")
+                            .put("on", x.optJSONObject("on") != null && x.getJSONObject("on").optBoolean("on")).put("col", x.has("color")).put("ct", x.has("color_temperature"));
+                        if (x.optJSONObject("dimming") != null) lo.put("bri", (int) Math.round(x.getJSONObject("dimming").optDouble("brightness", 0)));
+                        JSONArray l = lamps.get(ow.optString("rid")); if (l == null) { l = new JSONArray(); lamps.put(ow.optString("rid"), l); } l.put(lo); }
+                } catch (Throwable t) { }
                 JSONArray r = new JSONObject(hueCall(c, "GET", "/clip/v2/resource/room", null).body).optJSONArray("data");
                 for (int i = 0; r != null && i < r.length() && rooms.length() < 12; i++) {
                     JSONObject x = r.getJSONObject(i); JSONArray sv = x.optJSONArray("services"); String gl = null;
@@ -1876,10 +1889,14 @@ public class MajordomeBridge {
                     JSONObject ro = new JSONObject().put("id", gl).put("name", x.optJSONObject("metadata") != null ? x.getJSONObject("metadata").optString("name") : "Pièce").put("on", Boolean.TRUE.equals(on.get(gl)));
                     if (bri.containsKey(gl)) ro.put("bri", bri.get(gl));
                     if (sc.containsKey(x.optString("id"))) ro.put("scenes", sc.get(x.optString("id")));
+                    JSONArray ch = x.optJSONArray("children"), ll = new JSONArray(); boolean col = false, ct = false;
+                    for (int j = 0; ch != null && j < ch.length(); j++) { JSONArray l = lamps.get(ch.getJSONObject(j).optString("rid")); for (int q = 0; l != null && q < l.length() && ll.length() < 16; q++) { JSONObject lo = l.getJSONObject(q); ll.put(lo); col |= lo.optBoolean("col"); ct |= lo.optBoolean("ct"); } }
+                    ro.put("lamps", ll).put("col", col).put("ct", ct);
                     rooms.put(ro);
                 }
             } else {
                 JSONObject d = new JSONObject(hueCall(c, "GET", "v1:/groups", null).body); Iterator<String> k = d.keys();
+                JSONObject lt = new JSONObject(); try { lt = new JSONObject(hueCall(c, "GET", "v1:/lights", null).body); } catch (Throwable t) { }
                 java.util.HashMap<String, JSONArray> sc = new java.util.HashMap<>();
                 try {
                     JSONObject s0 = new JSONObject(hueCall(c, "GET", "v1:/scenes", null).body); Iterator<String> ks = s0.keys();
@@ -1891,6 +1908,11 @@ public class MajordomeBridge {
                     JSONObject ro = new JSONObject().put("id", id).put("name", x.optString("name")).put("on", x.optJSONObject("state") != null && x.getJSONObject("state").optBoolean("any_on"));
                     if (x.optJSONObject("action") != null && x.getJSONObject("action").has("bri")) ro.put("bri", (int) Math.round(x.getJSONObject("action").optInt("bri") / 2.54));
                     if (sc.containsKey(id)) ro.put("scenes", sc.get(id));
+                    JSONArray li = x.optJSONArray("lights"), ll = new JSONArray(); boolean col = false, ct = false;
+                    for (int j = 0; li != null && j < li.length() && ll.length() < 16; j++) { String lid = li.optString(j); JSONObject y = lt.optJSONObject(lid); if (y == null) continue; JSONObject st = y.optJSONObject("state"); if (st == null) st = new JSONObject();
+                        boolean cc = st.has("xy"), tt = st.has("ct"); col |= cc; ct |= tt;
+                        JSONObject lo = new JSONObject().put("id", lid).put("name", y.optString("name")).put("on", st.optBoolean("on")).put("col", cc).put("ct", tt); if (st.has("bri")) lo.put("bri", (int) Math.round(st.optInt("bri") / 2.54)); ll.put(lo); }
+                    ro.put("lamps", ll).put("col", col).put("ct", ct);
                     rooms.put(ro); }
             }
             JSONObject s = new JSONObject(WidgetProvider.prefs(c).getString("hue", "{}"));
@@ -1912,6 +1934,20 @@ public class MajordomeBridge {
         if ("hue_bri".equals(m) || "hue_scene".equals(m)) {
             final Context c = c0.getApplicationContext();
             if (hueLoad(c) == null || arg == null || !arg.matches("[A-Za-z0-9\\-]{1,64}:[A-Za-z0-9\\-]{1,64}")) return false;
+            HX.execute(new Runnable() { public void run() { hueDo(c, m, arg); } });
+            return true;
+        }
+        // Station : lampe par lampe (« lampe:on|off », « lampe:% ») et teinte d'une pièce (« pièce:mirek » blanc, « pièce:x,y » couleur)
+        if ("hue_lamp".equals(m) || "hue_lbri".equals(m) || "hue_ct".equals(m) || "hue_xy".equals(m)) {
+            final Context c = c0.getApplicationContext();
+            if (hueLoad(c) == null || arg == null || !arg.matches("[A-Za-z0-9\\-]{1,64}:[0-9a-z.,]{1,24}")) return false;
+            HX.execute(new Runnable() { public void run() { hueDo(c, m, arg); } });
+            return true;
+        }
+        // Station : éteindre une pièce (sans bascule)
+        if ("hue_off".equals(m)) {
+            final Context c = c0.getApplicationContext();
+            if (hueLoad(c) == null || arg == null || !arg.matches("[A-Za-z0-9\\-]{1,64}")) return false;
             HX.execute(new Runnable() { public void run() { hueDo(c, m, arg); } });
             return true;
         }
@@ -1944,6 +1980,19 @@ public class MajordomeBridge {
                     for (int i = 0; d != null && i < d.length(); i++) { JSONObject x = d.getJSONObject(i); JSONObject ow = x.optJSONObject("owner"); if (ow != null && "bridge_home".equals(ow.optString("rtype"))) home = x.optString("id"); }
                     if (home != null && home.matches("[0-9a-fA-F\\-]{8,64}")) hueCall(c, "PUT", "/clip/v2/resource/grouped_light/" + home, "{\"on\":{\"on\":false}}");
                 } else hueCall(c, "PUT", "v1:/groups/0/action", "{\"on\":false}");
+            } else if ("hue_lamp".equals(m) || "hue_lbri".equals(m) || "hue_ct".equals(m) || "hue_xy".equals(m)) {
+                String id = arg.substring(0, arg.indexOf(':')), v = arg.substring(arg.indexOf(':') + 1); String path, body;
+                if ("hue_lamp".equals(m)) { boolean b = "on".equals(v); path = v2 ? "/clip/v2/resource/light/" + id : "v1:/lights/" + id + "/state"; body = v2 ? "{\"on\":{\"on\":" + b + "}}" : "{\"on\":" + b + "}"; }
+                else if ("hue_lbri".equals(m)) { int p = Math.max(1, Math.min(100, Integer.parseInt(v.replaceAll("[^0-9]", "").isEmpty() ? "50" : v.replaceAll("[^0-9]", "")))); path = v2 ? "/clip/v2/resource/light/" + id : "v1:/lights/" + id + "/state"; body = v2 ? "{\"on\":{\"on\":true},\"dimming\":{\"brightness\":" + p + "}}" : "{\"on\":true,\"bri\":" + Math.max(1, Math.round(p * 2.54f)) + "}"; }
+                else if ("hue_ct".equals(m)) { int k = Math.max(153, Math.min(500, Integer.parseInt(v.replaceAll("[^0-9]", "").isEmpty() ? "300" : v.replaceAll("[^0-9]", "")))); path = v2 ? "/clip/v2/resource/grouped_light/" + id : "v1:/groups/" + id + "/action"; body = v2 ? "{\"on\":{\"on\":true},\"color_temperature\":{\"mirek\":" + k + "}}" : "{\"on\":true,\"ct\":" + k + "}"; }
+                else { String[] xy = v.split(","); double x = Math.max(0, Math.min(1, Double.parseDouble(xy[0]))), y = Math.max(0, Math.min(1, Double.parseDouble(xy.length > 1 ? xy[1] : "0.33")));
+                    path = v2 ? "/clip/v2/resource/grouped_light/" + id : "v1:/groups/" + id + "/action"; body = v2 ? "{\"on\":{\"on\":true},\"color\":{\"xy\":{\"x\":" + x + ",\"y\":" + y + "}}}" : "{\"on\":true,\"xy\":[" + x + "," + y + "]}"; }
+                Hue.Resp xr = hueCall(c, "PUT", path, body);
+                if (xr.code >= 400) return xr.code == 403 || xr.code == 401 ? "unauthorized" : "http";
+            } else if ("hue_off".equals(m)) {
+                Hue.Resp x = v2 ? hueCall(c, "PUT", "/clip/v2/resource/grouped_light/" + arg, "{\"on\":{\"on\":false}}")
+                    : hueCall(c, "PUT", "v1:/groups/" + arg + "/action", "{\"on\":false}");
+                if (x.code >= 400) return x.code == 403 || x.code == 401 ? "unauthorized" : "http";
             } else if ("hue_bri".equals(m)) {
                 String[] p = arg.split(":"); int pct = Math.max(1, Math.min(100, Integer.parseInt(p[1].replaceAll("[^0-9]", "").isEmpty() ? "50" : p[1].replaceAll("[^0-9]", ""))));
                 Hue.Resp x = v2 ? hueCall(c, "PUT", "/clip/v2/resource/grouped_light/" + p[0], "{\"on\":{\"on\":true},\"dimming\":{\"brightness\":" + pct + "}}")
@@ -2198,6 +2247,129 @@ public class MajordomeBridge {
             try (java.io.FileOutputStream out = new java.io.FileOutputStream(t)) { out.write(o.toString().getBytes("UTF-8")); }
             if (!t.renameTo(f)) { f.delete(); if (!t.renameTo(f)) throw new Exception("save"); }
         }
+    }
+    /* ---------- Station (tablette) : programmes à heure fixe ou au lever / coucher du soleil, certains jours ----------
+       prefs « station_prog » = {lat, lon, list:[{id, on, h, m, sol: ""|"lever"|"coucher", dec (min), jours:[1..7] (1 = lundi), nom, steps:[[méthode, arg], …]}]}
+       Une alarme par programme (codes 7200 à 7231), reprogrammée après chaque déclenchement, au démarrage et à chaque enregistrement. */
+    @JavascriptInterface public String stationProg(String json) {
+        try { JSONObject o = new JSONObject(json); if (o.optJSONArray("list") == null || o.getJSONArray("list").length() > 32) return "err";
+            WidgetProvider.prefs(a).edit().putString("station_prog", o.toString()).apply(); return progArm(a.getApplicationContext()); }
+        catch (Throwable t) { return "err"; }
+    }
+    @JavascriptInterface public String stationProgNext() {
+        try { JSONObject o = new JSONObject(WidgetProvider.prefs(a).getString("station_prog", "{}")), r = new JSONObject(); JSONArray l = o.optJSONArray("list"); long now = System.currentTimeMillis();
+            for (int i = 0; l != null && i < l.length(); i++) { JSONObject p = l.getJSONObject(i); long t = progNext(p, o.optDouble("lat", 0), o.optDouble("lon", 0), now); if (t > 0) r.put(p.optString("id"), t); }
+            return r.toString(); } catch (Throwable t) { return "{}"; }
+    }
+    @JavascriptInterface public void stationProgTest(final String id) { progRun(a.getApplicationContext(), id, null); }
+    static PendingIntent progPi(Context c, int i, String id) {
+        return PendingIntent.getBroadcast(c, 7200 + i, new Intent(c, Rappel.class).setAction("mj.PROG").putExtra("pid", id == null ? "" : id), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+    static String progArm(Context c) {
+        AlarmManager m = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        for (int i = 0; i < 32; i++) try { m.cancel(progPi(c, i, null)); } catch (Throwable t) { }
+        int n = 0;
+        try {
+            JSONObject o = new JSONObject(WidgetProvider.prefs(c).getString("station_prog", "{}")); JSONArray l = o.optJSONArray("list"); long now = System.currentTimeMillis();
+            for (int i = 0; l != null && i < l.length() && i < 32; i++) {
+                JSONObject p = l.getJSONObject(i); if (!p.optBoolean("on", true)) continue;
+                long t = progNext(p, o.optDouble("lat", 0), o.optDouble("lon", 0), now); if (t <= 0) continue;
+                exactAt(c, t, progPi(c, i, p.optString("id"))); n++;
+            }
+        } catch (Throwable t) { }
+        return "ok:" + n;
+    }
+    // prochaine occurrence (ms) d'un programme, après « now » ; 0 si aucune dans les 8 jours
+    static long progNext(JSONObject p, double lat, double lon, long now) {
+        JSONArray j = p.optJSONArray("jours"); boolean[] jo = new boolean[8];
+        for (int i = 0; j != null && i < j.length(); i++) { int d = j.optInt(i); if (d >= 1 && d <= 7) jo[d] = true; }
+        String sol = p.optString("sol", "");
+        for (int d = 0; d <= 8; d++) {
+            java.util.Calendar k = java.util.Calendar.getInstance(); k.setTimeInMillis(now); k.add(java.util.Calendar.DAY_OF_MONTH, d);
+            int dow = ((k.get(java.util.Calendar.DAY_OF_WEEK) + 5) % 7) + 1;   // 1 = lundi … 7 = dimanche
+            if (!jo[dow]) continue;
+            long t;
+            if (sol.equals("lever") || sol.equals("coucher")) { t = soleil(k, lat, lon, sol.equals("lever")); if (t <= 0) continue; t += p.optInt("dec", 0) * 60000L; }
+            else { k.set(java.util.Calendar.HOUR_OF_DAY, Math.max(0, Math.min(23, p.optInt("h")))); k.set(java.util.Calendar.MINUTE, Math.max(0, Math.min(59, p.optInt("m")))); k.set(java.util.Calendar.SECOND, 0); k.set(java.util.Calendar.MILLISECOND, 0); t = k.getTimeInMillis(); }
+            if (t > now + 20000) return t;
+        }
+        return 0;
+    }
+    // lever / coucher du soleil (algorithme de l'almanach nautique, précision ~1 min) pour le jour de « day »
+    static long soleil(java.util.Calendar day, double lat, double lon, boolean lever) {
+        if (lat == 0 && lon == 0) return 0;
+        double R = Math.PI / 180; int N = day.get(java.util.Calendar.DAY_OF_YEAR); double lh = lon / 15;
+        double t = N + ((lever ? 6 : 18) - lh) / 24, M = 0.9856 * t - 3.289;
+        double L = M + 1.916 * Math.sin(M * R) + 0.020 * Math.sin(2 * M * R) + 282.634; L = ((L % 360) + 360) % 360;
+        double RA = Math.atan(0.91764 * Math.tan(L * R)) / R; RA = ((RA % 360) + 360) % 360;
+        RA = (RA + Math.floor(L / 90) * 90 - Math.floor(RA / 90) * 90) / 15;
+        double sd = 0.39782 * Math.sin(L * R), cd = Math.cos(Math.asin(sd));
+        double ch = (Math.cos(90.833 * R) - sd * Math.sin(lat * R)) / (cd * Math.cos(lat * R)); if (ch > 1 || ch < -1) return 0;
+        double H = (lever ? 360 - Math.acos(ch) / R : Math.acos(ch) / R) / 15, T = H + RA - 0.06571 * t - 6.622, UT = ((T - lh) % 24 + 24) % 24;
+        java.util.Calendar u = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")); u.clear();
+        u.set(day.get(java.util.Calendar.YEAR), day.get(java.util.Calendar.MONTH), day.get(java.util.Calendar.DAY_OF_MONTH), 0, 0, 0);
+        return u.getTimeInMillis() + Math.round(UT * 3600000);
+    }
+    // condition météo d'un programme (Open-Meteo, au moment du déclenchement) ; sans réponse : on exécute quand même
+    static boolean progCond(String cond, double lat, double lon) {
+        if (cond == null || cond.isEmpty() || (lat == 0 && lon == 0)) return true;
+        try {
+            java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&current=cloud_cover,precipitation,wind_gusts_10m,weather_code&wind_speed_unit=kmh").openConnection();
+            h.setConnectTimeout(8000); h.setReadTimeout(8000);
+            java.io.InputStream in = h.getInputStream(); java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream(); byte[] b = new byte[4096]; int n;
+            while ((n = in.read(b)) > 0 && bo.size() < 65536) bo.write(b, 0, n); in.close();
+            JSONObject cu = new JSONObject(bo.toString("UTF-8")).getJSONObject("current");
+            boolean sec = cu.optDouble("precipitation", 0) < 0.1 && cu.optInt("weather_code", 0) < 51;
+            boolean beau = sec && cu.optDouble("cloud_cover", 100) <= 40;
+            boolean calme = cu.optDouble("wind_gusts_10m", 0) < 35;
+            if ("soleil".equals(cond)) return beau; if ("sec".equals(cond)) return sec; if ("vent".equals(cond)) return calme; if ("soleilvent".equals(cond)) return beau && calme;
+            return true;
+        } catch (Throwable t) { return true; }
+    }
+    static void progRun(final Context c, final String id, final BroadcastReceiver.PendingResult pr) {
+        new Thread(new Runnable() { public void run() {
+            try {
+                JSONObject o = new JSONObject(WidgetProvider.prefs(c).getString("station_prog", "{}")); JSONArray l = o.optJSONArray("list");
+                for (int i = 0; l != null && i < l.length(); i++) {
+                    JSONObject p = l.getJSONObject(i); if (!p.optString("id").equals(id)) continue;
+                    if (pr != null && !progCond(p.optString("cond", ""), o.optDouble("lat", 0), o.optDouble("lon", 0))) continue;   // condition météo non remplie (le bouton Essayer l'ignore)
+                    JSONArray st = p.optJSONArray("steps");
+                    for (int k = 0; st != null && k < st.length(); k++) {
+                        JSONArray s = st.optJSONArray(k); if (s == null) continue; String m = s.optString(0), arg = s.optString(1, "");
+                        try {
+                            if (m.startsWith("hue_")) { if (hueLoad(c) != null) hueDo(c, m, arg); }
+                            else if (m.equals("somfy_cmd")) { if (somfyLoad(c) != null) { if (!WidgetProvider.prefs(c).contains("somfy")) somfyDo(c, "somfy_refresh", ""); somfyDo(c, m, arg); } }
+                        } catch (Throwable t) { }
+                    }
+                }
+            } catch (Throwable t) { }
+            progArm(c);
+            if (pr != null) try { pr.finish(); } catch (Throwable t) { }
+        } }).start();
+    }
+
+    /* ---------- Station (tablette) : mêmes commandes que les tuiles de Socle, sans passer par Socle ---------- */
+    @JavascriptInterface public boolean stationCall(String m, String arg) {
+        if (m == null || !m.matches("hue_refresh|hue_all_off|hue_room|hue_bri|hue_scene|hue_off|hue_lamp|hue_lbri|hue_ct|hue_xy|somfy_refresh|somfy_cmd")) return false;
+        return widgetCall(a, m, arg == null ? "" : arg);
+    }
+    @JavascriptInterface public String stationData() {
+        JSONObject o = new JSONObject();
+        try {
+            String h = WidgetProvider.prefs(a).getString("hue", ""); if (!h.isEmpty()) o.put("hue", new JSONObject(h));
+            String s = WidgetProvider.prefs(a).getString("somfy", ""); if (!s.isEmpty()) o.put("somfy", new JSONObject(s));
+        } catch (Throwable t) { }
+        return o.toString();
+    }
+    // écran toujours allumé pendant la Station ; luminosité de la fenêtre (-1 = celle du système), baissée la nuit
+    @JavascriptInterface public void stationEcran(final boolean awake, final float bri) {
+        ui.post(new Runnable() { public void run() {
+            try {
+                android.view.Window w = a.getWindow();
+                if (awake) w.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else w.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                android.view.WindowManager.LayoutParams lp = w.getAttributes(); lp.screenBrightness = bri < 0 ? -1f : Math.max(0.01f, Math.min(1f, bri)); w.setAttributes(lp);
+            } catch (Throwable t) { }
+        } });
     }
     @JavascriptInterface public String somfyInfo() {
         try {

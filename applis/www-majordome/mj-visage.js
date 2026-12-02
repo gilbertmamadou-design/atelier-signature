@@ -28,11 +28,20 @@
   document.head.appendChild(st);
 
   var fr = document.createElement('iframe');
-  fr.id = 'visage'; fr.title = 'Majordome'; fr.src = SRC;
+  fr.id = 'visage'; fr.title = 'Majordome';
+  // Station tablette ouverte au démarrage : l'écran Jarvis n'est chargé qu'en quittant la Station (tablettes modestes)
+  var auto = false;
+  fr.src = auto ? 'about:blank' : SRC;
   fr.setAttribute('allow', 'autoplay; fullscreen; microphone; camera');
   document.body.appendChild(fr);
   document.documentElement.classList.add('visage-on');
-  MJ.visage = { actif: function () { return true; }, cadre: fr };
+  // la sphère et les effets de la page de Majordome, cachés sous l'écran Jarvis, ne tournent plus pour rien
+  try { if (MJ.orb && MJ.orb.stop) MJ.orb.stop(); } catch (e) { }
+  var enPause = auto;
+  MJ.visage = { actif: function () { return true; }, cadre: fr,
+    // Station ouverte : l'écran Jarvis (sphère, effets, panneaux) est déchargé, puis rechargé en la quittant
+    pause: function () { if (enPause) return; enPause = true; fr.src = 'about:blank'; fr.style.visibility = 'hidden'; },
+    reprise: function () { if (!enPause) return; enPause = false; fr.style.visibility = ''; fr.src = SRC; } };
 
   /* ---------------- canal avec l'écran ---------------- */
   var bc = new BroadcastChannel('mag-visage'), pending = 0, cur = '', taire = false;
@@ -56,15 +65,17 @@
   };
 
   // menu ☰ de l'écran : les boutons de la barre du haut de Majordome qui sont disponibles ici
-  var MENU = [['bHome', 'Lumières'], ['bStores', 'Volets et stores'], ['bLists', 'Notes et listes'], ['bHist', 'Historique'], ['applis', 'Toutes les applis'], ['bHelp', 'Ce que je sais faire'], ['bSet', 'Réglages']];
+  var MENU = [['station', 'Station tablette'], ['bHome', 'Lumières'], ['bStores', 'Volets et stores'], ['bLists', 'Notes et listes'], ['bHist', 'Historique'], ['applis', 'Toutes les applis'], ['bHelp', 'Ce que je sais faire'], ['bSet', 'Réglages']];
   function menuItems() {
     return MENU.filter(function (m) {
       if (m[0] === 'applis') return !!(MJ.lanceur && MJ.lanceur.open);
+      if (m[0] === 'station') return !!(window.MAGMajordome && window.MAGMajordome.stationCall);
       var b = document.getElementById(m[0]); return b && !b.hidden;
     }).map(function (m) { return { id: m[0], label: m[1] }; });
   }
   function action(id) {
     if (id === 'bSet') return X.settingsSheet();
+    if (id === 'station') { location.href = 'station.html'; return; }
     if (id === 'applis') {
       if (MJ.lanceur && MJ.lanceur.open) MJ.lanceur.open();
       return;

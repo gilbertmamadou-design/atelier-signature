@@ -110,6 +110,7 @@
     px.follow = function (x, y) { if (cur && cur.follow) cur.follow(x, y); };
     px.ambient = function (v, beat, startle) { if (!cur) return; if (cur.ambient) cur.ambient(v, beat, startle); else if (beat && cur.pulse) cur.pulse(); };
     px.kind = function () { return kind; };
+    px.stop = function () { if (cur && cur.stop) try { cur.stop(); } catch (e) { } };   // écran Jarvis par-dessus (mj-visage.js) : la sphère cachée ne tourne plus
     function freshCanvas() {   // un canvas ne change pas de type de contexte (2D ↔ WebGL) : on le remplace
       var old = $('orb'), cv = document.createElement('canvas'); cv.id = 'orb'; cv.className = old.className; old.parentNode.replaceChild(cv, old); return cv;
     }
