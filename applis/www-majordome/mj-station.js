@@ -109,6 +109,7 @@
     '#station #stAbs{background:rgba(150,160,180,.18);color:#e8eef3}#station #stAbs.on{background:rgba(70,200,130,.35);color:#c8ffd9}' +
     '.st-coadd{display:flex;gap:8px;margin-bottom:10px}.st-coadd input{flex:1;font:inherit;font-size:17px;background:var(--st-c1);color:#e8eef3;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px}.st-coadd button{width:52px;border-radius:14px;background:#1f4a6b;font-size:24px}' +
     '.st-col{display:flex;flex-wrap:wrap;gap:8px}.st-coi{background:var(--st-c1);border-radius:14px;padding:10px 14px;font-size:17px;display:flex;align-items:center;gap:8px}.st-coi i{font-style:normal;width:22px;height:22px;border-radius:6px;border:2px solid #7cc4f5;display:inline-grid;place-items:center;font-size:14px;color:#7cc4f5}.st-coi.fait{opacity:.5;text-decoration:line-through}' +
+    '#station #stCoSy{text-transform:none;letter-spacing:0;font-size:14px;padding:8px 12px;border-radius:12px}#station #stCoSy.sy-non{background:rgba(255,160,60,.25);color:#ffd2a6}#station #stCoSy.sy-ok{background:rgba(70,200,130,.18);color:#b8f0cf}' +
     '.st-coclr{margin-top:10px;background:none;color:#9fb0bf;font-size:15px;text-decoration:underline}' +
     '.st-ra{display:flex;flex-wrap:wrap;gap:8px}.st-ra button{background:rgba(255,80,160,.18);color:#ffd0e8;border-radius:14px;padding:10px 14px;font-size:16px}.st-ra button.on{background:rgba(255,80,160,.5);color:#fff}' +
     '#stNuit{position:fixed;inset:0;z-index:58;background:#000;color:#6f8597;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}' +
@@ -137,7 +138,7 @@
     '<div class="st-main"><div class="st-sec"><h3><span>Lumières</span><button type="button" data-st="alloff">Tout éteindre</button></h3><div id="stLum"></div></div>' +
     '<div class="st-sec"><h3><span>Volets</span><button type="button" data-st="vall" data-a="open">Tout ▲</button><button type="button" data-st="vall" data-a="close">Tout ▼</button></h3><div id="stVol"></div></div></div>' +
     '<div class="st-sec" id="stAgS"><h3><span>Agenda</span></h3><div class="st-ag" id="stAg"></div></div>' +
-    '<div class="st-main"><div class="st-sec" id="stCoS"><h3><span>Courses</span></h3><div id="stCo"></div></div>' +
+    '<div class="st-main"><div class="st-sec" id="stCoS"><h3><span>Courses</span><button type="button" id="stCoSy" data-cosync="1"></button></h3><div id="stCo"></div></div>' +
     '<div class="st-sec" id="stRaS"><h3><span>Radio</span><button type="button" data-st="rstop">■ Arrêter</button></h3><div id="stRa"></div></div></div>' +
     '<div class="st-sec" id="stInfS"><h3><span>Aujourd\'hui</span></h3><div class="st-inf" id="stInf"></div></div>' +
     '<div class="st-sec" id="stActS" hidden><h3><span>Actualités</span></h3><div class="st-ag" id="stAct"></div></div>';
@@ -856,6 +857,7 @@
     lastRefresh = 0; rafraichir(true);
     var m = lsGet(KEY + '-meteo', null); if (m) { m.at = 0; lsSet(KEY + '-meteo', m); } meteo();
     AIR = null; infos(); vigilance(true); dessinerAgenda(); toast('Actualisation…');
+    try { if (window.MAGSync && MAGSync.actif()) MAGSync.synchroniser().then(function () { dessinerCourses(); }); } catch (e) { }
   };
   function lance(pkg, nom) { var r = ''; try { r = B.appLaunch(pkg, '', nom); } catch (e) { r = 'err'; } if (r === 'absent') toast('Installe l\'appli ' + nom + ' sur la tablette'); else if (r === 'err') toast(nom + ' indisponible'); }
   $('stClim').onclick = function () { lance('com.panasonic.ACCsmart', 'Panasonic Comfort Cloud'); };
@@ -944,8 +946,19 @@
   function listes() { var l = lsGet('majordome:listes', null) || {}; if (!Array.isArray(l.notes)) l.notes = []; if (!l.lists || typeof l.lists !== 'object') l.lists = {}; if (!Array.isArray(l.lists.course)) l.lists.course = []; return l; }
   var syncT = 0;
   function synchro() { clearTimeout(syncT); syncT = setTimeout(function () { try { if (window.MAGSync && MAGSync.actif()) MAGSync.synchroniser(); } catch (e) { } }, 1500); }
+  // état de la synchronisation de la liste avec le téléphone (mag-sync : clé GitHub + phrase secrète communes)
+  function etatSync() {
+    var b = $('stCoSy'); if (!b) return;
+    var M = window.MAGSync;
+    if (!M || !M.actif()) { b.textContent = '⚠ Pas synchronisée · Régler'; b.className = 'sy-non'; return; }
+    var e = M.etat();
+    if (e.enCours) { b.textContent = '⟳ Synchronisation…'; b.className = ''; return; }
+    if (e.err) { b.textContent = '⚠ ' + e.err; b.className = 'sy-non'; return; }
+    if (!e.pret) { b.textContent = '⚠ Synchro incomplète · Régler'; b.className = 'sy-non'; return; }
+    var d = e.at ? new Date(e.at) : null; b.textContent = '✓ Synchronisée' + (d ? ' à ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) : ''); b.className = 'sy-ok';
+  }
   function dessinerCourses() {
-    var sec = $('stCoS'); if (!C.infos.courses) { sec.hidden = true; return; } sec.hidden = false;
+    var sec = $('stCoS'); if (!C.infos.courses) { sec.hidden = true; return; } sec.hidden = false; etatSync();
     var l = listes().lists.course, a = l.filter(function (x) { return !x.done; }), f = l.filter(function (x) { return x.done; });
     $('stCo').innerHTML = '<div class="st-coadd"><input id="stCoIn" placeholder="Ajouter (pain, lait…)" maxlength="60"><button type="button" data-st="coadd">＋</button></div>' +
       (a.length || f.length ? '<div class="st-col">' + a.concat(f.slice(0, 6)).map(function (x) { return '<button type="button" class="st-coi' + (x.done ? ' fait' : '') + '" data-coi="' + esc(x.id) + '"><i>' + (x.done ? '✓' : '') + '</i>' + esc(x.t) + '</button>'; }).join('') + '</div>' +
@@ -1073,6 +1086,7 @@
     if ((t = e.target.closest('[data-pbdel]'))) { collecter(); C.poub.splice(+t.dataset.pbdel, 1); save(); dessinerPoub(); feuilleReglages(); return true; }
     if ((t = e.target.closest('[data-phadd]'))) { $('stPhs').click(); return true; }
     if ((t = e.target.closest('[data-phclr]'))) { effacerPhotos(); return true; }
+    if ((t = e.target.closest('[data-cosync]'))) { var M = window.MAGSync; if (!M || !M.actif() || !M.etat().pret || M.etat().err) { if (M) M.ouvrir(); else toast('Synchronisation indisponible'); } else { M.synchroniser().then(function () { dessinerCourses(); }); etatSync(); } return true; }
     if ((t = e.target.closest('[data-msync]'))) { if (window.MAGSync) MAGSync.ouvrir(); else toast('Synchronisation indisponible'); return true; }
     return false;
   }
@@ -1113,6 +1127,7 @@
       var s = new Date().getSeconds();
       if (!enNuit) { rafraichir(false); if (s < 5) { meteo(); infos(); dessinerAgenda(); vigilance(false); actus(false); } }
       if (s < 5) { ventCheck(false); absenceTick(); dessinerPoub(); }
+      etatSync();
     }, 5000);
   }
   function fermer() {
