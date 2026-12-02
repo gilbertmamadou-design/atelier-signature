@@ -87,6 +87,7 @@
     '.st-vb{display:flex;gap:8px}.st-vb button{flex:1;height:52px;border-radius:14px;background:#1d2833;font-size:18px}' +
     '#station .st-vb button[data-vc=open]{background:rgba(70,200,130,.22);color:#8ff0b8}#station .st-vb button[data-vc=stop]{background:rgba(255,200,70,.18);color:#ffd77a}#station .st-vb button[data-vc=close]{background:rgba(80,150,255,.22);color:#9cc6ff}' +
     '#station [data-st=alloff]{background:rgba(255,90,100,.22)!important;color:#ffc7cc}#station [data-st=vall][data-a=open]{background:rgba(70,200,130,.22)!important;color:#8ff0b8}#station [data-st=vall][data-a=close]{background:rgba(80,150,255,.22)!important;color:#9cc6ff}' +
+    '#station #stApps{background:rgba(124,196,245,.22);color:#d4ecff}.st-apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}.st-apps button{background:#1d2833;border-radius:16px;padding:16px 8px;font-size:16px;min-height:64px}.st-apps button.mag{background:#1f3550;color:#d4ecff}' +
     '#station #stClim{background:rgba(80,170,255,.25);color:#cfe6ff}#station #stRadio{background:rgba(255,80,160,.24);color:#ffd0e8}#station #stActu{background:rgba(255,110,80,.25);color:#ffd0c2}#station #stCam{background:rgba(60,200,200,.22);color:#a8f0f0}#station #stSet{background:rgba(150,160,180,.2)}' +
     '.st-l:not(.on){box-shadow:inset 0 0 0 1px rgba(245,184,61,.18)}' +
     '.st-ag{display:grid;gap:8px}.st-ag div{background:var(--st-c1);border-radius:16px;padding:12px 16px;display:flex;gap:14px;font-size:17px}.st-ag div span{color:#7cc4f5;min-width:165px}' +
@@ -98,7 +99,7 @@
     '#stVig{margin-top:14px;border-radius:16px;padding:12px 16px;font-size:17px}#stVig.j{background:#5a4a00;color:#ffe680}#stVig.o{background:#6b3500;color:#ffc58a}#stVig.r{background:#6b0f0f;color:#ffb0b0}' +
     '.st-pluie{color:#7cc4f5;font-size:16px;margin-top:6px}' +
     '@media (orientation:portrait){.st-tc{margin-left:0;width:100%;flex-direction:row;align-items:center;justify-content:space-between;margin-top:12px}.st-tools{flex-wrap:wrap}.st-tools button{height:48px;min-width:48px}#station .st-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.st-h{font-size:58px}}' +
-    '@media (orientation:landscape) and (max-width:1100px){.st-tools{gap:6px}.st-tools button{padding:0 8px;font-size:13px;height:46px;min-width:44px}#station #stRef{font-size:19px}.st-wx{margin-left:16px}.st-h{font-size:56px}}' +
+    '@media (orientation:landscape) and (max-width:1100px){.st-tools{gap:6px}.st-tools button{padding:0 8px;font-size:13px;height:46px;min-width:44px}#station #stRef{font-size:19px}#station #stMin{font-size:0}#station #stMin::before{content:"⏱";font-size:20px}#station #stActu{font-size:0}#station #stActu::before{content:"Actus";font-size:13px}.st-tools button{padding:0 7px}.st-wx{margin-left:14px}.st-h{font-size:56px}}' +
     '#stNuit.v-noir b,#stNuit.v-noir span{display:none}#stNuit span svg{vertical-align:middle;opacity:.8}' +
     '.st-lune{font-size:14px;color:#c9d3dc;margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.st-lune span{display:inline-flex;align-items:center;gap:3px}#station #stRef{font-size:22px;background:rgba(150,160,180,.2)}#stRef.tourne{animation:stTr 1s linear}@keyframes stTr{to{transform:rotate(360deg)}}' +
     '#station #stMin{background:rgba(255,200,70,.25);color:#ffe2a0}#station #stTimP{background:#f5b83d;color:#2b1c00;font-weight:600;font-variant-numeric:tabular-nums;font-size:18px}' +
@@ -131,7 +132,7 @@
   root.innerHTML =
     '<div class="st-top"><div><div class="st-h" id="stH">--:--</div><div class="st-d" id="stD"></div></div>' +
     '<div class="st-wx" id="stWx"></div>' +
-    '<div class="st-tc"><div class="st-tools"><button type="button" id="stTimP" hidden></button><button type="button" id="stMin" aria-label="Minuteur">Minuteur</button><button type="button" id="stClim" aria-label="Climatisation">Clim</button><button type="button" id="stRadio" aria-label="Radio">Radio</button><button type="button" id="stActu" aria-label="Actualités">Actualités</button><button type="button" id="stCam" aria-label="Caméras">Caméras</button><button type="button" id="stRef" aria-label="Actualiser" title="Actualiser">↻</button><button type="button" id="stSet" aria-label="Réglages de la Station">⚙</button><button type="button" id="stClose" aria-label="Quitter la Station">✕</button></div><div class="st-bat" id="stBat" hidden></div></div></div>' +
+    '<div class="st-tc"><div class="st-tools"><button type="button" id="stTimP" hidden></button><button type="button" id="stMin" aria-label="Minuteur">Minuteur</button><button type="button" id="stClim" aria-label="Climatisation">Clim</button><button type="button" id="stRadio" aria-label="Radio">Radio</button><button type="button" id="stActu" aria-label="Actualités">Actualités</button><button type="button" id="stCam" aria-label="Caméras">Caméras</button><button type="button" id="stApps" aria-label="Toutes les applis">Applis</button><button type="button" id="stRef" aria-label="Actualiser" title="Actualiser">↻</button><button type="button" id="stSet" aria-label="Réglages de la Station">⚙</button><button type="button" id="stClose" aria-label="Quitter la Station">✕</button></div><div class="st-bat" id="stBat" hidden></div></div></div>' +
     '<div id="stVig" hidden></div><div id="stVent" class="st-ban" hidden></div><div id="stPoub" class="st-ban" hidden></div>' +
     '<div class="st-sec"><h3><span>Scènes</span><button type="button" id="stAbs" title="Simulation de présence">Absence : non</button></h3><div class="st-scn" id="stScn"></div></div>' +
     '<div class="st-main"><div class="st-sec"><h3><span>Lumières</span><button type="button" data-st="alloff">Tout éteindre</button></h3><div id="stLum"></div></div>' +
@@ -205,7 +206,7 @@
     }).join('') + '</div>';
     $('stLum').innerHTML = h;
   }
-  function posTxt(v) { return v.pos != null ? (v.pos >= 98 ? 'Ouvert' : v.pos <= 2 ? 'Fermé' : 'Ouvert à ' + v.pos + ' %') : v.oc === 'open' ? 'Ouvert' : v.oc === 'closed' ? 'Fermé' : ''; }
+  function posTxt(v) { var bn = v.k === 'banne' || /Awning|Pergola/.test(v.ui || ''), o = bn ? 'Sorti' : 'Ouvert', f = bn ? 'Rentré' : 'Fermé'; return v.pos != null ? (v.pos >= 98 ? o : v.pos <= 2 ? f : o + ' à ' + v.pos + ' %') : v.oc === 'open' ? o : v.oc === 'closed' ? f : ''; }
   function dessinerVol() {
     var l = devs(), s = D.somfy, h = '';
     if (s && s.err) h += '<div class="st-msg">TaHoma : ' + esc(errTxt(s.err)) + '</div>';
@@ -751,6 +752,7 @@
     if ((t = e.target.closest('[data-st="vall"]'))) return volets('all', t.dataset.a);
     if ((t = e.target.closest('[data-pb]'))) { call('hue_bri', t.dataset.pb + ':' + t.dataset.v); toast('Luminosité ' + t.dataset.v + ' %'); relire(2500); return; }
     if ((t = e.target.closest('[data-poff]'))) { call('hue_off', t.dataset.poff); toast('Éteinte'); fermerFeuille(); relire(2500); return; }
+    if ((t = e.target.closest('[data-app]'))) { var r0 = ''; try { r0 = B.appLaunch(t.dataset.app, t.dataset.cls || '', t.textContent); } catch (x) { r0 = 'err'; } if (r0 !== 'ok' && r0 !== 'notif') toast('Ouverture impossible'); else fermerFeuille(); return; }
     if (clicPlus(e)) return;
     if ((t = e.target.closest('[data-mgo]'))) return lancerMinuteur(+t.dataset.mgo, t.dataset.mnom || '');
     if ((t = e.target.closest('[data-mlib]'))) { var mv = Math.max(1, Math.min(600, +$('stMLib').value || 0)); return lancerMinuteur(mv, ''); }
@@ -795,6 +797,15 @@
   // quitter : retour à Majordome complet (la page est rechargée sans la redirection vers la Station)
   $('stClose').onclick = function () { fermer(); location.replace('index.html?complet=1'); };
   $('stSet').onclick = feuilleReglages;
+  // Applis : toutes les applis de la tablette, celles de la suite MAG (Carnet, Budget, Agenda…) en premier
+  $('stApps').onclick = function () {
+    var l = []; try { l = JSON.parse(B.appList ? B.appList() : '[]') || []; } catch (e) { }
+    var mag = l.filter(function (a) { return /^fr\.magformation13\./.test(a.pkg); }), autres = l.filter(function (a) { return !/^fr\.magformation13\./.test(a.pkg); });
+    var b = function (a, c) { return '<button type="button" class="' + c + '" data-app="' + esc(a.pkg) + '" data-cls="' + esc(a.cls || '') + '">' + esc(a.label) + '</button>'; };
+    ouvrirFeuille('<h2>Applis</h2>' + (mag.length ? '<div style="color:#9fb0bf;margin:4px 0 8px">Ma suite</div><div class="st-apps">' + mag.map(function (a) { return b(a, 'mag'); }).join('') + '</div>' : '') +
+      (autres.length ? '<div style="color:#9fb0bf;margin:14px 0 8px">Autres applis</div><div class="st-apps">' + autres.map(function (a) { return b(a, ''); }).join('') + '</div>' : '') +
+      (l.length ? '' : '<div class="st-vide">Liste des applis indisponible.</div>') + '<button type="button" class="st-ok" data-fermer="1">Fermer</button>');
+  };
 
   /* ---------------- Minuteur (œufs et autres) : fin gardée sur la tablette, sonnerie et écran clignotant ---------------- */
   var OEUFS = [['Œuf à la coque', 3], ['Œuf mollet', 6], ['Œuf dur', 9], ['Œuf poché', 3.5]];
