@@ -2310,12 +2310,29 @@ public class MajordomeBridge {
         u.set(day.get(java.util.Calendar.YEAR), day.get(java.util.Calendar.MONTH), day.get(java.util.Calendar.DAY_OF_MONTH), 0, 0, 0);
         return u.getTimeInMillis() + Math.round(UT * 3600000);
     }
+    // condition météo d'un programme (Open-Meteo, au moment du déclenchement) ; sans réponse : on exécute quand même
+    static boolean progCond(String cond, double lat, double lon) {
+        if (cond == null || cond.isEmpty() || (lat == 0 && lon == 0)) return true;
+        try {
+            java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&current=cloud_cover,precipitation,wind_gusts_10m,weather_code&wind_speed_unit=kmh").openConnection();
+            h.setConnectTimeout(8000); h.setReadTimeout(8000);
+            java.io.InputStream in = h.getInputStream(); java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream(); byte[] b = new byte[4096]; int n;
+            while ((n = in.read(b)) > 0 && bo.size() < 65536) bo.write(b, 0, n); in.close();
+            JSONObject cu = new JSONObject(bo.toString("UTF-8")).getJSONObject("current");
+            boolean sec = cu.optDouble("precipitation", 0) < 0.1 && cu.optInt("weather_code", 0) < 51;
+            boolean beau = sec && cu.optDouble("cloud_cover", 100) <= 40;
+            boolean calme = cu.optDouble("wind_gusts_10m", 0) < 35;
+            if ("soleil".equals(cond)) return beau; if ("sec".equals(cond)) return sec; if ("vent".equals(cond)) return calme; if ("soleilvent".equals(cond)) return beau && calme;
+            return true;
+        } catch (Throwable t) { return true; }
+    }
     static void progRun(final Context c, final String id, final BroadcastReceiver.PendingResult pr) {
         new Thread(new Runnable() { public void run() {
             try {
                 JSONObject o = new JSONObject(WidgetProvider.prefs(c).getString("station_prog", "{}")); JSONArray l = o.optJSONArray("list");
                 for (int i = 0; l != null && i < l.length(); i++) {
                     JSONObject p = l.getJSONObject(i); if (!p.optString("id").equals(id)) continue;
+                    if (pr != null && !progCond(p.optString("cond", ""), o.optDouble("lat", 0), o.optDouble("lon", 0))) continue;   // condition météo non remplie (le bouton Essayer l'ignore)
                     JSONArray st = p.optJSONArray("steps");
                     for (int k = 0; st != null && k < st.length(); k++) {
                         JSONArray s = st.optJSONArray(k); if (s == null) continue; String m = s.optString(0), arg = s.optString(1, "");
