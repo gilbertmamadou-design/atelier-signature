@@ -1871,6 +1871,16 @@ public class MajordomeBridge {
                         JSONArray l = sc.get(gr.optString("rid")); if (l == null) { l = new JSONArray(); sc.put(gr.optString("rid"), l); }
                         if (l.length() < 8) l.put(new JSONObject().put("id", x.optString("id")).put("name", x.optJSONObject("metadata") != null ? x.getJSONObject("metadata").optString("name") : "Scène")); }
                 } catch (Throwable t) { }
+                // lampes de chaque pièce (Station : réglage lampe par lampe), rattachées par leur appareil
+                java.util.HashMap<String, JSONArray> lamps = new java.util.HashMap<>();
+                try {
+                    JSONArray l0 = new JSONObject(hueCall(c, "GET", "/clip/v2/resource/light", null).body).optJSONArray("data");
+                    for (int i = 0; l0 != null && i < l0.length(); i++) { JSONObject x = l0.getJSONObject(i); JSONObject ow = x.optJSONObject("owner"); if (ow == null) continue;
+                        JSONObject lo = new JSONObject().put("id", x.optString("id")).put("name", x.optJSONObject("metadata") != null ? x.getJSONObject("metadata").optString("name") : "Lampe")
+                            .put("on", x.optJSONObject("on") != null && x.getJSONObject("on").optBoolean("on")).put("col", x.has("color")).put("ct", x.has("color_temperature"));
+                        if (x.optJSONObject("dimming") != null) lo.put("bri", (int) Math.round(x.getJSONObject("dimming").optDouble("brightness", 0)));
+                        JSONArray l = lamps.get(ow.optString("rid")); if (l == null) { l = new JSONArray(); lamps.put(ow.optString("rid"), l); } l.put(lo); }
+                } catch (Throwable t) { }
                 JSONArray r = new JSONObject(hueCall(c, "GET", "/clip/v2/resource/room", null).body).optJSONArray("data");
                 for (int i = 0; r != null && i < r.length() && rooms.length() < 12; i++) {
                     JSONObject x = r.getJSONObject(i); JSONArray sv = x.optJSONArray("services"); String gl = null;
@@ -1879,10 +1889,14 @@ public class MajordomeBridge {
                     JSONObject ro = new JSONObject().put("id", gl).put("name", x.optJSONObject("metadata") != null ? x.getJSONObject("metadata").optString("name") : "Pièce").put("on", Boolean.TRUE.equals(on.get(gl)));
                     if (bri.containsKey(gl)) ro.put("bri", bri.get(gl));
                     if (sc.containsKey(x.optString("id"))) ro.put("scenes", sc.get(x.optString("id")));
+                    JSONArray ch = x.optJSONArray("children"), ll = new JSONArray(); boolean col = false, ct = false;
+                    for (int j = 0; ch != null && j < ch.length(); j++) { JSONArray l = lamps.get(ch.getJSONObject(j).optString("rid")); for (int q = 0; l != null && q < l.length() && ll.length() < 16; q++) { JSONObject lo = l.getJSONObject(q); ll.put(lo); col |= lo.optBoolean("col"); ct |= lo.optBoolean("ct"); } }
+                    ro.put("lamps", ll).put("col", col).put("ct", ct);
                     rooms.put(ro);
                 }
             } else {
                 JSONObject d = new JSONObject(hueCall(c, "GET", "v1:/groups", null).body); Iterator<String> k = d.keys();
+                JSONObject lt = new JSONObject(); try { lt = new JSONObject(hueCall(c, "GET", "v1:/lights", null).body); } catch (Throwable t) { }
                 java.util.HashMap<String, JSONArray> sc = new java.util.HashMap<>();
                 try {
                     JSONObject s0 = new JSONObject(hueCall(c, "GET", "v1:/scenes", null).body); Iterator<String> ks = s0.keys();
@@ -1894,6 +1908,11 @@ public class MajordomeBridge {
                     JSONObject ro = new JSONObject().put("id", id).put("name", x.optString("name")).put("on", x.optJSONObject("state") != null && x.getJSONObject("state").optBoolean("any_on"));
                     if (x.optJSONObject("action") != null && x.getJSONObject("action").has("bri")) ro.put("bri", (int) Math.round(x.getJSONObject("action").optInt("bri") / 2.54));
                     if (sc.containsKey(id)) ro.put("scenes", sc.get(id));
+                    JSONArray li = x.optJSONArray("lights"), ll = new JSONArray(); boolean col = false, ct = false;
+                    for (int j = 0; li != null && j < li.length() && ll.length() < 16; j++) { String lid = li.optString(j); JSONObject y = lt.optJSONObject(lid); if (y == null) continue; JSONObject st = y.optJSONObject("state"); if (st == null) st = new JSONObject();
+                        boolean cc = st.has("xy"), tt = st.has("ct"); col |= cc; ct |= tt;
+                        JSONObject lo = new JSONObject().put("id", lid).put("name", y.optString("name")).put("on", st.optBoolean("on")).put("col", cc).put("ct", tt); if (st.has("bri")) lo.put("bri", (int) Math.round(st.optInt("bri") / 2.54)); ll.put(lo); }
+                    ro.put("lamps", ll).put("col", col).put("ct", ct);
                     rooms.put(ro); }
             }
             JSONObject s = new JSONObject(WidgetProvider.prefs(c).getString("hue", "{}"));
@@ -1915,6 +1934,13 @@ public class MajordomeBridge {
         if ("hue_bri".equals(m) || "hue_scene".equals(m)) {
             final Context c = c0.getApplicationContext();
             if (hueLoad(c) == null || arg == null || !arg.matches("[A-Za-z0-9\\-]{1,64}:[A-Za-z0-9\\-]{1,64}")) return false;
+            HX.execute(new Runnable() { public void run() { hueDo(c, m, arg); } });
+            return true;
+        }
+        // Station : lampe par lampe (« lampe:on|off », « lampe:% ») et teinte d'une pièce (« pièce:mirek » blanc, « pièce:x,y » couleur)
+        if ("hue_lamp".equals(m) || "hue_lbri".equals(m) || "hue_ct".equals(m) || "hue_xy".equals(m)) {
+            final Context c = c0.getApplicationContext();
+            if (hueLoad(c) == null || arg == null || !arg.matches("[A-Za-z0-9\\-]{1,64}:[0-9a-z.,]{1,24}")) return false;
             HX.execute(new Runnable() { public void run() { hueDo(c, m, arg); } });
             return true;
         }
@@ -1954,6 +1980,15 @@ public class MajordomeBridge {
                     for (int i = 0; d != null && i < d.length(); i++) { JSONObject x = d.getJSONObject(i); JSONObject ow = x.optJSONObject("owner"); if (ow != null && "bridge_home".equals(ow.optString("rtype"))) home = x.optString("id"); }
                     if (home != null && home.matches("[0-9a-fA-F\\-]{8,64}")) hueCall(c, "PUT", "/clip/v2/resource/grouped_light/" + home, "{\"on\":{\"on\":false}}");
                 } else hueCall(c, "PUT", "v1:/groups/0/action", "{\"on\":false}");
+            } else if ("hue_lamp".equals(m) || "hue_lbri".equals(m) || "hue_ct".equals(m) || "hue_xy".equals(m)) {
+                String id = arg.substring(0, arg.indexOf(':')), v = arg.substring(arg.indexOf(':') + 1); String path, body;
+                if ("hue_lamp".equals(m)) { boolean b = "on".equals(v); path = v2 ? "/clip/v2/resource/light/" + id : "v1:/lights/" + id + "/state"; body = v2 ? "{\"on\":{\"on\":" + b + "}}" : "{\"on\":" + b + "}"; }
+                else if ("hue_lbri".equals(m)) { int p = Math.max(1, Math.min(100, Integer.parseInt(v.replaceAll("[^0-9]", "").isEmpty() ? "50" : v.replaceAll("[^0-9]", "")))); path = v2 ? "/clip/v2/resource/light/" + id : "v1:/lights/" + id + "/state"; body = v2 ? "{\"on\":{\"on\":true},\"dimming\":{\"brightness\":" + p + "}}" : "{\"on\":true,\"bri\":" + Math.max(1, Math.round(p * 2.54f)) + "}"; }
+                else if ("hue_ct".equals(m)) { int k = Math.max(153, Math.min(500, Integer.parseInt(v.replaceAll("[^0-9]", "").isEmpty() ? "300" : v.replaceAll("[^0-9]", "")))); path = v2 ? "/clip/v2/resource/grouped_light/" + id : "v1:/groups/" + id + "/action"; body = v2 ? "{\"on\":{\"on\":true},\"color_temperature\":{\"mirek\":" + k + "}}" : "{\"on\":true,\"ct\":" + k + "}"; }
+                else { String[] xy = v.split(","); double x = Math.max(0, Math.min(1, Double.parseDouble(xy[0]))), y = Math.max(0, Math.min(1, Double.parseDouble(xy.length > 1 ? xy[1] : "0.33")));
+                    path = v2 ? "/clip/v2/resource/grouped_light/" + id : "v1:/groups/" + id + "/action"; body = v2 ? "{\"on\":{\"on\":true},\"color\":{\"xy\":{\"x\":" + x + ",\"y\":" + y + "}}}" : "{\"on\":true,\"xy\":[" + x + "," + y + "]}"; }
+                Hue.Resp xr = hueCall(c, "PUT", path, body);
+                if (xr.code >= 400) return xr.code == 403 || xr.code == 401 ? "unauthorized" : "http";
             } else if ("hue_off".equals(m)) {
                 Hue.Resp x = v2 ? hueCall(c, "PUT", "/clip/v2/resource/grouped_light/" + arg, "{\"on\":{\"on\":false}}")
                     : hueCall(c, "PUT", "v1:/groups/" + arg + "/action", "{\"on\":false}");
@@ -2298,7 +2333,7 @@ public class MajordomeBridge {
 
     /* ---------- Station (tablette) : mêmes commandes que les tuiles de Socle, sans passer par Socle ---------- */
     @JavascriptInterface public boolean stationCall(String m, String arg) {
-        if (m == null || !m.matches("hue_refresh|hue_all_off|hue_room|hue_bri|hue_scene|hue_off|somfy_refresh|somfy_cmd")) return false;
+        if (m == null || !m.matches("hue_refresh|hue_all_off|hue_room|hue_bri|hue_scene|hue_off|hue_lamp|hue_lbri|hue_ct|hue_xy|somfy_refresh|somfy_cmd")) return false;
         return widgetCall(a, m, arg == null ? "" : arg);
     }
     @JavascriptInterface public String stationData() {
