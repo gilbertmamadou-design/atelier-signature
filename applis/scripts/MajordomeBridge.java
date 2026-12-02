@@ -2369,6 +2369,7 @@ public class MajordomeBridge {
                         JSONArray s = st.optJSONArray(k); if (s == null) continue; String m = s.optString(0), arg = s.optString(1, "");
                         try {
                             if (m.startsWith("hue_")) { if (hueLoad(c) != null) hueDo(c, m, arg); }
+                            else if (m.equals("tuya_set")) { int q = arg.lastIndexOf(':'); if (q > 0) Tuya.set(c, arg.substring(0, q), "on".equals(arg.substring(q + 1))); }
                             else if (m.equals("somfy_cmd")) { if (somfyLoad(c) != null) { if (!WidgetProvider.prefs(c).contains("somfy")) somfyDo(c, "somfy_refresh", ""); somfyDo(c, m, arg); } }
                         } catch (Throwable t) { }
                     }
@@ -2379,9 +2380,384 @@ public class MajordomeBridge {
         } }).start();
     }
 
+    /* ---------- Prises Wi-Fi Tuya / Smart Life (Antela…) : commandées en direct sur le Wi-Fi de la maison ----------
+       Protocole local des prises (port 6668), versions 3.3, 3.4 et 3.5. La clé locale de chaque prise vient une seule fois du compte
+       développeur Tuya (Access ID et Access Secret d'un projet relié à l'appli Smart Life) ; les adresses viennent des annonces
+       que les prises diffusent sur le Wi-Fi (ports UDP 6666, 6667, 7000). Ensuite, plus besoin d'Internet.
+       Fichier privé « tuya.json » (hors sauvegarde) : {cloud:{id, secret, region}, devs:[{id, n, key, ip, v, cat}]} ;
+       état sans clé dans les préférences « tuya » : {set, at, devs:[{id, n, ip, on, w, ok, err}]}. */
+    static final class Tuya {
+        static final Object LOCK = new Object();
+        static final java.util.concurrent.ExecutorService TX = java.util.concurrent.Executors.newSingleThreadExecutor();
+        static final java.security.SecureRandom RND = new java.security.SecureRandom();
+        static File file(Context c) { return new File(c.getNoBackupFilesDir(), "tuya.json"); }
+        static JSONObject load(Context c) {
+            synchronized (LOCK) {
+                try {
+                    File f = file(c); if (!f.exists()) return new JSONObject();
+                    byte[] b = new byte[(int) Math.min(f.length(), 262144)];
+                    try (java.io.FileInputStream in = new java.io.FileInputStream(f)) { int n = 0, k; while (n < b.length && (k = in.read(b, n, b.length - n)) > 0) n += k; }
+                    return new JSONObject(new String(b, "UTF-8"));
+                } catch (Throwable t) { return new JSONObject(); }
+            }
+        }
+        static void save(Context c, JSONObject o) {
+            synchronized (LOCK) {
+                try {
+                    File f = file(c), t = new File(f.getPath() + ".tmp");
+                    try (java.io.FileOutputStream out = new java.io.FileOutputStream(t)) { out.write(o.toString().getBytes("UTF-8")); }
+                    if (!t.renameTo(f)) { f.delete(); t.renameTo(f); }
+                } catch (Throwable t) { }
+            }
+        }
+        static JSONArray devs(JSONObject o) { JSONArray d = o.optJSONArray("devs"); return d == null ? new JSONArray() : d; }
+
+        // ---- chiffrement ----
+        static byte[] ecb(byte[] key, byte[] in, boolean enc, boolean pad) throws Exception {
+            javax.crypto.Cipher ci = javax.crypto.Cipher.getInstance(pad ? "AES/ECB/PKCS5Padding" : "AES/ECB/NoPadding");
+            ci.init(enc ? javax.crypto.Cipher.ENCRYPT_MODE : javax.crypto.Cipher.DECRYPT_MODE, new javax.crypto.spec.SecretKeySpec(key, "AES"));
+            return ci.doFinal(in);
+        }
+        static byte[] unpad(byte[] b) {
+            if (b.length == 0) return b; int p = b[b.length - 1] & 0xff; if (p < 1 || p > 16 || p > b.length) return b;
+            for (int i = b.length - p; i < b.length; i++) if ((b[i] & 0xff) != p) return b;
+            return java.util.Arrays.copyOf(b, b.length - p);
+        }
+        static byte[] dec(byte[] key, byte[] in) throws Exception { if (in.length == 0 || in.length % 16 != 0) throw new java.io.IOException("len"); return unpad(ecb(key, in, false, false)); }
+        static byte[] gcm(byte[] key, byte[] iv, byte[] aad, byte[] in, boolean enc) throws Exception {
+            javax.crypto.Cipher ci = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+            ci.init(enc ? javax.crypto.Cipher.ENCRYPT_MODE : javax.crypto.Cipher.DECRYPT_MODE, new javax.crypto.spec.SecretKeySpec(key, "AES"), new javax.crypto.spec.GCMParameterSpec(128, iv));
+            if (aad != null) ci.updateAAD(aad);
+            return ci.doFinal(in);
+        }
+        static byte[] hmac(byte[] key, byte[] in) throws Exception {
+            javax.crypto.Mac m = javax.crypto.Mac.getInstance("HmacSHA256"); m.init(new javax.crypto.spec.SecretKeySpec(key, "HmacSHA256")); return m.doFinal(in);
+        }
+        static byte[] cat(byte[] a, byte[] b) { byte[] r = java.util.Arrays.copyOf(a, a.length + b.length); System.arraycopy(b, 0, r, a.length, b.length); return r; }
+        static byte[] sub(byte[] a, int i, int j) { return java.util.Arrays.copyOfRange(a, Math.max(0, i), Math.max(Math.max(0, i), Math.min(a.length, j))); }
+        static int i32(byte[] b, int o) { return ((b[o] & 0xff) << 24) | ((b[o + 1] & 0xff) << 16) | ((b[o + 2] & 0xff) << 8) | (b[o + 3] & 0xff); }
+        static byte[] noRet(byte[] p) { return p.length > 4 && p[0] == 0 && p[1] == 0 && p[2] == 0 && (p[3] & 0xff) < 16 ? sub(p, 4, p.length) : p; }
+        static byte[] noVer(byte[] p) { return p.length >= 15 && p[0] == '3' && p[1] == '.' && p[2] >= '1' && p[2] <= '5' && p[3] == 0 ? sub(p, 15, p.length) : p; }
+
+        /** Une connexion à une prise (une commande puis fermeture). */
+        static final class Conn implements java.io.Closeable {
+            final java.net.Socket s; final java.io.InputStream in; final java.io.OutputStream out; final String ver, id; final byte[] real; byte[] key; int seq = 1;
+            Conn(String ip, String id, String lk, String ver) throws Exception {
+                this.id = id; this.ver = ver; real = lk.getBytes("UTF-8"); key = real;
+                if (real.length != 16) throw new java.io.IOException("key");
+                java.net.Socket so = Hue.wifiSocket(); if (so == null) so = new java.net.Socket();
+                s = so;
+                try { so.connect(new java.net.InetSocketAddress(java.net.InetAddress.getByName(ip), 6668), 3500); }
+                catch (java.io.IOException e) { try { so.close(); } catch (Throwable t) { } throw new java.io.IOException("unreachable"); }
+                so.setSoTimeout(3500); in = so.getInputStream(); out = so.getOutputStream();
+                if (!"3.3".equals(ver)) nego();
+            }
+            public void close() { try { s.close(); } catch (Throwable t) { } }
+            byte[] verHdr() throws Exception { return cat(ver.getBytes("UTF-8"), new byte[12]); }
+            void send(int cmd, byte[] plain, byte[] k, boolean hdr) throws Exception {
+                java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream(); int sq = seq++;
+                if ("3.5".equals(ver)) {
+                    byte[] p = hdr ? cat(verHdr(), plain) : plain, iv = new byte[12]; RND.nextBytes(iv);
+                    java.nio.ByteBuffer h = java.nio.ByteBuffer.allocate(18); h.putInt(0x6699); h.putShort((short) 0); h.putInt(sq); h.putInt(cmd); h.putInt(12 + p.length + 16);
+                    byte[] hd = h.array(); b.write(hd); b.write(iv); b.write(gcm(k, iv, sub(hd, 4, 18), p, true)); b.write(new byte[]{ 0, 0, (byte) 0x99, 0x66 });
+                } else {
+                    boolean v3 = "3.3".equals(ver);
+                    byte[] p = v3 ? (hdr ? cat(verHdr(), ecb(k, plain, true, true)) : ecb(k, plain, true, true)) : ecb(k, hdr ? cat(verHdr(), plain) : plain, true, true);
+                    java.nio.ByteBuffer h = java.nio.ByteBuffer.allocate(16); h.putInt(0x55AA); h.putInt(sq); h.putInt(cmd); h.putInt(p.length + (v3 ? 8 : 36));
+                    b.write(h.array()); b.write(p); byte[] hp = b.toByteArray();
+                    if (v3) { java.util.zip.CRC32 c = new java.util.zip.CRC32(); c.update(hp); b.write(java.nio.ByteBuffer.allocate(4).putInt((int) c.getValue()).array()); }
+                    else b.write(hmac(k, hp));
+                    b.write(new byte[]{ 0, 0, (byte) 0xAA, 0x55 });
+                }
+                out.write(b.toByteArray()); out.flush();
+            }
+            byte[] readN(int n) throws java.io.IOException {
+                byte[] b = new byte[n]; int o = 0; while (o < n) { int k = in.read(b, o, n - o); if (k < 0) throw new java.io.EOFException(); o += k; } return b;
+            }
+            int lastCmd = 0;
+            /** Lit une trame ; renvoie son contenu déchiffré (sans code retour ni en-tête de version). */
+            byte[] recv(byte[] k) throws Exception {
+                byte[] p4 = readN(4); int pre = i32(p4, 0);
+                if (pre == 0x6699) {
+                    byte[] hd = cat(p4, readN(14)); lastCmd = i32(hd, 10); int len = i32(hd, 14);
+                    if (len < 28 || len > 65536) throw new java.io.IOException("len");
+                    byte[] body = readN(len + 4);
+                    return noVer(noRet(gcm(k, sub(body, 0, 12), sub(hd, 4, 18), sub(body, 12, len), false)));
+                }
+                if (pre != 0x55AA) throw new java.io.IOException("prefix");
+                byte[] hd = readN(12); lastCmd = i32(hd, 4); int len = i32(hd, 8);
+                if (len < 8 || len > 65536) throw new java.io.IOException("len");
+                byte[] body = readN(len), p = noVer(noRet(sub(body, 0, len - ("3.3".equals(ver) ? 8 : 36))));
+                if (p.length == 0 || p[0] == '{') return p;
+                try { return noVer(dec(k, p)); } catch (Exception e) { return p; }
+            }
+            void nego() throws Exception {
+                byte[] ln = new byte[16]; String hx = "0123456789abcdef"; for (int i = 0; i < 16; i++) ln[i] = (byte) hx.charAt(RND.nextInt(16));
+                send(3, ln, real, false);
+                byte[] d = null;
+                for (int i = 0; i < 4 && d == null; i++) { byte[] x = recv(real); if (lastCmd == 4) d = x; }
+                if (d == null || d.length < 48) throw new java.io.IOException("nego");
+                if (d.length >= 52 && !java.util.Arrays.equals(hmac(real, ln), sub(d, 16, 48))) d = sub(d, 4, d.length);
+                byte[] rn = sub(d, 0, 16);
+                if (!java.util.Arrays.equals(hmac(real, ln), sub(d, 16, 48))) throw new java.io.IOException("key");
+                send(5, hmac(real, rn), real, false);
+                byte[] x = new byte[16]; for (int i = 0; i < 16; i++) x[i] = (byte) (ln[i] ^ rn[i]);
+                key = "3.5".equals(ver) ? sub(gcm(real, sub(ln, 0, 12), null, x, true), 0, 16) : ecb(real, x, true, false);
+            }
+            /** Attend une trame avec l'état (dps) ; null si rien ne vient. */
+            JSONObject dps(long ms) throws Exception {
+                long end = System.currentTimeMillis() + ms;
+                while (System.currentTimeMillis() < end) {
+                    byte[] m;
+                    try { m = recv(key); } catch (java.net.SocketTimeoutException e) { return null; }
+                    String t = new String(m, "UTF-8"); int i = t.indexOf('{'), j = t.lastIndexOf('}');
+                    if (i < 0 || j < i) { if (t.contains("data unvalid")) return null; continue; }
+                    try {
+                        JSONObject o = new JSONObject(t.substring(i, j + 1)); JSONObject d = o.optJSONObject("dps");
+                        if (d == null && o.optJSONObject("data") != null) d = o.getJSONObject("data").optJSONObject("dps");
+                        if (d != null) return d;
+                    } catch (Exception e) { }
+                }
+                return null;
+            }
+            JSONObject status() throws Exception {
+                String t = String.valueOf(System.currentTimeMillis() / 1000);
+                if ("3.3".equals(ver)) {
+                    send(10, new JSONObject().put("gwId", id).put("devId", id).put("uid", id).put("t", t).toString().getBytes("UTF-8"), key, false);
+                    JSONObject r = dps(3000); if (r != null) return r;
+                    send(13, new JSONObject().put("devId", id).put("uid", id).put("t", t).put("dps", new JSONObject().put("1", JSONObject.NULL).put("19", JSONObject.NULL)).toString().getBytes("UTF-8"), key, true);
+                    return dps(3000);
+                }
+                send(16, "{}".getBytes("UTF-8"), key, false);
+                return dps(3000);
+            }
+            JSONObject set(boolean on) throws Exception {
+                long t = System.currentTimeMillis() / 1000; JSONObject dp = new JSONObject().put("1", on);
+                if ("3.3".equals(ver)) send(7, new JSONObject().put("devId", id).put("uid", id).put("t", String.valueOf(t)).put("dps", dp).toString().getBytes("UTF-8"), key, true);
+                else send(13, new JSONObject().put("protocol", 5).put("t", t).put("data", new JSONObject().put("dps", dp)).toString().getBytes("UTF-8"), key, true);
+                JSONObject r = dps(3000);
+                return r != null ? r : new JSONObject();   // certaines prises ne renvoient rien : la lecture qui suit le dira
+            }
+        }
+        /** Commande ou lecture d'une prise ; la version est cherchée au premier essai puis retenue. */
+        static JSONObject op(JSONObject d, Boolean on) throws Exception {
+            String ip = d.optString("ip"); if (!Hue.privateIp(ip)) throw new java.io.IOException("noip");
+            String v0 = d.optString("v");
+            String[] vs = v0.matches("3\\.[345]") ? new String[]{ v0 } : new String[]{ "3.3", "3.4", "3.5" };
+            Exception last = new java.io.IOException("noresp");
+            for (String v : vs) {
+                try (Conn k = new Conn(ip, d.optString("id"), d.optString("key"), v)) {
+                    JSONObject r = on != null ? k.set(on) : k.status();
+                    if (r == null) { last = new java.io.IOException("noresp"); continue; }
+                    d.put("v", v); return r;
+                } catch (Exception e) { last = e; if ("unreachable".equals(e.getMessage())) break; }
+            }
+            throw last;
+        }
+        static String errOf(Exception e) { String m = e.getMessage(); return m != null && m.matches("unreachable|noip|key|noresp") ? m : "noresp"; }
+
+        /** Écoute des annonces des prises sur le Wi-Fi : {id: {ip, v}}. */
+        static JSONObject discover(Context c, int ms) {
+            JSONObject found = new JSONObject();
+            android.net.wifi.WifiManager.MulticastLock ml = null;
+            java.util.List<java.net.DatagramSocket> ss = new java.util.ArrayList<>();
+            try {
+                android.net.wifi.WifiManager wm = (android.net.wifi.WifiManager) c.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+                if (wm != null) { ml = wm.createMulticastLock("mag-tuya"); ml.setReferenceCounted(false); ml.acquire(); }
+            } catch (Throwable t) { }
+            try {
+                byte[] uk = java.security.MessageDigest.getInstance("MD5").digest("yGAdlopoPVldABfn".getBytes("UTF-8"));
+                for (int port : new int[]{ 6666, 6667, 7000 }) {
+                    try { java.net.DatagramSocket s = new java.net.DatagramSocket(null); s.setReuseAddress(true); s.setBroadcast(true); s.bind(new java.net.InetSocketAddress(port)); s.setSoTimeout(150); ss.add(s); } catch (Throwable t) { }
+                }
+                long end = System.currentTimeMillis() + ms; byte[] buf = new byte[4096];
+                while (System.currentTimeMillis() < end && !ss.isEmpty()) {
+                    for (java.net.DatagramSocket s : ss) {
+                        try {
+                            java.net.DatagramPacket p = new java.net.DatagramPacket(buf, buf.length); s.receive(p);
+                            JSONObject o = parseUdp(uk, java.util.Arrays.copyOf(p.getData(), p.getLength()));
+                            if (o == null) continue;
+                            String id = o.optString("gwId", o.optString("devId")), ip = o.optString("ip", p.getAddress().getHostAddress());
+                            if (!id.isEmpty() && Hue.privateIp(ip)) found.put(id, new JSONObject().put("ip", ip).put("v", o.optString("version")));
+                        } catch (java.net.SocketTimeoutException e) { } catch (Throwable t) { }
+                    }
+                }
+            } catch (Throwable t) { }
+            for (java.net.DatagramSocket s : ss) try { s.close(); } catch (Throwable t) { }
+            try { if (ml != null) ml.release(); } catch (Throwable t) { }
+            return found;
+        }
+        static JSONObject parseUdp(byte[] uk, byte[] b) {
+            try {
+                if (b.length < 20) return null;
+                byte[] p; int pre = i32(b, 0);
+                if (pre == 0x6699) { int len = i32(b, 14); p = noRet(gcm(uk, sub(b, 18, 30), sub(b, 4, 18), sub(b, 30, 18 + len), false)); }
+                else if (pre == 0x55AA) {
+                    int len = i32(b, 12); p = noRet(sub(b, 16, Math.min(b.length, 16 + len - 8)));
+                    if (p.length > 0 && p[0] != '{') p = dec(uk, p);
+                } else return null;
+                String t = new String(p, "UTF-8"); int i = t.indexOf('{'), j = t.lastIndexOf('}');
+                return i >= 0 && j > i ? new JSONObject(t.substring(i, j + 1)) : null;
+            } catch (Throwable t) { return null; }
+        }
+
+        // ---- compte développeur Tuya : une seule fois, pour lire les clés locales des prises ----
+        static String host(String region) {
+            if ("weu".equals(region)) return "openapi-weaz.tuyaeu.com";
+            if ("us".equals(region)) return "openapi.tuyaus.com";
+            if ("in".equals(region)) return "openapi.tuyain.com";
+            if ("cn".equals(region)) return "openapi.tuyacn.com";
+            return "openapi.tuyaeu.com";
+        }
+        static String hex(byte[] b) { StringBuilder s = new StringBuilder(); for (byte x : b) s.append(String.format("%02x", x & 0xff)); return s.toString(); }
+        static JSONObject cloud(String host, String cid, String sec, String tok, String path) throws Exception {
+            String t = String.valueOf(System.currentTimeMillis());
+            String sts = "GET\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\n" + path;
+            String sign = hex(hmac(sec.getBytes("UTF-8"), (cid + (tok == null ? "" : tok) + t + sts).getBytes("UTF-8"))).toUpperCase(java.util.Locale.ROOT);
+            javax.net.ssl.HttpsURLConnection h = (javax.net.ssl.HttpsURLConnection) new java.net.URL("https://" + host + path).openConnection();
+            h.setConnectTimeout(12000); h.setReadTimeout(15000);
+            h.setRequestProperty("client_id", cid); h.setRequestProperty("sign", sign); h.setRequestProperty("t", t); h.setRequestProperty("sign_method", "HMAC-SHA256");
+            if (tok != null) h.setRequestProperty("access_token", tok);
+            java.io.InputStream in = h.getResponseCode() < 400 ? h.getInputStream() : h.getErrorStream();
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream(); byte[] b = new byte[8192]; int n;
+            while (in != null && (n = in.read(b)) > 0 && bo.size() < 1048576) bo.write(b, 0, n);
+            if (in != null) in.close();
+            JSONObject o = new JSONObject(bo.toString("UTF-8"));
+            if (!o.optBoolean("success")) throw new java.io.IOException("cloud:" + o.optString("msg", "refus") + " (" + o.optString("code") + ")");
+            return o;
+        }
+        static JSONArray cloudDevices(String region, String cid, String sec) throws Exception {
+            String host = host(region);
+            String tok = cloud(host, cid, sec, null, "/v1.0/token?grant_type=1").getJSONObject("result").getString("access_token");
+            JSONArray out = new JSONArray(); String last = "";
+            for (int page = 0; page < 10; page++) {
+                JSONObject x = cloud(host, cid, sec, tok, "/v1.0/iot-01/associated-users/devices?" + (last.isEmpty() ? "" : "last_row_key=" + java.net.URLEncoder.encode(last, "UTF-8") + "&") + "size=50");
+                Object r = x.opt("result"); JSONArray l = r instanceof JSONArray ? (JSONArray) r : r instanceof JSONObject ? ((JSONObject) r).optJSONArray("devices") : null;
+                for (int i = 0; l != null && i < l.length(); i++) {
+                    JSONObject d = l.getJSONObject(i); String lk = d.optString("local_key");
+                    if (lk.isEmpty()) try { lk = cloud(host, cid, sec, tok, "/v1.0/devices/" + d.optString("id")).getJSONObject("result").optString("local_key"); } catch (Throwable t) { }
+                    out.put(new JSONObject().put("id", d.optString("id")).put("n", d.optString("name", "Prise")).put("key", lk).put("cat", d.optString("category")));
+                }
+                if (!(r instanceof JSONObject) || !((JSONObject) r).optBoolean("has_more")) break;
+                last = ((JSONObject) r).optString("last_row_key"); if (last.isEmpty()) break;
+            }
+            return out;
+        }
+
+        // ---- état public (sans clé) pour la page ----
+        static void publish(Context c, JSONObject o, String err) {
+            try {
+                JSONArray l = devs(o), pub = new JSONArray();
+                JSONObject old = new JSONObject(WidgetProvider.prefs(c).getString("tuya", "{}")); JSONArray od = old.optJSONArray("devs");
+                for (int i = 0; i < l.length(); i++) {
+                    JSONObject d = l.getJSONObject(i), p = new JSONObject().put("id", d.optString("id")).put("n", d.optString("n")).put("ip", d.optString("ip")).put("cat", d.optString("cat"));
+                    for (int j = 0; od != null && j < od.length(); j++) { JSONObject x = od.getJSONObject(j); if (x.optString("id").equals(d.optString("id"))) { if (x.has("on")) p.put("on", x.optBoolean("on")); if (x.has("w")) p.put("w", x.optDouble("w")); if (x.has("err")) p.put("err", x.optString("err")); } }
+                    if (d.has("_st")) { JSONObject st = d.optJSONObject("_st"); p.remove("err"); if (st != null) { if (st.has("1")) p.put("on", st.optBoolean("1")); if (st.has("19")) p.put("w", Math.round(st.optDouble("19") ) / 10.0); } d.remove("_st"); }
+                    if (d.has("_err")) { p.put("err", d.optString("_err")); d.remove("_err"); }
+                    pub.put(p);
+                }
+                JSONObject s = new JSONObject().put("set", l.length() > 0).put("at", System.currentTimeMillis()).put("devs", pub);
+                if (err != null) s.put("err", err);
+                WidgetProvider.prefs(c).edit().putString("tuya", s.toString()).apply();
+            } catch (Throwable t) { }
+        }
+        static boolean wanted(String cat) { return cat == null || cat.isEmpty() || cat.matches("cz|pc|kg|tdq|dlq|znjdq|wkcz"); }
+        /** Relit toutes les prises (et cherche leurs adresses si besoin). */
+        static void refresh(Context c, boolean chercher) {
+            JSONObject o = load(c); JSONArray l = devs(o);
+            if (l.length() == 0) { publish(c, o, null); return; }
+            boolean manque = false; for (int i = 0; i < l.length(); i++) if (!Hue.privateIp(l.optJSONObject(i).optString("ip"))) manque = true;
+            if (chercher || manque) adresses(c, o, 6000);
+            for (int i = 0; i < l.length(); i++) {
+                JSONObject d = l.optJSONObject(i); if (d == null || d.optString("key").length() != 16) { if (d != null) try { d.put("_err", "key"); } catch (Throwable t) { } continue; }
+                try { d.put("_st", op(d, null)); } catch (Exception e) { try { d.put("_err", errOf(e)); } catch (Throwable t) { } }
+            }
+            save(c, stripTmp(o)); publish(c, o, null);
+        }
+        static JSONObject stripTmp(JSONObject o) {
+            try { JSONObject x = new JSONObject(o.toString()); JSONArray l = devs(x); for (int i = 0; i < l.length(); i++) { l.getJSONObject(i).remove("_st"); l.getJSONObject(i).remove("_err"); } return x; }
+            catch (Throwable t) { return o; }
+        }
+        static void adresses(Context c, JSONObject o, int ms) {
+            JSONObject f = discover(c, ms); JSONArray l = devs(o);
+            for (int i = 0; i < l.length(); i++) {
+                JSONObject d = l.optJSONObject(i), x = d == null ? null : f.optJSONObject(d.optString("id"));
+                if (x != null) try { d.put("ip", x.optString("ip")); if (x.optString("v").matches("3\\.[345]")) d.put("v", x.optString("v")); } catch (Throwable t) { }
+            }
+        }
+        static void set(Context c, String id, boolean on) {
+            JSONObject o = load(c); JSONArray l = devs(o);
+            for (int i = 0; i < l.length(); i++) {
+                JSONObject d = l.optJSONObject(i); if (d == null || !d.optString("id").equals(id)) continue;
+                try {
+                    try { op(d, on); } catch (Exception e) { if (!"key".equals(e.getMessage())) { adresses(c, o, 5000); op(d, on); } else throw e; }   // adresse changée ?
+                    try { Thread.sleep(400); } catch (Throwable t) { }
+                    try { d.put("_st", op(d, null)); } catch (Exception e) { d.put("_st", new JSONObject().put("1", on)); }
+                } catch (Exception e) { try { d.put("_err", errOf(e)); } catch (Throwable t) { } }
+            }
+            save(c, stripTmp(o)); publish(c, o, null);
+        }
+    }
+    static void tuyaDo(final Context c, final String m, final String arg) {
+        Tuya.TX.execute(new Runnable() { public void run() {
+            if (Hue.NET == null) Hue.NET = c;
+            if ("tuya_set".equals(m)) { int k = arg.lastIndexOf(':'); if (k > 0) Tuya.set(c, arg.substring(0, k), "on".equals(arg.substring(k + 1))); }
+            else Tuya.refresh(c, "cherche".equals(arg));
+            send("tuya", hueEv("state"));
+        } });
+    }
+    @JavascriptInterface public String tuyaInfo() {
+        try {
+            JSONObject o = Tuya.load(a), cl = o.optJSONObject("cloud"), r = new JSONObject(); JSONArray l = Tuya.devs(o), p = new JSONArray();
+            for (int i = 0; i < l.length(); i++) { JSONObject d = l.getJSONObject(i); p.put(new JSONObject().put("id", d.optString("id")).put("n", d.optString("n")).put("ip", d.optString("ip")).put("v", d.optString("v")).put("key", d.optString("key").length() == 16)); }
+            r.put("devs", p);
+            if (cl != null) r.put("cloud", new JSONObject().put("id", cl.optString("id")).put("region", cl.optString("region", "eu")));   // jamais le secret ni les clés
+            return r.toString();
+        } catch (Throwable t) { return "{}"; }
+    }
+    /** Importe les prises du compte Tuya (Access ID / Secret, région), puis cherche leurs adresses sur le Wi-Fi. Secret vide : celui enregistré. */
+    @JavascriptInterface public void tuyaImport(final String id, final String secret, final String region) {
+        final Context c = a.getApplicationContext();
+        Tuya.TX.execute(new Runnable() { public void run() {
+            String ev;
+            try {
+                if (Hue.NET == null) Hue.NET = c;
+                JSONObject o = Tuya.load(c), cl = o.optJSONObject("cloud");
+                String cid = id == null ? "" : id.trim(), sec = secret == null ? "" : secret.trim(), reg = region == null || !region.matches("eu|weu|us|in|cn") ? "eu" : region;
+                if (sec.isEmpty() && cl != null && cl.optString("id").equals(cid)) sec = cl.optString("secret");
+                if (!cid.matches("[A-Za-z0-9]{8,64}") || !sec.matches("[A-Za-z0-9]{8,64}")) throw new java.io.IOException("ids");
+                JSONArray got = Tuya.cloudDevices(reg, cid, sec), keep = new JSONArray(), old = Tuya.devs(o);
+                boolean filtre = false; for (int i = 0; i < got.length(); i++) if (Tuya.wanted(got.getJSONObject(i).optString("cat")) && !got.getJSONObject(i).optString("cat").isEmpty()) filtre = true;
+                for (int i = 0; i < got.length(); i++) {
+                    JSONObject d = got.getJSONObject(i); if (filtre && !Tuya.wanted(d.optString("cat"))) continue;
+                    for (int j = 0; j < old.length(); j++) { JSONObject x = old.getJSONObject(j); if (x.optString("id").equals(d.optString("id"))) { if (x.has("ip")) d.put("ip", x.optString("ip")); if (x.has("v")) d.put("v", x.optString("v")); } }
+                    keep.put(d);
+                }
+                o.put("cloud", new JSONObject().put("id", cid).put("secret", sec).put("region", reg)).put("devs", keep);
+                Tuya.save(c, o);
+                Tuya.refresh(c, true);
+                JSONObject s = new JSONObject(WidgetProvider.prefs(c).getString("tuya", "{}"));
+                int vus = 0; JSONArray sd = s.optJSONArray("devs"); for (int i = 0; sd != null && i < sd.length(); i++) if (!sd.getJSONObject(i).has("err")) vus++;
+                ev = hueEv("import", "ok", true, "n", keep.length(), "vus", vus);
+            } catch (Exception e) { String m = e.getMessage(); ev = hueEv("import", "ok", false, "err", m == null ? "réseau" : m.startsWith("cloud:") ? m.substring(6) : m.equals("ids") ? "ids" : "réseau (" + m + ")"); }
+            emit("tuya", ev);
+        } });
+    }
+    /** Adresse tapée à la main pour une prise (si la recherche ne la trouve pas). */
+    @JavascriptInterface public void tuyaIp(final String id, final String ip) {
+        final Context c = a.getApplicationContext();
+        Tuya.TX.execute(new Runnable() { public void run() {
+            JSONObject o = Tuya.load(c); JSONArray l = Tuya.devs(o);
+            for (int i = 0; i < l.length(); i++) { JSONObject d = l.optJSONObject(i); if (d != null && d.optString("id").equals(id) && (ip == null || ip.isEmpty() || Hue.privateIp(ip.trim()))) try { d.put("ip", ip == null ? "" : ip.trim()); d.remove("v"); } catch (Throwable t) { } }
+            Tuya.save(c, o); Tuya.refresh(c, false); emit("tuya", hueEv("state"));
+        } });
+    }
+    @JavascriptInterface public void tuyaForget() { synchronized (Tuya.LOCK) { Tuya.file(a).delete(); } WidgetProvider.prefs(a).edit().remove("tuya").apply(); }
+
     /* ---------- Station (tablette) : mêmes commandes que les tuiles de Socle, sans passer par Socle ---------- */
     @JavascriptInterface public boolean stationCall(String m, String arg) {
-        if (m == null || !m.matches("hue_refresh|hue_all_off|hue_room|hue_bri|hue_scene|hue_off|hue_lamp|hue_lbri|hue_ct|hue_xy|somfy_refresh|somfy_cmd")) return false;
+        if (m == null || !m.matches("hue_refresh|hue_all_off|hue_room|hue_bri|hue_scene|hue_off|hue_lamp|hue_lbri|hue_ct|hue_xy|somfy_refresh|somfy_cmd|tuya_refresh|tuya_set")) return false;
+        if (m.startsWith("tuya_")) { if (arg != null && arg.length() > 200) return false; tuyaDo(a.getApplicationContext(), m, arg == null ? "" : arg); return true; }
         return widgetCall(a, m, arg == null ? "" : arg);
     }
     @JavascriptInterface public String stationData() {
@@ -2389,6 +2765,7 @@ public class MajordomeBridge {
         try {
             String h = WidgetProvider.prefs(a).getString("hue", ""); if (!h.isEmpty()) o.put("hue", new JSONObject(h));
             String s = WidgetProvider.prefs(a).getString("somfy", ""); if (!s.isEmpty()) o.put("somfy", new JSONObject(s));
+            String tu = WidgetProvider.prefs(a).getString("tuya", ""); if (!tu.isEmpty()) o.put("tuya", new JSONObject(tu));
         } catch (Throwable t) { }
         return o.toString();
     }
