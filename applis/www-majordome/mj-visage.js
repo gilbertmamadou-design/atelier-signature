@@ -69,7 +69,7 @@
   function menuItems() {
     return MENU.filter(function (m) {
       if (m[0] === 'applis') return !!(MJ.lanceur && MJ.lanceur.open);
-      if (m[0] === 'station') return !!(window.MAGMajordome && window.MAGMajordome.stationCall);
+      if (m[0] === 'station') return !!((window.MAGMajordome && window.MAGMajordome.stationCall) || (window.MAGEXE && window.MAGEXE.maison));   // tablette, ou PC (Suite MAG)
       var b = document.getElementById(m[0]); return b && !b.hidden;
     }).map(function (m) { return { id: m[0], label: m[1] }; });
   }

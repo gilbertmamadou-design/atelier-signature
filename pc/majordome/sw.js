@@ -6,8 +6,8 @@
    - message VERSION : répond {app, version, date} (« Version du JJ/MM » de l'appli et du lanceur) ;
    - réponses : cache d'abord pour les fichiers précachés, réseau puis cache pour le reste (polices…). */
 'use strict';
-var VERSION = 'bb33b3564780';
-var DATE = '2026-12-02';          // jour de publication de cette version (« Version du JJ/MM » dans l'appli et le lanceur)
+var VERSION = '398fec92821f';
+var DATE = '2026-12-03';          // jour de publication de cette version (« Version du JJ/MM » dans l'appli et le lanceur)
 var APP = 'majordome';
 var CACHE = 'mag-pc-' + APP + '-' + VERSION, RUNTIME = 'mag-pc-' + APP + '-rt';
 var PRECACHE = [
@@ -50,6 +50,7 @@ var PRECACHE = [
   "mj-plus.js",
   "mj-social.js",
   "mj-somfy.js",
+  "mj-station-pc.js",
   "mj-station.js",
   "mj-sync.js",
   "mj-visage.js",
@@ -57,7 +58,8 @@ var PRECACHE = [
   "mj-voix.js",
   "vision/pico.js",
   "../shared/apps/agenda.js",
-  "vision/facefinder.bin"
+  "vision/facefinder.bin",
+  "station.html"
 ];
 // gros fichiers communs à plusieurs applis (moteur du correcteur, 16 Mo) : un seul cache partagé, pas une copie par appli
 var COMMUN = 'mag-pc-commun-31f1edb1c086';

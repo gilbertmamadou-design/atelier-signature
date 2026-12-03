@@ -2158,6 +2158,7 @@ android {
 GRADLE
   grep -n "vosk\|jna" "$G"
   addperm INTERNET ACCESS_NETWORK_STATE RECORD_AUDIO FOREGROUND_SERVICE FOREGROUND_SERVICE_MICROPHONE FOREGROUND_SERVICE_CONNECTED_DEVICE CHANGE_NETWORK_STATE POST_NOTIFICATIONS WAKE_LOCK VIBRATE USE_EXACT_ALARM USE_FULL_SCREEN_INTENT RECEIVE_BOOT_COMPLETED READ_CONTACTS CALL_PHONE SEND_SMS READ_CALENDAR WRITE_CALENDAR ACCESS_NOTIFICATION_POLICY MODIFY_AUDIO_SETTINGS SYSTEM_ALERT_WINDOW REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
+  addperm ACCESS_WIFI_STATE CHANGE_WIFI_MULTICAST_STATE   # prises Wi-Fi Tuya : annonces UDP des prises sur le Wi-Fi
   addperm ANSWER_PHONE_CALLS READ_PHONE_STATE   # « décroche », « raccroche », « haut-parleur » (demandées au premier usage)
   # L'œil de Majordome (mj-oeil.js) : caméra frontale par la page (getUserMedia ; Capacitor demande CAMERA au premier usage),
   # lecture du texte d'une photo par ML Kit (sur l'appareil, modèle latin intégré à l'APK), photos rangées dans Images/Majordome

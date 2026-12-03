@@ -39,6 +39,7 @@
   if (!Array.isArray(C.progs)) C.progs = [];
   C.vent = Object.assign({ on: true, seuil: 40 }, C.vent || {});
   C.abs = Object.assign({ on: false, pieces: [], fin: 23 }, C.abs || {});
+  C.charge = Object.assign({ prise: '', min: 30, max: 80 }, C.charge || {});
   if (!Array.isArray(C.poub)) C.poub = [];
   C.infos = Object.assign({ courses: true, miniradio: true, temps: true }, C.infos);
   C.veille = Object.assign({ quand: 'nuit', delai: 60, lum: 0.02, aff: 'meteo' }, C.veille || {});
@@ -137,6 +138,7 @@
     '<div class="st-sec"><h3><span>Scènes</span><button type="button" id="stAbs" title="Simulation de présence">Absence : non</button></h3><div class="st-scn" id="stScn"></div></div>' +
     '<div class="st-main"><div class="st-sec"><h3><span>Lumières</span><button type="button" data-st="alloff">Tout éteindre</button></h3><div id="stLum"></div></div>' +
     '<div class="st-sec"><h3><span>Volets</span><button type="button" data-st="vall" data-a="open">Tout ▲</button><button type="button" data-st="vall" data-a="close">Tout ▼</button></h3><div id="stVol"></div></div></div>' +
+    '<div class="st-sec" id="stPrS" hidden><h3><span>Prises</span><button type="button" data-st="tpref">↻</button></h3><div id="stPr"></div></div>' +
     '<div class="st-sec" id="stAgS"><h3><span>Agenda</span></h3><div class="st-ag" id="stAg"></div></div>' +
     '<div class="st-main"><div class="st-sec" id="stCoS"><h3><span>Courses</span><button type="button" id="stCoSy" data-cosync="1"></button></h3><div id="stCo"></div></div>' +
     '<div class="st-sec" id="stRaS"><h3><span>Radio</span><button type="button" data-st="rstop">■ Arrêter</button></h3><div id="stRa"></div></div></div>' +
@@ -154,6 +156,7 @@
   function lire() { try { D = JSON.parse(B.stationData() || '{}') || {}; } catch (e) { D = {}; } }
   function rooms() { return D.hue && Array.isArray(D.hue.rooms) ? D.hue.rooms : []; }
   function devs() { return D.somfy && Array.isArray(D.somfy.devs) ? D.somfy.devs : []; }
+  function tuyas() { return D.tuya && Array.isArray(D.tuya.devs) ? D.tuya.devs : []; }
   function call(m, arg) { try { return !!B.stationCall(m, arg == null ? '' : String(arg)); } catch (e) { return false; } }
   var relT = 0;
   function relire(ms) { clearTimeout(relT); relT = setTimeout(function () { lire(); dessiner(); }, ms || 2500); }
@@ -161,7 +164,7 @@
   function rafraichir(force) {
     if (!force && Date.now() - lastRefresh < 25000) return;
     lastRefresh = Date.now();
-    call('hue_refresh'); call('somfy_refresh');
+    call('hue_refresh'); call('somfy_refresh'); if (tuyas().length) call('tuya_refresh');
     relire(3500);
   }
   function errTxt(e) { return e === 'unauthorized' ? 'clé refusée : refais la connexion avec ⚙ › Connexions' : e === 'unreachable' ? 'pas de réponse (Wi-Fi de la maison ?)' : 'erreur ' + e; }
@@ -220,6 +223,13 @@
     }).join('') + '</div>';
     $('stVol').innerHTML = h;
   }
+  function prErr(e) { return e === 'unreachable' || e === 'noip' ? 'Introuvable sur le Wi-Fi' : e === 'key' ? 'Clé refusée' : 'Pas de réponse'; }
+  function dessinerPrises() {
+    var l = tuyas(); $('stPrS').hidden = !l.length; if (!l.length) return;
+    $('stPr').innerHTML = '<div class="st-grid">' + l.map(function (p) {
+      return '<button type="button" class="st-l' + (p.on && !p.err ? ' on' : '') + '" data-tp="' + esc(p.id) + '"><b>' + esc(p.n || 'Prise') + '</b><small>' + (p.err ? prErr(p.err) : p.on ? 'Allumée' + (p.w != null ? ' · ' + String(p.w).replace('.', ',') + ' W' : '') : p.on === false ? 'Éteinte' : 'Lecture…') + '</small></button>';
+    }).join('') + '</div>';
+  }
   function hm(ms) { var d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function dessinerAgenda() {
     var sec = $('stAgS'), A = window.MAGAgenda;
@@ -235,7 +245,7 @@
       return '<div><span>' + esc(j.charAt(0).toUpperCase() + j.slice(1)) + (e.all ? '' : ' ' + hm(e.b)) + '</span>' + esc(e.t || 'Sans titre') + '</div>';
     }).join('') : '<div style="color:#9fb0bf">Rien de prévu dans les 7 jours.</div>';
   }
-  function dessiner() { dessinerHeure(); dessinerLum(); dessinerVol(); $('stCam').hidden = !C.cams || !B.camerasShow; $('stActu').hidden = !C.infos.actu || !B.appLaunch; $('stClim').hidden = !C.infos.clim || !B.appLaunch; $('stRadio').hidden = !C.infos.radio || !B.appLaunch; $('stClose').hidden = !!C.auto; }
+  function dessiner() { dessinerHeure(); dessinerLum(); dessinerVol(); dessinerPrises(); $('stCam').hidden = !C.cams || !B.camerasShow; $('stActu').hidden = !C.infos.actu || !B.appLaunch; $('stClim').hidden = !C.infos.clim || !B.appLaunch; $('stRadio').hidden = !C.infos.radio || !B.appLaunch; $('stClose').hidden = !!C.auto; $('stApps').hidden = !B.appList; }
 
   /* ---------------- météo : dernière lue par Majordome, rafraîchie toutes les 30 min ---------------- */
   var WX = null, WXN = { 0: 'Ciel clair', 1: 'Plutôt dégagé', 2: 'Peu nuageux', 3: 'Couvert', 45: 'Brouillard', 48: 'Brouillard', 51: 'Bruine', 53: 'Bruine', 55: 'Bruine', 61: 'Pluie faible', 63: 'Pluie', 65: 'Forte pluie', 66: 'Pluie verglaçante', 67: 'Pluie verglaçante', 71: 'Neige faible', 73: 'Neige', 75: 'Forte neige', 80: 'Averses', 81: 'Averses', 82: 'Fortes averses', 85: 'Averses de neige', 86: 'Averses de neige', 95: 'Orages', 96: 'Orages', 99: 'Orages' };
@@ -348,7 +358,34 @@
     var p = Math.round(BAT.level * 100); el.hidden = false; el.className = 'st-bat' + (p <= 20 && !BAT.charging ? ' bas' : '');
     el.innerHTML = (BAT.charging ? '⚡ ' : '') + p + ' %<span class="g"><i style="width:' + p + '%"></i></span>';
   }
-  try { if (navigator.getBattery) navigator.getBattery().then(function (b) { var f = function () { BAT = { level: b.level, charging: b.charging }; if (!root.hidden) infos(); }; f(); b.addEventListener('levelchange', f); b.addEventListener('chargingchange', f); }); } catch (e) { }
+  /* Charge de la tablette : une prise connectée (Hue ou TaHoma) allume le chargeur sous le seuil bas et le coupe au seuil haut,
+     pour ne pas garder la batterie à 100 % en permanence (elle s'use et chauffe moins). */
+  var CH = { at: 0, w: null, msg: '' };
+  function prisesDispo() {
+    var l = [];
+    rooms().forEach(function (r) { (r.lamps || []).forEach(function (x) { l.push({ v: 'h:' + x.id, n: 'Hue · ' + r.name + ' › ' + x.name }); }); });
+    (D.somfy && Array.isArray(D.somfy.plugs) ? D.somfy.plugs : []).forEach(function (p) { l.push({ v: 's:' + p.u, n: 'TaHoma · ' + p.n }); });
+    tuyas().forEach(function (p) { l.push({ v: 't:' + p.id, n: 'Prise · ' + p.n }); });
+    return l;
+  }
+  function prise(on) {
+    var p = C.charge.prise || '', id = p.slice(2);
+    if (p.indexOf('h:') === 0) return call('hue_lamp', id + ':' + (on ? 'on' : 'off'));
+    if (p.indexOf('s:') === 0) return call('somfy_cmd', JSON.stringify({ a: on ? 'on' : 'off', u: [id] }));
+    if (p.indexOf('t:') === 0) { relire(5000); return call('tuya_set', id + ':' + (on ? 'on' : 'off')); }
+    return false;
+  }
+  function hmNow() { var d = new Date(); return d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function chargeCheck() {
+    if (!C.charge.prise || !BAT) return;
+    var p = Math.round(BAT.level * 100), w = null;
+    if (p <= C.charge.min && !BAT.charging) w = true; else if (p >= C.charge.max && BAT.charging) w = false;
+    if (w === null || (CH.w === w && Date.now() - CH.at < 5 * 60000)) return;   // nouvel essai toutes les 5 min si la prise n'a pas réagi
+    CH.w = w; CH.at = Date.now(); prise(w);
+    CH.msg = (w ? "chargeur allumé à " : "chargeur coupé à ") + hmNow() + ' (' + p + ' %)';
+  }
+  setInterval(chargeCheck, 60000);
+  try { if (navigator.getBattery) navigator.getBattery().then(function (b) { var f = function () { BAT = { level: b.level, charging: b.charging }; chargeCheck(); if (!root.hidden) infos(); }; f(); b.addEventListener('levelchange', f); b.addEventListener('chargingchange', f); }); } catch (e) { }
 
   /* vigilance Météo-France (flux MeteoAlarm, département le plus proche) et titres franceinfo : par le pont Actualités d'Android */
   var HW = {}, VIG = null, ACT = null;
@@ -670,7 +707,7 @@
      TaHoma : recherche du boîtier (adresse et code PIN), jeton du mode développeur créé dans l'appli TaHoma by Somfy.
      Les clés restent dans la partie Android (fichiers privés), jamais dans la page. Réponses par window.majordomeEvent. */
   function info(f) { try { return JSON.parse(B[f]() || '{}') || {}; } catch (e) { return {}; } }
-  var CX = { hue: [], somfy: [], hueMsg: '', sfMsg: '' };
+  var CX = { hue: [], somfy: [], hueMsg: '', sfMsg: '', tuMsg: '' };
   function connexionsHtml() {
     var h = info('hueInfo'), s = info('somfyInfo'), o = '<div id="stCx"><div style="margin-top:4px;font-size:18px;color:#7cc4f5">Connexions</div>';
     o += '<div class="st-row"><span><b>Philips Hue</b><br><small style="color:#9fb0bf">' + (h.paired ? 'Jumelé : ' + esc(h.name || 'pont') + ' (' + esc(h.ip) + ')' : 'Pas encore jumelé') + '</small></span>' +
@@ -688,10 +725,39 @@
         '<div class="st-row"><span>Jeton' + (s.set ? ' (vide = garder l\'actuel)' : '') + '</span><input id="stSfTok" type="password" autocomplete="off" style="font:inherit;background:#1d2833;color:#e8eef3;border:0;border-radius:10px;padding:8px;width:11em"></div>' +
         '<input type="hidden" id="stSfPort" value="' + esc(b0 && b0.port ? b0.port : 8443) + '"><button type="button" class="st-ok" data-cx="sf-connecte" style="margin-top:8px">Connecter le boîtier</button>';
     }
+    // prises Wi-Fi Smart Life / Tuya (Antela…) : clés lues une fois sur le compte développeur Tuya, puis commande directe sur le Wi-Fi
+    if (!B.tuyaInfo) return o + '</div>';   // PC : pas de prises Wi-Fi
+    var tu = info('tuyaInfo'), td = tu.devs || [], tc = tu.cloud || {}, inp = 'font:inherit;background:#1d2833;color:#e8eef3;border:0;border-radius:10px;padding:8px;width:11em';
+    o += '<div class="st-row" style="margin-top:14px"><span><b>Prises Smart Life (Antela…)</b><br><small style="color:#9fb0bf">' + (td.length ? td.length + ' prise' + (td.length > 1 ? 's' : '') + ' · commandées sur le Wi-Fi de la maison' : 'Pas encore ajoutées') + '</small></span>' +
+      (td.length ? '<button type="button" class="st-cxb" data-cx="tu-cherche">Chercher sur le Wi-Fi</button><button type="button" class="st-cxb" data-cx="tu-oubli">Oublier</button>' : '') + '</div>';
+    if (CX.tuMsg) o += '<div style="color:#f5b83d;padding:6px 0">' + esc(CX.tuMsg) + '</div>';
+    td.forEach(function (p) {
+      o += '<div class="st-row"><span>' + esc(p.n) + (p.key ? '' : ' <small style="color:#f5b83d">(clé manquante)</small>') + '<br><small style="color:#9fb0bf">' + (p.ip ? 'adresse ' + esc(p.ip) + (p.v ? ' · protocole ' + esc(p.v) : '') : 'adresse inconnue') + '</small></span>' +
+        '<input data-tuip="' + esc(p.id) + '" value="' + esc(p.ip || '') + '" placeholder="192.168.1.x" style="' + inp + ';width:9em"><button type="button" class="st-cxb" data-cx="tu-ip" data-ip="' + esc(p.id) + '">OK</button></div>';
+    });
+    o += '<details' + (td.length ? '' : ' open') + ' style="margin-top:6px"><summary style="color:#7cc4f5;padding:6px 0">' + (td.length ? 'Importer à nouveau depuis le compte Tuya' : 'Ajouter les prises (une seule fois)') + '</summary>' +
+      '<div style="color:#9fb0bf;font-size:15px;margin:6px 0;line-height:1.45">Sur <b>platform.tuya.com</b> (compte gratuit) : Cloud › Development › Create Cloud Project, méthode « Smart Home », centre de données « Central Europe ». ' +
+      'Dans le projet : Devices › Link App Account › Add App Account, puis scanne le QR code avec l\'appli Smart Life (Moi › icône en haut à droite). ' +
+      'Recopie ici l\'Access ID et l\'Access Secret de l\'onglet Overview. Les clés des prises sont lues une fois ; ensuite tout passe par le Wi-Fi, sans Internet.</div>' +
+      '<div class="st-row"><span>Access ID</span><input id="stTuId" value="' + esc(tc.id || '') + '" autocomplete="off" style="' + inp + '"></div>' +
+      '<div class="st-row"><span>Access Secret' + (tc.id ? ' (vide = garder)' : '') + '</span><input id="stTuSec" type="password" autocomplete="off" style="' + inp + '"></div>' +
+      '<div class="st-row"><span>Centre de données</span><select id="stTuReg">' + [['eu', 'Central Europe (France)'], ['weu', 'Western Europe'], ['us', 'Amérique'], ['in', 'Inde'], ['cn', 'Chine']].map(function (r) { return '<option value="' + r[0] + '"' + ((tc.region || 'eu') === r[0] ? ' selected' : '') + '>' + r[1] + '</option>'; }).join('') + '</select></div>' +
+      '<button type="button" class="st-ok" data-cx="tu-import" style="margin-top:8px">Importer mes prises</button></details>';
     return o + '</div>';
   }
   function majCx() { var el = $('stCx'); if (el) el.outerHTML = connexionsHtml(); }
   function connexion(k, ip) {
+    if (k === 'tu-import') {
+      var tid = ($('stTuId').value || '').trim(), tsec = ($('stTuSec').value || '').trim();
+      if (!tid) { CX.tuMsg = 'Recopie l\'Access ID du projet Tuya'; return majCx(); }
+      if (!tsec && !(info('tuyaInfo').cloud || {}).id) { CX.tuMsg = 'Recopie aussi l\'Access Secret'; return majCx(); }
+      CX.tuMsg = 'Lecture des prises sur le compte Tuya, puis recherche sur le Wi-Fi… (environ 15 s)'; majCx();
+      try { B.tuyaImport(tid, tsec, $('stTuReg').value); } catch (e) { CX.tuMsg = 'Fonction absente : installe la dernière version de Majordome'; majCx(); }
+      return;
+    }
+    if (k === 'tu-cherche') { CX.tuMsg = 'Recherche des prises sur le Wi-Fi…'; majCx(); call('tuya_refresh', 'cherche'); return; }
+    if (k === 'tu-oubli') { try { B.tuyaForget(); } catch (e) { } CX.tuMsg = 'Prises oubliées'; majCx(); lire(); dessiner(); return; }
+    if (k === 'tu-ip') { var el = $('stSB').querySelector('[data-tuip="' + (window.CSS && CSS.escape ? CSS.escape(ip) : ip) + '"]'); CX.tuMsg = 'Essai de la prise…'; majCx(); try { B.tuyaIp(ip, el ? el.value.trim() : ''); } catch (e) { } return; }
     if (k === 'hue-cherche') { CX.hue = []; CX.hueMsg = 'Recherche du pont sur le Wi-Fi…'; majCx(); try { B.hueDiscover(false); } catch (e) { } return; }
     if (k === 'hue-pair') { CX.hueMsg = 'Appuie sur le gros bouton rond du pont Hue…'; majCx(); try { B.huePair(ip); } catch (e) { } return; }
     if (k === 'hue-oubli') { try { B.hueForget(); } catch (e) { } CX.hueMsg = 'Pont oublié'; majCx(); lire(); dessiner(); return; }
@@ -721,6 +787,15 @@
         else CX.hueMsg = 'Jumelage refusé' + (o.msg ? ' : ' + o.msg : '') + '. Réessaie en appuyant sur le bouton du pont.';
         majCx();
       }
+    } else if (type === 'tuya') {
+      if (o.op === 'import') {
+        CX.tuMsg = o.ok ? (o.n ? o.n + ' prise' + (o.n > 1 ? 's' : '') + ' importée' + (o.n > 1 ? 's' : '') + ', ' + o.vus + ' qui répond' + (o.vus > 1 ? 'ent' : '') + ' sur le Wi-Fi' + (o.vus < o.n ? ' (pour les autres, tape leur adresse, visible dans la box internet)' : '') : 'Aucune prise sur ce compte : as-tu relié l\'appli Smart Life au projet ?')
+          : o.err === 'ids' ? 'Access ID ou Access Secret mal recopié' : 'Le compte Tuya refuse : ' + o.err;
+        if (o.ok) toast('Prises ajoutées');
+        lire(); dessiner(); majCx(); return;
+      }
+      lire(); dessiner();
+      if (CX.tuMsg && /Recherche|Essai/.test(CX.tuMsg)) { var bad = tuyas().filter(function (p) { return p.err; }).length; CX.tuMsg = bad ? bad + ' prise' + (bad > 1 ? 's' : '') + ' sans réponse : vérifie qu\'elle est branchée, ou tape son adresse' : 'Toutes les prises répondent'; majCx(); }
     } else if (type === 'somfy') {
       if (o.op === 'discover') {
         CX.somfy = (o.list || []).filter(function (p) { return p && p.ip; });
@@ -748,6 +823,12 @@
     if ((t = e.target.closest('[data-scn]'))) { var s = C.scenes[+t.dataset.scn]; if (s) { t.classList.add('ok'); setTimeout(function () { t.classList.remove('ok'); }, 900); lancerScene(s); } return; }
     if ((t = e.target.closest('[data-vc]'))) return volets([t.dataset.u], t.dataset.vc);
     if ((t = e.target.closest('[data-vm]'))) return feuilleVolet(t.dataset.vm);
+    if ((t = e.target.closest('[data-tp]'))) {
+      var pr = tuyas().filter(function (x) { return x.id === t.dataset.tp; })[0], on = !(pr && pr.on && !pr.err);
+      call('tuya_set', t.dataset.tp + ':' + (on ? 'on' : 'off')); if (pr) { pr.on = on; delete pr.err; dessinerPrises(); }
+      return relire(6000);
+    }
+    if ((t = e.target.closest('[data-st="tpref"]'))) { call('tuya_refresh'); toast('Lecture des prises…'); return relire(6000); }
     if ((t = e.target.closest('[data-st="alloff"]'))) { if (call('hue_all_off')) { toast('Tout s\'éteint'); rooms().forEach(function (x) { x.on = false; }); dessinerLum(); relire(2500); } else toast('Pont Hue indisponible'); return; }
     if ((t = e.target.closest('[data-st="vall"]'))) return volets('all', t.dataset.a);
     if ((t = e.target.closest('[data-pb]'))) { call('hue_bri', t.dataset.pb + ':' + t.dataset.v); toast('Luminosité ' + t.dataset.v + ' %'); relire(2500); return; }
@@ -1062,6 +1143,14 @@
     var jours = ['', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'], h = '';
     h += '<div style="margin-top:18px;font-size:18px;color:#7cc4f5">Store et vent</div>' +
       '<div class="st-row"><span>Rentrer le store si les rafales dépassent</span><select id="stVS">' + [0, 30, 35, 40, 45, 50, 60].map(function (v) { return '<option value="' + v + '"' + ((C.vent.on ? C.vent.seuil : 0) === v ? ' selected' : '') + '>' + (v ? v + ' km/h' : 'jamais') + '</option>'; }).join('') + '</select></div>';
+    var pd = prisesDispo();
+    if (!window.MAGStationPC) h += '<div style="margin-top:18px;font-size:18px;color:#7cc4f5">Charge de la tablette (protège la batterie)</div>' +
+      '<div class="st-row"><span>Prise connectée du chargeur</span><select id="stChP"><option value="">aucune (toujours branchée)</option>' + pd.map(function (x) { return '<option value="' + esc(x.v) + '"' + (C.charge.prise === x.v ? ' selected' : '') + '>' + esc(x.n) + '</option>'; }).join('') +
+      (C.charge.prise && !pd.some(function (x) { return x.v === C.charge.prise; }) ? '<option value="' + esc(C.charge.prise) + '" selected>prise choisie (introuvable pour le moment)</option>' : '') + '</select></div>' +
+      '<div class="st-row"><span>Allumer le chargeur sous</span><select id="stChMin">' + [20, 25, 30, 35, 40, 50].map(function (v) { return '<option value="' + v + '"' + (C.charge.min === v ? ' selected' : '') + '>' + v + ' %</option>'; }).join('') + '</select></div>' +
+      '<div class="st-row"><span>Couper le chargeur à</span><select id="stChMax">' + [60, 70, 75, 80, 85, 90].map(function (v) { return '<option value="' + v + '"' + (C.charge.max === v ? ' selected' : '') + '>' + v + ' %</option>'; }).join('') + '</select></div>' +
+      '<div class="st-row"><span style="opacity:.75">' + (BAT ? 'Batterie ' + Math.round(BAT.level * 100) + ' %' + (BAT.charging ? ', en charge' : ', sur batterie') : 'Niveau de batterie illisible') + (CH.msg ? ' · ' + esc(CH.msg) : '') + '</span>' + (C.charge.prise ? '<span><button type="button" class="st-cxb" data-chp="1">Allumer</button> <button type="button" class="st-cxb" data-chp="0">Couper</button></span>' : '') + '</div>' +
+      (pd.length ? '' : '<div class="st-row"><span style="opacity:.75">Aucune prise trouvée : ajoute tes prises Smart Life, Hue ou TaHoma dans ⚙ › Connexions.</span></div>');
     h += '<div style="margin-top:18px;font-size:18px;color:#7cc4f5">Absence (simulation de présence)</div>' +
       '<div class="st-row"><span>Pièces à allumer à tour de rôle</span></div><div class="st-chips">' + rooms().map(function (r) { return '<button type="button" class="st-pj' + (C.abs.pieces.indexOf(r.name) >= 0 ? ' on' : '') + '" data-abp="' + esc(r.name) + '">' + esc(r.name) + '</button>'; }).join('') + '</div>' +
       '<div class="st-row"><span>Tout éteindre vers</span><select id="stAbF">' + [21, 22, 23, 0, 1].map(function (v) { return '<option value="' + v + '"' + (C.abs.fin === v ? ' selected' : '') + '>' + v + ' h</option>'; }).join('') + '</select></div>';
@@ -1083,12 +1172,15 @@
     var vs = +$('stVS').value; C.vent = { on: vs > 0, seuil: vs || C.vent.seuil };
     C.abs.fin = +$('stAbF').value;
     C.coNote = $('stCoN').value || '';
+    if ($('stChMin')) { var mn = +$('stChMin').value, mx = +$('stChMax').value; if (mx - mn < 20) mn = Math.max(20, mx - 20);
+    C.charge = { prise: $('stChP').value || '', min: mn, max: mx }; CH.w = null; setTimeout(chargeCheck, 500); }
     C.abs.pieces = [].filter.call($('stSB').querySelectorAll('[data-abp]'), function (b) { return b.classList.contains('on'); }).map(function (b) { return b.dataset.abp; });
     setTimeout(function () { dessinerCourses(); dessinerRadio(); dessinerPoub(); ventCheck(true); }, 0);
   }
   function clicPlus(e) {
     var t;
     if ((t = e.target.closest('[data-abp]'))) { t.classList.toggle('on'); return true; }
+    if ((t = e.target.closest('[data-chp]'))) { var on = t.dataset.chp === '1'; toast(prise(on) ? (on ? 'Chargeur allumé' : 'Chargeur coupé') : 'La prise ne répond pas'); return true; }
     if ((t = e.target.closest('#stAbs'))) { C.abs.on = !C.abs.on; save(); majAbs(); ABS = {}; lsSet(KEY + '-absence', ABS); toast(C.abs.on ? 'Absence : la maison aura l\'air habitée ce soir' : 'Absence arrêtée'); if (C.abs.on) absenceTick(); return true; }
     if ((t = e.target.closest('[data-st="coadd"]'))) { coAjouter(); return true; }
     if ((t = e.target.closest('[data-coi]'))) { var id = t.dataset.coi; majNote(function (n) { (n.items || []).forEach(function (x) { if (x.id === id) x.c = !x.c; }); }); return true; }
