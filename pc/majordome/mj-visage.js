@@ -18,6 +18,9 @@
   var MJ = window.Majordome; if (!MJ || !MJ._ || !window.BroadcastChannel) return;
   if (window.MJ_DANS_ACCUEIL) return;
   if (/[?&]cerveau=1/.test(location.search)) return;
+  // téléphone : l'écran classique de Majordome (le modèle seul au centre : sphère, réacteur…), comme avant l'écran Jarvis.
+  // L'écran Jarvis reste sur PC et sur tablette.
+  if (!window.MAGPC && /Android/i.test(navigator.userAgent) && Math.min(screen.width, screen.height) < 600) return;
   var X = MJ._, S = X.S;
   var PC = !!(X.PC || window.MAGPC);
   var SRC = (PC ? '../fond-jarvis/index.html' : 'jarvis/index.html') + '?mj=1';
