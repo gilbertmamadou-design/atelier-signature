@@ -246,7 +246,7 @@
       return '<div><span>' + esc(j.charAt(0).toUpperCase() + j.slice(1)) + (e.all ? '' : ' ' + hm(e.b)) + '</span>' + esc(e.t || 'Sans titre') + '</div>';
     }).join('') : '<div style="color:#9fb0bf">Rien de prévu dans les 7 jours.</div>';
   }
-  function dessiner() { dessinerHeure(); dessinerLum(); dessinerVol(); dessinerPrises(); $('stCam').hidden = !C.cams || !B.camerasShow; $('stActu').hidden = !C.infos.actu || !B.appLaunch; $('stClim').hidden = !C.infos.clim || !B.appLaunch; $('stRadio').hidden = !C.infos.radio || !B.appLaunch; $('stClose').hidden = !!C.auto; }
+  function dessiner() { dessinerHeure(); dessinerLum(); dessinerVol(); dessinerPrises(); $('stCam').hidden = !C.cams || !B.camerasShow; $('stActu').hidden = !C.infos.actu || !B.appLaunch; $('stClim').hidden = !C.infos.clim || !B.appLaunch; $('stRadio').hidden = !C.infos.radio || !B.appLaunch; $('stClose').hidden = !!C.auto; $('stApps').hidden = !B.appList; }
 
   /* ---------------- météo : dernière lue par Majordome, rafraîchie toutes les 30 min ---------------- */
   var WX = null, WXN = { 0: 'Ciel clair', 1: 'Plutôt dégagé', 2: 'Peu nuageux', 3: 'Couvert', 45: 'Brouillard', 48: 'Brouillard', 51: 'Bruine', 53: 'Bruine', 55: 'Bruine', 61: 'Pluie faible', 63: 'Pluie', 65: 'Forte pluie', 66: 'Pluie verglaçante', 67: 'Pluie verglaçante', 71: 'Neige faible', 73: 'Neige', 75: 'Forte neige', 80: 'Averses', 81: 'Averses', 82: 'Fortes averses', 85: 'Averses de neige', 86: 'Averses de neige', 95: 'Orages', 96: 'Orages', 99: 'Orages' };
@@ -727,6 +727,7 @@
         '<input type="hidden" id="stSfPort" value="' + esc(b0 && b0.port ? b0.port : 8443) + '"><button type="button" class="st-ok" data-cx="sf-connecte" style="margin-top:8px">Connecter le boîtier</button>';
     }
     // prises Wi-Fi Smart Life / Tuya (Antela…) : clés lues une fois sur le compte développeur Tuya, puis commande directe sur le Wi-Fi
+    if (!B.tuyaInfo) return o + '</div>';   // PC : pas de prises Wi-Fi
     var tu = info('tuyaInfo'), td = tu.devs || [], tc = tu.cloud || {}, inp = 'font:inherit;background:#1d2833;color:#e8eef3;border:0;border-radius:10px;padding:8px;width:11em';
     o += '<div class="st-row" style="margin-top:14px"><span><b>Prises Smart Life (Antela…)</b><br><small style="color:#9fb0bf">' + (td.length ? td.length + ' prise' + (td.length > 1 ? 's' : '') + ' · commandées sur le Wi-Fi de la maison' : 'Pas encore ajoutées') + '</small></span>' +
       (td.length ? '<button type="button" class="st-cxb" data-cx="tu-cherche">Chercher sur le Wi-Fi</button><button type="button" class="st-cxb" data-cx="tu-oubli">Oublier</button>' : '') + '</div>';
@@ -1144,7 +1145,7 @@
     h += '<div style="margin-top:18px;font-size:18px;color:#7cc4f5">Store et vent</div>' +
       '<div class="st-row"><span>Rentrer le store si les rafales dépassent</span><select id="stVS">' + [0, 30, 35, 40, 45, 50, 60].map(function (v) { return '<option value="' + v + '"' + ((C.vent.on ? C.vent.seuil : 0) === v ? ' selected' : '') + '>' + (v ? v + ' km/h' : 'jamais') + '</option>'; }).join('') + '</select></div>';
     var pd = prisesDispo();
-    h += '<div style="margin-top:18px;font-size:18px;color:#7cc4f5">Charge de la tablette (protège la batterie)</div>' +
+    if (!window.MAGStationPC) h += '<div style="margin-top:18px;font-size:18px;color:#7cc4f5">Charge de la tablette (protège la batterie)</div>' +
       '<div class="st-row"><span>Prise connectée du chargeur</span><select id="stChP"><option value="">aucune (toujours branchée)</option>' + pd.map(function (x) { return '<option value="' + esc(x.v) + '"' + (C.charge.prise === x.v ? ' selected' : '') + '>' + esc(x.n) + '</option>'; }).join('') +
       (C.charge.prise && !pd.some(function (x) { return x.v === C.charge.prise; }) ? '<option value="' + esc(C.charge.prise) + '" selected>prise choisie (introuvable pour le moment)</option>' : '') + '</select></div>' +
       '<div class="st-row"><span>Allumer le chargeur sous</span><select id="stChMin">' + [20, 25, 30, 35, 40, 50].map(function (v) { return '<option value="' + v + '"' + (C.charge.min === v ? ' selected' : '') + '>' + v + ' %</option>'; }).join('') + '</select></div>' +
@@ -1172,8 +1173,8 @@
     var vs = +$('stVS').value; C.vent = { on: vs > 0, seuil: vs || C.vent.seuil };
     C.abs.fin = +$('stAbF').value;
     C.coNote = $('stCoN').value || '';
-    var mn = +$('stChMin').value, mx = +$('stChMax').value; if (mx - mn < 20) mn = Math.max(20, mx - 20);
-    C.charge = { prise: $('stChP').value || '', min: mn, max: mx }; CH.w = null; setTimeout(chargeCheck, 500);
+    if ($('stChMin')) { var mn = +$('stChMin').value, mx = +$('stChMax').value; if (mx - mn < 20) mn = Math.max(20, mx - 20);
+    C.charge = { prise: $('stChP').value || '', min: mn, max: mx }; CH.w = null; setTimeout(chargeCheck, 500); }
     C.abs.pieces = [].filter.call($('stSB').querySelectorAll('[data-abp]'), function (b) { return b.classList.contains('on'); }).map(function (b) { return b.dataset.abp; });
     setTimeout(function () { dessinerCourses(); dessinerRadio(); dessinerPoub(); ventCheck(true); }, 0);
   }

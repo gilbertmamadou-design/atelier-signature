@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Station</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>html,body{margin:0;background:#070b10;color:#e8eef3}</style>
+</head>
+<body>
+<!-- Station sur PC (Suite MAG) : copiée telle quelle par pc/build-pc.py depuis applis/www-majordome/station-pc.html.
+     Lumières Hue et volets TaHoma par le programme PC (mj-station-pc.js), le reste comme sur la tablette. -->
+<script src="mj-depts.js"></script>
+<script src="mag-sync.js"></script>
+<script src="mj-station-pc.js"></script>
+<script src="mj-station.js"></script>
+<script>/* même synchronisation que Majordome (clé et phrase secrète communes) */
+if (window.MAGSync) MAGSync.app({ id: 'carnet', nom: 'Carnet (notes et étiquettes)', cles: [{ k: 'carnet.notes.v1', t: 'list' }, { k: 'carnet.labels', t: 'value' }], appliquer: function () { window.dispatchEvent(new StorageEvent('storage', { key: 'carnet.notes.v1' })); } });
+if (window.MAGSync) MAGSync.app({ id: 'majordome', nom: 'Majordome (mémoire, carnet, notes et listes, habitudes)', cles: [{ k: 'majordome:memoire', t: 'list' }, { k: 'majordome:carnet', t: 'list' }, { k: 'majordome:habitudes', t: 'list' }, { k: 'majordome:listes', t: 'doc' }], appliquer: function (k) { if (k.indexOf('majordome:listes') >= 0) window.dispatchEvent(new StorageEvent('storage', { key: 'majordome:listes' })); } });</script>
+<script>if (!window.Station) document.body.innerHTML = '<p style="font:18px system-ui;padding:24px">La Station s\'ouvre dans le programme Suite MAG (lumières et volets de la maison). <a href="index.html" style="color:#7cc4f5">Revenir à Majordome</a></p>';</script>
+</body>
+</html>
