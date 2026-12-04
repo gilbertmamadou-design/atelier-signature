@@ -1032,7 +1032,15 @@
   function notes() { var l = lsGet(CK, []); return Array.isArray(l) ? l : []; }
   function listesCarnet() { return notes().filter(function (n) { return n && n.type === 'list' && !n.trashed && !n.archived; }); }
   function noteCourses(creer) {
-    var l = notes(), n = l.filter(function (x) { return x && x.id === C.coNote && !x.trashed; })[0] || l.filter(function (x) { return x && x.type === 'list' && !x.trashed && !x.archived && /^courses?$/.test(norm(x.title)); })[0];
+    // la liste choisie dans ⚙, sinon celle qui s'appelle « Courses », sinon une liste dont le titre parle de courses
+    // (« Liste de courses », « Courses 🛒 »…) ; s'il y en a plusieurs, la plus remplie
+    var l = notes(), vivantes = l.filter(function (x) { return x && x.type === 'list' && !x.trashed && !x.archived; });
+    function reste(x) { return (x.items || []).filter(function (i) { return i && !i.c && (i.t || '').trim(); }).length; }
+    function exact(x) { return /^courses?$/.test(norm(x.title)) ? 1 : 0; }
+    var n = l.filter(function (x) { return x && x.id === C.coNote && !x.trashed; })[0] ||
+      vivantes.filter(function (x) { return /\bcourses?\b/.test(norm(x.title).replace(/[^a-z0-9 ]/g, ' ')); })
+        .sort(function (x, y) { return (reste(y) - reste(x)) || (exact(y) - exact(x)) || ((y.updated || 0) - (x.updated || 0)); })[0];
+    if (n && !C.coNote && reste(n) > 0) { C.coNote = n.id; save(); }   // liste trouvée : on la garde (ne change pas quand tout est coché)
     if (!n && creer) { var t = Date.now(); n = { id: cuid(), type: 'list', title: 'Courses', text: '', items: [], color: '', pinned: true, archived: false, trashed: 0, labels: [], images: [], reminder: null, created: t, updated: t }; l.unshift(n); lsSet(CK, l); }
     return n ? { l: l, n: n } : null;
   }
