@@ -483,6 +483,7 @@
     ['presentation', 'Présentation', 'fr.magformation13.presentation', /\b(presentations?|diaporamas?|power ?point|diapos?)\b/],
     ['texte', 'Texte', 'fr.magformation13.texte', /\b(textes?|traitement de texte|word|redaction)\b/],
     ['tableur', 'Tableur', 'fr.magformation13.tableur', /\b(tableurs?|tableaux?|excel|feuilles? de calcul|classeur)\b/],
+    ['formations', 'Formations', 'fr.magformation13.formations', /\b(formations|mes formations|catalogue (?:des |de )?formations)\b/],
     ['pdf', 'Atelier PDF', 'fr.magformation13.pdf', /\batelier (?:pdf|p d f)\b/],
     ['lecteur', 'Lecteur PDF', 'fr.magformation13.lecteur', /\b(lecteur (?:de )?(?:pdf|p d f)|(?:pdf|p d f)|lecteur de documents?)\b/],
     ['fichiers', 'Rangement', 'fr.magformation13.fichiers', /\b(rangements?|mes fichiers|fichiers|gestionnaire de fichiers|explorateur)\b/],
@@ -1111,7 +1112,8 @@
       EXAMPLES.forEach(function (e) { prep(e[1], {}).t.split(' ').forEach(function (w) { if (w.length >= 4 && !/\d/.test(w)) VOCAB[w] = 1; }); });
       ('meteo demain minuteur reveil rappelle musique chanson suivante precedente agenda rendez vous liste courses note batterie volume silencieux lampe torche ' +
        'appelle message envoie ouvre presentation tableur texte rangement echafaudage budget depense carburant convertis pouces millimetres combien heure jour date ' +
-       'semaine titres actualites essentiel pleuvoir temperature vigilance vent rafales chrono chronometre calcule aujourd bonjour bonne nuit routine').split(' ').forEach(function (w) { VOCAB[w] = 1; });
+       'semaine titres actualites essentiel pleuvoir temperature vigilance vent rafales chrono chronometre calcule aujourd bonjour bonne nuit routine ' +
+       'formation formations ludique projette monteur harnais calorifuge stagiaires').split(' ').forEach(function (w) { VOCAB[w] = 1; });
     }
     var words = Object.keys(VOCAB);
     return t.split(' ').map(function (w) {
@@ -1230,6 +1232,12 @@
     // --- politesses, compliments, humeur (réponses dans mj-social.js), après les routines de l'utilisateur ---
     var soc = social(P.raw, ctx);
     if (soc) return R('social', soc);
+    // --- formations de MAG Formation 13 (Suite MAG sur PC, formations.js) : « lance la formation aide monteur pour CFM », « projette la formation F3 version ludique » ---
+    if ((m = /^(?:lance|lancer|lances|ouvre|ouvrir|ouvres|projette|projeter|projettes|demarre|demarrer|affiche|afficher|mets|mettre|montre moi|presente)\s+(?:moi\s+)?(?:la |le |les |ma |mon |une )?(?:formation|diaporama de (?:la )?formation|module de formation)\s+(.+)$/.exec(t)) ||
+        (m = /^formation (.+)$/.exec(t))) {
+      var fq = orig(P, t.length - m[1].length);
+      return R('formation', { q: fq || m[1] });
+    }
     // --- les applis Wi-Fi, Bluetooth, Caméras (à ne pas confondre avec « active le Wi-Fi ») ---
     if ((m = /^(?:ouvre|ouvrir|lance|lancer|demarre|affiche|montre moi|va dans|va sur)\s+(?:l |la |mon |ma )?(?:appli|application) (wi ?fi|bluetooth|cameras?)$/.exec(t))) {
       if (/^camera/.test(m[1])) return R('cameras', { name: '' });

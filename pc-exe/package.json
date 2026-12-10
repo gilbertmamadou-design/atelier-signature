@@ -27,6 +27,7 @@
       "cameras.js",
       "google.js",
       "chemins.js",
+      "formations.js",
       "maison.js",
       "systeme.js",
       "package.json",

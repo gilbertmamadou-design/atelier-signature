@@ -1,2 +1,2 @@
 /* GÉNÉRÉ par pc/build-pc.py : version du fond (paquet Lively et page de la Suite). */
-window.FJ_BUILD = {"v": "61e7c0b69f13", "date": "2026-12-01"};
+window.FJ_BUILD = {"v": "4c84aa67ed98", "date": "2026-12-10"};

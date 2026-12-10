@@ -1,0 +1,49 @@
+{
+  "id": "/atelier-signature/pc/formations/",
+  "name": "Formations",
+  "short_name": "Formations",
+  "description": "Lancer les formations de vos clients (MAG Formation 13, CFM, IFCEN) : diaporamas projetés en plein écran, versions ludiques, exercices 3D, documents stagiaires ; minuteur d'exercice",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050f14",
+  "theme_color": "#050f14",
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "launch_handler": {
+    "client_mode": [
+      "focus-existing",
+      "auto"
+    ]
+  },
+  "protocol_handlers": [
+    {
+      "protocol": "web+magformations",
+      "url": "./?lien=%s"
+    }
+  ]
+}

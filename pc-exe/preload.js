@@ -25,6 +25,13 @@ window.MAGEXE = {
     special: function (id) { return ipc ? ipc.invoke('chemin-special', id) : Promise.resolve({ ok: false }); },
     ouvrir: function (p) { return ipc ? ipc.invoke('chemin-ouvrir', p) : Promise.resolve({ ok: false, err: 'absent' }); }
   },
+  // formations de MAG Formation 13 (formations.js) : catalogue par client, diaporamas projetés, documents, commande vocale
+  formations: {
+    etat: function () { return ipc ? ipc.invoke('formations-etat') : Promise.resolve(null); },
+    choisir: function () { return ipc ? ipc.invoke('formations-choisir') : Promise.resolve({ ok: false }); },
+    lancer: function (id, sorte) { return ipc ? ipc.invoke('formations-lancer', String(id), String(sorte || 'main')) : Promise.resolve({ ok: false, err: 'absent' }); },
+    voix: function (q) { return ipc ? ipc.invoke('formations-voix', String(q || '')) : Promise.resolve({ ok: false, err: 'absent' }); }
+  },
   // lumières Hue et volets TaHoma : le programme parle aux boîtiers de la maison (maison.js), réponses par majordomeEvent
   maison: ipc ? {
     hueInfo: function () { try { return ipc.sendSync('hue-info'); } catch (e) { return '{"paired":false}'; } },

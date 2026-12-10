@@ -216,7 +216,9 @@ def apps_map(conf, apps_android):
     la première de pc-apps.json garde l'identifiant."""
     m = {}
     for a in conf['apps']:
-        if a['android'] in apps_android:
+        if a.get('appid'):                  # page PC sans appli Android à elle (ex. Formations) : identifiant propre, pour « ouvre Formations »
+            m.setdefault(a['appid'], '../' + a['id'] + '/')
+        elif a['android'] in apps_android:
             m.setdefault(apps_android[a['android']]['appid'], '../' + a['id'] + '/')
     return m
 
