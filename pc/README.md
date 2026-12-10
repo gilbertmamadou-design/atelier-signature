@@ -72,6 +72,11 @@ pc/
 | Carnet de voyage (`voyage`) | tout : carnets (couverture cuir, kraft ou lin), pages simples ou doubles qu'on feuillette, photos du PC (bouton ou glisser-déposer, EXIF : orientation, date, lieu), 12 cadres, formes, filtres, textes manuscrits, dessin à la souris ou au stylet, autocollants, icônes Lucide, carte de l'itinéraire, Composer, magnétisme, groupes, annuler / rétablir et raccourcis, PDF A4 / A5 (planches), PNG / JPG, .magcarnet (« Ouvrir avec », dépôt), diaporama ; « Importer un dossier de voyage » (dossier `DCIM/Photo/Voyage/<titre>` copié depuis le téléphone, avec son `voyage.json` : une page par jour, légendes, carte ; aussi par « Ouvrir avec » et dépôt) | partage Android (remplacé par le partage de Windows ou le téléchargement) ; mode voyage de Photo (pas d'appareil photo) |
 | Petits Pas (`petitspas`), Carnet de chasse (`chasse`) | consultation, fiches, statistiques, exports | Petits Pas : sources officielles sans relais ; chasse : position GPS précise |
 
+**Relais pour Majordome Formation** (`pc-exe/relais.js`, programme seulement) : l'appli Claude « Majordome Formation » installée
+sur le PC pilote la Suite par un petit serveur local (127.0.0.1, port 47613, jeton secret dans `relais.json` du dossier
+de données du programme, demandes de navigateur refusées). `POST /commande {texte}` : la phrase est exécutée par Majordome
+caché (« cerveau »), réponses renvoyées ; `POST /formation`, `GET /etat`. `Suite MAG.exe --relais` démarre la Suite sans fenêtre.
+
 **Écartées** (n'ont de sens que sur le téléphone) : Socle (accueil Android), Aube (réveil), Urgence, Mesure
 (capteurs), Photo (appareil photo), Réseau (Wi-Fi/mobile du téléphone), Sauvegarde (sauvegarde des applis du
 téléphone).

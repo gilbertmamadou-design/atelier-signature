@@ -28,6 +28,7 @@
       "google.js",
       "chemins.js",
       "formations.js",
+      "relais.js",
       "maison.js",
       "systeme.js",
       "package.json",
