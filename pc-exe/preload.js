@@ -30,7 +30,10 @@ window.MAGEXE = {
     etat: function () { return ipc ? ipc.invoke('formations-etat') : Promise.resolve(null); },
     choisir: function () { return ipc ? ipc.invoke('formations-choisir') : Promise.resolve({ ok: false }); },
     lancer: function (id, sorte) { return ipc ? ipc.invoke('formations-lancer', String(id), String(sorte || 'main')) : Promise.resolve({ ok: false, err: 'absent' }); },
-    voix: function (q) { return ipc ? ipc.invoke('formations-voix', String(q || '')) : Promise.resolve({ ok: false, err: 'absent' }); }
+    voix: function (q) { return ipc ? ipc.invoke('formations-voix', String(q || '')) : Promise.resolve({ ok: false, err: 'absent' }); },
+    // Majordome Formation (appli Claude installée) : discussion, quiz, voix… ouvert depuis la tuile Formations
+    claude: function () { return ipc ? ipc.invoke('formations-claude') : Promise.resolve({ trouve: false }); },
+    ouvrirClaude: function () { return ipc ? ipc.invoke('formations-claude-ouvrir') : Promise.resolve({ ok: false }); }
   },
   // lumières Hue et volets TaHoma : le programme parle aux boîtiers de la maison (maison.js), réponses par majordomeEvent
   maison: ipc ? {

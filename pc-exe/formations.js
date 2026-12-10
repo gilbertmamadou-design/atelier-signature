@@ -426,6 +426,22 @@ module.exports = function (app, ipcMain, shell, dialog, BrowserWindow) {
     return lancer(best.f.id, sorte);
   }
 
+  // Majordome Formation (appli Claude installée) : raccourci du menu Démarrer « Claude Apps » (ou du Bureau)
+  function appliClaude() {
+    const dossiers = [];
+    try { dossiers.push(path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Claude Apps')); } catch (e) { }
+    try { dossiers.push(app.getPath('desktop')); } catch (e) { }
+    for (const d of dossiers) {
+      let l = [];
+      try { l = fs.readdirSync(d); } catch (e) { continue; }
+      const f = l.find((n) => /\.lnk$/i.test(n) && /majordome/i.test(n) && /formation/i.test(n)) || l.find((n) => /\.lnk$/i.test(n) && /majordome/i.test(n) && d.endsWith('Claude Apps'));
+      if (f) return path.join(d, f);
+    }
+    return '';
+  }
+  ipcMain.handle('formations-claude', () => { const p = appliClaude(); return { trouve: !!p, nom: p ? path.basename(p, '.lnk') : '' }; });
+  ipcMain.handle('formations-claude-ouvrir', async () => { const p = appliClaude(); if (!p) return { ok: false, err: 'Majordome Formation n\'est pas installé sur ce PC.' }; const err = await shell.openPath(p); return err ? { ok: false, err: err } : { ok: true }; });
+
   ipcMain.handle('formations-etat', () => {
     const r = racine();
     const l = toutes().map((f) => {
