@@ -141,6 +141,20 @@ function ouvrir(id, url) {
   return win;
 }
 
+/* ---------- Majordome « cerveau » : fenêtre cachée qui exécute les demandes de Jarvis et du relais (Majordome Formation) ---------- */
+let relaisSeul = false;   // « --relais » : programme lancé sans fenêtre, pour Majordome Formation
+function cerveauFenetre() {
+  const w = fenetres.get('majordome');
+  if (w && !w.isDestroyed()) return w;
+  const win = creer(ORIGIN + '/majordome/?cerveau=1', 'majordome', false);
+  win.__cerveau = true;
+  fenetres.set('majordome', win);
+  win.on('closed', () => { if (fenetres.get('majordome') === win) fenetres.delete('majordome'); });
+  // fermer Majordome visible : il redevient caché tant que Jarvis (ou le relais) s'en sert
+  win.on('close', (e) => { if (!quitting && (relaisSeul || [...fenetres.values()].some((x) => x !== win && !x.isDestroyed() && x.isVisible()))) { e.preventDefault(); win.hide(); win.__cerveau = true; } });
+  return win;
+}
+
 /* ---------- écran de veille : Fond Jarvis plein écran sur l'écran principal, noir sur les autres ---------- */
 let veilles = [];
 let quitting = false;
@@ -167,6 +181,8 @@ function veille() {
 
 function demarrer(argv) {
   if ((argv || []).includes('--veille')) { veille(); return; }
+  // « --relais » : Majordome Formation démarre la Suite pour la piloter (pas de lanceur à l'écran)
+  if ((argv || []).includes('--relais')) { if (!BrowserWindow.getAllWindows().some((x) => !x.isDestroyed() && x.isVisible())) relaisSeul = true; cerveauFenetre(); return; }
   // lien suitemag://app/<appli> (Fond Jarvis dans Lively ou le navigateur, raccourcis…)
   const lien = (argv || []).map(String).find((x) => /^suitemag:/i.test(x));
   if (lien) {
@@ -251,7 +267,10 @@ else {
     // raccourcis de Jarvis vers les dossiers et programmes choisis par l'utilisateur : chemins.js
     try { require('./chemins.js')(app, ipcMain, shell, dialog, BrowserWindow); } catch (e) { console.error('chemins.js', e); }
     // formations de MAG Formation 13 : catalogue, diaporamas projetés, commande vocale de Majordome : formations.js
-    try { require('./formations.js')(app, ipcMain, shell, dialog, BrowserWindow); } catch (e) { console.error('formations.js', e); }
+    let FORM = null;
+    try { FORM = require('./formations.js')(app, ipcMain, shell, dialog, BrowserWindow); } catch (e) { console.error('formations.js', e); }
+    // relais local pour Majordome Formation (appli Claude installée) : 127.0.0.1 + jeton (relais.js)
+    if (!SMOKE) { try { require('./relais.js')(app, { cerveau: cerveauFenetre, formations: FORM }); } catch (e) { console.error('relais.js', e); } }
     // panneau « Système » : processeur, mémoire, disques, réseau (systeme.js)
     try { require('./systeme.js')(app, ipcMain); } catch (e) { console.error('systeme.js', e); }
     // lumières Philips Hue et volets Somfy TaHoma (comme sur le téléphone) : maison.js
@@ -292,16 +311,7 @@ else {
     ipcMain.handle('cam-data', async () => ({ cams: await CAM.prepare(camRaw), start: camStart, ffmpeg: CAM.hasFfmpeg() }));
     ipcMain.handle('cam-ptz', (e, i, dir) => (camRaw[i] ? CAM.ptz(camRaw[i], dir) : false));
     // Jarvis demande son « cerveau » : Majordome ouvert sans fenêtre visible
-    ipcMain.on('cerveau', () => {
-      const w = fenetres.get('majordome');
-      if (w && !w.isDestroyed()) return;
-      const win = creer(ORIGIN + '/majordome/?cerveau=1', 'majordome', false);
-      win.__cerveau = true;
-      fenetres.set('majordome', win);
-      win.on('closed', () => { if (fenetres.get('majordome') === win) fenetres.delete('majordome'); });
-      // fermer Majordome visible : il redevient caché tant que Jarvis s'en sert
-      win.on('close', (e) => { if (!quitting && [...fenetres.values()].some((x) => x !== win && !x.isDestroyed() && x.isVisible())) { e.preventDefault(); win.hide(); win.__cerveau = true; } });
-    });
+    ipcMain.on('cerveau', () => { cerveauFenetre(); });
     ipcMain.on('veille-fin', () => finVeille());
     ipcMain.on('veille-essai', () => veille());
     // devenir l'écran de veille de Windows (version installée seulement : le .scr doit rester au même endroit)
@@ -335,7 +345,7 @@ else {
   // plus aucune fenêtre visible (Majordome caché seulement) : le programme se ferme
   app.on('browser-window-created', (e, w) => w.on('closed', () => setTimeout(() => {
     const l = BrowserWindow.getAllWindows().filter((x) => !x.isDestroyed());
-    if (l.length && l.every((x) => x.__cerveau && !x.isVisible())) { quitting = true; app.quit(); }
+    if (l.length && !relaisSeul && l.every((x) => x.__cerveau && !x.isVisible())) { quitting = true; app.quit(); }
   }, 300)));
   process.on('uncaughtException', (e) => { try { dialog.showErrorBox('Suite MAG', String(e && e.stack || e)); } catch (x) { } });
 }
