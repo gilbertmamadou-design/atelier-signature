@@ -74,6 +74,16 @@
 
   /* ---------------- Gestionnaires ---------------- */
   var H = X.H;
+  // formations de MAG Formation 13 : la Suite MAG sur PC lance le diaporama (formations.js, pont MAGEXE.formations)
+  H.formation = function (p) {
+    var F = window.MAGEXE && window.MAGEXE.formations;
+    if (!F) return say(PC ? 'Les formations se lancent dans le programme Suite MAG sur PC.' : 'Les formations se lancent depuis la Suite MAG sur l\'ordinateur.');
+    return F.voix(p.q || '').then(function (r) {
+      if (r && r.ok) return say('Je lance ' + r.titre + (r.sorte && r.sorte !== 'Diaporama' ? ', ' + r.sorte.toLowerCase() : '') + '.');
+      if (r && r.choix) return say('Il y en a plusieurs : ' + names(r.choix) + '. Précisez le client, par exemple « pour CFM ».');
+      return say((r && r.err) || 'Je n\'ai pas pu lancer cette formation.');
+    }, function () { return say('Je n\'ai pas pu lancer cette formation.'); });
+  };
   H.open_app = function (p) {
     if (p.choices) return choose(p);
     if (p.unknown) return unknown(p);

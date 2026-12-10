@@ -565,6 +565,22 @@
       "data": { "ls": ["presentation:", "office:"], "idb": ["office-presentation"], "note": "Les fichiers .magpres et .pptx restent dans tes dossiers : seuls les réglages, les documents récents et l'enregistrement automatique sont dans le navigateur." }
     },
     {
+      "id": "formations",
+      "android": "majordome",
+      "appid": "fr.magformation13.formations",
+      "page": "pc/shared/formations/index.html",
+      "icon": "pc/shared/formations/icon-512.png",
+      "name": "Formations",
+      "short_name": "Formations",
+      "description": "Lancer les formations de vos clients (MAG Formation 13, CFM, IFCEN) : diaporamas projetés en plein écran, versions ludiques, exercices 3D, documents stagiaires ; minuteur d'exercice",
+      "theme_color": "#050f14",
+      "background_color": "#050f14",
+      "vendor": [],
+      "patches": [],
+      "styles": ["souris"],
+      "data": { "ls": ["formations:"], "note": "Seuls le dernier client choisi et la durée du minuteur sont exportés. Le dossier des formations est mémorisé par le programme Suite MAG sur ce PC." }
+    },
+    {
       "id": "voyage",
       "android": "voyage",
       "correcteur": true,

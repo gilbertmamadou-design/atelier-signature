@@ -250,6 +250,8 @@ else {
     try { require('./google.js')(app, ipcMain); } catch (e) { console.error('google.js', e); }
     // raccourcis de Jarvis vers les dossiers et programmes choisis par l'utilisateur : chemins.js
     try { require('./chemins.js')(app, ipcMain, shell, dialog, BrowserWindow); } catch (e) { console.error('chemins.js', e); }
+    // formations de MAG Formation 13 : catalogue, diaporamas projetés, commande vocale de Majordome : formations.js
+    try { require('./formations.js')(app, ipcMain, shell, dialog, BrowserWindow); } catch (e) { console.error('formations.js', e); }
     // panneau « Système » : processeur, mémoire, disques, réseau (systeme.js)
     try { require('./systeme.js')(app, ipcMain); } catch (e) { console.error('systeme.js', e); }
     // lumières Philips Hue et volets Somfy TaHoma (comme sur le téléphone) : maison.js

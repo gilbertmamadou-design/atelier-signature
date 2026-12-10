@@ -1,0 +1,207 @@
+<!-- FICHIER GÉNÉRÉ par pc/build-pc.py depuis pc/shared/formations/index.html : ne pas modifier ici. -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<!-- Suite MAG sur PC : ajouté par pc/build-pc.py (source : pc/shared/formations/index.html) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="../shared/pc.css">
+<link rel="stylesheet" href="../shared/apps/souris.css">
+<script>window.MAGPC_CONF={"app": "formations", "name": "Formations", "vendor": "../shared/vendor/", "ocrWorker": "ocr-worker.js", "sw": "sw.js", "office": false, "apps": {"fr.magformation13.lecteur": "../lecteur/", "fr.magformation13.pdf": "../pdf/", "fr.magformation13.budget": "../budget/", "fr.magformation13.liseuse": "../liseuse/", "fr.magformation13.fichiers": "../fichiers/", "fr.magformation13.actualites": "../actualites/", "fr.magformation13.carnet": "../notes/", "fr.magformation13.agenda": "../agenda/", "fr.magformation13.contacts": "../contacts/", "fr.magformation13.calcul": "../calcul/", "fr.magformation13.qr": "../qr/", "fr.magformation13.meteo": "../meteo/", "fr.magformation13.bourse": "../bourse/", "fr.magformation13.ciel": "../ciel/", "fr.magformation13.sentiers": "../sentiers/", "fr.magformation13.solaire": "../solaire/", "fr.magformation13.musique": "../musique/", "fr.magformation13.ondes": "../ondes/", "fr.magformation13.ecran": "../ecran/", "fr.magformation13.galerie": "../galerie/", "fr.magformation13.toile": "../toile/", "fr.magformation13.scan": "../scan/", "fr.magformation13.dicta": "../dicta/", "fr.magformation13.coffre": "../coffre/", "fr.magformation13.petitspas": "../petitspas/", "fr.magformation13.chasse": "../chasse/", "fr.magformation13.presentation": "../presentation/", "fr.magformation13.formations": "../formations/", "fr.magformation13.voyage": "../voyage/", "fr.magformation13.texte": "../texte/", "fr.magformation13.cadrans": "../cadrans/", "fr.magformation13.langues": "../langues/", "fr.magformation13.majordome": "../majordome/", "fr.magformation13.correcteur": "../correcteur/", "fr.magformation13.tableur": "../tableur/", "fr.magformation13.cameras": "../cameras/"}};</script>
+<script src="../shared/pc-shim.js"></script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#050f14">
+<title>Formations</title>
+<!-- Formations (Suite MAG sur PC, page propre au PC) : catalogue des formations par client et lancement des fichiers
+     par le programme Suite MAG.exe (pc-exe/formations.js, pont window.MAGEXE.formations). Dans un navigateur : message. -->
+<style>
+:root{--bg:#050f14;--srf:#0a1a21;--srf2:#0d2129;--ink:#ddf2f7;--mut:#8db0ba;--acc:#5fddf5;--btn:#0b7a95;--line:#1b3b46;--ok:#4ade80;--ko:#ff6b7d;--or:#ec7913}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:radial-gradient(ellipse at 15% 0%,#0b2a35 0%,var(--bg) 55%) fixed;color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:22px clamp(14px,3vw,32px) 40px}
+header{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.orb{width:64px;height:64px;flex:none}
+h1{margin:0;font-weight:600;letter-spacing:.2em;font-size:clamp(24px,3vw,34px)}
+.sub{margin:2px 0 0;color:var(--acc);letter-spacing:.18em;font-size:13px;font-weight:600}
+.root{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mut);max-width:100%}
+.root code{color:var(--ink);background:var(--srf);border:1px solid var(--line);padding:4px 8px;border-radius:6px;overflow-wrap:anywhere}
+.lnk{background:none;border:1px solid var(--line);border-radius:18px;padding:6px 12px;color:var(--acc);min-height:36px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;margin-top:22px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;min-height:46px;padding:0 16px;border:1px solid var(--line);background:var(--srf);border-radius:8px;font-weight:600;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:#fff}
+.tools{display:flex;gap:10px;margin:14px 0 4px;flex-wrap:wrap}
+.tools input{flex:1;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--srf);color:var(--ink);font:inherit}
+#msg{margin:10px 0 0;padding:10px 14px;border-radius:8px;background:var(--srf2);border:1px solid var(--line)}
+#msg:empty{display:none}#msg.ok{border-color:var(--ok)}#msg.ko{border-color:var(--ko)}
+.list{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.card{background:var(--srf);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.code{font-weight:700;font-size:12px;letter-spacing:.1em;color:#04141a;background:var(--acc);padding:3px 8px;border-radius:4px}
+.head b{font-size:17px}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.btns button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--acc);font-size:14px;font-weight:600}
+.btns button.go{background:var(--btn);border-color:var(--btn);color:#fff;border-radius:8px;padding:0 18px}
+.btns button:disabled{opacity:.35;cursor:default}
+.empty{color:var(--mut);padding:14px 0}
+aside{display:grid;gap:14px;align-content:start}
+.box{background:var(--srf);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.box h2{margin:0 0 10px;font-size:13px;letter-spacing:.2em;color:var(--acc);font-weight:600}
+.tm{font-size:54px;font-weight:600;line-height:1;letter-spacing:.04em;color:var(--acc);font-variant-numeric:tabular-nums;margin:2px 0 12px}
+.tm.fin{color:var(--or)}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pre button{min-height:36px;padding:0 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);font-size:13px}
+.pre button[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:#fff}
+.row{display:flex;gap:8px}.row button{flex:1;min-height:42px;border-radius:8px;border:0;background:var(--btn);color:#fff;font-weight:600}.row button+button{background:var(--srf2);color:var(--ink)}
+.tip{margin:0;font-size:16px;line-height:1.45}
+.note{color:var(--mut);font-size:13px;margin:8px 0 0}
+.off{margin-top:24px;padding:18px;border-radius:10px;border:1px solid var(--line);background:var(--srf)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header>
+  <canvas class="orb" id="orb" width="128" height="128" aria-hidden="true"></canvas>
+  <div><h1>FORMATIONS</h1><p class="sub">MAG FORMATION 13 · CATALOGUE PAR CLIENT</p></div>
+  <div class="root" id="root"></div>
+ </header>
+ <div id="app" hidden>
+  <div class="grid">
+   <main>
+    <div class="seg" id="clients" role="group" aria-label="Client"></div>
+    <div class="tools"><label style="flex:1;display:flex"><span style="position:absolute;width:1px;height:1px;overflow:hidden">Rechercher une formation</span><input id="q" type="search" placeholder="Rechercher : monteur, harnais, ECH008…" autocomplete="off"></label></div>
+    <p id="msg" role="status" aria-live="polite"></p>
+    <ul class="list" id="list"></ul>
+   </main>
+   <aside>
+    <section class="box"><h2>MINUTEUR D'EXERCICE</h2>
+     <div class="tm" id="tm">05:00</div>
+     <div class="pre" id="pre"></div>
+     <div class="row"><button id="tmGo">Démarrer</button><button id="tmRaz">Réinitialiser</button></div>
+    </section>
+    <section class="box"><h2>CONSEIL SÉCURITÉ DU JOUR</h2><p class="tip" id="tip"></p></section>
+    <section class="box"><h2>À LA VOIX</h2><p class="tip">Dites à Majordome : « Lance la formation aide monteur pour CFM », « Projette la formation F3 version ludique ».</p></section>
+   </aside>
+  </div>
+ </div>
+ <div class="off" id="off" hidden>
+  <p><b>Cet outil lance les diaporamas et les documents enregistrés sur l'ordinateur.</b></p>
+  <p class="note">Il fonctionne dans le programme <b>Suite MAG</b> installé sur le PC (menu Démarrer › Suite MAG › Formations). Dans un navigateur, il ne peut pas ouvrir vos fichiers.</p>
+ </div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var F = window.MAGEXE && window.MAGEXE.formations;
+  var LS = { get: function (k, d) { try { var v = localStorage.getItem('formations:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem('formations:' + k, JSON.stringify(v)); } catch (e) { } } };
+  var SORTES = [['main', '▶ Projeter'], ['lud', 'Version ludique'], ['x3d', 'Exercice 3D'], ['docs', 'Docs stagiaires'], ['dir', 'Dossier']];
+  var state = { cat: null, presence: {}, racine: '', client: LS.get('client', 'mag'), q: '' };
+
+  /* sphère de particules (comme Majordome) */
+  (function () {
+    var c = $('orb'), x = c.getContext('2d'), N = 220, P = [], ga = Math.PI * (3 - Math.sqrt(5)), a = 0;
+    for (var i = 0; i < N; i++) { var y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y), t = ga * i; P.push([Math.cos(t) * r, y, Math.sin(t) * r]); }
+    var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function f() {
+      x.clearRect(0, 0, 128, 128); a += .006;
+      x.strokeStyle = 'rgba(95,221,245,.5)'; x.lineWidth = 2; x.beginPath(); x.arc(64, 64, 60, a, a + 1.4); x.stroke(); x.beginPath(); x.arc(64, 64, 60, a + 3, a + 4.2); x.stroke();
+      var ca = Math.cos(a), sa = Math.sin(a);
+      for (var k = 0; k < N; k++) { var p = P[k], X = p[0] * ca - p[2] * sa, Z = p[0] * sa + p[2] * ca, d = (Z + 1) / 2, s = 1.4 + 2 * d; x.fillStyle = 'rgba(95,221,245,' + (.2 + .8 * d).toFixed(2) + ')'; x.fillRect(64 + X * 44 - s / 2, 64 + p[1] * 44 - s / 2, s, s); }
+      if (!still) requestAnimationFrame(f);
+    }
+    f();
+  })();
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function msg(t, kind) { var m = $('msg'); m.textContent = t || ''; m.className = kind || ''; }
+  function deacc(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+
+  function drawRoot() {
+    var r = $('root');
+    r.innerHTML = state.racine ? 'Dossier : <code></code> <button class="lnk" id="chg">Changer</button>' : '<span style="color:var(--ko)">Dossier des formations introuvable.</span> <button class="lnk" id="chg">Choisir le dossier « Clients pour Formations »</button>';
+    if (state.racine) r.querySelector('code').textContent = state.racine;
+    $('chg').onclick = function () { F.choisir().then(function (x) { if (x && x.ok) { msg('Dossier enregistré.', 'ok'); charger(); } }); };
+  }
+  function drawClients() {
+    var c = state.cat;
+    if (!c[state.client]) state.client = Object.keys(c)[0];
+    $('clients').innerHTML = Object.keys(c).map(function (k) { return '<button data-c="' + esc(k) + '" aria-pressed="' + (k === state.client) + '">' + esc(c[k].n) + '</button>'; }).join('');
+    Array.prototype.forEach.call($('clients').querySelectorAll('[data-c]'), function (b) { b.onclick = function () { state.client = b.getAttribute('data-c'); LS.set('client', state.client); drawClients(); drawList(); }; });
+  }
+  function drawList() {
+    var l = state.cat[state.client].f, q = deacc(state.q.trim());
+    if (q) { var all = []; Object.keys(state.cat).forEach(function (k) { state.cat[k].f.forEach(function (f) { all.push(Object.assign({ cn: state.cat[k].n }, f)); }); }); l = all.filter(function (f) { return deacc(f.code + ' ' + f.t + ' ' + f.cn).indexOf(q) >= 0; }); }
+    if (!l.length) { $('list').innerHTML = '<li class="empty">Aucune formation ne correspond.</li>'; return; }
+    $('list').innerHTML = l.map(function (f) {
+      var ex = state.presence[f.id] || {};
+      var b = SORTES.map(function (s) {
+        var has = s[0] === 'main' ? (f.main || f.lud) : f[s[0]];
+        if (!has || (s[0] === 'lud' && !f.main)) return '';
+        var ok = s[0] === 'main' ? (ex.main !== false || ex.lud) : ex[s[0]] !== false;
+        return '<button data-id="' + esc(f.id) + '" data-s="' + s[0] + '"' + (s[0] === 'main' ? ' class="go"' : '') + (ok ? '' : ' disabled title="Fichier introuvable dans le dossier"') + '>' + s[1] + '</button>';
+      }).join('');
+      return '<li class="card"><div class="head"><span class="code">' + esc(f.code) + '</span><b>' + esc(f.t) + '</b>' + (q ? '<span class="note" style="margin:0">' + esc(f.cn) + '</span>' : '') + '</div><div class="btns">' + b + '</div></li>';
+    }).join('');
+    Array.prototype.forEach.call($('list').querySelectorAll('[data-id]'), function (b) {
+      b.onclick = function () {
+        msg('Ouverture…');
+        F.lancer(b.getAttribute('data-id'), b.getAttribute('data-s')).then(function (r) {
+          if (r && r.ok) msg((r.comment === 'diaporama' ? r.sorte + ' projeté en plein écran' : r.sorte + ' ' + r.comment) + ' : ' + r.titre, 'ok'); else msg((r && r.err) || 'Ouverture impossible.', 'ko');
+        }, function (e) { msg('Ouverture impossible : ' + (e && e.message || e), 'ko'); });
+      };
+    });
+  }
+  function charger() {
+    return F.etat().then(function (e) {
+      if (!e) throw new Error('absent');
+      state.cat = e.catalogue; state.racine = e.racine; state.presence = {};
+      (e.presence || []).forEach(function (p) { state.presence[p.id] = p.existe; });
+      drawRoot(); drawClients(); drawList();
+    });
+  }
+  $('q').addEventListener('input', function () { state.q = this.value; drawList(); });
+
+  /* minuteur d'exercice */
+  var tm = { min: LS.get('min', 5), left: 0, end: 0, run: false, up: false, start: 0, i: 0 };
+  function fmt(ms) { var t = Math.max(0, Math.round(ms / 1000)); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); }
+  function tmDraw() {
+    var v = tm.up ? (tm.run ? Date.now() - tm.start : tm.left) : (tm.run ? tm.end - Date.now() : tm.left);
+    $('tm').textContent = fmt(v); $('tmGo').textContent = tm.run ? 'Pause' : 'Démarrer';
+    if (tm.run && !tm.up && v <= 0) { tm.run = false; clearInterval(tm.i); tm.left = 0; $('tm').textContent = '00:00'; $('tm').classList.add('fin'); $('tmGo').textContent = 'Démarrer'; bip(); dire('Temps écoulé.'); }
+  }
+  function tmSet(min) { tm.run = false; clearInterval(tm.i); tm.min = min; tm.up = min === 0; tm.left = min * 60000; LS.set('min', min); $('tm').classList.remove('fin'); tmDraw();
+    Array.prototype.forEach.call($('pre').querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', +b.getAttribute('data-m') === min); }); }
+  $('pre').innerHTML = [1, 3, 5, 10, 15, 0].map(function (m) { return '<button data-m="' + m + '">' + (m ? m + ' min' : 'Chrono') + '</button>'; }).join('');
+  Array.prototype.forEach.call($('pre').querySelectorAll('button'), function (b) { b.onclick = function () { tmSet(+b.getAttribute('data-m')); }; });
+  $('tmGo').onclick = function () {
+    if (tm.run) { tm.run = false; clearInterval(tm.i); tm.left = tm.up ? Date.now() - tm.start : tm.end - Date.now(); }
+    else { if (!tm.up && tm.left <= 0) return; tm.run = true; $('tm').classList.remove('fin'); if (tm.up) tm.start = Date.now() - tm.left; else tm.end = Date.now() + tm.left; tm.i = setInterval(tmDraw, 250); }
+    tmDraw();
+  };
+  $('tmRaz').onclick = function () { tmSet(tm.min); };
+  tmSet(tm.min);
+  function bip() { try { var A = new (window.AudioContext || window.webkitAudioContext)(), t0 = A.currentTime; [880, 660, 880].forEach(function (f, i) { var o = A.createOscillator(), g = A.createGain(), t = t0 + i * .22; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.2, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .2); o.connect(g); g.connect(A.destination); o.start(t); o.stop(t + .22); }); } catch (e) { } }
+  function dire(t) { try { var u = new SpeechSynthesisUtterance(t); u.lang = 'fr-FR'; speechSynthesis.speak(u); } catch (e) { } }
+
+  /* conseil du jour */
+  var TIPS = ['Avant de monter, vérifiez le panneau de réception de l\'échafaudage.', 'Un harnais se contrôle avant chaque utilisation : sangles, coutures, boucles.', 'Sur une échelle, gardez trois points d\'appui.', 'On ne modifie jamais un échafaudage sans être formé et autorisé.', 'Pour porter une charge : dos droit, jambes fléchies, charge près du corps.', 'Balisez la zone située sous un travail en hauteur.', 'Un mousqueton, ça se verrouille. Toujours.', 'Signalez une anomalie avant de commencer, pas après.', 'En hauteur, les outils s\'attachent : un outil qui tombe peut blesser.', 'Vent fort annoncé ? On reporte le montage.', 'Vérifiez les appuis : sol stable, calages en place, roues bloquées sur un roulant.', 'Un garde-corps manque ? On ne monte pas.', 'Un point d\'ancrage doit être adapté et vérifié avant de s\'y relier.', 'Échauffez-vous avant une journée de manutention.', 'Ne travaillez pas seul en hauteur sans moyen d\'alerte.', 'Gardez le plancher dégagé : un encombrement fait trébucher.', 'Personne sur un échafaudage roulant pendant son déplacement.', 'Faites des pauses : la fatigue multiplie les erreurs.', 'Casque en hauteur : jugulaire attachée.', 'Le fil rouge : ne jamais s\'exposer au vide.'];
+  var d = new Date(), doy = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 864e5);
+  $('tip').textContent = TIPS[doy % TIPS.length];
+
+  if (!F) { $('off').hidden = false; return; }
+  $('app').hidden = false;
+  charger().catch(function () { msg('Le catalogue n\'a pas pu être lu. Redémarrez la Suite MAG.', 'ko'); });
+})();
+</script>
+</body>
+</html>
