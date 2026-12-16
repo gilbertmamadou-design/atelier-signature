@@ -48,7 +48,7 @@
   function post(m) { try { bc.postMessage(m); } catch (e) { } }
   var prevAns = MJ.onAnswer;
   MJ.onAnswer = function (o) {
-    if (!taire) {
+    if (!taire && o.ecran !== false) {   // ecran: false : réponse déjà montrée autrement à l'écran (quiz, mj-quiz.js)
       // boutons de Majordome retirés : on répond à la voix ou au clavier
       var html = String(o.html || '').replace(/<button[\s\S]*?<\/button>/gi, '').replace(/<div class="row">\s*<\/div>/gi, '');
       post({ t: 'say', id: pending > 0 ? cur : '', item: { say: o.say || '', show: o.show || '', html: html, k: o.k || '', cls: o.cls || '', ask: o.ask || '', choices: o.choices || null } });

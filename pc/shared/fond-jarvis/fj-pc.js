@@ -156,6 +156,81 @@
   }
   setTimeout(agenda, 600);
 
+
+  /* ---------------- Quiz sécurité (mj-quiz.js) : en grand, lisible au vidéoprojecteur ---------------- */
+  var qst = doc.createElement('style');
+  qst.textContent =
+    '#pcQuiz{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgb(2 8 12/.80);backdrop-filter:blur(3px);font-family:"Rajdhani","Segoe UI",system-ui,sans-serif;color:#e6fbff}' +
+    '#pcQuiz[hidden]{display:none}' +
+    '#pcQuiz .qp{width:min(1150px,90vw);max-height:92vh;overflow:auto;border:1px solid rgb(var(--c,70 217 194)/.45);border-radius:14px;background:rgb(4 16 22/.92);box-shadow:0 0 40px rgb(var(--c,70 217 194)/.18);padding:clamp(18px,2.6vw,36px)}' +
+    '#pcQuiz .qh{display:flex;justify-content:space-between;align-items:center;gap:1em;flex-wrap:wrap;font-size:clamp(14px,1.3vw,19px);letter-spacing:.14em;text-transform:uppercase;color:rgb(var(--c,70 217 194))}' +
+    '#pcQuiz .dots{display:flex;gap:.45em}#pcQuiz .dots i{width:.8em;height:.8em;transform:rotate(45deg);background:rgb(255 255 255/.15)}#pcQuiz .dots i.ok{background:#4ade80}#pcQuiz .dots i.ko{background:#ff6b7d}#pcQuiz .dots i.now{background:rgb(var(--c,70 217 194))}' +
+    '#pcQuiz .qq{font:600 clamp(26px,3.3vw,48px)/1.2 "Rajdhani","Segoe UI",sans-serif;margin:.6em 0 .7em;text-wrap:balance}' +
+    '#pcQuiz .qt{font-size:clamp(14px,1.2vw,18px);opacity:.7;margin:.8em 0 0}' +
+    '#pcQuiz .ch{display:grid;grid-template-columns:1fr 1fr;gap:.6em}' +
+    '#pcQuiz .ch button{display:flex;gap:.6em;align-items:center;text-align:left;min-height:2.8em;padding:.5em .8em;font:500 clamp(19px,2.1vw,30px)/1.25 "Inter","Segoe UI",sans-serif;color:#e6fbff;background:rgb(255 255 255/.04);border:1px solid rgb(var(--c,70 217 194)/.35);border-radius:10px;cursor:pointer}' +
+    '#pcQuiz .ch button b{flex:none;display:inline-flex;align-items:center;justify-content:center;width:1.7em;height:1.7em;border-radius:50%;border:1px solid currentColor;font-size:.85em;color:rgb(var(--c,70 217 194))}' +
+    '#pcQuiz .ch button:hover{background:rgb(var(--c,70 217 194)/.12)}#pcQuiz .ch button:disabled{cursor:default}' +
+    '#pcQuiz .ch button.ok{background:rgb(74 222 128/.16);border-color:#4ade80;color:#4ade80;font-weight:700}#pcQuiz .ch button.ok b{color:#4ade80}' +
+    '#pcQuiz .ch button.ko{background:rgb(255 107 125/.14);border-color:#ff6b7d;color:#ff6b7d}#pcQuiz .ch button.ko b{color:#ff6b7d}' +
+    '#pcQuiz .ch button.off{opacity:.45}' +
+    '#pcQuiz .ch.vf button{justify-content:center;font-weight:700;font-size:clamp(24px,2.8vw,40px)}' +
+    '#pcQuiz .ex{margin:.9em 0 0;padding:.7em 1em;border-radius:10px;background:rgb(255 255 255/.05);font:400 clamp(17px,1.7vw,25px)/1.4 "Inter","Segoe UI",sans-serif}' +
+    '#pcQuiz .ex.ok{border-left:4px solid #4ade80}#pcQuiz .ex.ko{border-left:4px solid #ff6b7d}#pcQuiz .ex.in{border-left:4px solid #ffd23f}' +
+    '#pcQuiz .bt{display:flex;flex-wrap:wrap;gap:.6em;margin-top:1.1em}' +
+    '#pcQuiz .bt button{font:600 clamp(15px,1.3vw,19px) "Inter","Segoe UI",sans-serif;padding:.55em 1.1em;border-radius:8px;border:1px solid rgb(var(--c,70 217 194)/.5);background:transparent;color:rgb(var(--c,70 217 194));cursor:pointer}' +
+    '#pcQuiz .bt button.pri{background:rgb(var(--c,70 217 194));color:#04141a}' +
+    '#pcQuiz .tb{position:relative;height:.55em;border-radius:1em;background:rgb(255 255 255/.08);overflow:hidden;margin-top:.8em}#pcQuiz .tb i{position:absolute;inset:0 auto 0 0;background:rgb(var(--c,70 217 194))}#pcQuiz .tb i.vite{background:#ff6b7d}' +
+    '#pcQuiz .sc{font:700 clamp(56px,8vw,110px)/1 "Rajdhani",sans-serif;color:rgb(var(--c,70 217 194))}' +
+    '#pcQuiz .bd{display:inline-block;padding:.3em .8em;border-radius:8px;font-weight:700;font-size:clamp(18px,1.8vw,26px)}#pcQuiz .bd.ok{background:rgb(74 222 128/.16);color:#4ade80}#pcQuiz .bd.ko{background:rgb(255 107 125/.14);color:#ff6b7d}' +
+    '#pcQuiz ol{margin:.8em 0 0;padding-left:1.3em;font:400 clamp(15px,1.4vw,20px)/1.4 "Inter","Segoe UI",sans-serif}#pcQuiz ol li{margin:.35em 0}#pcQuiz ol small{opacity:.75}' +
+    '#pcQuiz .wt{display:flex;gap:.6em;margin:1.2em 0}#pcQuiz .wt i{width:.9em;height:.9em;transform:rotate(45deg);background:rgb(var(--c,70 217 194));animation:pcQz 1s infinite alternate}#pcQuiz .wt i:nth-child(2){animation-delay:.2s}#pcQuiz .wt i:nth-child(3){animation-delay:.4s}' +
+    '@keyframes pcQz{to{opacity:.2}}' +
+    '@media (max-width:760px){#pcQuiz .ch{grid-template-columns:1fr}}';
+  doc.head.appendChild(qst);
+  var QZ = doc.createElement('div'); QZ.id = 'pcQuiz'; QZ.hidden = true; QZ.setAttribute('role', 'dialog'); QZ.setAttribute('aria-label', 'Quiz sécurité');
+  doc.body.appendChild(QZ);
+  var qzD = null, qzT = 0, qzSig = '';
+  function qzDots(d) { var h = ''; for (var j = 0; j < d.n; j++) h += '<i class="' + (j < d.res.length ? (d.res[j] ? 'ok' : 'ko') : j === d.i ? 'now' : '') + '"></i>'; return '<span class="dots">' + h + '</span>'; }
+  function qzRendre() {
+    var d = qzD; clearInterval(qzT);
+    if (!d) { QZ.hidden = true; QZ.innerHTML = ''; qzSig = ''; return; }
+    var sig = JSON.stringify(d); if (sig === qzSig) return; qzSig = sig;
+    QZ.hidden = false; var h = '<div class="qp">';
+    if (d.phase === 'prepare') h += '<div class="qh"><span>Quiz · ' + esc(d.label) + '</span></div><p class="qq">' + esc(d.msg || 'Je prépare les questions…') + '</p><div class="wt"><i></i><i></i><i></i></div>';
+    else if (d.phase === 'bilan' && d.bilan) {
+      var b = d.bilan;
+      h += '<div class="qh"><span>' + (d.revision ? 'Bilan de la révision' : 'Bilan') + ' · ' + esc(d.label) + '</span>' + qzDots(d) + '</div>' +
+        '<div style="display:flex;align-items:center;gap:1em;flex-wrap:wrap;margin-top:.4em"><span class="sc">' + b.s + '/' + b.n + '</span><span><span class="bd ' + (b.ok ? 'ok' : 'ko') + '">' + (b.ok ? '✓ Réussi' : '✗ À revoir') + '</span><br><span class="qt">' + b.pc + ' % de bonnes réponses · seuil de réussite 75 %</span></span></div>' +
+        '<p class="ex">' + esc(b.msg) + '</p><ol>' + (b.detail || []).map(function (x) { return '<li>' + (x.ok ? '✅ ' : '❌ ') + esc(x.q) + (x.ok ? '' : '<br><small>Bonne réponse : ' + esc(x.bonne) + '</small>') + '</li>'; }).join('') + '</ol>' +
+        '<div class="bt">' + (b.rates ? '<button class="pri" data-c="revoir">Revoir mes erreurs</button>' : '') + '<button data-c="encore">Un autre quiz</button><button data-c="stop">Terminer</button></div>';
+    } else if (d.x) {
+      var x = d.x, vf = x.t === 'vf', rep = d.phase === 'reponse';
+      h += '<div class="qh"><span>' + (d.revision ? '' : 'Quiz · ') + esc(d.label) + ' · question ' + (d.i + 1) + ' sur ' + d.n + '</span>' + qzDots(d) + '</div>' +
+        (d.fin && !rep ? '<div class="tb"><i id="qzTb"></i></div>' : '') +
+        '<p class="qt">' + (vf ? 'Vrai ou faux' : 'Une seule bonne réponse') + '</p><p class="qq">' + esc(x.q) + '</p>' +
+        '<div class="ch' + (vf ? ' vf' : '') + '">' + x.c.map(function (c, j) {
+          var cl = rep ? (j === x.b ? 'ok' : j === d.pick ? 'ko' : 'off') : '';
+          return '<button type="button" data-j="' + j + '" class="' + cl + '"' + (rep ? ' disabled' : '') + '>' + (vf ? '' : '<b>' + 'ABCD'.charAt(j) + '</b>') + '<span>' + esc(c) + '</span></button>';
+        }).join('') + '</div>' +
+        (d.indice && !rep ? '<p class="ex in">💡 ' + esc(d.indice) + '</p>' : '') +
+        (rep ? '<p class="ex ' + (d.pick === x.b ? 'ok' : 'ko') + '">' + (d.pick === x.b ? '✓ ' : d.pick === -1 ? '⏱ Temps écoulé. ' : d.pick === -2 ? '' : '✗ ') + esc(x.e || '') + '</p>' : '') +
+        '<div class="bt">' + (rep ? '<button class="pri" data-c="suite">' + (d.i >= d.n - 1 ? 'Voir le bilan' : 'Question suivante') + '</button>' + (d.pause ? '' : '<button data-c="pause">Pause</button>') : '<button data-c="indice">💡 Indice</button>') + '<button data-c="stop">✕ Arrêter le quiz</button></div>';
+    }
+    QZ.innerHTML = h + '</div>';
+    if (d.fin && d.phase === 'question') {
+      var tot = Math.max(1000, d.fin - Date.now());
+      qzT = setInterval(function () { var i = $('qzTb'); if (!i) return clearInterval(qzT); var left = Math.max(0, d.fin - Date.now()); i.style.width = (left / tot * 100) + '%'; if (left < 5000) i.className = 'vite'; if (!left) clearInterval(qzT); }, 100);
+    }
+    // halo de la sphère : vert ou rouge le temps de la réponse
+    if (d.phase === 'reponse' && halo && d.x) { var bon = d.pick === d.x.b; halo.style.setProperty('--hc', bon ? '74 222 128' : '255 107 125'); halo.style.setProperty('--a', '.45'); setTimeout(couleur, 2500); }
+  }
+  QZ.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-j]'), c = e.target.closest('[data-c]');
+    if (b && !b.disabled) post({ t: 'quizRep', j: +b.dataset.j });
+    if (c) post({ t: 'quizCmd', c: c.dataset.c });
+  });
+
   /* ---------------- Messages de Majordome ---------------- */
   bc.addEventListener('message', function (e) {
     var m = e.data || {};
@@ -163,6 +238,7 @@
     if (m.t === 'niveau') { if (etat === 'listen') { niveau(+m.v || 0); if (FJ.orb && FJ.orb.level) try { FJ.orb.level(+m.v || 0, m.b || undefined); } catch (x) { } } return; }
     if (m.t === 'voix') { niveau((+m.v || 0) * 0.9); if (FJ.orb && FJ.orb.voice) try { FJ.orb.voice(+m.v || 0); } catch (x) { } return; }
     if (m.t === 'minuteurs') { M.list = m.list || []; M.ringing = m.ringing || []; M.sw = m.sw || null; M.decal = (m.now || Date.now()) - Date.now(); rendre(); return; }
+    if (m.t === 'quiz') { qzD = m.d || null; qzRendre(); return; }
     if (m.t === 'nomAssistant') { nomAI = m.nom || nomAI; whisperOk = !!m.whisper; return; }
   });
   post({ t: 'ecranPret' });

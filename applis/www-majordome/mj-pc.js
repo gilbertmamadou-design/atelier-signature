@@ -80,7 +80,7 @@
     (S.routines || []).slice(0, 12).forEach(function (r) { if (r && r.name) mots.push(r.name); });
     try { Object.keys(J(localStorage.getItem('majordome:listes'), {}) || {}).slice(0, 8).forEach(function (k) { mots.push(k); }); } catch (e) { }
     return mots.join(', ') + '. Allume la lumière du salon. Ferme les volets. Quelle heure est-il ? Mets un minuteur de dix minutes. ' +
-      'Météo à ' + maison().name + ', vent et rafales. Formation échafaudage. Prix du gazole. Combien de temps pour aller à Marseille ?';
+      'Météo à ' + maison().name + ', vent et rafales. Formation échafaudage. Prix du gazole. Combien de temps pour aller à Marseille ? Lance un quiz sur le harnais. Réponse A, réponse B, réponse C, réponse D. Vrai ou faux.';
   };
   function bootAnim() { try { return localStorage.getItem('mj:demarrage') !== 'off'; } catch (e) { return true; } }
   // réglages : une ligne « Whisper » sous la reconnaissance vocale (via settingsExtra, en tête des sections ajoutées)

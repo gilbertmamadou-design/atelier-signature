@@ -6,7 +6,7 @@
    - message VERSION : répond {app, version, date} (« Version du JJ/MM » de l'appli et du lanceur) ;
    - réponses : cache d'abord pour les fichiers précachés, réseau puis cache pour le reste (polices…). */
 'use strict';
-var VERSION = 'b511aacb2786';
+var VERSION = 'a8efc9c9169d';
 var DATE = '2026-12-16';          // jour de publication de cette version (« Version du JJ/MM » dans l'appli et le lanceur)
 var APP = 'majordome';
 var CACHE = 'mag-pc-' + APP + '-' + VERSION, RUNTIME = 'mag-pc-' + APP + '-rt';
@@ -49,6 +49,8 @@ var PRECACHE = [
   "mj-pc.js",
   "mj-phon.js",
   "mj-plus.js",
+  "mj-quiz-banque.js",
+  "mj-quiz.js",
   "mj-social.js",
   "mj-somfy.js",
   "mj-station-pc.js",

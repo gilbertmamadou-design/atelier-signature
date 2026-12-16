@@ -111,6 +111,25 @@
     return call('Question directe (pas une commande) : ' + q, { web: web !== false && WEB });
   };
   MJ.iaPret = function () { return !!(S.iaOn && S.iaKey); };
+  /** Demande libre à Claude, réponse JSON attendue (mj-quiz.js : questions de quiz) → Promise<objet> ; null sans clé ou hors ligne */
+  MJ.iaJSON = function (prompt, opt) {
+    opt = opt || {};
+    if (!S.iaKey || !X.online()) return null;
+    var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, opt.ms || 60000);
+    return fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', signal: ctl ? ctl.signal : undefined,
+      headers: { 'content-type': 'application/json', 'x-api-key': S.iaKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({ model: opt.model || S.iaModel || MODELS[0][0], max_tokens: opt.max || 4000, system: opt.system || undefined, messages: [{ role: 'user', content: prompt }] })
+    }).then(function (r) {
+      clearTimeout(tm);
+      return r.json().then(function (j) {
+        if (!r.ok) throw new Error(r.status === 401 ? 'clé refusée' : r.status === 429 ? 'trop de demandes' : r.status === 529 || r.status === 503 ? 'service surchargé' : (j && j.error && j.error.message) || ('erreur ' + r.status));
+        var t = (j.content || []).filter(function (c) { return c.type === 'text'; }).map(function (c) { return c.text; }).join('');
+        var m = /\{[\s\S]*\}/.exec(t); if (!m) throw new Error('réponse illisible');
+        return JSON.parse(m[0]);
+      });
+    }, function (e) { clearTimeout(tm); throw new Error(e && e.name === 'AbortError' ? 'délai dépassé' : 'pas de connexion au service'); });
+  };
 
   /* ---------- réglages ---------- */
   function html() {
