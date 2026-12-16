@@ -8,8 +8,7 @@
       - réponses à la voix (« réponse B », « la deux », « vrai », « je ne sais pas ») ou au clic, dans Majordome ou sur l'écran Jarvis ;
       - « un indice », « répète », « question suivante », « pause », « arrête le quiz », « revoir mes erreurs », « un autre quiz » ;
       - affichage en grand sur l'écran Jarvis (fj-pc.js, message « quiz »), bilan avec seuil de réussite de 75 %.
-   2. Voix : « fais-moi écouter les voix d'homme » (Pierre et Gilles, téléchargées au besoin puis essayées),
-      « prends la voix Pierre », « voix de femme », « reprends la voix de Windows ».
+   Les commandes de voix (« fais-moi écouter les voix d'homme ») sont dans mj-voixcmd.js (PC et téléphone).
    ===================================================================== */
 (function () {
   'use strict';
@@ -269,50 +268,6 @@
     return o;
   }
 
-  /* =========================== 2. Voix =========================== */
-  var VX = MJ.VX, NOMS = { pierre: 'Pierre', gilles: 'Gilles', siwis: 'Siwis', jessica: 'Jessica' };
-  function avoirVoix(id) {
-    if (!VX) return Promise.reject(new Error('voix Piper absentes de cette version'));
-    if (VX.hasVoice(id)) return Promise.resolve();
-    var mo = Math.round(VX.size(id) / 1e6), pct = -1;
-    X.toast('Téléchargement de la voix ' + NOMS[id] + ' (' + mo + ' Mo)…');
-    return VX.download(id, function (f) { var p = Math.floor(f * 10) * 10; if (p !== pct && p > 0 && p < 100) { pct = p; X.toast('Voix ' + NOMS[id] + ' : ' + p + ' %'); } });
-  }
-  function prendre(id) {
-    S.tts = 'piper'; S.piperVoice = id; X.saveS();
-    if (VX && VX.warm) VX.warm(id).catch(function () { });
-  }
-  function choisirVoix(id) {
-    return avoirVoix(id).then(function () { prendre(id); return X.answer('Entendu. Je parle désormais avec la voix ' + NOMS[id] + '.').done; },
-      function (e) { return X.answer('Je n\'ai pas pu installer la voix ' + NOMS[id] + ' : ' + (e && e.message || e) + '.').done; });
-  }
-  // « fais-moi écouter les voix d'homme » : chacune se présente, puis on choisit
-  function essai(ids) {
-    var avant = { tts: S.tts, v: S.piperVoice };
-    X.toast('Je prépare les voix…');
-    return ids.reduce(function (p, id) { return p.then(function () { return avoirVoix(id); }); }, Promise.resolve()).then(function () {
-      return ids.reduce(function (p, id) {
-        return p.then(function () { S.tts = 'piper'; S.piperVoice = id; return X.answer({ say: 'Bonjour, je suis ' + NOMS[id] + '. Je peux être la voix de votre majordome.', k: 'Voix ' + NOMS[id] }).done; });
-      }, Promise.resolve());
-    }).then(function () {
-      S.tts = avant.tts; S.piperVoice = avant.v;
-      return X.ask('Quelle voix gardez-vous ? ' + ids.map(function (id, i) { return (i + 1) + ' : ' + NOMS[id]; }).join(', ') + '.', 'choice', { choices: ids.map(function (id) { return NOMS[id]; }).concat(['Garder la voix actuelle']), k: 'Voix' });
-    }).then(function (c) {
-      if (c && c <= ids.length) { prendre(ids[c - 1]); return X.answer('Parfait. Je garde la voix ' + NOMS[ids[c - 1]] + '.').done; }
-      return X.answer('Je garde ma voix actuelle.').done;
-    }, function (e) { S.tts = avant.tts; S.piperVoice = avant.v; return X.answer('Je n\'ai pas pu préparer les voix : ' + (e && e.message || e) + '.').done; });
-  }
-  function voixDemande(t) {
-    if (!/\bvoix\b/.test(t)) return null;
-    if (/\b(windows|systeme|d origine|de base|par defaut)\b/.test(t) && /\b(reprends|remets|prends|mets|utilise|passe|retour)\b/.test(t)) return function () { S.tts = 'system'; X.saveS(); return X.answer('Je reprends la voix de Windows.').done; };
-    var m = /\b(pierre|gilles|siwis|jessica)\b/.exec(t);
-    if (m && /\b(prends|mets|utilise|passe|choisis|garde|parle avec|adopte|essaie|ecoute|change)\b/.test(t)) return /\b(essaie|ecoute|fais moi ecouter)\b/.test(t) ? function () { return essai([m[1]]); } : function () { return choisirVoix(m[1]); };
-    if (/\b(homme|masculine?|d un homme)\b/.test(t)) return function () { return essai(['pierre', 'gilles']); };
-    if (/\b(femme|feminine|d une femme)\b/.test(t)) return function () { return essai(['siwis', 'jessica']); };
-    if (/\b(ecouter|essayer|entendre) (?:les|des|tes|vos) (?:autres )?voix\b/.test(t)) return function () { return essai(['pierre', 'gilles', 'siwis', 'jessica']); };
-    return null;
-  }
-
   /* =========================== Branchement =========================== */
   var prevPre = MJ.preHandle;
   MJ.preHandle = function (text, via) {
@@ -339,8 +294,6 @@
     }
     var d = demande(t);
     if (d) { if (d.stop) arreter(); else { if (Q.on) arreter(false); demarrer(d); } return true; }
-    var v = voixDemande(t);
-    if (v) { v(); return true; }
     return prevPre ? prevPre(text, via) : false;
   };
   // clics sur l'écran Jarvis
@@ -350,7 +303,7 @@
     if (m.t === 'quizCmd') { commande(String(m.c || '')); return; }
     if (m.t === 'ecranPret') etatEcran();
   });
-  MJ.quiz = { demarrer: demarrer, arreter: arreter, etat: function () { return Q; }, reponseDite: reponseDite, demande: demande, voixDemande: voixDemande, banque: banque };
+  MJ.quiz = { demarrer: demarrer, arreter: arreter, etat: function () { return Q; }, reponseDite: reponseDite, demande: demande, banque: banque };
 
   // réglages : section « Quiz sécurité »
   var prevExtra = MJ.settingsExtra, prevBind = MJ.settingsBind;
@@ -371,8 +324,5 @@
     if (g('qzAuto')) g('qzAuto').onchange = function () { S.quizAuto = this.checked; X.saveS(); };
     if (g('qzSon')) g('qzSon').onchange = function () { S.quizSons = this.checked; X.saveS(); };
   };
-  if (Array.isArray(X.HELP)) {
-    X.HELP.push(['Quiz sécurité (PC)', ['lance un quiz sur le harnais', 'quiz échafaudage roulant niveau expert, 10 questions', 'quiz avec chrono', 'réponse B', 'un indice', 'question suivante', 'revoir mes erreurs', 'arrête le quiz']]);
-    X.HELP.push(['Voix (PC)', ['fais-moi écouter les voix d\'homme', 'prends la voix Pierre', 'prends la voix Gilles', 'reprends la voix de Windows']]);
-  }
+  if (Array.isArray(X.HELP)) X.HELP.push(['Quiz sécurité (PC)', ['lance un quiz sur le harnais', 'quiz échafaudage roulant niveau expert, 10 questions', 'quiz avec chrono', 'réponse B', 'un indice', 'question suivante', 'revoir mes erreurs', 'arrête le quiz']]);
 })();

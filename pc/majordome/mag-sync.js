@@ -341,6 +341,29 @@
     }
   }
 
+  /* ---------------- canaux : petits messages chiffrés entre appareils (télécommande de Majordome) ----------------
+     Un fichier du gist par canal (« canal-<nom>.json »), écrit en entier par l'appareil qui envoie.
+     Lecture légère : requête conditionnelle (ETag) ; GitHub répond 304 sans rien renvoyer si rien n'a changé. */
+  var etag = '', dernierGist = null;
+  function gistFrais() {
+    var h = { 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Authorization': 'Bearer ' + CONF.token };
+    if (etag && dernierGist) h['If-None-Match'] = etag;
+    return fetch(API + '/gists/' + CONF.gist, { headers: h, cache: 'no-store' }).then(function (r) {
+      if (r.status === 304 && dernierGist) return dernierGist;
+      if (!r.ok) { var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+      etag = r.headers.get('ETag') || ''; return r.json().then(function (g) { dernierGist = g; return g; });
+    });
+  }
+  function canalLire(nom) {
+    if (!pret()) return Promise.reject(new Error('synchro non réglée'));
+    return gistFrais().then(function (g) { return fichier(g, 'canal-' + nom + '.json'); }).then(function (enc) { return enc && enc.ct ? dechiffrer(enc) : null; });
+  }
+  function canalEcrire(nom, obj) {
+    if (!pret()) return Promise.reject(new Error('synchro non réglée'));
+    return chiffrer(obj).then(function (enc) { var files = {}; files['canal-' + nom + '.json'] = { content: JSON.stringify(enc) }; return gh('/gists/' + CONF.gist, { method: 'PATCH', body: { files: files } }); })
+      .then(function (g) { etag = ''; return g; });
+  }
+
   window.MAGSync = {
     app: function (o) {
       if (!o || !o.id || !Array.isArray(o.cles)) return;
@@ -350,6 +373,9 @@
     ouvrir: ouvrir,
     synchroniser: synchroniser,
     actif: function () { return !!CONF.cle; },
+    pret: pret,
+    canalLire: canalLire,
+    canalEcrire: canalEcrire,
     etat: function () { return { pret: pret(), at: ETAT.at || CONF.at || 0, err: ETAT.err, enCours: ETAT.enCours }; },
     _t: { fiches: fiches, reconstruire: reconstruire, hache: hache }
   };

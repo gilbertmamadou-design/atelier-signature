@@ -7,7 +7,7 @@
    - Clé d'API personnelle (console.anthropic.com), saisie dans les réglages et gardée sur l'appareil.
    - Seules les phrases non comprises partent sur internet ; jamais sans connexion ni sans la clé.
    - Chaque phrase rattrapée est notée dans le carnet (« (IA) »), pour l'ajouter ensuite hors ligne.
-   - Réponses à jour (programme Suite MAG sur PC, option S.iaWeb) : pour les questions sur ce qui change (actualités,
+   - Réponses à jour (PC et téléphone, option S.iaWeb) : pour les questions sur ce qui change (actualités,
      horaires, prix, résultats, renseignements…), Claude peut faire jusqu'à 2 recherches sur internet (outil web_search
      d'Anthropic, environ 1 centime par recherche en plus) et répond en une ou deux phrases.
    ===================================================================== */
@@ -35,7 +35,7 @@
       'à l\'oral (pas de liste, pas d\'emoji) ; sinon chaîne vide.\n' +
       'Ne donne jamais de conseil dangereux ; pour une urgence, dis d\'appeler le 112.\n\nExemples de commandes comprises :\n- ' + examples().join('\n- ');
   }
-  var WEB = !!(window.MAGEXE);   // recherche sur internet : proposée sur le PC (programme Suite MAG)
+  var WEB = !!(window.MAGEXE || X.ANDROID);   // recherche sur internet : PC (programme Suite MAG) et téléphone
   function webOn() { return WEB && S.iaWeb !== false; }
   function lieu() { var p = S.place || {}; return { type: 'approximate', city: p.name || 'Lamanon', country: 'FR', timezone: 'Europe/Paris' }; }
   function call(q, opt) {

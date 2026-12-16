@@ -317,6 +317,10 @@ else {
     ipcMain.handle('cam-ptz', (e, i, dir) => (camRaw[i] ? CAM.ptz(camRaw[i], dir) : false));
     // Jarvis demande son « cerveau » : Majordome ouvert sans fenêtre visible
     ipcMain.on('cerveau', () => { cerveauFenetre(); });
+    // télécommande depuis le téléphone : Majordome (caché si besoin) écoute les ordres dès que le programme est ouvert
+    const TELEF = path.join(app.getPath('userData'), 'telecommande.json');
+    ipcMain.handle('telecommande', (e, on) => { try { fs.writeFileSync(TELEF, JSON.stringify({ on: !!on })); } catch (x) { } return { ok: true }; });
+    if (!SMOKE) setTimeout(() => { try { if (JSON.parse(fs.readFileSync(TELEF, 'utf8')).on) cerveauFenetre(); } catch (x) { } }, 6000);
     ipcMain.on('veille-fin', () => finVeille());
     ipcMain.on('veille-essai', () => veille());
     // devenir l'écran de veille de Windows (version installée seulement : le .scr doit rester au même endroit)

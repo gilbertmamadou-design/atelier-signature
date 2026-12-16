@@ -12,6 +12,7 @@ window.MAGEXE = {
   veille: function (on, min) { return ipc ? ipc.invoke('veille', on, min) : Promise.resolve({ ok: false }); },
   essaiVeille: function () { if (ipc) ipc.send('veille-essai'); },
   cerveau: function () { if (ipc) ipc.send('cerveau'); },
+  telecommande: function (on) { return ipc ? ipc.invoke('telecommande', !!on) : Promise.resolve({ ok: false }); },
   // Google Agenda (lien iCal) et Gmail (mot de passe d'application) : google.js ; le mot de passe ne revient jamais à la page
   google: {
     etat: function () { return ipc ? ipc.invoke('google-etat') : Promise.resolve(null); },

@@ -428,6 +428,19 @@ public class MajordomeBridge {
     /** Interrompre Majordome en disant son nom pendant qu'il parle (mj-jarvis.js) : le mot de réveil reste écouté pendant la voix */
     @JavascriptInterface public void barge(boolean on) { Ear.barge = on; }
     @JavascriptInterface public boolean takeAssist() { boolean b = pendingAssist; pendingAssist = false; return b; }
+    // ---------- Bulle flottante (MajordomeBulle.java) ----------
+    // bulle("on" | "off") : l'affiche ou la retire (false : autorisation « par-dessus les autres applis » à donner) ;
+    // bulle("etat") : {on, autorise} ; bulle("listen" | "think" | "speak" | "idle") : couleur de la sphère.
+    @JavascriptInterface public String bulle(String what) {
+        Context c = a.getApplicationContext();
+        try {
+            if ("on".equals(what) || "off".equals(what)) { boolean ok = MajordomeBulle.regler(c, "on".equals(what)); return new JSONObject().put("ok", ok).put("on", MajordomeBulle.active(c)).put("autorise", MajordomeBulle.autorise(c)).toString(); }
+            if ("listen".equals(what) || "think".equals(what) || "speak".equals(what) || "idle".equals(what)) { MajordomeBulle.etat = what; return "{}"; }
+            return new JSONObject().put("on", MajordomeBulle.active(c)).put("autorise", MajordomeBulle.autorise(c)).toString();
+        } catch (Throwable t) { return "{}"; }
+    }
+    /** La dernière demande d'écoute vient-elle de la bulle ? (la page rend alors la main à l'appli d'avant après la réponse) */
+    @JavascriptInterface public boolean bulleVient() { boolean b = MajordomeBulle.vientDeLaBulle; MajordomeBulle.vientDeLaBulle = false; return b; }
     @JavascriptInterface public String takeCommand() { String c = pendingCmd; pendingCmd = ""; return c == null ? "" : c; }
 
     /** Moteur Vosk partagé par la page et le service d'écoute continue : un seul micro, deux modes (commande, mot de réveil) */
