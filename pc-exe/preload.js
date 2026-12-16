@@ -64,6 +64,14 @@ window.MAGEXE = {
     onEtat: function (cb) { ipc.on('whisper-ev', function (e, json) { try { cb(JSON.parse(json)); } catch (x) { } }); }
   } : null,
   // services publics lus par le programme (internet.js) : adresses, trajets, carburants
+  // ouvrir sans lien à toucher (applis.js) : applis de la Suite, programmes du menu Démarrer de Windows, paramètres, liens https
+  ouvrirAppli: function (id, q) { return ipc ? ipc.invoke('appli-ouvrir', String(id || ''), String(q || '')) : Promise.resolve({ ok: false, err: 'absent' }); },
+  ouvrirLien: function (url) { return ipc ? ipc.invoke('lien-ouvrir', String(url || '')) : Promise.resolve({ ok: false, err: 'absent' }); },
+  windows: ipc ? {
+    applis: function () { return ipc.invoke('windows-applis'); },
+    lancer: function (id) { return ipc.invoke('windows-lancer', String(id || '')); },
+    reglage: function (what) { return ipc.invoke('windows-reglage', String(what || '')); }
+  } : null,
   web: function (url) { return ipc ? ipc.invoke('web-json', String(url || '')) : Promise.resolve({ ok: false, err: 'absent' }); },
   // état de la machine pour le panneau Système (systeme.js)
   systeme: function () { return ipc ? ipc.invoke('systeme') : Promise.resolve(null); },

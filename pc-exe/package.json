@@ -33,6 +33,7 @@
       "systeme.js",
       "whisper.js",
       "internet.js",
+      "applis.js",
       "package.json",
       "node_modules/**/*"
     ],

@@ -236,6 +236,8 @@
   function analyse(text) {
     var t = deacc(text).replace(/^(?:majordome|jarvis|ok|dis|hey|alors|euh)\s+/, '').replace(/\s+(?:majordome|jarvis)$/, '');
     if (!t || /^(?:j ai|je viens de|ajoute|note|depense|paye|j ai paye)\b/.test(t)) return null;
+    // paramètres de Windows (« ouvre les paramètres de Windows ») ; « ouvre les paramètres » seul reste ceux de Majordome
+    if (E.windows && /\b(parametres|reglages) (?:de |du |d )?(?:windows|l ordinateur|l ordi|ordinateur|pc|du pc|systeme)\b/.test(t)) return { intent: 'open_sys', p: { what: 'settings', sub: '', name: 'les paramètres de Windows' }, t: t, raw: text };
     // heure de départ pour le prochain rendez-vous
     if (/\b(?:a quelle heure|quand|vers quelle heure)\b.*\b(?:partir|je pars|dois je partir|je dois partir|faut il partir|il faut partir|faut que je parte|dois partir|prendre la route)\b/.test(t) &&
       !/\b(?:pour aller|jusqu|vers) [a-z]/.test(t.replace(/\b(?:pour aller a mon|pour mon|pour ma|pour le|pour la)\b/g, ''))) return { intent: 'partir', p: {}, t: t, raw: text };
@@ -268,6 +270,62 @@
   MJ.analysePC = analyse;   // pour les essais
   // exemples (aide « Ce que je sais faire » et liste donnée à Claude pour réécrire les phrases)
   if (Array.isArray(X.HELP)) X.HELP.push(['Trajets et carburants (PC)', ['combien de temps pour aller à Marseille', 'à quelle heure dois-je partir pour mon rendez-vous', 'prix du gazole autour de Lamanon', 'où faire le plein le moins cher', 'cherche sur internet les horaires de la déchetterie']]);
+
+  /* =========================== 2 bis. Programmes de Windows =========================== */
+  // « ouvre Chrome », « lance Spotify », « ouvre Word », « ouvre les paramètres Wi-Fi » : menu Démarrer de Windows (pc-exe/applis.js)
+  var WIN = E.windows, winApps = [];
+  function lireWin() { if (!WIN) return; WIN.applis().then(function (l) { winApps = (l || []).map(function (a) { return { label: a.name, pkg: 'win:' + a.id, cls: '' }; }); }, function () { }); }
+  if (WIN && !CERVEAU) { setTimeout(lireWin, 2500); setInterval(lireWin, 10 * 60000); }
+  else if (WIN) setTimeout(lireWin, 9000);
+  var prevCtx2 = MJ.ctxExtra;
+  MJ.ctxExtra = function () {
+    var o = {}; if (prevCtx2) try { o = Object.assign({}, prevCtx2() || {}); } catch (e) { }
+    if (winApps.length) o.apps = (o.apps || []).concat(winApps);
+    return o;
+  };
+  function winLancer(id, nom) {
+    return WIN.lancer(id).then(function (r) {
+      if (r && r.ok) return X.answer(X.withSir('J\'ouvre ' + (nom || r.nom)) + '.').done;
+      return X.answer('Je n\'ai pas pu ouvrir ' + nom + (r && r.err ? ' : ' + r.err : '') + '.').done;
+    }, function () { return X.answer('Je n\'ai pas pu ouvrir ' + nom + '.').done; });
+  }
+  function winCherche(noms) {
+    for (var i = 0; i < noms.length; i++) {
+      var n = deacc(noms[i]);
+      var a = winApps.filter(function (x) { return deacc(x.label) === n; })[0] || winApps.filter(function (x) { return (' ' + deacc(x.label) + ' ').indexOf(' ' + n + ' ') >= 0; })[0];
+      if (a) return a;
+    }
+    return null;
+  }
+  // grandes marques : le programme de Windows plutôt que l'appli de la Suite (« ouvre Word » → Microsoft Word s'il est installé)
+  var MARQUES = /\b(word|excel|power ?point|outlook|onenote|one note|teams|chrome|edge|firefox|acrobat|vlc|spotify)\b/;
+  var openApp0 = H.open_app;
+  H.open_app = function (p, r) {
+    if (WIN && p && p.ext && /^win:/.test(p.pkg || '')) return winLancer(String(p.pkg).slice(4), p.name);
+    if (WIN && p && p.alt && /^win:/.test(p.alt.pkg || '') && MARQUES.test(deacc((MJ.cur && MJ.cur.q) || ''))) return winLancer(String(p.alt.pkg).slice(4), p.alt.name);
+    // nom partiel d'un programme (« VLC » pour « VLC media player ») : tous les mots dits se retrouvent dans son nom
+    if (WIN && p && p.unknown && winApps.length) {
+      var mots = deacc(p.unknown).split(' ').filter(function (w) { return w && !/^(le|la|les|l|de|du|des|d|un|une|appli|application|programme|logiciel)$/.test(w); });
+      var c = mots.length ? winApps.filter(function (x) { var lb = ' ' + deacc(x.label) + ' '; return mots.every(function (w) { return lb.indexOf(' ' + w + ' ') >= 0 || (w.length >= 4 && lb.indexOf(' ' + w) >= 0); }); }) : [];
+      if (c.length === 1) return winLancer(c[0].pkg.slice(4), c[0].label);
+      if (c.length > 1 && c.length <= 4) return X.ask('Lequel : ' + c.map(function (x) { return x.label; }).join(', ') + ' ?', 'choice', { choices: c.map(function (x) { return x.label; }), k: 'Ouvrir' })
+        .then(function (v) { var a = typeof v === 'number' ? c[v - 1] : null; return a ? winLancer(a.pkg.slice(4), a.label) : X.answer('D\'accord.').done; });
+    }
+    return openApp0(p, r);
+  };
+  var SYSWIN = { calculator: ['Calculatrice', 'Calculator'], camera: ['Caméra', 'Camera'], clock: ['Horloge', 'Alarmes et horloge', 'Clock'], email: ['Outlook', 'Courrier', 'Mail'],
+    store: ['Microsoft Store'], dialer: ['Lien avec Windows', 'Mobile connecté', 'Phone Link'], sms: ['Lien avec Windows', 'Mobile connecté', 'Phone Link'], gallery: ['Photos'], calendar: ['Calendrier', 'Outlook'], contacts: ['Contacts', 'Outlook'] };
+  var openSys0 = H.open_sys;
+  H.open_sys = function (p, r) {
+    if (WIN && p) {
+      if (p.what === 'settings') return WIN.reglage(p.sub || 'settings').then(function (x) { return X.answer(x && x.ok ? X.withSir('J\'ouvre ' + (p.sub ? 'les paramètres ' + (p.name || '').replace(/^les paramètres\s*/, '') : 'les paramètres de Windows')) + '.' : 'Je n\'ai pas pu ouvrir les paramètres de Windows.').done; });
+      if (p.what === 'browser') return E.ouvrirLien('https://www.google.fr/').then(function () { return X.answer(X.withSir('J\'ouvre le navigateur') + '.').done; });
+      var a = SYSWIN[p.what] ? winCherche(SYSWIN[p.what]) : null;
+      if (a) return winLancer(a.pkg.slice(4), a.label);
+    }
+    return openSys0(p, r);
+  };
+  if (Array.isArray(X.HELP)) X.HELP.push(['Programmes du PC', ['ouvre Chrome', 'lance Spotify', 'ouvre Microsoft Word', 'ouvre la calculatrice', 'ouvre les paramètres Wi-Fi', 'lance la musique']]);
 
   /* =========================== 3. Écran Jarvis =========================== */
   if (CERVEAU || !window.BroadcastChannel) return;

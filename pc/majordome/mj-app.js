@@ -963,6 +963,14 @@
   /* --- Applis de la Suite, sites --- */
   function userActive() { try { return !!(navigator.userActivation && navigator.userActivation.isActive); } catch (e) { return false; } }
   function openLink(url, label) {
+    // programme Suite MAG (PC) : c'est le programme qui ouvre la fenêtre de l'appli ou le navigateur, sans lien à toucher
+    if (PC && window.MAGEXE && window.MAGEXE.ouvrirAppli) {
+      var u = null; try { u = new URL(url, location.href); } catch (e) { }
+      var racine = new URL('../', location.href).href, am = null;   // applis de la Suite : …/<appli>/ à côté de Majordome
+      if (u && u.href.indexOf(racine) === 0) am = /^([a-z0-9-]+)\/(?:index\.html)?(?:[?#].*)?$/.exec(u.href.slice(racine.length));
+      var pr = am && am[1] !== 'majordome' ? window.MAGEXE.ouvrirAppli(am[1], u.search.replace(/^\?/, '')) : u && u.protocol === 'https:' ? window.MAGEXE.ouvrirLien(u.href) : null;
+      if (pr) return pr.then(function (r) { return r && r.ok ? answer(ack('J\'ouvre ' + label + '.')).done : answer('Je n\'ai pas pu ouvrir ' + label + (r && r.err ? ' : ' + r.err : '') + '.').done; });
+    }
     if (PC && userActive() && window.MAGPC) { window.MAGPC.nativeOpen(url, '_blank'); return answer(ack('J\'ouvre ' + label + '.')).done; }
     if (B && B.openUrl && !PC) { B.openUrl(url); return answer(ack('J\'ouvre ' + label + '.')).done; }
     var c = answer({ say: 'Voici le lien vers ' + label + '.', html: '<p>' + esc(label) + '</p><div class="row"><a class="btn pri" href="' + esc(url) + '" target="_blank" rel="noopener" style="text-decoration:none">Ouvrir ' + esc(label) + '</a></div>' });
@@ -1026,6 +1034,22 @@
       return pcMedia(p.cmd === 'start' ? 'play' : p.cmd).then(function (ok) {
         if (ok) return answer(lab).done;
         var url = (window.MAGPC.conf.apps || {})[MEL];
+        // programme Suite MAG : on ouvre Mélodie puis on lui demande de jouer dès qu'elle répond
+        if ((p.cmd === 'start' || p.cmd === 'play') && window.MAGEXE && window.MAGEXE.ouvrirAppli) {
+          return window.MAGEXE.ouvrirAppli('musique', '').then(function (r) {
+            if (!r || !r.ok) return answer('Je n\'ai pas pu ouvrir Mélodie' + (r && r.err ? ' : ' + r.err : '') + '.').done;
+            var essai = 0;
+            return new Promise(function (fin) {
+              (function encore() {
+                pcMedia('play').then(function (ok) {
+                  if (ok) return fin(answer(ack('Je lance Mélodie.')).done);
+                  if (++essai < 14) return setTimeout(encore, 700);
+                  fin(answer('Mélodie est ouverte : choisissez un morceau, puis dites « lecture ».').done);
+                });
+              })();
+            });
+          });
+        }
         if (p.cmd === 'start' && url) return openLink(url, 'Mélodie');
         return answer('Mélodie n\'est pas ouverte sur cet ordinateur.').done;
       });

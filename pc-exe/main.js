@@ -274,6 +274,8 @@ else {
     // reconnaissance vocale Whisper hors ligne (whisper.js) et connexions internet de Majordome (internet.js)
     try { require('./whisper.js')(app, ipcMain); } catch (e) { console.error('whisper.js', e); }
     try { require('./internet.js')(app, ipcMain); } catch (e) { console.error('internet.js', e); }
+    // Majordome ouvre les applis de la Suite et les programmes de Windows à la voix (applis.js)
+    try { require('./applis.js')(app, ipcMain, shell, (id, q) => ouvrir(id, ORIGIN + '/' + id + '/' + (q ? '?' + q : '')), (id) => fs.existsSync(path.join(ROOT, id, 'index.html'))); } catch (e) { console.error('applis.js', e); }
     // panneau « Système » : processeur, mémoire, disques, réseau (systeme.js)
     try { require('./systeme.js')(app, ipcMain); } catch (e) { console.error('systeme.js', e); }
     // lumières Philips Hue et volets Somfy TaHoma (comme sur le téléphone) : maison.js

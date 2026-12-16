@@ -80,6 +80,14 @@ jobs:
           # essai : le moteur démarre et affiche son aide
           try { & build\whisper\whisper-server.exe --help 2>&1 | Select-Object -First 3 } catch { }
           $global:LASTEXITCODE = 0
+      - name: Liste des programmes de Windows (Majordome « ouvre Chrome », applis.js)
+        shell: powershell
+        run: |
+          [Console]::OutputEncoding=[Text.Encoding]::UTF8
+          $l = Get-StartApps | Select-Object Name,AppID
+          "{0} programmes dans le menu Démarrer" -f $l.Count
+          $l | Select-Object -First 8 | Format-Table -AutoSize
+          if (-not $l.Count) { throw "Get-StartApps ne renvoie rien" }
       - name: Version du programme (date du jour)
         shell: bash
         run: npm pkg set version="1.$(date +%Y%m%d).${{ github.run_number }}"
