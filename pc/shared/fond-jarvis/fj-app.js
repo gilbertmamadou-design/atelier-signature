@@ -988,6 +988,7 @@
       h += chk('sReduce', 'Réduire les animations', S.reduce, 'Anneaux fixes, pas d\'impulsions ni de poussières ; la sphère réagit encore quand l\'assistant parle.');
       h += chk('sSaver', 'Économie sur batterie (portable)', S.saver, 'Moins d\'images par seconde et de particules quand le portable n\'est pas branché.');
       h += chk('sFx2', 'Effets avancés', S.fx2 !== false, 'Spectre de la voix autour de la sphère, satellites, ondes de choc, éclats, flux de données, balayage des panneaux, petits « glitchs ».');
+      h += chk('sFlux', 'Chiffres sur les côtés', S.flux !== false, 'Colonnes de chiffres et de lettres qui défilent à gauche et à droite. Décochez pour un écran plus lisible.');
       h += chk('sBoot', 'Animation de démarrage', S.boot !== false, 'Séquence d\'initialisation à l\'ouverture.');
       h += '<h3>Gadgets</h3>' + Object.keys(FJ.GADGETS || {}).map(function (k) { return chk('sG_' + k, FJ.GADGETS[k], (S.gadgets || {})[k] !== false, ''); }).join('');
       h += '<h3>Applis de la Suite</h3>' + chk('sAppsInst', 'Ouvrir les applis installées (Texte, Tableur…)', S.appsInst !== false, 'Ouvre la fenêtre de l\'appli installée sur ce PC au lieu d\'un onglet du navigateur. La première fois, le navigateur demande l\'autorisation : cochez « Toujours autoriser ». Décochez si une appli n\'est pas installée sur ce PC.');
@@ -1000,6 +1001,7 @@
       bind('sReduce', function (v) { setS('reduce', v); });
       bind('sSaver', function (v) { setS('saver', v); });
       bind('sFx2', function (v) { setS('fx2', v); });
+      bind('sFlux', function (v) { setS('flux', v); });
       bind('sBoot', function (v) { setS('boot', v); });
       Object.keys(FJ.GADGETS || {}).forEach(function (k) { bind('sG_' + k, function (v) { S.gadgets = Object.assign({}, S.gadgets || {}); S.gadgets[k] = v; FJ.save(); if (k === 'hyper' && v && FJ.hyper) FJ.hyper(); }); });
       bind('sAppsInst', function (v) { setS('appsInst', v); });

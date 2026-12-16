@@ -88,7 +88,7 @@
     if (fluxW !== W) { flux(); fluxW = W; }
     g.font = (11 * DPR) + 'px ui-monospace, Consolas, monospace'; g.textAlign = 'center';
     // téléphone et tablette en hauteur : les panneaux vont jusqu'aux bords, pas de flux par-dessus
-    if (!(FJ.ecranScroll && FJ.ecranScroll())) cols.forEach(function (q) {
+    if (S.flux !== false && !(FJ.ecranScroll && FJ.ecranScroll())) cols.forEach(function (q) {
       var y0 = (q.o + now / 1000 * q.v) % (H + 400 * DPR) - 200 * DPR;
       for (var j = 0; j < 24; j++) { var y = y0 - j * 13 * DPR; if (y < -10 || y > H + 10) continue; g.fillStyle = colA((j === 0 ? .55 : .22 * (1 - j / 24)) * k); g.fillText(q.s[(j + Math.floor(now / 140)) % q.s.length], q.x, y); }
     });
