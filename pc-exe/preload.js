@@ -52,6 +52,19 @@ window.MAGEXE = {
     alarmSet: function (json) { ipc.send('maison-alarm-set', String(json)); },
     alarmCancel: function (id) { ipc.send('maison-alarm-cancel', String(id)); }
   } : null,
+  // reconnaissance vocale Whisper hors ligne (whisper.js) : modèle, préchauffage, audio de la commande → texte
+  whisper: ipc ? {
+    etat: function () { return ipc.invoke('whisper-etat'); },
+    telecharger: function (id) { return ipc.invoke('whisper-telecharger', String(id || 'precis')); },
+    annuler: function () { return ipc.invoke('whisper-annuler'); },
+    choisir: function (id) { return ipc.invoke('whisper-choisir', String(id || '')); },
+    supprimer: function (id) { return ipc.invoke('whisper-supprimer', String(id || '')); },
+    prechauffer: function () { return ipc.invoke('whisper-prechauffer'); },
+    transcrire: function (pcm, rate, amorce) { return ipc.invoke('whisper-transcrire', pcm, rate || 16000, amorce || ''); },
+    onEtat: function (cb) { ipc.on('whisper-ev', function (e, json) { try { cb(JSON.parse(json)); } catch (x) { } }); }
+  } : null,
+  // services publics lus par le programme (internet.js) : adresses, trajets, carburants
+  web: function (url) { return ipc ? ipc.invoke('web-json', String(url || '')) : Promise.resolve({ ok: false, err: 'absent' }); },
   // état de la machine pour le panneau Système (systeme.js)
   systeme: function () { return ipc ? ipc.invoke('systeme') : Promise.resolve(null); },
   cameras: function (name, move) { try { return ipc ? ipc.sendSync('cam-voice', String(name || ''), String(move || '')) : 'absent'; } catch (e) { return 'absent'; } }

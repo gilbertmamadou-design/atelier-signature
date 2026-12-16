@@ -294,6 +294,7 @@
   function engineReady() {
     if (!B || !B.listen) return false;
     if (S.engine === 'vosk') return INFO.model && INFO.model.state === 'ready';
+    if (S.engine === 'whisper') return !!(INFO.whisper && INFO.whisper.state === 'ready');   // PC : programme Suite MAG (whisper.cpp)
     if (S.engine === 'web') return !!INFO.web && S.webOk;
     if (S.engine === 'android') return !!INFO.android;
     return false;
@@ -305,6 +306,7 @@
     refreshInfo();
     if (!engineReady()) {
       if (S.engine === 'vosk') { status('Modèle vocal à installer', 'error'); modelSheet(); }
+      else if (S.engine === 'whisper') { status('Modèle Whisper à installer', 'error'); if (MJ.whisperSheet) MJ.whisperSheet(); else settingsSheet('moteur'); }
       else if (S.engine === 'web' && !S.webOk) settingsSheet('moteur');
       else errorReply('La reconnaissance vocale n\'est pas prête.');
       return;
@@ -313,7 +315,7 @@
     MJ.listening = true; MJ.voiceTurn = true;
     $('mic').classList.add('on'); status(opt.follow ? 'Je vous écoute…' : 'J\'écoute', 'listen'); $('heard').textContent = ''; $('heard').className = 'partial';
     beep('start');
-    try { B.listen(JSON.stringify({ engine: S.engine, mode: 'cmd', maxMs: MJ.wait ? 7000 : 9000, words: wakeWords() })); }
+    try { B.listen(JSON.stringify({ engine: S.engine, mode: 'cmd', maxMs: MJ.wait ? 7000 : 9000, words: wakeWords(), follow: !!opt.follow, amorce: MJ.amorce ? MJ.amorce() : '' })); }
     catch (e) { stopUi(); errorReply('Écoute impossible : ' + e.message); }
   }
   function stopListen() { if (B && B.stop) try { B.stop(); } catch (e) { } stopUi(); }
@@ -325,7 +327,8 @@
     var d = J(data, {}) || {};
     switch (type) {
       case 'level': if (MJ.listening || orb.get() === 'listen') orb.level(d.v, d.b); break;
-      case 'ambient': if (MJ.onAmbient) MJ.onAmbient(d); break;   // son de la pièce (option « Réagir à l'ambiance », mj-ambiance.js)   // niveau du micro (≈ 20 par seconde) et bandes grave / médium / aigu
+      case 'ambient': if (MJ.onAmbient) MJ.onAmbient(d); break;
+      case 'whisper': refreshInfo(); if (MJ.onWhisper) MJ.onWhisper(d); break;   // PC : état du modèle Whisper (téléchargement…)   // son de la pièce (option « Réagir à l'ambiance », mj-ambiance.js)   // niveau du micro (≈ 20 par seconde) et bandes grave / médium / aigu
       case 'partial': if (MJ.listening && d.text) { $('heard').textContent = d.text; $('heard').className = 'partial'; } break;
       case 'result':
         if (!MJ.listening && !d.wake) break;
@@ -1396,7 +1399,7 @@
   /* ---------------- Écoute continue (mot de réveil) ---------------- */
   function applyWake() {
     if (!B || !B.wake) return;
-    var on = !!S.wakeOn && S.engine === 'vosk' && INFO.model && INFO.model.state === 'ready';
+    var on = !!S.wakeOn && (S.engine === 'vosk' || S.engine === 'whisper') && INFO.model && INFO.model.state === 'ready';   // mot de réveil : toujours Vosk
     try { B.wake(JSON.stringify({ on: on, words: wakeWords(), charging: !!S.wakeCharging, name: S.name })); } catch (e) { }
     chips();
   }
@@ -1406,6 +1409,7 @@
     var h = '', m = INFO.model || {};
     if (!B || !B.listen) h += '<span class="chip warn"><b></b>Clavier seulement</span>';
     else if (S.engine === 'vosk') h += m.state === 'ready' ? '<button class="chip on" data-chip="model"><b></b>Vosk · hors ligne</button>' : m.state === 'downloading' || m.state === 'extracting' ? '<button class="chip warn" data-chip="model"><b></b>Modèle ' + Math.round((m.progress || 0) * 100) + ' %</button>' : '<button class="chip bad" data-chip="model"><b></b>Modèle vocal à installer</button>';
+    else if (S.engine === 'whisper') { var w = INFO.whisper || {}; h += w.state === 'ready' ? '<button class="chip on" data-chip="engine"><b></b>Whisper · hors ligne</button>' : w.state === 'downloading' ? '<button class="chip warn" data-chip="engine"><b></b>Whisper ' + Math.round((w.progress || 0) * 100) + ' %</button>' : '<button class="chip bad" data-chip="engine"><b></b>Whisper à installer</button>'; }
     else if (S.engine === 'web') h += '<button class="chip warn" data-chip="engine"><b></b>Web Speech · en ligne</button>';
     else if (S.engine === 'android') h += '<button class="chip warn" data-chip="engine"><b></b>Reconnaissance Android</button>';
     if (B && B.wake) h += '<button class="chip ' + (S.wakeOn && m.state === 'ready' ? 'on' : '') + '" data-chip="wake"><b></b>Écoute continue ' + (S.wakeOn && m.state === 'ready' ? '« ' + esc(S.name) + ' »' : 'coupée') + '</button>';
@@ -1553,11 +1557,12 @@
       '<div class="set"><div class="t">Bips d\'écoute</div><label class="sw"><input type="checkbox" id="sBeeps"' + (S.beeps ? ' checked' : '') + '><span></span></label></div>' +
       '<div class="row" style="display:flex;gap:8px"><button class="btn sm" id="sTest">Essayer la voix</button></div>' +
       '<div class="sect" id="f-moteur">Reconnaissance vocale</div>';
-    var opts = [['vosk', 'Vosk, hors ligne (recommandé)']];
+    var opts = [['vosk', 'Vosk, hors ligne' + (INFO.whisper && INFO.whisper.dispo ? '' : ' (recommandé)')]];
+    if (INFO.whisper && INFO.whisper.dispo) opts.unshift(['whisper', 'Whisper, hors ligne, très précis (recommandé sur PC)']);
     if (INFO.android) opts.push(['android', 'Reconnaissance d\'Android (hors ligne si possible)']);
     if (INFO.web) opts.push(['web', 'Web Speech d\'Edge / Chrome (en ligne)']);
     h += '<div class="set"><div class="t">Moteur</div><select class="in" id="sEng">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (S.engine === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>' +
-      '<p class="note warn" id="sEngWarn"' + (S.engine === 'vosk' ? ' hidden' : '') + '>' + (S.engine === 'web' ? 'Attention : la Web Speech API envoie l\'audio de vos commandes aux serveurs de Microsoft (Edge) ou de Google (Chrome).' : 'La reconnaissance d\'Android peut envoyer l\'audio à Google si le pack hors ligne français n\'est pas installé.') + '</p>' +
+      '<p class="note warn" id="sEngWarn"' + (S.engine === 'vosk' || S.engine === 'whisper' ? ' hidden' : '') + '>' + (S.engine === 'web' ? 'Attention : la Web Speech API envoie l\'audio de vos commandes aux serveurs de Microsoft (Edge) ou de Google (Chrome).' : 'La reconnaissance d\'Android peut envoyer l\'audio à Google si le pack hors ligne français n\'est pas installé.') + '</p>' +
       (INFO.web ? '<div class="set" id="sWebBox"' + (S.engine === 'web' ? '' : ' hidden') + '><div class="t">J\'accepte que l\'audio parte chez Microsoft ou Google</div><label class="sw"><input type="checkbox" id="sWebOk"' + (S.webOk ? ' checked' : '') + '><span></span></label></div>' : '') +
       '<div class="set"><div class="t">Modèle vocal Vosk<small>' + (m.state === 'ready' ? 'Installé' : 'Non installé') + '</small></div><button class="btn sm" id="sModel">Gérer</button></div>' +
       '<div class="set"><div class="t">Réécouter après une question<small>Pour répondre « oui » ou « non » à la voix</small></div><label class="sw"><input type="checkbox" id="sAuto"' + (S.autoListen ? ' checked' : '') + '><span></span></label></div>';
@@ -1954,6 +1959,8 @@
   MJ.S = S; MJ.VX = VX; MJ.AL = function () { return AL; };
   MJ._ = { H: H, MJ_VERSION: MJ_VERSION, ctx: ctx, exec: exec, alexaSay: alexaSay, httpText: httpText, online: online, dayName: dayName, isDay: isDay, answer: answer, ask: ask, errorReply: errorReply, openSheet: openSheet, closeSheet: closeSheet, curSheet: function () { return curSheet; }, esc: esc, J: J, lsGet: lsGet, lsSet: lsSet, uid: uid, now: now, cap: cap, deacc: deacc,
     S: S, saveS: saveS, toast: toast, card: card, withSir: withSir, sir: sir, ack: ack, dur: dur, hm: hm, hmSay: hmSay, addAlarm: addAlarm, removeAlarm: removeAlarm, setAL: function (l) { AL = l; saveAL(); renderTimers(); },
+    alarmes: function () { return { list: AL.slice(), ringing: Object.keys(ringing), sw: lsGet(KEY.sw, null) }; },
+    stopAlarm: function (id) { var o = AL.filter(function (x) { return x.id === id; })[0]; if (!o) return; if (ringing[id]) stopRing(o); else removeAlarm(o); },
     HELP: HELP, openLink: openLink, settingsSheet: settingsSheet, applyName: applyName, applyWake: applyWake, handle: handle, ANDROID: ANDROID, PC: PC, B: B, P: P, KEY: KEY, WMO: WMO, weatherData: weatherData, vigilanceData: vigilanceData, speaking: speaking };
   if (MJ.onReady) try { MJ.onReady(); } catch (e) { console.warn(e); } MJ.LS = function () { return LS; }; MJ.orb = orb; MJ.moment = function () { try { moment(); } catch (e) { } }; MJ.momentCells = function () { try { return momentCells(); } catch (e) { return []; } }; MJ.ask = ask; MJ.speakText = speechText; MJ.refresh = refreshInfo;
 })();

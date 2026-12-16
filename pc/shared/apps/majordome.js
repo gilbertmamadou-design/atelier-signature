@@ -129,6 +129,7 @@
   function onAudio(data, rate) {
     var s = 0; for (var i = 0; i < data.length; i += 4) s += data[i] * data[i];
     var rms = Math.sqrt(s / (data.length / 4)), v = Math.min(1, rms * 9);
+    if (mode === 'whisper') { wsAudio(data, rate, rms, v); return; }   // commande enregistrée pour Whisper (le mot de réveil est en pause)
     var id = mode === 'cmd' ? cmdId : mode === 'wake' ? wakeId : null;
     if (mode === 'cmd' && Date.now() - lvlT > 60) { lvlT = Date.now(); emit('level', { v: v }); }
     if (!id || !worker) return;
@@ -194,7 +195,7 @@
     loadModel().then(openMic).then(function (m) { if (mode) return; wakeId = newRec('wake', m.ctx.sampleRate); mode = 'wake'; }).catch(function (e) { emit('error', { msg: 'Écoute continue impossible : ' + micMsg(e) }); });
   }
   function micMsg(e) { return e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? 'le micro est refusé. Autorisez-le pour ce site (icône à gauche de l\'adresse) et dans Windows › Paramètres › Confidentialité › Microphone.' : e && e.name === 'NotFoundError' ? 'aucun micro trouvé sur cet ordinateur.' : (e && e.message || String(e)); }
-  function stopAll() { clearTimeout(cmdTimer); if (cmdId) { var id = cmdId; cmdId = null; recs[id] = function () { delete recs[id]; }; dropRec(id); } resetWake(); mode = null; if (web) { try { web.abort(); } catch (e) { } web = null; } }
+  function stopAll() { clearTimeout(cmdTimer); ws = null; if (mode === 'whisper') mode = null; if (cmdId) { var id = cmdId; cmdId = null; recs[id] = function () { delete recs[id]; }; dropRec(id); } resetWake(); mode = null; if (web) { try { web.abort(); } catch (e) { } web = null; } }
 
   /* ---------------- Web Speech (en ligne, facultatif) ---------------- */
   var WSR = window.SpeechRecognition || window.webkitSpeechRecognition, web = null;
@@ -214,15 +215,85 @@
     try { r.start(); } catch (e) { emit('error', { msg: e.message }); }
   }
 
+  /* ---------------- Whisper (programme Suite MAG.exe : pc-exe/whisper.js) ----------------
+     L'audio de la commande est enregistré ici, jusqu'à la fin de la phrase (silence), réduit à 16 kHz,
+     puis transcrit sur le PC par whisper.cpp. Le mot de réveil, lui, reste écouté par Vosk (léger, continu). */
+  var WX = window.MAGEXE && window.MAGEXE.whisper;
+  var wst = { dispo: false, state: 'none', modele: '', progress: 0, msg: '', modeles: [] };
+  if (WX) {
+    WX.etat().then(function (e) { if (e) { wst = e; emit('whisper', wst); } }, function () { });
+    WX.onEtat(function (e) { wst = e; emit('whisper', wst); });
+  }
+  var ws = null;   // enregistrement en cours
+  function wsAudio(data, rate, rms, v) {
+    var r = ws; if (!r) return;
+    if (Date.now() - lvlT > 60) { lvlT = Date.now(); emit('level', { v: v }); }
+    // réduction à 16 kHz (moyenne par paquets) et conversion en entiers 16 bits
+    var step = rate / 16000, n = Math.floor((data.length + r.frac) / step), out = new Int16Array(n), pos = -r.frac;
+    for (var k = 0; k < n; k++) {
+      var a = Math.max(0, Math.floor(pos)), b = Math.min(data.length, Math.floor(pos + step)), acc = 0, c = 0;
+      for (var j = a; j < b; j++) { acc += data[j]; c++; }
+      var x = c ? acc / c : 0; out[k] = Math.max(-32768, Math.min(32767, Math.round(x * 32767))); pos += step;
+    }
+    r.frac = (data.length + r.frac) - n * step;
+    var dt = data.length / rate * 1000, t = Date.now() - r.t0;
+    // bruit de fond mesuré pendant le début (sans parole), seuils adaptés à la pièce
+    if (!r.parle && t < 400) r.fond = r.fond ? r.fond * 0.7 + rms * 0.3 : rms;
+    var haut = Math.max(0.018, (r.fond || 0.005) * 3.2), bas = Math.max(0.010, (r.fond || 0.005) * 2);
+    r.morceaux.push(out);
+    if (!r.parle) {
+      // on garde 0,4 s avant le début de la parole
+      var garde = 0; for (var q = r.morceaux.length - 1; q >= 0; q--) { garde += r.morceaux[q].length; if (garde > 6400) { r.morceaux.splice(0, q); break; } }
+      if (rms > haut) { r.voix += dt; if (r.voix > 120) { r.parle = true; r.silence = 0; emit('partial', { text: '…' }); } } else r.voix = 0;
+      if (t > r.attente) return wsFin(false);           // rien dit
+    } else {
+      r.duree += dt;
+      if (rms < bas) r.silence += dt; else r.silence = 0;
+      if (r.silence > r.finSilence || r.duree > 15000 || t > r.max) return wsFin(true);
+    }
+  }
+  function wsFin(avecVoix) {
+    var r = ws; if (!r) return;
+    ws = null; mode = null; clearTimeout(cmdTimer);
+    emit('level', { v: 0 });
+    if (!avecVoix) { emit('result', { text: '' }); resumeWake(); return; }
+    var total = 0; r.morceaux.forEach(function (m) { total += m.length; });
+    var pcm = new Int16Array(total), o = 0; r.morceaux.forEach(function (m) { pcm.set(m, o); o += m.length; });
+    window.MJ_TRANSCRIT = true; try { window.dispatchEvent(new Event('mj-transcrit')); } catch (e) { }
+    emit('partial', { text: 'Je réfléchis…' });
+    WX.transcrire(pcm.buffer, 16000, r.amorce).then(function (res) {
+      window.MJ_TRANSCRIT = false; try { window.dispatchEvent(new Event('mj-transcrit')); } catch (e) { }
+      if (res && res.ok) emit('result', { text: res.text || '' });
+      else emit('error', { msg: (res && res.err) || 'Whisper n\'a pas répondu.' });
+      resumeWake();
+    }, function (e) {
+      window.MJ_TRANSCRIT = false; try { window.dispatchEvent(new Event('mj-transcrit')); } catch (x) { }
+      emit('error', { msg: 'Whisper : ' + (e && e.message || e) }); resumeWake();
+    });
+  }
+  function wsListen(o) {
+    if (!WX) { emit('error', { msg: 'Whisper n\'existe que dans le programme Suite MAG.' }); return; }
+    if (wst.state !== 'ready') { emit('error', { msg: 'Le modèle Whisper n\'est pas installé.' }); return; }
+    openMic().then(function (m) {
+      if (mic && mic.ctx.state === 'suspended') mic.ctx.resume();
+      resetWake();
+      ws = { t0: Date.now(), morceaux: [], frac: 0, parle: false, voix: 0, silence: 0, duree: 0, fond: 0,
+        attente: o.follow ? 6000 : 7000, max: Math.max(4000, +o.maxMs || 9000) + 6000, finSilence: +o.finSilence || 850, amorce: o.amorce || '' };
+      mode = 'whisper';
+      cmdTimer = setTimeout(function () { if (ws) wsFin(ws.parle); }, ws.max + 500);
+    }).catch(function (e) { emit('error', { msg: 'Écoute impossible : ' + micMsg(e) }); });
+  }
+
   /* ---------------- Pont ---------------- */
   var B = {
     version: function () { return '1-pc'; },
-    sttInfo: function () { return JSON.stringify({ model: model, web: !!WSR, android: false, wake: { on: wakeCfg.on, running: mode === 'wake' } }); },
+    sttInfo: function () { return JSON.stringify({ model: model, web: !!WSR, android: false, whisper: WX ? wst : null, wake: { on: wakeCfg.on, running: mode === 'wake' } }); },
     modelDownload: download, modelPick: pick, modelDelete: removeModel,
     listen: function (json) {
       var o = {}; try { o = JSON.parse(json || '{}'); } catch (e) { }
       stopAll();
       if (o.engine === 'web') { webListen(o); return; }
+      if (o.engine === 'whisper') { wsListen(o); return; }
       if (model.state !== 'ready') { emit('error', { msg: 'Le modèle vocal n\'est pas installé.' }); return; }
       var slow = setTimeout(function () { emit('partial', { text: 'Chargement du modèle vocal…' }); }, 600);
       loadModel().then(openMic).then(function (m) {
@@ -243,7 +314,7 @@
         emit('error', { msg: 'Écoute impossible : ' + micMsg(e) });
       });
     },
-    stop: function () { var was = mode === 'cmd' || web; stopAll(); if (was) emit('end', {}); resumeWake(); },
+    stop: function () { var was = mode === 'cmd' || mode === 'whisper' || web; stopAll(); if (was) emit('end', {}); resumeWake(); },
     wake: function (json) {
       var o = {}; try { o = JSON.parse(json || '{}'); } catch (e) { }
       wakeCfg = { on: !!o.on, words: (o.words && o.words.length ? o.words : ['majordome']) };

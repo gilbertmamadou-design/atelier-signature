@@ -271,6 +271,9 @@ else {
     try { FORM = require('./formations.js')(app, ipcMain, shell, dialog, BrowserWindow); } catch (e) { console.error('formations.js', e); }
     // relais local pour Majordome Formation (appli Claude installée) : 127.0.0.1 + jeton (relais.js)
     if (!SMOKE) { try { require('./relais.js')(app, { cerveau: cerveauFenetre, formations: FORM }); } catch (e) { console.error('relais.js', e); } }
+    // reconnaissance vocale Whisper hors ligne (whisper.js) et connexions internet de Majordome (internet.js)
+    try { require('./whisper.js')(app, ipcMain); } catch (e) { console.error('whisper.js', e); }
+    try { require('./internet.js')(app, ipcMain); } catch (e) { console.error('internet.js', e); }
     // panneau « Système » : processeur, mémoire, disques, réseau (systeme.js)
     try { require('./systeme.js')(app, ipcMain); } catch (e) { console.error('systeme.js', e); }
     // lumières Philips Hue et volets Somfy TaHoma (comme sur le téléphone) : maison.js

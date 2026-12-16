@@ -62,6 +62,24 @@ jobs:
           & $csc /nologo /target:winexe /codepage:65001 /out:build\Jarvis.scr /win32icon:build\icones\fond-jarvis.ico /r:System.Windows.Forms.dll veille\JarvisVeille.cs
           if (!(Test-Path build\Jarvis.scr)) { throw "Jarvis.scr non fabriqué" }
           Copy-Item build\Jarvis.scr dist-scr.scr
+      - name: Moteur vocal Whisper (whisper.cpp, reconnaissance hors ligne de Majordome)
+        shell: pwsh
+        run: |
+          $src = "$env:RUNNER_TEMP\whisper.cpp"; $bld = "$env:RUNNER_TEMP\whisper-build"
+          git clone --depth 1 --branch v1.9.6 https://github.com/ggml-org/whisper.cpp $src
+          # comme les versions officielles : processeur détecté au lancement (AVX2, AVX512… ou plus ancien), sans OpenMP
+          cmake -S $src -B $bld -A x64 -DBUILD_SHARED_LIBS=ON -DGGML_NATIVE=OFF -DGGML_BACKEND_DL=ON -DGGML_CPU_ALL_VARIANTS=ON -DGGML_OPENMP=OFF -DWHISPER_SDL2=OFF -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=ON -DWHISPER_BUILD_SERVER=ON
+          cmake --build $bld --config Release -j 4
+          New-Item -ItemType Directory -Force build\whisper | Out-Null
+          Copy-Item "$bld\bin\Release\whisper-server.exe" build\whisper\
+          Copy-Item "$bld\bin\Release\*.dll" build\whisper\
+          # bibliothèques Visual C++ à côté du moteur (pas besoin du « Redistribuable » sur le PC)
+          foreach ($d in 'vcruntime140.dll','vcruntime140_1.dll','msvcp140.dll') { if (Test-Path "$env:WINDIR\System32\$d") { Copy-Item "$env:WINDIR\System32\$d" build\whisper\ } }
+          Get-ChildItem build\whisper | Format-Table Name, Length
+          if (!(Test-Path build\whisper\whisper-server.exe)) { throw "whisper-server.exe non fabriqué" }
+          # essai : le moteur démarre et affiche son aide
+          try { & build\whisper\whisper-server.exe --help 2>&1 | Select-Object -First 3 } catch { }
+          $global:LASTEXITCODE = 0
       - name: Version du programme (date du jour)
         shell: bash
         run: npm pkg set version="1.$(date +%Y%m%d).${{ github.run_number }}"
