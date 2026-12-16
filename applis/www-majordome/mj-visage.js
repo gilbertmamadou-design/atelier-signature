@@ -18,6 +18,40 @@
   if (window.MJ_DANS_ACCUEIL) return;
   if (/[?&]cerveau=1/.test(location.search)) return;
   var X = MJ._, S = X.S;
+  /* Interface au choix (réglage S.ecranJarvis, PC et téléphone) : l'écran Jarvis (par défaut) ou l'interface classique de
+     Majordome (la sphère seule en grand, les réponses en cartes dessous). « Interface classique », « écran Jarvis » à la voix,
+     ou Réglages › Écran › Interface. Le changement recharge la page. */
+  function choisirInterface(jarvis) {
+    S.ecranJarvis = !!jarvis; X.saveS();
+    X.answer(jarvis ? 'Je reprends l\'écran Jarvis.' : 'Je reprends l\'interface classique : la sphère seule.');
+    setTimeout(function () { location.reload(); }, 1600);
+  }
+  function normI(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, ' ').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function phraseInterface(text) {
+    var t = normI(text);
+    if (/\b(interface classique|ancienne interface|ancien affichage|affichage classique|mode classique|sphere seule en grand|ancien majordome)\b/.test(t)) return false;
+    if (/\b(ecran jarvis|interface jarvis|affichage jarvis|mode jarvis|panneaux jarvis)\b/.test(t) && /\b(reprends|remets|mets|passe|affiche|retour|reviens|active|prends)\b/.test(t)) return true;
+    return null;
+  }
+  var prevPreI = MJ.preHandle;
+  MJ.preHandle = function (text, via) {
+    var j = phraseInterface(text);
+    if (j !== null) { if (j === (S.ecranJarvis !== false)) X.answer(j ? 'L\'écran Jarvis est déjà affiché.' : 'C\'est déjà l\'interface classique.'); else choisirInterface(j); return true; }
+    return prevPreI ? prevPreI(text, via) : false;
+  };
+  var ligneInterface = function () {
+    return '<div class="set"><div class="t">Interface<small>Écran Jarvis (panneaux, effets, raccourcis) ou interface classique (la sphère seule en grand)</small></div>' +
+      '<select class="in" id="sInterface" style="max-width:14em"><option value="jarvis"' + (S.ecranJarvis !== false ? ' selected' : '') + '>Écran Jarvis</option><option value="classique"' + (S.ecranJarvis === false ? ' selected' : '') + '>Interface classique</option></select></div>';
+  };
+  var bindInterface = function () { var x = document.getElementById('sInterface'); if (x) x.onchange = function () { var c = document.getElementById('shX'); if (c) c.click(); choisirInterface(this.value === 'jarvis'); }; };
+  if (S.ecranJarvis === false) {
+    // interface classique : pas d'écran Jarvis ; une rubrique « Écran » pour revenir
+    var pe = MJ.settingsExtra, pb = MJ.settingsBind;
+    MJ.settingsExtra = function () { return (pe ? pe() : '') + '<div class="sect" id="f-ecran">Écran</div>' + ligneInterface(); };
+    MJ.settingsBind = function (b) { if (pb) pb(b); bindInterface(); };
+    MJ.visage = { actif: function () { return false; } };
+    return;
+  }
   var PC = !!(X.PC || window.MAGPC);
   var SRC = (PC ? '../fond-jarvis/index.html' : 'jarvis/index.html') + '?mj=1';
 
@@ -57,9 +91,10 @@
   };
 
   // « plein écran », « quitte le plein écran » : le modèle seul (sphère, réacteur…) avec les infos dans les coins
-  MJ.preHandle = function (text) {
+  var prevPreP = MJ.preHandle;   // garde « interface classique / écran Jarvis » (plus haut)
+  MJ.preHandle = function (text, via) {
     var t = String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    if (!/\b(plein ecran|mode plein)\b/.test(t)) return false;
+    if (!/\b(plein ecran|mode plein)\b/.test(t)) return prevPreP ? prevPreP(text, via) : false;
     post({ t: 'plein', on: !/\b(quitte|quitter|sors|sortir|ferme|fermer|arrete|enleve)\b/.test(t) });
     return true;
   };
@@ -130,7 +165,7 @@
   var prevExtra = MJ.settingsExtra, prevBind = MJ.settingsBind;
   MJ.settingsExtra = function () {
     var h = prevExtra ? prevExtra() : '';
-    var mien = '<div class="sect" id="f-ecran">Écran</div>' + ONGLETS.map(function (o) {
+    var mien = '<div class="sect" id="f-ecran">Écran</div>' + ligneInterface() + ONGLETS.map(function (o) {
       return '<div class="set"><div class="t">' + o[1] + '<small>' + o[2] + '</small></div><button class="btn sm" data-vtab="' + o[0] + '">Régler</button></div>';
     }).join('');
     var re = /<div class="sect" id="f-ecran">[\s\S]*?(?=<div class="sect"(?! id="f-effets"))/;
@@ -138,6 +173,7 @@
   };
   MJ.settingsBind = function (b) {
     if (prevBind) prevBind(b);
+    bindInterface();
     document.querySelectorAll('[data-vtab]').forEach(function (x) {
       x.onclick = function () { var c = document.getElementById('shX'); if (c) c.click(); post({ t: 'reglagesEcran', tab: x.dataset.vtab }); };
     });
