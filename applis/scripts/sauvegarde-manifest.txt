@@ -42,6 +42,7 @@
     <package android:name="fr.magformation13.photo" />
     <package android:name="fr.magformation13.ondes" />
     <package android:name="fr.magformation13.toile" />
+    <package android:name="fr.magformation13.toileanimee" />
     <package android:name="fr.magformation13.socle" />
     <package android:name="fr.magformation13.suite" />
     <package android:name="fr.magformation13.qhse" />

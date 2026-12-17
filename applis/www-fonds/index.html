@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Toile</title>
+<!-- Deux applis, une seule page : « Toile » (images) et « Toile animée » (vidéos en boucle, dossier www-fonds-anime :
+     son mode.js met window.TOILE_MODE = 'anime' ; les autres fichiers viennent d'ici, apps.json « with »). -->
+<script src="mode.js"></script>
+<script>
+  (function(){ var m = window.TOILE_MODE === 'anime' ? 'anime' : 'images'; window.TOILE_MODE = m; document.documentElement.classList.add('mode-' + m);
+    if(m === 'anime') document.title = 'Toile animée'; })();
+</script>
 <meta name="theme-color" content="#0f1116">
 <style>
 :root{
@@ -19,6 +26,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 svg{display:block}
 .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 [hidden]{display:none!important}
+/* Toile (images) : la séquence animée est dans l'appli Toile animée */
+.mode-images #vidCard,.mode-images #animIntro{display:none!important}
+/* Toile animée : seulement la séquence animée */
+.mode-anime nav.tabs,.mode-anime #tabWeb,.mode-anime header .pill,.mode-anime #tabFonds>:not(#vidCard):not(#noBridge):not(#animIntro){display:none!important}
+.mode-anime .logo .t-img,.mode-images .logo .t-anim{display:none}
+.mode-anime .logo svg{filter:hue-rotate(300deg) saturate(1.2)}
 header{padding:calc(14px + var(--safe-t)) 18px 8px;display:flex;align-items:center;gap:10px}
 .logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:21px}
 .logo svg{width:30px;height:30px}
@@ -176,7 +189,7 @@ body.vzhide .vzs{display:none}
 <header>
   <div class="logo">
     <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fb4ff"/><stop offset="1" stop-color="#b79bff"/></linearGradient></defs><rect x="2" y="2" width="28" height="28" rx="8" fill="url(#lg)"/><path d="M8 22l5-6 3.5 4 3-3.5L24 22z" fill="#10131c"/><circle cx="12" cy="11" r="2.2" fill="#10131c"/></svg>
-    Toile
+    <span class="t-img">Toile</span><span class="t-anim">Toile animée</span>
   </div>
   <div class="sp"></div>
   <div class="pill"><span class="dot" id="autoDot"></span><span id="autoTxt">Manuel</span></div>
@@ -186,6 +199,7 @@ body.vzhide .vzs{display:none}
 <main id="tabWeb" hidden></main>
 <main id="tabFonds">
   <div class="card warn" id="noBridge" hidden>Cette page fonctionne dans l'application Android <b>Toile</b> : c'est elle qui lit tes images et change le fond d'écran.</div>
+  <div class="card" id="animIntro" style="font-size:14px;color:var(--tx2);padding:12px 16px">Ici, ton fond d'écran animé. Tes images fixes sont dans l'appli <b>Toile</b>.</div>
 
   <section class="card">
     <h3>Aperçu du recadrage</h3>
@@ -598,7 +612,7 @@ body.vzhide .vzs{display:none}
   function vidLive(){
     var h = $('vLiveHint'), L = window.MAGToile, on = false; if(!h) return;
     try{ on = L && L.liveOn(); }catch(e){}
-    h.innerHTML = !V.on ? 'Désactivée : tes images reprennent leur place.' : on ? '<span style="color:var(--ok,#6fd6a4)">La séquence est ton fond d\'écran.</span>' : 'Pour la voir, active le fond animé de Toile : <a href="#" id="vLive">Activer</a>';
+    h.innerHTML = !V.on ? 'Désactivée : tes images reprennent leur place.' : on ? '<span style="color:var(--ok,#6fd6a4)">La séquence est ton fond d\'écran.</span>' : 'Pour la voir, active le fond animé de '+(window.TOILE_MODE==='anime'?'Toile animée':'Toile')+' : <a href="#" id="vLive">Activer</a>';
     var a = $('vLive'); if(a) a.onclick = function(ev){ ev.preventDefault(); toast("Android va afficher l'aperçu : appuie sur « Appliquer » (ou « Définir le fond d'écran »)"); if(L && L.liveOpen) L.liveOpen(); };
   }
   $('bVid').onclick = function(){ if(A&&A.wpPickVideo){ setBusy('bVid', true); A.wpPickVideo(); setTimeout(function(){ setBusy('bVid', false); }, 4000); } };
@@ -857,6 +871,15 @@ body.vzhide .vzs{display:none}
   function escA(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   document.addEventListener('keydown', function(e){ if(e.key !== 'Escape') return; if(VS){ vsClose(); return; } if(SH && !document.querySelector('.tcr')) sheetClose(); });
 
+  /* ---------- Toile (images) : une séquence animée réglée ici avant la séparation des deux applis ---------- */
+  function animeAilleurs(){
+    if(!V || !V.on) return;
+    var c = document.createElement('section'); c.className = 'card'; c.id = 'animOld';
+    c.innerHTML = '<h3>Fond animé</h3><div style="font-size:14px;color:var(--tx2);margin-bottom:10px">Les fonds animés ont maintenant leur propre appli, <b>Toile animée</b>. Une séquence animée est encore active ici : coupe-la pour que tes images reprennent leur place, puis règle ta vidéo dans Toile animée.</div><div class="row"><button class="btn" id="bAnimOff">Couper la séquence animée</button></div>';
+    var ref = document.querySelector('#tabFonds > section'); if(ref) ref.parentNode.insertBefore(c, ref);
+    $('bAnimOff').onclick = function(){ V.on = false; vidSave(); c.remove(); toast('Séquence animée coupée'); };
+  }
+
   /* ---------- Onglet « Images en ligne » (en-ligne.js, pont MAGToile) ---------- */
   var T = window.MAGToile, WEB = null, TAB = 'fonds';
   function J(f, d){ try{ var v = f(); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
@@ -905,10 +928,13 @@ body.vzhide .vzs{display:none}
   document.querySelector('.tabs').addEventListener('click', function(e){ var b = e.target.closest('[data-tab]'); if(b) tab(b.dataset.tab); });
   $('webLine').addEventListener('click', function(e){ if(e.target.closest('[data-goweb]')){ e.preventDefault(); tab('web'); } });
 
+  var ANIME = window.TOILE_MODE === 'anime';
+  if(ANIME && $('noBridge')) $('noBridge').innerHTML = 'Cette page fonctionne dans l\'application Android <b>Toile animée</b> : c\'est elle qui met la vidéo en fond d\'écran.';
+  if(!ANIME) animeAilleurs();
   render();
   var st = state();
-  if(st && (st.folder || st.web > 0)){ A.wpScan(); }
-  try{ if(localStorage.getItem('toile.onglet') === 'web') tab('web'); }catch(e){}
+  if(!ANIME && st && (st.folder || st.web > 0)){ A.wpScan(); }
+  try{ if(!ANIME && localStorage.getItem('toile.onglet') === 'web') tab('web'); }catch(e){}
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) state(); });
   setInterval(function(){ if(!document.hidden) state(); }, 30000);
 })();

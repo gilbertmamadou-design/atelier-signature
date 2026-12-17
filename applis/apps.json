@@ -72,6 +72,15 @@
   "file": "Toile.apk"
  },
  {
+  "app": "fondsanim",
+  "web": "www-fonds-anime",
+  "appid": "fr.magformation13.toileanimee",
+  "name": "Toile animée",
+  "icons": "android-icons-fondsanim",
+  "file": "Toile-animee.apk",
+  "with": ["www-fonds/index.html", "www-fonds/en-ligne.js", "www-fonds/recadrage.js"]
+ },
+ {
   "app": "accueil",
   "web": "www-accueil",
   "appid": "fr.magformation13.socle",
