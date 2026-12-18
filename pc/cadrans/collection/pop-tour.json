@@ -1,0 +1,98 @@
+{
+ "id": "pop-tour",
+ "appId": 1093249,
+ "nom": "Pop arrondi",
+ "fond": "uni",
+ "c1": "#000000",
+ "c2": "#0b0b0b",
+ "accent": "#c6ff00",
+ "texte": "#ffffff",
+ "doux": "#8b8b8b",
+ "anneau": "aucun",
+ "aod": "heure_date",
+ "blocs": [
+  {
+   "t": "couronne",
+   "x": 240,
+   "y": 240,
+   "serie": "minutes",
+   "taille": 54,
+   "rayon": 196,
+   "orient": "tangente",
+   "couleur": "#262626",
+   "police": "grasse"
+  },
+  {
+   "t": "heure",
+   "x": 184,
+   "y": 200,
+   "partie": "h1",
+   "taille": 150,
+   "police": "grasse",
+   "couleur": "texte"
+  },
+  {
+   "t": "heure",
+   "x": 270,
+   "y": 200,
+   "partie": "h2",
+   "taille": 150,
+   "police": "grasse",
+   "couleur": "#ff9f1a",
+   "effet": "ombre"
+  },
+  {
+   "t": "heure",
+   "x": 290,
+   "y": 318,
+   "partie": "m",
+   "taille": 110,
+   "police": "grasse",
+   "couleur": "accent",
+   "effet": "ombre",
+   "rot": -8
+  },
+  {
+   "t": "panneau",
+   "x": 150,
+   "y": 330,
+   "l": 120,
+   "h": 42,
+   "r": 21,
+   "style": "plaque",
+   "couleur": "#8f3dff",
+   "rot": -14
+  },
+  {
+   "t": "date",
+   "x": 150,
+   "y": 330,
+   "format": "jourNum",
+   "taille": 19,
+   "couleur": "#ffffff",
+   "jour": "#ffffff",
+   "rot": -14
+  },
+  {
+   "t": "texte",
+   "x": 240,
+   "y": 96,
+   "txt": "MAG FORMATION",
+   "taille": 16,
+   "esp": 2,
+   "couleur": "doux",
+   "police": "nette",
+   "courbe": true
+  },
+  {
+   "t": "info",
+   "d": "pas",
+   "x": 240,
+   "y": 420,
+   "style": "ligne",
+   "taille": "s",
+   "couleur": "#d6a8ff",
+   "valeur": "texte"
+  }
+ ]
+}
