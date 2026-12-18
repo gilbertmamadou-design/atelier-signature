@@ -12,6 +12,7 @@ window.MAGEXE = {
   veille: function (on, min) { return ipc ? ipc.invoke('veille', on, min) : Promise.resolve({ ok: false }); },
   essaiVeille: function () { if (ipc) ipc.send('veille-essai'); },
   cerveau: function () { if (ipc) ipc.send('cerveau'); },
+  telecommande: function (on) { return ipc ? ipc.invoke('telecommande', !!on) : Promise.resolve({ ok: false }); },
   // Google Agenda (lien iCal) et Gmail (mot de passe d'application) : google.js ; le mot de passe ne revient jamais à la page
   google: {
     etat: function () { return ipc ? ipc.invoke('google-etat') : Promise.resolve(null); },
@@ -52,6 +53,27 @@ window.MAGEXE = {
     alarmSet: function (json) { ipc.send('maison-alarm-set', String(json)); },
     alarmCancel: function (id) { ipc.send('maison-alarm-cancel', String(id)); }
   } : null,
+  // reconnaissance vocale Whisper hors ligne (whisper.js) : modèle, préchauffage, audio de la commande → texte
+  whisper: ipc ? {
+    etat: function () { return ipc.invoke('whisper-etat'); },
+    telecharger: function (id) { return ipc.invoke('whisper-telecharger', String(id || 'precis')); },
+    annuler: function () { return ipc.invoke('whisper-annuler'); },
+    choisir: function (id) { return ipc.invoke('whisper-choisir', String(id || '')); },
+    supprimer: function (id) { return ipc.invoke('whisper-supprimer', String(id || '')); },
+    prechauffer: function () { return ipc.invoke('whisper-prechauffer'); },
+    transcrire: function (pcm, rate, amorce) { return ipc.invoke('whisper-transcrire', pcm, rate || 16000, amorce || ''); },
+    onEtat: function (cb) { ipc.on('whisper-ev', function (e, json) { try { cb(JSON.parse(json)); } catch (x) { } }); }
+  } : null,
+  // services publics lus par le programme (internet.js) : adresses, trajets, carburants
+  // ouvrir sans lien à toucher (applis.js) : applis de la Suite, programmes du menu Démarrer de Windows, paramètres, liens https
+  ouvrirAppli: function (id, q) { return ipc ? ipc.invoke('appli-ouvrir', String(id || ''), String(q || '')) : Promise.resolve({ ok: false, err: 'absent' }); },
+  ouvrirLien: function (url) { return ipc ? ipc.invoke('lien-ouvrir', String(url || '')) : Promise.resolve({ ok: false, err: 'absent' }); },
+  windows: ipc ? {
+    applis: function () { return ipc.invoke('windows-applis'); },
+    lancer: function (id) { return ipc.invoke('windows-lancer', String(id || '')); },
+    reglage: function (what) { return ipc.invoke('windows-reglage', String(what || '')); }
+  } : null,
+  web: function (url) { return ipc ? ipc.invoke('web-json', String(url || '')) : Promise.resolve({ ok: false, err: 'absent' }); },
   // état de la machine pour le panneau Système (systeme.js)
   systeme: function () { return ipc ? ipc.invoke('systeme') : Promise.resolve(null); },
   cameras: function (name, move) { try { return ipc ? ipc.sendSync('cam-voice', String(name || ''), String(move || '')) : 'absent'; } catch (e) { return 'absent'; } }

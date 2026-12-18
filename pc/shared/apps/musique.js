@@ -369,7 +369,11 @@
     ch.onmessage = function (e) {
       var c = e.data && e.data.cmd; if (!c || typeof toggle !== 'function') return;
       var a = typeof audio !== 'undefined' ? audio : document.getElementById('audio'), playing = a && !a.paused;
-      if (c === 'play' && !playing) toggle(); else if (c === 'pause' && playing) toggle();
+      // Mélodie vient d'être ouverte par Majordome : la bibliothèque peut encore se charger, on attend ses titres
+      /* global P, TR */
+      if (c === 'play' && !playing && typeof P !== 'undefined' && P.i < 0 && typeof TR !== 'undefined' && !TR.length) {
+        var n = 0, it = setInterval(function () { if (TR.length) { clearInterval(it); if (P.i < 0) toggle(); } else if (++n > 50) clearInterval(it); }, 300);
+      } else if (c === 'play' && !playing) toggle(); else if (c === 'pause' && playing) toggle();
       else if (c === 'toggle') toggle(); else if (c === 'next' && typeof next === 'function') next(); else if (c === 'prev' && typeof prev === 'function') prev();
       ch.postMessage({ ack: c });
     };

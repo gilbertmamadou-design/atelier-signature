@@ -6,8 +6,8 @@
    - message VERSION : répond {app, version, date} (« Version du JJ/MM » de l'appli et du lanceur) ;
    - réponses : cache d'abord pour les fichiers précachés, réseau puis cache pour le reste (polices…). */
 'use strict';
-var VERSION = '28f611106aeb';
-var DATE = '2026-12-10';          // jour de publication de cette version (« Version du JJ/MM » dans l'appli et le lanceur)
+var VERSION = 'b1a1435259c1';
+var DATE = '2026-12-18';          // jour de publication de cette version (« Version du JJ/MM » dans l'appli et le lanceur)
 var APP = 'majordome';
 var CACHE = 'mag-pc-' + APP + '-' + VERSION, RUNTIME = 'mag-pc-' + APP + '-rt';
 var PRECACHE = [
@@ -31,6 +31,7 @@ var PRECACHE = [
   "mj-applis.js",
   "mj-appris.js",
   "mj-bourse.js",
+  "mj-bulle.js",
   "mj-carnet.js",
   "mj-depts.js",
   "mj-ecran.js",
@@ -46,16 +47,22 @@ var PRECACHE = [
   "mj-nlu.js",
   "mj-oeil.js",
   "mj-orb.js",
+  "mj-pc.js",
   "mj-phon.js",
   "mj-plus.js",
+  "mj-quiz-banque.js",
+  "mj-quiz.js",
   "mj-social.js",
   "mj-somfy.js",
   "mj-station-pc.js",
   "mj-station.js",
   "mj-sync.js",
+  "mj-telecommande.js",
+  "mj-trajets.js",
   "mj-visage.js",
   "mj-voix-worker.js",
   "mj-voix.js",
+  "mj-voixcmd.js",
   "vision/pico.js",
   "../shared/apps/agenda.js",
   "vision/facefinder.bin",

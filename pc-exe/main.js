@@ -271,6 +271,11 @@ else {
     try { FORM = require('./formations.js')(app, ipcMain, shell, dialog, BrowserWindow); } catch (e) { console.error('formations.js', e); }
     // relais local pour Majordome Formation (appli Claude installée) : 127.0.0.1 + jeton (relais.js)
     if (!SMOKE) { try { require('./relais.js')(app, { cerveau: cerveauFenetre, formations: FORM }); } catch (e) { console.error('relais.js', e); } }
+    // reconnaissance vocale Whisper hors ligne (whisper.js) et connexions internet de Majordome (internet.js)
+    try { require('./whisper.js')(app, ipcMain); } catch (e) { console.error('whisper.js', e); }
+    try { require('./internet.js')(app, ipcMain); } catch (e) { console.error('internet.js', e); }
+    // Majordome ouvre les applis de la Suite et les programmes de Windows à la voix (applis.js)
+    try { require('./applis.js')(app, ipcMain, shell, (id, q) => ouvrir(id, ORIGIN + '/' + id + '/' + (q ? '?' + q : '')), (id) => fs.existsSync(path.join(ROOT, id, 'index.html'))); } catch (e) { console.error('applis.js', e); }
     // panneau « Système » : processeur, mémoire, disques, réseau (systeme.js)
     try { require('./systeme.js')(app, ipcMain); } catch (e) { console.error('systeme.js', e); }
     // lumières Philips Hue et volets Somfy TaHoma (comme sur le téléphone) : maison.js
@@ -312,6 +317,10 @@ else {
     ipcMain.handle('cam-ptz', (e, i, dir) => (camRaw[i] ? CAM.ptz(camRaw[i], dir) : false));
     // Jarvis demande son « cerveau » : Majordome ouvert sans fenêtre visible
     ipcMain.on('cerveau', () => { cerveauFenetre(); });
+    // télécommande depuis le téléphone : Majordome (caché si besoin) écoute les ordres dès que le programme est ouvert
+    const TELEF = path.join(app.getPath('userData'), 'telecommande.json');
+    ipcMain.handle('telecommande', (e, on) => { try { fs.writeFileSync(TELEF, JSON.stringify({ on: !!on })); } catch (x) { } return { ok: true }; });
+    if (!SMOKE) setTimeout(() => { try { if (JSON.parse(fs.readFileSync(TELEF, 'utf8')).on) cerveauFenetre(); } catch (x) { } }, 6000);
     ipcMain.on('veille-fin', () => finVeille());
     ipcMain.on('veille-essai', () => veille());
     // devenir l'écran de veille de Windows (version installée seulement : le .scr doit rester au même endroit)
