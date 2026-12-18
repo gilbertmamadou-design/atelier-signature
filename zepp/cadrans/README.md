@@ -3,11 +3,19 @@
 Cadrans Zepp OS fabriqués à partir de **réglages** (un petit JSON) : fond, couleurs, police, heure numérique ou à aiguilles,
 date, anneau, quatre cases d'infos, écran toujours allumé.
 
+Éléments utiles aux cadrans « à panneaux » : écrans/cadres en palette d'horloge à volets, cuir cousu ou plaque de couleur,
+heures et minutes séparées (une palette chacune), bande des jours de la semaine (le jour allumé, IMG_WEEK),
+jour ou texte à la verticale, effet « Reflet miroir » sous les chiffres.
+
+Chiffres posés un à un : un chiffre seul de l'heure ou des minutes (sa couleur, sa place), heures, minutes, date, textes,
+écrans et traits penchés (réglage « Pencher »), texte en arrondi, couronne de chiffres (1 à 12 ou 05 à 60) autour du cadran.
+Les chiffres et la date penchés sont des images tournées que la montre change chaque minute (widget « pose » de watchface/index.js).
+
 - `cadran.js` : réglages, mise en page et dessin, en un seul fichier. Le même code sert à l'aperçu de l'appli « Atelier de cadrans »
   (`applis/www-cadrans`) et à la fabrication des images (`outils/fabriquer.mjs`, dans Chromium) : l'aperçu est fidèle.
 - `watchface/index.js` : cadran générique. Il crée, dans l'ordre, les widgets décrits par `shared/style.js` (fabriqué).
   Tout ce qui bouge est dessiné par le système (`IMG_TIME`, `TIME_POINTER`, `IMG_DATE`, `TEXT_IMG`, `IMG_LEVEL`) : ni minuteur, ni téléphone.
-- `collection/*.json` : la collection (appId fixes, 1093201 à 1093238 ; les cinq « Jarvis » : 1093234 à 1093238). Un cadran perso prend un appId tiré de son nom
+- `collection/*.json` : la collection (appId fixes, 1093201 à 1093249 ; les cinq « Jarvis » : 1093234 à 1093238 ; « Palettes », « Cuir et coutures », « Pop », « Compteur LCD », « Miroir » : 1093244 à 1093248 ; « Pop arrondi » : 1093249). Un cadran perso prend un appId tiré de son nom
   (même nom = même cadran, remplacé à l'installation).
 - Fonds et animations « Jarvis » (`j_sphere`, `j_reacteur`, `j_onde`, `j_atome`, `j_cristal`) : les modèles de Majordome
   (`applis/www-majordome/mj-orb.js`) redessinés par `jarvis()` dans `cadran.js`, à la couleur d'accent du cadran.

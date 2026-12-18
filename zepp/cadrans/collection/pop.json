@@ -1,0 +1,113 @@
+{
+  "id": "pop",
+  "appId": 1093246,
+  "nom": "Pop",
+  "fond": "uni",
+  "c1": "#000000",
+  "c2": "#0b0b0b",
+  "accent": "#c6ff00",
+  "texte": "#ffffff",
+  "doux": "#8b8b8b",
+  "anneau": "aucun",
+  "aod": "heure_date",
+  "blocs": [
+    {
+      "t": "texte",
+      "x": 240,
+      "y": 92,
+      "txt": "4 8 7",
+      "taille": 70,
+      "esp": 2,
+      "couleur": "#222222",
+      "police": "grasse"
+    },
+    {
+      "t": "texte",
+      "x": 96,
+      "y": 250,
+      "txt": "5",
+      "taille": 70,
+      "esp": 0,
+      "couleur": "#222222",
+      "police": "grasse"
+    },
+    {
+      "t": "texte",
+      "x": 240,
+      "y": 392,
+      "txt": "6 0 2",
+      "taille": 70,
+      "esp": 2,
+      "couleur": "#222222",
+      "police": "grasse"
+    },
+    {
+      "t": "heure",
+      "x": 196,
+      "y": 226,
+      "partie": "h",
+      "taille": 140,
+      "police": "grasse",
+      "couleur": "texte"
+    },
+    {
+      "t": "heure",
+      "x": 304,
+      "y": 290,
+      "partie": "m",
+      "taille": 124,
+      "police": "grasse",
+      "couleur": "accent",
+      "effet": "ombre"
+    },
+    {
+      "t": "heure",
+      "x": 356,
+      "y": 124,
+      "partie": "s",
+      "taille": 46,
+      "police": "grasse",
+      "couleur": "#ff9f1a",
+      "effet": "ombre"
+    },
+    {
+      "t": "panneau",
+      "x": 146,
+      "y": 120,
+      "l": 124,
+      "h": 44,
+      "r": 22,
+      "style": "plaque",
+      "couleur": "#8f3dff"
+    },
+    {
+      "t": "date",
+      "x": 146,
+      "y": 120,
+      "format": "jourNum",
+      "taille": 19,
+      "couleur": "#ffffff",
+      "jour": "#ffffff"
+    },
+    {
+      "t": "info",
+      "d": "coeur",
+      "x": 112,
+      "y": 340,
+      "style": "ligne",
+      "taille": "s",
+      "couleur": "#ff4f7b",
+      "valeur": "texte"
+    },
+    {
+      "t": "info",
+      "d": "pas",
+      "x": 240,
+      "y": 420,
+      "style": "ligne",
+      "taille": "s",
+      "couleur": "#d6a8ff",
+      "valeur": "texte"
+    }
+  ]
+}

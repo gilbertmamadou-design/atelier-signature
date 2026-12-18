@@ -32,7 +32,7 @@ test('fond, heure et AOD présents', () => {
   // heure écran allumé (sauf heure en lettres, faite d'images) et heure en AOD
   assert.ok(heures.some((w) => w.o.show_level === 2), 'heure en AOD')
   // (aiguilles animées : images qui tournent, champ « angle »)
-  assert.ok(heures.some((w) => w.o.show_level === 1) || de('IMG').some((w) => 'angle' in w.o) || de('IMG').length > 30, 'heure écran allumé')
+  assert.ok(heures.some((w) => w.o.show_level === 1) || de('IMG').some((w) => 'angle' in w.o) || de('IMG').length > 30 || de('IMG').some((w) => /^images\/hr\d+\//.test(w.o.src)), 'heure écran allumé')
   assert.ok(J.widgets.every((w) => !('aod' in w.o)), 'la clé interne « aod » ne doit pas partir vers la montre')
 })
 test('aiguilles : centre et pivots dans l\'image', () => {
@@ -50,4 +50,9 @@ test('données : chaque nombre a sa police complète', () => {
 })
 test('secondes : 10 chiffres si présentes', () => {
   for (const w of de('IMG_TIME')) if (w.o.second_array) { assert.equal(w.o.second_array.length, 10); if (w.o.hour_array) assert.ok(w.o.second_startX > w.o.hour_startX) }
+})
+test('chiffres posés un à un : chaque image changée par la montre existe', () => {
+  for (const w of J.widgets) for (const [k, v] of (w.props || [])) {
+    if (k === 'src' && typeof v === 'string' && v.startsWith('images/')) assert.ok(existsSync(join(PROJET, 'assets/trex3', v)), 'manque ' + v)
+  }
 })

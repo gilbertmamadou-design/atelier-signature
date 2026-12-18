@@ -2365,7 +2365,7 @@ if [ "$APP" = "sauvegarde" ]; then
   addperm RECEIVE_BOOT_COMPLETED READ_CONTACTS READ_CALENDAR READ_MEDIA_IMAGES READ_MEDIA_VIDEO READ_MEDIA_AUDIO READ_MEDIA_VISUAL_USER_SELECTED MANAGE_EXTERNAL_STORAGE
   grep -q 'READ_EXTERNAL_STORAGE' "$MAN" || sed -i 's#</manifest>#    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />\n</manifest>#' "$MAN"
   Q='<queries><intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent><intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="text/x-vcard" /></intent><intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="text/calendar" /></intent><intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="application/json" /></intent><intent><action android:name="android.intent.action.SEND" /><data android:mimeType="*/*" /></intent>'
-  for K in carnet scan mesure photo ondes toile socle suite qhse chasse sentiers vigie petitspas reveil musique fichiers ciel pdf echafaudage galerie agenda contacts calcul ecran lecteur; do Q="$Q<package android:name=\"fr.magformation13.$K\" />"; done
+  for K in carnet scan mesure photo ondes toile toileanimee socle suite qhse chasse sentiers vigie petitspas reveil musique fichiers ciel pdf echafaudage galerie agenda contacts calcul ecran lecteur; do Q="$Q<package android:name=\"fr.magformation13.$K\" />"; done
   sed -i "s#</manifest>#    $Q</queries>\n</manifest>#" "$MAN"
 fi
 if [ "$APP" = "ondes" ]; then
@@ -2380,7 +2380,10 @@ if [ "$APP" = "galerie" ]; then
   grep -q 'ATTACH_DATA' "$MAN" || sed -i 's#</manifest>#    <queries><intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="image/*" /></intent><intent><action android:name="android.intent.action.EDIT" /><data android:mimeType="image/*" /></intent><intent><action android:name="android.intent.action.ATTACH_DATA" /><data android:mimeType="image/*" /></intent></queries>\n</manifest>#' "$MAN"
 fi
 # Toile : fonds d'écran automatiques (tâche planifiée et tuile des réglages rapides)
-if [ "$APP" = "fonds" ] && ! grep -q "WallpaperJob" "$MAN"; then
+# Toile (fonds) et Toile animée (fondsanim : même page en mode « vidéo seule », même code Java) ;
+# la tuile « Fond suivant » n'est que dans Toile, le fond animé (WallpaperJob$Live) dans les deux, chacun avec son nom.
+if { [ "$APP" = "fonds" ] || [ "$APP" = "fondsanim" ]; } && ! grep -q "WallpaperJob" "$MAN"; then
+  LIVE_NOM="Toile : double tap"; [ "$APP" = "fondsanim" ] && LIVE_NOM="Toile animée"
   mkdir -p android/app/src/main/res/drawable
   cat > android/app/src/main/res/drawable/ic_toile_tile.xml <<'XML'
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
@@ -2388,12 +2391,16 @@ if [ "$APP" = "fonds" ] && ! grep -q "WallpaperJob" "$MAN"; then
   <path android:fillColor="#FFFFFFFF" android:pathData="M9,8.5a1.5,1.5 0,1 0,3 0a1.5,1.5 0,1 0,-3 0"/>
 </vector>
 XML
-  sed -i 's#</application>#    <service android:name=".WallpaperJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false" />\n        <service android:name=".WallpaperTile" android:label="Fond suivant" android:icon="@drawable/ic_toile_tile" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" android:exported="true"><intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter></service>\n    </application>#' "$MAN"
+  if [ "$APP" = "fonds" ]; then
+    sed -i 's#</application>#    <service android:name=".WallpaperJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false" />\n        <service android:name=".WallpaperTile" android:label="Fond suivant" android:icon="@drawable/ic_toile_tile" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" android:exported="true"><intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter></service>\n    </application>#' "$MAN"
+  else
+    sed -i 's#</application>#    <service android:name=".WallpaperJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false" />\n    </application>#' "$MAN"
+  fi
   # Fond « Toile (double tap) » : WallpaperJob$Live, l'image change quand on tapote deux fois l'accueil
   mkdir -p android/app/src/main/res/xml
   echo '<wallpaper xmlns:android="http://schemas.android.com/apk/res/android" android:thumbnail="@mipmap/ic_launcher" />' > android/app/src/main/res/xml/toile_live.xml
   addraw '<uses-feature android:name="android.software.live_wallpaper" android:required="false" />'
-  addactivity '<service android:name=".WallpaperJob$Live" android:label="Toile : double tap" android:permission="android.permission.BIND_WALLPAPER" android:exported="true"><intent-filter><action android:name="android.service.wallpaper.WallpaperService" /></intent-filter><meta-data android:name="android.service.wallpaper" android:resource="@xml/toile_live" /></service>'
+  addactivity '<service android:name=".WallpaperJob$Live" android:label="'"$LIVE_NOM"'" android:permission="android.permission.BIND_WALLPAPER" android:exported="true"><intent-filter><action android:name="android.service.wallpaper.WallpaperService" /></intent-filter><meta-data android:name="android.service.wallpaper" android:resource="@xml/toile_live" /></service>'
   # INTERNET, ACCESS_NETWORK_STATE : « Images en ligne » (ToileBridge.java, sources libres en liste blanche)
   for P in SET_WALLPAPER RECEIVE_BOOT_COMPLETED INTERNET ACCESS_NETWORK_STATE; do
     grep -q "android.permission.$P" "$MAN" || sed -i "s#</manifest>#    <uses-permission android:name=\"android.permission.$P\" />\n</manifest>#" "$MAN"

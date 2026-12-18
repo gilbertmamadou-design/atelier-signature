@@ -1,0 +1,157 @@
+{
+  "id": "miroir",
+  "appId": 1093248,
+  "nom": "Miroir",
+  "fond": "uni",
+  "c1": "#000000",
+  "c2": "#08090a",
+  "accent": "#e0262f",
+  "texte": "#ffffff",
+  "doux": "#9aa0a6",
+  "anneau": "aucun",
+  "aod": "heure_date",
+  "blocs": [
+    {
+      "t": "trait",
+      "x": 240,
+      "y": 96,
+      "l": 110,
+      "ep": 2,
+      "vertical": true,
+      "couleur": "texte"
+    },
+    {
+      "t": "trait",
+      "x": 240,
+      "y": 84,
+      "l": 130,
+      "ep": 1.5,
+      "couleur": "texte"
+    },
+    {
+      "t": "info",
+      "d": "batterie",
+      "x": 150,
+      "y": 168,
+      "style": "ligne",
+      "taille": "s",
+      "couleur": "texte",
+      "valeur": "texte"
+    },
+    {
+      "t": "texte",
+      "x": 300,
+      "y": 168,
+      "txt": "SEC.",
+      "taille": 13,
+      "esp": 1,
+      "couleur": "texte",
+      "police": "nette"
+    },
+    {
+      "t": "heure",
+      "x": 356,
+      "y": 166,
+      "partie": "s",
+      "taille": 36,
+      "police": "sport",
+      "couleur": "texte"
+    },
+    {
+      "t": "panneau",
+      "x": 98,
+      "y": 244,
+      "l": 96,
+      "h": 66,
+      "r": 32,
+      "style": "cadre",
+      "couleur": "accent"
+    },
+    {
+      "t": "date",
+      "x": 98,
+      "y": 230,
+      "format": "jour3",
+      "taille": 17,
+      "couleur": "texte",
+      "jour": "texte"
+    },
+    {
+      "t": "date",
+      "x": 98,
+      "y": 258,
+      "format": "chiffres",
+      "taille": 15,
+      "couleur": "texte",
+      "jour": "texte"
+    },
+    {
+      "t": "heure",
+      "x": 306,
+      "y": 240,
+      "taille": 88,
+      "police": "sport",
+      "couleur": "texte",
+      "dp": "accent",
+      "effet": "reflet"
+    },
+    {
+      "t": "trait",
+      "x": 240,
+      "y": 304,
+      "l": 330,
+      "ep": 1.5,
+      "couleur": "accent"
+    },
+    {
+      "t": "info",
+      "d": "meteo",
+      "x": 160,
+      "y": 336,
+      "style": "ligne",
+      "taille": "s",
+      "couleur": "texte",
+      "valeur": "texte"
+    },
+    {
+      "t": "info",
+      "d": "pas",
+      "x": 300,
+      "y": 336,
+      "style": "ligne",
+      "taille": "s",
+      "couleur": "texte",
+      "valeur": "texte"
+    },
+    {
+      "t": "info",
+      "d": "calories",
+      "x": 170,
+      "y": 374,
+      "style": "ligne",
+      "taille": "s",
+      "couleur": "texte",
+      "valeur": "texte"
+    },
+    {
+      "t": "info",
+      "d": "distance",
+      "x": 300,
+      "y": 374,
+      "style": "ligne",
+      "taille": "s",
+      "couleur": "texte",
+      "valeur": "texte"
+    },
+    {
+      "t": "info",
+      "d": "coeur",
+      "x": 240,
+      "y": 412,
+      "style": "ligne",
+      "taille": "s",
+      "couleur": "#ff3b5c",
+      "valeur": "texte"
+    }
+  ]
+}
