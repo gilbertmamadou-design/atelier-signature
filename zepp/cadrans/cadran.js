@@ -74,7 +74,7 @@
   var TAILLES = { s: 'Petite', m: 'Moyenne', l: 'Grande' };
   var DATES = { long: 'MERCREDI 30 OCTOBRE', court: 'MER 30 OCT', jourNum: 'MER 30', numMois: '30 OCT', jour: 'MERCREDI', jour3: 'MER', numero: '30', chiffres: '30/10' };
   var EFFETS = { aucun: 'Aucun', ombre: 'Ombre', relief: 'Relief 3D', biseau: 'Biseau', contour: 'Contour', creux: 'Creux', lueur: 'Néon', degrade: 'Dégradé', metal: 'Métal', lcd: 'Segments LCD', reflet: 'Reflet miroir' };
-  var TYPES = { heure: 'Heure', aiguilles: 'Aiguilles', date: 'Date', info: 'Info', meteo: 'Météo', texte: 'Texte', trait: 'Trait', image: 'Image', panneau: 'Écran / cadre', anim: 'Animation', mots: 'Heure en lettres', compte: 'Compte à rebours', lune: 'Phase de lune', fuseau: '2e fuseau horaire', voyants: 'Voyants', bague: 'Bague tournante', semaine: 'Jours de la semaine' };
+  var TYPES = { heure: 'Heure', aiguilles: 'Aiguilles', date: 'Date', info: 'Info', meteo: 'Météo', texte: 'Texte', trait: 'Trait', image: 'Image', panneau: 'Écran / cadre', anim: 'Animation', mots: 'Heure en lettres', compte: 'Compte à rebours', lune: 'Phase de lune', fuseau: '2e fuseau horaire', voyants: 'Voyants', bague: 'Bague tournante', semaine: 'Jours de la semaine', couronne: 'Couronne de chiffres' };
   var PANNEAUX = { metal: 'Cadre métal', lcd: 'LCD clair', lcdvert: 'LCD vert', ambre: 'LCD ambre', sombre: 'Sombre', verre: 'Verre', cadre: 'Cadre seul', volet: 'Palette (horloge à volets)', cuir: 'Cuir cousu', plaque: 'Plaque de couleur' };
   var SEMAINES = { court: 'LUN MAR MER…', lettre: 'L M M J V S D', long: 'LUNDI MARDI…' };
   var JOURS = ['LUNDI', 'MARDI', 'MERCREDI', 'JEUDI', 'VENDREDI', 'SAMEDI', 'DIMANCHE'];
@@ -96,7 +96,9 @@
   var ANIM_N = { engrenages: 24, balancier: 24, radar: 30, coeur: 20, etoiles: 24, flamme: 16, onde: 24, cage: 24, pendule: 24, neige: 24, bulles: 24, eclair: 20, sablier: 24, soleil: 24, vague: 24, disco: 16, j_sphere: 36, j_reacteur: 24, j_onde: 24, j_atome: 36, j_cristal: 36 };
   var CHOIX = { CHOIX_INFOS: CHOIX_INFOS, VOYANTS: VOYANTS, ANIMS: ANIMS, PANNEAUX: PANNEAUX, MOTIFS: MOTIFS, TROTS: TROTS, CALQUES: CALQUES, EFFETS: EFFETS, ICONES: { trait: 'Dessin', couleur: 'En couleur' }, POLICES: POLICES, INFOS: INFOS, FONDS: FONDS, ANNEAUX: ANNEAUX, AIGUILLES: AIGUILLES, STYLES: STYLES, TAILLES: TAILLES, DATES: DATES, TYPES: TYPES, VIFS: VIFS,
     SEMAINES: SEMAINES,
-    PARTIES: { hm: 'Heures:minutes', h: 'Heures seules', m: 'Minutes seules', s: 'Secondes seules' },
+    PARTIES: { hm: 'Heures:minutes', h: 'Heures seules', m: 'Minutes seules', s: 'Secondes seules', h1: '1er chiffre des heures', h2: '2e chiffre des heures', m1: '1er chiffre des minutes', m2: '2e chiffre des minutes' },
+    COURONNES: { heures: '1 à 12', minutes: '05 à 60' },
+    ORIENTS: { tangente: 'Suivent le tour', lisible: 'Suivent le tour, à l\'endroit', droite: 'Droits' },
     BAGUES: { m: 'Minutes', s: 'Secondes', h: 'Heures' }, MARQUES: { cadre: 'Cadre', fleche: 'Flèche', trait: 'Trait', aucune: 'Aucune' },
     HEURE: { numerique: 'Numérique', analogique: 'À aiguilles', mixte: 'Aiguilles + heure' }, TAILLE: { grande: 'Grande', moyenne: 'Moyenne' },
     AOD: { heure_date: 'Heure et date', heure: 'Heure seule' } };
@@ -111,7 +113,7 @@
     o.police = POLICES[b.police] ? b.police : (b.t === 'heure' ? 'legere' : 'nette');
     if (b.t !== 'aiguilles' && b.t !== 'trait' && b.t !== 'panneau') o.effet = EFFETS[b.effet] ? b.effet : 'aucun';
     if (b.t === 'info' || b.t === 'meteo') o.icone = b.icone === 'couleur' ? 'couleur' : 'trait';
-    if (b.t === 'heure') { o.taille = Math.round(num(b.taille, 30, 150, 110)); o.partie = { hm: 1, h: 1, m: 1, s: 1 }[b.partie] ? b.partie : 'hm'; o.secondes = o.partie === 'hm' && !!b.secondes; o.dp = col(b.dp, 'accent'); }
+    if (b.t === 'heure') { o.taille = Math.round(num(b.taille, 30, 150, 110)); o.partie = { hm: 1, h: 1, m: 1, s: 1, h1: 1, h2: 1, m1: 1, m2: 1 }[b.partie] ? b.partie : 'hm'; o.secondes = o.partie === 'hm' && !!b.secondes; o.dp = col(b.dp, 'accent'); }
     // bague tournante : disque gradué qui tourne pour amener la minute (ou la seconde, ou l'heure) devant un repère fixe
     if (b.t === 'bague') { o.r = Math.round(num(b.r, 60, 240, 200)); o.unite = { m: 1, s: 1, h: 1 }[b.unite] ? b.unite : 'm'; o.repere = Math.round(num(b.repere, 0, 359, 90)); o.taille = Math.round(num(b.taille, 10, 44, 20));
       o.marque = { cadre: 1, fleche: 1, trait: 1, aucune: 1 }[b.marque] ? b.marque : 'cadre'; o.marqueCoul = col(b.marqueCoul, 'accent'); o.traits = b.traits !== false; o.couleur = col(b.couleur, 'doux'); o.police = POLICES[b.police] ? b.police : 'nette'; delete o.effet; }
@@ -129,6 +131,13 @@
       o.taille = Math.round(num(b.taille, 16, 60, 28)); o.libelle = col(b.libelle, 'doux'); }
     if (b.t === 'voyants') { o.liste = (Array.isArray(b.liste) ? b.liste : ['DISCONNECT', 'DISTURB', 'CLOCK']).filter(function (k, i, l) { return VOYANTS[k] && l.indexOf(k) === i; }); o.taille = Math.round(num(b.taille, 16, 48, 24)); o.couleur = col(b.couleur, 'accent'); }
     // bande des jours de la semaine, le jour en cours allumé (une image par jour : IMG_WEEK)
+    // inclinaison (degrés) : textes, écrans, traits, date, chiffres de l'heure (heures ou minutes seules, un chiffre seul)
+    if ({ texte: 1, panneau: 1, trait: 1, date: 1, heure: 1, couronne: 1 }[b.t]) o.rot = Math.round(num(b.rot, -180, 180, 0));
+    if (b.t === 'heure' && !{ h: 1, m: 1, h1: 1, h2: 1, m1: 1, m2: 1 }[o.partie]) o.rot = 0;
+    if (b.t === 'date' && (o.format === 'chiffres' || o.vertical)) o.rot = 0;
+    if (b.t === 'texte') o.courbe = !!b.courbe;
+    // couronne de chiffres (1 à 12 ou 05 à 60) autour d'un centre, chiffres qui suivent le tour ou droits
+    if (b.t === 'couronne') { o.serie = b.serie === 'minutes' ? 'minutes' : 'heures'; o.taille = Math.round(num(b.taille, 12, 140, 60)); o.rayon = Math.round(num(b.rayon, 40, 236, 178)); o.orient = { droite: 1, lisible: 1 }[b.orient] ? b.orient : 'tangente'; o.couleur = col(b.couleur, 'doux'); o.police = POLICES[b.police] ? b.police : 'grasse'; }
     if (b.t === 'semaine') { o.format = SEMAINES[b.format] ? b.format : 'court'; o.taille = Math.round(num(b.taille, 10, 40, 18)); o.couleur = col(b.couleur, 'doux'); o.jour = col(b.jour, 'accent'); o.cadre = b.cadre !== false; o.vertical = !!b.vertical; o.police = POLICES[b.police] ? b.police : 'nette'; }
     if (b.t === 'lune') { o.taille = Math.round(num(b.taille, 40, 220, 90)); o.halo = b.halo !== false; }
     if (b.t === 'trait') { o.l = Math.round(num(b.l, 10, 440, 200)); o.ep = num(b.ep, 1, 12, 2); o.vertical = !!b.vertical; }
@@ -549,6 +558,43 @@
     } else { rond(g, x, y, w, h, r); g.lineWidth = 1; g.strokeStyle = 'rgba(0,0,0,.5)'; g.stroke(); }
     g.restore();
   }
+  var UNCHIFFRE = { h1: 1, h2: 1, m1: 1, m2: 1 };
+  /* inclinaison : une image tournée de a degrés autour de son centre (taille agrandie pour tout garder) */
+  function tourner(c, a) {
+    if (!a) return c;
+    var r = a * Math.PI / 180, cs = Math.abs(Math.cos(r)), sn = Math.abs(Math.sin(r));
+    var W = Math.ceil(c.width * cs + c.height * sn) + 2, Hh = Math.ceil(c.width * sn + c.height * cs) + 2, o = toile(W, Hh), g = o.getContext('2d');
+    g.translate(W / 2, Hh / 2); g.rotate(r); g.drawImage(c, -c.width / 2, -c.height / 2); return o;
+  }
+  // point (px, py) de l'élément droit → sa place une fois l'élément tourné autour de son centre
+  function autour(b, px, py) { var r = (b.rot || 0) * Math.PI / 180, dx = px - b.x, dy = py - b.y; return { x: b.x + dx * Math.cos(r) - dy * Math.sin(r), y: b.y + dx * Math.sin(r) + dy * Math.cos(r) }; }
+  // chiffres et date posés un à un (inclinés, ou un seul chiffre) : la montre change l'image de chaque morceau (spec « pose »)
+  function valeurPose(v, d) {
+    var H = d.getHours(), M = d.getMinutes();
+    return v === 'h1' ? Math.floor(H / 10) : v === 'h2' ? H % 10 : v === 'm1' ? Math.floor(M / 10) : v === 'm2' ? M % 10 : v === 'sem' ? (d.getDay() + 6) % 7 : v === 'jour' ? d.getDate() - 1 : v === 'mois' ? d.getMonth() : 0;
+  }
+  /* couronne de chiffres : 1 à 12 (ou 05 à 60) sur un cercle, droits ou qui suivent le tour */
+  function couronne(g, b, c, fx) {
+    var P = POLICES[b.police] || PETITE, fs = Math.round(b.taille * (P.echelle || 1));
+    for (var i = 1; i <= 12; i++) {
+      var t = b.serie === 'minutes' ? ('0' + i * 5).slice(-2) : String(i), th = (i * 30 - 90 + (b.rot || 0)) * Math.PI / 180;
+      var x = b.x + b.rayon * Math.cos(th), y = b.y + b.rayon * Math.sin(th);
+      g.save(); g.translate(x, y); if (b.orient !== 'droite') g.rotate(th + Math.PI / 2 + (b.orient === 'lisible' && Math.sin(th) > .01 ? Math.PI : 0));
+      texte(g, t, 0, Math.round(fs * .36), P.fam, fs, c, 'center', 0, fx); g.restore();
+    }
+  }
+  /* texte en arrondi : sur le cercle centré sur le cadran qui passe par sa place (en bas, il se lit à l'endroit) */
+  function texteCourbe(g, b, c, fx) {
+    var P = POLICES[b.police] || PETITE, fs = Math.round(b.taille * (P.echelle || 1)), dx = b.x - CX, dy = b.y - CY, r = Math.max(30, Math.hypot(dx, dy)), mid = Math.atan2(dy, dx);
+    var ch = String(b.txt).split(''), ws = ch.map(function (k) { return mesure(P.fam, fs, k) + (b.esp || 0); }), L = ws.reduce(function (a, v) { return a + v; }, 0);
+    var bas = dy > 0, sens = bas ? -1 : 1, a = mid - sens * L / 2 / r;
+    ch.forEach(function (k, i) {
+      var am = a + sens * ws[i] / 2 / r;
+      g.save(); g.translate(CX + r * Math.cos(am), CY + r * Math.sin(am)); g.rotate(am + (bas ? -Math.PI / 2 : Math.PI / 2));
+      texte(g, k, 0, Math.round(fs * .36), P.fam, fs, c, 'center', 0, fx); g.restore();
+      a += sens * ws[i] / r;
+    });
+  }
   /* texte vertical : l'image tournée d'un quart de tour (se lit de haut en bas) */
   function rot90(c) { var r = toile(c.height, c.width), g = r.getContext('2d'); g.translate(c.height, 0); g.rotate(Math.PI / 2); g.drawImage(c, 0, 0); return r; }
   function labelsSemaine(f) { return f === 'lettre' ? ['L', 'M', 'M', 'J', 'V', 'S', 'D'] : f === 'long' ? JOURS : JOURS3; }
@@ -578,13 +624,14 @@
   function geo0(b, cfg) {
     var P = POLICES[b.police] || PETITE;
     if (b.t === 'semaine') return geoSemaine(b);
+    if (b.t === 'couronne') { var rc = b.rayon + Math.round(b.taille * .7); return { x: b.x - rc, y: b.y - rc, w: 2 * rc, h: 2 * rc }; }
     if (b.t === 'heure') {
       var gr = b.taille, ft = Math.round(gr * P.echelle), k = 'h' + b.police + gr;
       var cw = CACHE_G[k] || (CACHE_G[k] = Math.ceil(Math.max.apply(null, '0123456789'.split('').map(function (d) { return mesure(P.fam, ft, d); }))) + 2);
       var pf = padFx(b.effet, ft), pfw = padFxW(b.effet, ft), hT = Math.round(gr * .82) + pf, dpw = Math.max(10, Math.round(gr * .3)) + pfw, s = b.secondes ? Math.round(gr * .4) : 0;
       var ps = s ? padFx(b.effet, Math.round(s * P.echelle)) : 0, scw = s ? Math.ceil(mesure(P.fam, Math.round(s * P.echelle), '0') + 2) + padFxW(b.effet, Math.round(s * P.echelle)) : 0;
       cw += pfw;
-      var w = b.partie && b.partie !== 'hm' ? 2 * cw : 4 * cw + dpw + (s ? 2 * scw + 6 : 0);
+      var w = UNCHIFFRE[b.partie] ? cw : b.partie && b.partie !== 'hm' ? 2 * cw : 4 * cw + dpw + (s ? 2 * scw + 6 : 0);
       return { x: Math.round(b.x - w / 2), y: Math.round(b.y - hT / 2), w: w, h: hT, cw: cw, dpw: dpw, ft: ft, s: s, scw: scw, sh: Math.round(s * .82) + ps };
     }
     if (b.t === 'aiguilles') { var r = Math.round(200 * b.echelle); return { x: b.x - r, y: b.y - r, w: 2 * r, h: 2 * r }; }
@@ -743,7 +790,36 @@
     blocsP.forEach(function (b, bi) {
       if (b.t === 'info' && b.choix && nChoix < 6) { choixInfo(b, bi, ++nChoix); return; }
       var G = geo(b, cfg), P = POLICES[b.police] || PETITE; FX = b.effet || 'aucun'; ICN = b.icone || 'trait';
-      if (b.t === 'heure' && b.partie !== 'hm') {
+      if (b.t === 'heure' && (UNCHIFFRE[b.partie] || (b.rot && (b.partie === 'h' || b.partie === 'm')))) {
+        // un chiffre seul, ou des heures / minutes inclinées : chaque chiffre est une image (tournée) que la montre change
+        var dz = 'hr' + bi, colz = coul(cfg, b.couleur);
+        for (var dg = 0; dg <= 9; dg++) put(dz + '/' + dg + '.png', tourner(boiteTxt(G.cw, G.h, String(dg), P.fam, G.ft, colz, 'center', 0, FX), b.rot));
+        var imz = IM[dz + '/0.png'], vals = UNCHIFFRE[b.partie] ? [b.partie] : b.partie === 'h' ? ['h1', 'h2'] : ['m1', 'm2'];
+        var items = vals.map(function (v, i) {
+          var c0 = vals.length === 1 ? { x: b.x, y: b.y } : autour(b, b.x + (i ? 1 : -1) * G.cw / 2, b.y);
+          return { x: Math.round(c0.x - imz.width / 2), y: Math.round(c0.y - imz.height / 2), dossier: dz, val: v };
+        });
+        add({ k: 'pose', items: items });
+        // écran toujours allumé : heures ou minutes droites (le 1er chiffre seul donne les deux chiffres, le 2e rien)
+        if (b.partie !== 'h2' && b.partie !== 'm2') {
+          var da = 'heure' + bi + '_aod', pa = b.partie.charAt(0);
+          for (var d3 = 0; d3 <= 9; d3++) put(da + '/' + d3 + '.png', boiteTxt(G.cw, G.h, String(d3), P.fam, G.ft, aodDim, 'center', 0, null));
+          add({ k: 'time', part: pa, x: Math.round(b.x - G.cw), y: G.y, dossier: da, cw: G.cw, h: G.h, aod: 1 });
+        }
+      }
+      else if (b.t === 'date' && b.rot) {
+        // date inclinée : jour, numéro et mois sont chacun une série d'images tournées, posées le long de la ligne inclinée
+        var dr = 'dr' + bi, colr = coul(cfg, b.couleur === 'texte' ? 'doux' : b.couleur), colJr = coul(cfg, b.jour), itr = [];
+        G.parts.forEach(function (q) {
+          var l = q.k === 'jour' ? (function () { var n = []; for (var i = 1; i <= 31; i++) n.push(i === 1 && b.format === 'long' ? '1ER' : String(i)); return n; })() : q.l;
+          var al = G.parts.length === 1 ? 'center' : q.k === 'sem' ? 'right' : q.k === 'mois' ? 'left' : 'center';
+          l.forEach(function (t, i) { put(dr + q.k + '/' + i + '.png', tourner(boiteTxt(q.w, G.h, t, famDate(b), q.k === 'jour' ? G.fs + 1 : G.fs, q.k === 'jour' ? colJr : colr, al, q.k === 'jour' ? 0 : G.esp, FX), b.rot)); });
+          var im0 = IM[dr + q.k + '/0.png'], c1 = autour(b, q.x + q.w / 2, G.y + G.h / 2);
+          itr.push({ x: Math.round(c1.x - im0.width / 2), y: Math.round(c1.y - im0.height / 2), dossier: dr + q.k, val: q.k === 'sem' ? 'sem' : q.k });
+        });
+        add({ k: 'pose', items: itr });
+      }
+      else if (b.t === 'heure' && b.partie !== 'hm') {
         // heures, minutes ou secondes seules : deux chiffres à placer où l'on veut (pas de secondes en écran toujours allumé)
         ['', '_aod'].forEach(function (suf, k) {
           if (k && b.partie === 's') return;
@@ -1102,6 +1178,13 @@
     // parties fixes des éléments (écran allumé seulement ; textes et traits aussi en AOD, atténués)
     cfg.blocs.forEach(function (b) {
       var G = geo(b, cfg), cc = coul(cfg, b.couleur);
+      if (b.t === 'couronne') { couronne(g, b, aod ? mix(cfg.doux, '#000', .78) : cc, aod ? null : b.effet); return; }
+      if (b.t === 'texte' && b.courbe) { texteCourbe(g, b, aod ? aodDimDe(cfg) : cc, aod ? null : b.effet); return; }
+      // élément incliné (texte, écran, trait) : on tourne la toile autour de son centre le temps de le dessiner
+      if (b.rot && (b.t === 'texte' || b.t === 'panneau' || b.t === 'trait' || b.t === 'date')) { g.save(); g.translate(b.x, b.y); g.rotate(b.rot * Math.PI / 180); g.translate(-b.x, -b.y); try { dessineFixe(b, G, cc); } finally { g.restore(); } return; }
+      dessineFixe(b, G, cc);
+    });
+    function dessineFixe(b, G, cc) {
       if (b.t === 'mots') { if (aod) return; var gq = grilleMots(b); GRILLE.forEach(function (row, ri) { lettres(g, b, row, gq.x0, gq.y0 + ri * gq.rh, gq.cw, gq.rh, rgba(aod ? cfg.doux : cfg.texte, aod ? b.eteinte * .6 : b.eteinte), false); }); return; }
       if (b.t === 'fuseau') { if (!aod) texte(g, b.txt.toUpperCase(), b.x, Math.round(b.y + b.taille * .62 + 12), PETITE.fam, Math.max(11, Math.round(b.taille * .4)), coul(cfg, b.libelle), 'center', 2); return; }
       if (b.t === 'compte') { if (!aod) texte(g, b.txt.toUpperCase(), b.x, Math.round(b.y + b.taille * .62 + 12), PETITE.fam, Math.max(11, Math.round(b.taille * .34)), coul(cfg, b.libelle), 'center', 2); return; }
@@ -1176,7 +1259,7 @@
       if (b.d !== 'meteo') iconeFx(g, b, inf.ic, b.x, G.y + T.ic / 2 - 2, T.ic, cc);
       texte(g, inf.lab, b.x, G.y + T.ic + 4 + G.hv + T.lab + 1, PETITE.fam, T.lab, cfg.doux, 'center', 1.5);
       if (b.style === 'cercle') { g.strokeStyle = rgba(cc, .3); g.lineWidth = 1; g.beginPath(); g.arc(b.x, G.y + G.h / 2 - 4, Math.round(44 * T.w / 92), 0, 7); g.stroke(); }
-    });
+    }
     g.restore();
     return c;
   }
@@ -1959,6 +2042,7 @@
         [hs[0], hs[1], 'dp', hs[2], hs[3]].forEach(function (ch) { var ifu = IM[w.dossier + '/' + ch + '.png']; if (ifu) g.drawImage(ifu, xf, w.y); xf += ch === 'dp' ? w.dpw : w.cw; });
       }
       else if (w.k === 'statut') { if (opt.voyants !== false && (opt.voyants || ['DISCONNECT', 'CLOCK']).indexOf(w.type) >= 0) { var ist = im(w.src); if (ist) g.drawImage(ist, w.x, w.y); } }
+      else if (w.k === 'pose') { w.items.forEach(function (it) { var ip = IM[it.dossier + '/' + valeurPose(it.val, d) + '.png']; if (ip) g.drawImage(ip, it.x, it.y); }); }
       else if (w.k === 'lune') { var il = IM[w.dossier + '/' + lunePhase(d) + '.png']; if (il) g.drawImage(il, w.x, w.y); }
       else if (w.k === 'anim') { var fi = opt.frame != null ? opt.frame % w.n : Math.floor(Date.now() / (1000 / w.fps)) % w.n, ia = IM[w.dossier + '/f_' + fi + '.png']; if (ia) g.drawImage(ia, w.x, w.y); }
       else if (w.k === 'level') {

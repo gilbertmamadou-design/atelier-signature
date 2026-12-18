@@ -124,6 +124,16 @@ const FAIRE = {
     xs.forEach((k) => { I.push(k === 'dp' ? null : creer(widget.IMG, { x, y: w.y, src: 'images/' + w.dossier + '/0.png', show_level: NORMAL })); if (k === 'dp') creer(widget.IMG, { x, y: w.y, src: dp, show_level: NORMAL }); x += k === 'dp' ? w.dpw : w.cw })
     MAJ.push((d) => { const d2 = new Date(d.getTime() + w.ecart * 36e5), t = ('0' + d2.getHours()).slice(-2) + ('0' + d2.getMinutes()).slice(-2); [0, 1, 3, 4].forEach((k, i) => image(I[k], 'images/' + w.dossier + '/' + t[i] + '.png')) })
   },
+  // chiffres seuls ou inclinés, date inclinée (Atelier : spec « pose ») : une image par morceau, changée ici chaque minute
+  pose(w) {
+    const val = (v, d) => {
+      const H = d.getHours(), M = d.getMinutes()
+      return v === 'h1' ? Math.floor(H / 10) : v === 'h2' ? H % 10 : v === 'm1' ? Math.floor(M / 10) : v === 'm2' ? M % 10
+        : v === 'sem' ? (d.getDay() + 6) % 7 : v === 'jour' ? d.getDate() - 1 : v === 'mois' ? d.getMonth() : 0
+    }
+    const L = w.items.map((it) => ({ it, i: creer(widget.IMG, { x: it.x, y: it.y, src: 'images/' + it.dossier + '/0.png', show_level: NORMAL }) }))
+    MAJ.push((d) => L.forEach((o) => image(o.i, 'images/' + o.it.dossier + '/' + val(o.it.val, d) + '.png')))
+  },
   lune(w) {
     const i = creer(widget.IMG, { x: w.x, y: w.y, w: w.w, h: w.h, src: 'images/' + w.dossier + '/0.png', show_level: NORMAL })
     MAJ.push((d) => image(i, 'images/' + w.dossier + '/' + lunePhase(d) + '.png'))
