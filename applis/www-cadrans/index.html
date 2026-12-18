@@ -473,7 +473,7 @@ code{background:var(--bg3);padding:1px 6px;border-radius:6px;font-size:12.5px;wo
     } else if (b.t === 'heure') {
       h += '<div class="lbl">Ce qu\'il affiche</div>' + chips('partie', C.CHOIX.PARTIES, b.partie, 'data-p') +
         (b.partie !== 'hm' ? '<p class="note">Ajoutez un autre bloc Heure (ou une bague tournante) pour le reste : par exemple les heures en gros à gauche et les minutes sur une bague.' + (b.partie === 's' ? ' Les secondes ne s\'affichent pas en écran toujours allumé.' : '') + '</p>' : '') +
-        '<div class="lbl">Police</div>' + chips('police', K.POLICES, b.police, 'data-p') + pRange('taille', 'Taille', 30, 150, 2, b.taille) +
+        '<div class="lbl">Police</div>' + chips('police', K.POLICES, b.police, 'data-p') + pRange('taille', 'Taille', 30, 260, 2, b.taille) +
         (b.partie === 'hm' ? pSw('secondes', 'Secondes', b.secondes, 'Petits chiffres à droite (écran allumé)') : '') +
         '<div class="lbl">Couleur des chiffres</div>' + swatches('couleur', b.couleur) + (b.partie === 'hm' ? '<div class="lbl">Couleur des « : » et des secondes</div>' + swatches('dp', b.dp) : '');
     } else if (b.t === 'bague') {
@@ -543,9 +543,11 @@ code{background:var(--bg3);padding:1px 6px;border-radius:6px;font-size:12.5px;wo
     } else if (b.t === 'trait') {
       h += pRange('l', 'Longueur', 10, 440, 2, b.l) + pRange('ep', 'Épaisseur', 1, 12, .5, b.ep) + pSw('vertical', 'Vertical', b.vertical) + '<div class="lbl">Couleur</div>' + swatches('couleur', b.couleur);
     }
-    if (b.rot != null && b.t !== 'image') h += b.t === 'heure' && !{ h: 1, m: 1, h1: 1, h2: 1, m1: 1, m2: 1 }[b.partie] ? '<p class="note">Pour pencher l\'heure, choisissez « Heures seules », « Minutes seules » ou un chiffre seul.</p>'
-      : b.t === 'date' && (b.format === 'chiffres' || b.vertical) ? '' : pRange('rot', b.t === 'couronne' ? 'Faire tourner la couronne' : 'Pencher (degrés)', -180, 180, 1, b.rot);
-    if (b.t === 'heure' && { h: 1, m: 1, h1: 1, h2: 1, m1: 1, m2: 1 }[b.partie]) h += '<div class="lbl">Couleurs qui changent toutes seules</div>' + chips('auto', K.AUTOS, b.auto, 'data-p') +
+    if (b.rot != null && b.t !== 'image') h += b.t === 'heure' && b.partie === 's' ? '<p class="note">Les secondes seules ne peuvent pas pencher.</p>'
+      : (b.t === 'date' && (b.format === 'chiffres' || b.vertical)) || (b.t === 'semaine' && b.vertical) ? '' : pRange('rot', b.t === 'couronne' ? 'Faire tourner la couronne' : 'Pencher (degrés)', -180, 180, 1, b.rot) +
+        (b.t === 'heure' && b.partie === 'hm' ? '<p class="note">Penchée ou en couleurs automatiques, l\'heure entière n\'a pas les secondes.</p>' : '');
+    if ({ info: 1, meteo: 1, compte: 1, fuseau: 1 }[b.t]) h += '<p class="note">Cet élément ne peut pas pencher : la montre écrit elle-même ses chiffres, toujours droits.</p>';
+    if (b.t === 'heure' && b.partie !== 's') h += '<div class="lbl">Couleurs qui changent toutes seules</div>' + chips('auto', K.AUTOS, b.auto, 'data-p') +
       (b.auto !== 'non' ? '<p class="note">Les chiffres passent par 8 couleurs vives, une nouvelle ' + (b.auto === 'heure' ? 'chaque heure' : 'chaque minute') + '. Plusieurs chiffres réglés ainsi prennent des couleurs différentes. En veille, ils restent gris.</p>' : '');
     if (b.t === 'date' && !b.vertical && b.format !== 'chiffres') h += '<div class="lbl">Bulle derrière la date</div>' + chips('bulle', { aucune: 'Aucune', '#8f3dff': 'Avec une bulle' }, b.bulle === 'aucune' ? 'aucune' : '#8f3dff', 'data-p') +
       (b.bulle !== 'aucune' ? '<div class="lbl">Couleur de la bulle</div>' + swatches('bulle', b.bulle) + '<p class="note">La bulle penche avec la date.</p>' : '');
