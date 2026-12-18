@@ -359,7 +359,7 @@ code{background:var(--bg3);padding:1px 6px;border-radius:6px;font-size:12.5px;wo
 
   /* ---------------- éditeur : assemblage libre ---------------- */
   var SEL = -1, DRAG = null;
-  var ICO = { heure: '🕘', aiguilles: '🕑', date: '📅', info: '▦', meteo: '⛅', texte: 'T', trait: '—', image: '❀', panneau: '▭', anim: '✺', mots: '🔤', compte: '⏳', lune: '🌙', fuseau: '🌍', voyants: '💡' };
+  var ICO = { heure: '🕘', aiguilles: '🕑', date: '📅', info: '▦', meteo: '⛅', texte: 'T', trait: '—', image: '❀', panneau: '▭', anim: '✺', mots: '🔤', compte: '⏳', lune: '🌙', fuseau: '🌍', voyants: '💡', bague: '◎', semaine: '📆' };
   /* fonds au choix sur la montre, fond de nuit */
   var PV = { variante: 0, nuit: null, photo: 0 };
   function selFond(attr, val) { return '<select class="in" ' + attr + '>' + Object.keys(C.CHOIX.FONDS).filter(function (k) { return k !== 'photo'; }).map(function (k) { return '<option value="' + k + '"' + (k === val ? ' selected' : '') + '>' + esc(C.CHOIX.FONDS[k]) + '</option>'; }).join('') + '</select>'; }
@@ -435,6 +435,7 @@ code{background:var(--bg3);padding:1px 6px;border-radius:6px;font-size:12.5px;wo
     if (b.t === 'fuseau') return b.txt + ' (' + (b.ecart > 0 ? '+' : '') + String(b.ecart).replace('.', ',') + ' h)';
     if (b.t === 'voyants') return b.liste.map(function (k) { return C.CHOIX.VOYANTS[k].n; }).join(', ') || 'Aucun';
     if (b.t === 'panneau') return C2.PANNEAUX[b.style] + ' · ' + b.l + ' × ' + b.h;
+    if (b.t === 'semaine') return C2.SEMAINES[b.format] + (b.vertical ? ' · verticale' : '');
     if (b.t === 'meteo') return 'Icône + température' + (b.minmax ? ' · mini/maxi' : '');
     return '';
   }
@@ -483,11 +484,11 @@ code{background:var(--bg3);padding:1px 6px;border-radius:6px;font-size:12.5px;wo
         (b.secondes ? '<div class="lbl">Forme de la trotteuse</div>' + chips('trotStyle', K.TROTS, b.trotStyle, 'data-p') : '') + pSw('ombre', 'Ombre sous les aiguilles', b.ombre, 'Les aiguilles semblent flotter au-dessus du cadran') + pSw('lume', 'Luminescentes', b.lume, 'Bande claire qui brille, aussi écran en veille (AOD)') + pSw('fluide', 'Trotteuse fluide', b.fluide, 'Elle glisse au lieu de sauter (un peu plus de batterie, écran allumé seulement)') + pSw('reveil', 'Tour au réveil', b.reveil, 'Les aiguilles tournent jusqu\'à l\'heure quand l\'écran s\'allume') +
         '<div class="lbl">Couleur</div>' + swatches('couleur', b.couleur) + '<div class="lbl">Couleur de la trotteuse</div>' + swatches('trot', b.trot) + '<p class="note">Petites aiguilles : réduisez la taille et placez-les où vous voulez (petit cadran secondaire).</p>';
     } else if (b.t === 'date') {
-      h += '<div class="lbl">Format</div>' + chips('format', K.DATES, b.format, 'data-p') + '<div class="lbl">Police</div>' + chips('police', { nette: 'Normale', lcd14: 'Écran LCD' }, b.police === 'lcd' ? 'lcd14' : b.police, 'data-p') + pSw('cadre', 'Guichet', b.cadre, 'Cadre autour de la date, comme une fenêtre de montre') + pRange('taille', 'Taille', 12, 40, 1, b.taille) + '<div class="lbl">Couleur du texte</div>' + swatches('couleur', b.couleur) + '<div class="lbl">Couleur du jour</div>' + swatches('jour', b.jour);
+      h += '<div class="lbl">Format</div>' + chips('format', K.DATES, b.format, 'data-p') + '<div class="lbl">Police</div>' + chips('police', { nette: 'Normale', lcd14: 'Écran LCD' }, b.police === 'lcd' ? 'lcd14' : b.police, 'data-p') + pSw('cadre', 'Guichet', b.cadre, 'Cadre autour de la date, comme une fenêtre de montre') + (b.format === 'jour' || b.format === 'jour3' ? pSw('vertical', 'Verticale', b.vertical, 'Le jour se lit de haut en bas') : '') + pRange('taille', 'Taille', 12, 40, 1, b.taille) + '<div class="lbl">Couleur du texte</div>' + swatches('couleur', b.couleur) + '<div class="lbl">Couleur du jour</div>' + swatches('jour', b.jour);
     } else if (b.t === 'meteo') {
       h += '<div class="lbl">Taille</div>' + chips('taille', K.TAILLES, b.taille, 'data-p') + pSw('minmax', 'Mini et maxi du jour', b.minmax) + '<div class="lbl">Couleur de l\'icône</div>' + swatches('couleur', b.couleur) + '<div class="lbl">Couleur de la température</div>' + swatches('valeur', b.valeur) + '<div class="lbl">Police</div>' + chips('police', K.POLICES, b.police, 'data-p');
     } else if (b.t === 'texte') {
-      h += '<div class="lbl">Texte</div><input class="in" data-pt="txt" maxlength="24" value="' + esc(b.txt) + '">' + pRange('taille', 'Taille', 10, 80, 1, b.taille) + pRange('esp', 'Espacement', 0, 10, .5, b.esp) + '<div class="lbl">Couleur</div>' + swatches('couleur', b.couleur) + '<div class="lbl">Police</div>' + chips('police', K.POLICES, b.police, 'data-p');
+      h += '<div class="lbl">Texte</div><input class="in" data-pt="txt" maxlength="24" value="' + esc(b.txt) + '">' + pSw('vertical', 'Vertical', b.vertical, 'Se lit de haut en bas') + pRange('taille', 'Taille', 10, 80, 1, b.taille) + pRange('esp', 'Espacement', 0, 10, .5, b.esp) + '<div class="lbl">Couleur</div>' + swatches('couleur', b.couleur) + '<div class="lbl">Police</div>' + chips('police', K.POLICES, b.police, 'data-p');
     } else if (b.t === 'image') {
       h += '<div class="lbl">Image</div>' + chips('motif', K.MOTIFS, b.motif, 'data-p') +
         '<div class="row" style="gap:6px;margin:6px 0"><button class="btn sm" id="imgPerso">' + (b.img ? 'Changer mon image' : 'Importer mon image') + '</button>' + (b.img ? '<button class="chip" data-p1m="perso" aria-pressed="' + (b.motif === 'perso') + '"><img src="' + b.img + '" style="height:28px;vertical-align:middle"> Mon image</button>' : '') + '</div><input type="file" id="imgIn" accept="image/*" hidden>' +
@@ -498,6 +499,11 @@ code{background:var(--bg3);padding:1px 6px;border-radius:6px;font-size:12.5px;wo
       h += '<div class="lbl">Aspect</div>' + chips('style', K.PANNEAUX, b.style, 'data-p') + pRange('l', 'Largeur', 20, 460, 2, b.l) + pRange('h', 'Hauteur', 10, 460, 2, b.h) + pRange('r', 'Arrondi des coins', 0, 80, 1, b.r) +
         '<div class="lbl">Couleur du bord</div>' + swatches('couleur', b.couleur) +
         '<p class="note">Un écran se place derrière l\'heure, la date ou des infos : mettez-le avant eux dans la liste (bouton ↓ pour le passer derrière). Pour l\'effet LCD : police « Écran LCD » et effet « Segments LCD » sur l\'heure.</p>';
+    } else if (b.t === 'semaine') {
+      h += '<div class="lbl">Écriture</div>' + chips('format', K.SEMAINES, b.format, 'data-p') + pRange('taille', 'Taille', 10, 40, 1, b.taille) +
+        pSw('cadre', 'Pastille sur le jour', b.cadre, 'Le jour en cours dans une pastille de couleur') + pSw('vertical', 'Verticale', b.vertical, 'Les jours se lisent de haut en bas') +
+        '<div class="lbl">Couleur du jour en cours</div>' + swatches('jour', b.jour) + '<div class="lbl">Couleur des autres jours</div>' + swatches('couleur', b.couleur) +
+        '<div class="lbl">Police</div>' + chips('police', K.POLICES, b.police, 'data-p') + '<p class="note">La montre allume le bon jour toute seule. Sur les montres Garmin, la bande n\'est pas reprise.</p>';
     } else if (b.t === 'mots') {
       h += '<p class="note" style="margin-top:0">L\'heure s\'écrit en lettres qui s\'allument, par 5 minutes ; les petits points comptent les minutes en plus. Mettez-la seule, sans autre heure : l\'écran toujours allumé gardera une heure en chiffres.</p>' +
         pRange('taille', 'Taille des lettres', 14, 34, 1, b.taille) + pRange('eteinte', 'Lettres éteintes (visibilité)', .05, .6, .01, b.eteinte) +
@@ -569,7 +575,7 @@ code{background:var(--bg3);padding:1px 6px;border-radius:6px;font-size:12.5px;wo
   function changed(full) { dirty = 1; ED.blocs[SEL] = C.normBloc(ED.blocs[SEL]); preview(); paintList(); if (full) paintProps(); }
   function selectionne(i) { SEL = i; paintList(); paintProps(); preview(); }
   function ajouter(t) {
-    var d = { bague: { t: 'bague', x: 60, y: 240, r: 210, unite: 'm', repere: 90, taille: 22, couleur: 'doux', marque: 'cadre' }, heure: { t: 'heure', x: 240, y: 240, taille: 90 }, aiguilles: { t: 'aiguilles', x: 240, y: 240, echelle: 1 }, date: { t: 'date', x: 240, y: 330, format: 'court', taille: 18 },
+    var d = { semaine: { t: 'semaine', x: 240, y: 330, format: 'court', taille: 16, cadre: true }, bague: { t: 'bague', x: 60, y: 240, r: 210, unite: 'm', repere: 90, taille: 22, couleur: 'doux', marque: 'cadre' }, heure: { t: 'heure', x: 240, y: 240, taille: 90 }, aiguilles: { t: 'aiguilles', x: 240, y: 240, echelle: 1 }, date: { t: 'date', x: 240, y: 330, format: 'court', taille: 18 },
       info: { t: 'info', d: 'pas', x: 240, y: 360, style: 'simple', taille: 's' }, meteo: { t: 'meteo', x: 240, y: 110, taille: 's' }, texte: { t: 'texte', x: 240, y: 400, txt: 'MAG', taille: 18 },
       trait: { t: 'trait', x: 240, y: 300, l: 200, ep: 2, couleur: 'doux' }, panneau: { t: 'panneau', x: 240, y: 240, l: 320, h: 120, r: 14, style: 'lcd', couleur: 'accent' }, image: { t: 'image', motif: 'fleur', x: 360, y: 330, taille: 60 }, anim: { t: 'anim', motif: 'balancier', x: 240, y: 340, taille: 110, couleur: 'accent' }, mots: { t: 'mots', x: 240, y: 240, taille: 22, couleur: 'accent' }, compte: { t: 'compte', x: 170, y: 360, taille: 40, txt: 'Noël', date: new Date().getFullYear() + '-12-25', annuel: true, couleur: 'texte' }, lune: { t: 'lune', x: 312, y: 360, taille: 90 }, fuseau: { t: 'fuseau', x: 240, y: 360, txt: 'NEW YORK', ecart: -6, taille: 28 }, voyants: { t: 'voyants', x: 240, y: 92, taille: 24, liste: ['DISCONNECT', 'DISTURB', 'CLOCK'] } }[t];
     if (t === 'panneau') { ED.blocs.unshift(C.normBloc(d)); dirty = 1; selectionne(0); return; }   // un écran va derrière les autres éléments
