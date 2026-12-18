@@ -22,7 +22,10 @@ test('chaque image citée existe', () => {
     if (typeof v === 'string' && v.startsWith('images/')) chemins.push(v)
     if (Array.isArray(v)) v.forEach((x) => typeof x === 'string' && chemins.push(x))
   }
-  assert.ok(chemins.length > 40, 'trop peu d\'images : ' + chemins.length)
+  // les chiffres posés un à un (penchés, chiffre seul, couleurs automatiques) ne citent que l'image du moment :
+  // un cadran qui en a cite donc moins d'images au départ, sans qu'il en manque
+  const poses = chemins.some((c) => /^images\/(hr|dr|sw)\d+/.test(c))
+  assert.ok(chemins.length > (poses ? 4 : 40), 'trop peu d\'images : ' + chemins.length)
   for (const c of chemins) assert.ok(existsSync(join(PROJET, 'assets/trex3', c)), 'manque ' + c)
 })
 test('fond, heure et AOD présents', () => {
