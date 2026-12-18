@@ -53,17 +53,6 @@
    "rot": -8
   },
   {
-   "t": "panneau",
-   "x": 150,
-   "y": 330,
-   "l": 120,
-   "h": 42,
-   "r": 21,
-   "style": "plaque",
-   "couleur": "#8f3dff",
-   "rot": -14
-  },
-  {
    "t": "date",
    "x": 150,
    "y": 330,
@@ -71,7 +60,8 @@
    "taille": 19,
    "couleur": "#ffffff",
    "jour": "#ffffff",
-   "rot": -14
+   "rot": -14,
+   "bulle": "#8f3dff"
   },
   {
    "t": "texte",

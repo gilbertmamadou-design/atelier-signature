@@ -8,7 +8,8 @@ heures et minutes séparées (une palette chacune), bande des jours de la semain
 jour ou texte à la verticale, effet « Reflet miroir » sous les chiffres.
 
 Chiffres posés un à un : un chiffre seul de l'heure ou des minutes (sa couleur, sa place), heures, minutes, date, textes,
-écrans et traits penchés (réglage « Pencher »), texte en arrondi, couronne de chiffres (1 à 12 ou 05 à 60) autour du cadran.
+écrans et traits penchés (réglage « Pencher »), bulle de couleur derrière la date (elle penche avec elle),
+chiffres aux couleurs qui changent toutes seules (8 couleurs, chaque heure ou chaque minute), texte en arrondi, couronne de chiffres (1 à 12 ou 05 à 60) autour du cadran.
 Les chiffres et la date penchés sont des images tournées que la montre change chaque minute (widget « pose » de watchface/index.js).
 
 - `cadran.js` : réglages, mise en page et dessin, en un seul fichier. Le même code sert à l'aperçu de l'appli « Atelier de cadrans »
