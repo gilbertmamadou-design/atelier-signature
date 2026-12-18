@@ -131,8 +131,14 @@ const FAIRE = {
       return v === 'h1' ? Math.floor(H / 10) : v === 'h2' ? H % 10 : v === 'm1' ? Math.floor(M / 10) : v === 'm2' ? M % 10
         : v === 'sem' ? (d.getDay() + 6) % 7 : v === 'jour' ? d.getDate() - 1 : v === 'mois' ? d.getMonth() : 0
     }
-    const L = w.items.map((it) => ({ it, i: creer(widget.IMG, { x: it.x, y: it.y, src: 'images/' + it.dossier + '/0.png', show_level: NORMAL }) }))
-    MAJ.push((d) => L.forEach((o) => image(o.i, 'images/' + o.it.dossier + '/' + val(o.it.val, d) + '.png')))
+    const L = w.items.map((it) => ({ it, i: creer(widget.IMG, { x: it.x, y: it.y, src: 'images/' + it.dossier + '/' + (it.nc ? '0_' : '') + '0.png', show_level: NORMAL }) }))
+    const chemin = (it, d) => {
+      const v = val(it.val, d)
+      if (!it.nc) return 'images/' + it.dossier + '/' + v + '.png'
+      const t = it.auto === 'minute' ? d.getHours() * 60 + d.getMinutes() : d.getHours()
+      return 'images/' + it.dossier + '/' + ((t + (it.dec || 0)) % it.nc) + '_' + v + '.png'
+    }
+    MAJ.push((d) => L.forEach((o) => image(o.i, chemin(o.it, d))))
   },
   lune(w) {
     const i = creer(widget.IMG, { x: w.x, y: w.y, w: w.w, h: w.h, src: 'images/' + w.dossier + '/0.png', show_level: NORMAL })
