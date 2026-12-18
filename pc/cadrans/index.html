@@ -315,12 +315,25 @@ code{background:var(--bg3);padding:1px 6px;border-radius:6px;font-size:12.5px;wo
       (kind === 'col' ? '<button class="btn sm pri" data-inst="' + i + '">T-Rex 3</button><button class="btn sm pri" data-gar="' + i + '">Garmin</button><button class="btn sm" data-copie="' + i + '">Modifier une copie</button>'
         : '<button class="btn sm pri" data-fab="' + i + '">' + (cfg.build && cfg.build.qr ? 'QR' : cfg.build && cfg.build.garmin ? 'Télécharger' : 'Fabriquer') + '</button><button class="btn sm" data-edit="' + i + '">Modifier</button><button class="btn sm" data-dup="' + i + '">Copier</button><button class="btn sm bad" data-del="' + i + '" aria-label="Supprimer">✕</button>') + '</div></div>';
   }
+  /* aperçus de la collection : dessinés petit à petit (ceux qu'on voit d'abord), la fenêtre reste fluide
+     même sur un PC lent */
+  var PVQ = [], PVT = 0;
   function paintPreviews() {
-    document.querySelectorAll('canvas[data-pv]').forEach(function (cv) {
+    PVQ = [].slice.call(document.querySelectorAll('canvas[data-pv]'));
+    if (!PVT) PVT = setTimeout(pvEtape, 0);
+  }
+  function pvEtape() {
+    PVT = 0; var t0 = Date.now(), H = window.innerHeight || 800;
+    while (PVQ.length && Date.now() - t0 < 25) {
+      var i = 0;
+      for (var j = 0; j < PVQ.length; j++) { var r = PVQ[j].getBoundingClientRect(); if (r.bottom > -50 && r.top < H + 50) { i = j; break; } }
+      var cv = PVQ.splice(i, 1)[0]; if (!cv.isConnected) continue;
       var p = cv.dataset.pv.split(':'), cfg = p[0] === 'col' ? COL[+p[1]] : ST.mes[+p[1]];
       if (cfg) draw(cv, cfg);
-    });
+    }
+    if (PVQ.length) PVT = setTimeout(pvEtape, 16);
   }
+  window.addEventListener('scroll', function () { if (PVQ.length && !PVT) PVT = setTimeout(pvEtape, 0); }, { passive: true });
 
   /* ---------------- vues ---------------- */
   function render() {
