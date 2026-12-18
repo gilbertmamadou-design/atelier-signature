@@ -1,0 +1,185 @@
+{
+  "id": "cuir",
+  "appId": 1093245,
+  "nom": "Cuir et coutures",
+  "fond": "uni",
+  "c1": "#0d0c0b",
+  "c2": "#1a1714",
+  "accent": "#f0a030",
+  "texte": "#f6efe4",
+  "doux": "#a8987f",
+  "anneau": "aucun",
+  "aod": "heure_date",
+  "blocs": [
+    {
+      "t": "panneau",
+      "x": 128,
+      "y": 250,
+      "l": 172,
+      "h": 300,
+      "r": 20,
+      "style": "cuir",
+      "couleur": "#2d4a35"
+    },
+    {
+      "t": "panneau",
+      "x": 334,
+      "y": 136,
+      "l": 164,
+      "h": 118,
+      "r": 20,
+      "style": "cuir",
+      "couleur": "#2d4a35"
+    },
+    {
+      "t": "panneau",
+      "x": 334,
+      "y": 266,
+      "l": 172,
+      "h": 112,
+      "r": 16,
+      "style": "cuir",
+      "couleur": "#c98216"
+    },
+    {
+      "t": "panneau",
+      "x": 334,
+      "y": 372,
+      "l": 164,
+      "h": 104,
+      "r": 20,
+      "style": "cuir",
+      "couleur": "#2a2622"
+    },
+    {
+      "t": "panneau",
+      "x": 240,
+      "y": 240,
+      "l": 52,
+      "h": 420,
+      "r": 12,
+      "style": "cuir",
+      "couleur": "#2a2622"
+    },
+    {
+      "t": "date",
+      "x": 240,
+      "y": 240,
+      "format": "jour",
+      "taille": 24,
+      "couleur": "accent",
+      "jour": "accent",
+      "vertical": true
+    },
+    {
+      "t": "panneau",
+      "x": 334,
+      "y": 250,
+      "l": 150,
+      "h": 54,
+      "r": 10,
+      "style": "sombre",
+      "couleur": "#2a2622"
+    },
+    {
+      "t": "heure",
+      "x": 334,
+      "y": 250,
+      "taille": 44,
+      "police": "sport",
+      "couleur": "accent",
+      "dp": "accent"
+    },
+    {
+      "t": "texte",
+      "x": 304,
+      "y": 300,
+      "txt": "SEC",
+      "taille": 13,
+      "esp": 2,
+      "couleur": "#2a2622",
+      "police": "nette"
+    },
+    {
+      "t": "heure",
+      "x": 352,
+      "y": 300,
+      "partie": "s",
+      "taille": 28,
+      "police": "sport",
+      "couleur": "#2a2622"
+    },
+    {
+      "t": "info",
+      "d": "calories",
+      "x": 334,
+      "y": 120,
+      "style": "ligne",
+      "taille": "s",
+      "couleur": "accent",
+      "valeur": "texte"
+    },
+    {
+      "t": "voyants",
+      "x": 334,
+      "y": 166,
+      "taille": 20,
+      "couleur": "accent",
+      "liste": [
+        "DISCONNECT",
+        "DISTURB",
+        "CLOCK",
+        "LOCK"
+      ]
+    },
+    {
+      "t": "info",
+      "d": "meteo",
+      "x": 128,
+      "y": 136,
+      "style": "ligne",
+      "taille": "s",
+      "couleur": "accent",
+      "valeur": "texte"
+    },
+    {
+      "t": "info",
+      "d": "pas",
+      "x": 128,
+      "y": 178,
+      "style": "ligne",
+      "taille": "s",
+      "couleur": "accent",
+      "valeur": "texte"
+    },
+    {
+      "t": "info",
+      "d": "coeur",
+      "x": 128,
+      "y": 250,
+      "style": "ligne",
+      "taille": "s",
+      "couleur": "accent",
+      "valeur": "texte"
+    },
+    {
+      "t": "date",
+      "x": 128,
+      "y": 322,
+      "format": "numMois",
+      "taille": 22,
+      "couleur": "accent",
+      "jour": "accent"
+    },
+    {
+      "t": "info",
+      "d": "batterie",
+      "x": 334,
+      "y": 362,
+      "style": "ligne",
+      "taille": "s",
+      "couleur": "accent",
+      "valeur": "texte"
+    }
+  ]
+}

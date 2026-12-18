@@ -73,9 +73,10 @@
   var STYLES = { simple: 'Simple', ligne: 'En ligne', case: 'Case colorée', jauge: 'Jauge', cercle: 'Petit cadran', aiguille: 'Cadran à aiguille' };
   var TAILLES = { s: 'Petite', m: 'Moyenne', l: 'Grande' };
   var DATES = { long: 'MERCREDI 30 OCTOBRE', court: 'MER 30 OCT', jourNum: 'MER 30', numMois: '30 OCT', jour: 'MERCREDI', jour3: 'MER', numero: '30', chiffres: '30/10' };
-  var EFFETS = { aucun: 'Aucun', ombre: 'Ombre', relief: 'Relief 3D', biseau: 'Biseau', contour: 'Contour', creux: 'Creux', lueur: 'Néon', degrade: 'Dégradé', metal: 'Métal', lcd: 'Segments LCD' };
-  var TYPES = { heure: 'Heure', aiguilles: 'Aiguilles', date: 'Date', info: 'Info', meteo: 'Météo', texte: 'Texte', trait: 'Trait', image: 'Image', panneau: 'Écran / cadre', anim: 'Animation', mots: 'Heure en lettres', compte: 'Compte à rebours', lune: 'Phase de lune', fuseau: '2e fuseau horaire', voyants: 'Voyants', bague: 'Bague tournante' };
-  var PANNEAUX = { metal: 'Cadre métal', lcd: 'LCD clair', lcdvert: 'LCD vert', ambre: 'LCD ambre', sombre: 'Sombre', verre: 'Verre', cadre: 'Cadre seul' };
+  var EFFETS = { aucun: 'Aucun', ombre: 'Ombre', relief: 'Relief 3D', biseau: 'Biseau', contour: 'Contour', creux: 'Creux', lueur: 'Néon', degrade: 'Dégradé', metal: 'Métal', lcd: 'Segments LCD', reflet: 'Reflet miroir' };
+  var TYPES = { heure: 'Heure', aiguilles: 'Aiguilles', date: 'Date', info: 'Info', meteo: 'Météo', texte: 'Texte', trait: 'Trait', image: 'Image', panneau: 'Écran / cadre', anim: 'Animation', mots: 'Heure en lettres', compte: 'Compte à rebours', lune: 'Phase de lune', fuseau: '2e fuseau horaire', voyants: 'Voyants', bague: 'Bague tournante', semaine: 'Jours de la semaine' };
+  var PANNEAUX = { metal: 'Cadre métal', lcd: 'LCD clair', lcdvert: 'LCD vert', ambre: 'LCD ambre', sombre: 'Sombre', verre: 'Verre', cadre: 'Cadre seul', volet: 'Palette (horloge à volets)', cuir: 'Cuir cousu', plaque: 'Plaque de couleur' };
+  var SEMAINES = { court: 'LUN MAR MER…', lettre: 'L M M J V S D', long: 'LUNDI MARDI…' };
   var JOURS = ['LUNDI', 'MARDI', 'MERCREDI', 'JEUDI', 'VENDREDI', 'SAMEDI', 'DIMANCHE'];
   var JOURS3 = ['LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM', 'DIM'];
   var MOIS = ['JANVIER', 'FÉVRIER', 'MARS', 'AVRIL', 'MAI', 'JUIN', 'JUILLET', 'AOÛT', 'SEPTEMBRE', 'OCTOBRE', 'NOVEMBRE', 'DÉCEMBRE'];
@@ -94,6 +95,7 @@
   var ANIMS = { engrenages: 'Engrenages', balancier: 'Balancier', radar: 'Radar', coeur: 'Cœur qui bat', etoiles: 'Étoiles scintillantes', flamme: 'Flamme', onde: 'Onde lumineuse', cage: 'Cage de tourbillon', pendule: 'Pendule', neige: 'Neige', bulles: 'Bulles', eclair: 'Éclair', sablier: 'Sablier', soleil: 'Soleil qui rayonne', vague: 'Vague', disco: 'Lumières disco', j_sphere: 'Jarvis · Sphère', j_reacteur: 'Jarvis · Réacteur', j_onde: 'Jarvis · Onde sonore', j_atome: 'Jarvis · Atome', j_cristal: 'Jarvis · Cristal' };
   var ANIM_N = { engrenages: 24, balancier: 24, radar: 30, coeur: 20, etoiles: 24, flamme: 16, onde: 24, cage: 24, pendule: 24, neige: 24, bulles: 24, eclair: 20, sablier: 24, soleil: 24, vague: 24, disco: 16, j_sphere: 36, j_reacteur: 24, j_onde: 24, j_atome: 36, j_cristal: 36 };
   var CHOIX = { CHOIX_INFOS: CHOIX_INFOS, VOYANTS: VOYANTS, ANIMS: ANIMS, PANNEAUX: PANNEAUX, MOTIFS: MOTIFS, TROTS: TROTS, CALQUES: CALQUES, EFFETS: EFFETS, ICONES: { trait: 'Dessin', couleur: 'En couleur' }, POLICES: POLICES, INFOS: INFOS, FONDS: FONDS, ANNEAUX: ANNEAUX, AIGUILLES: AIGUILLES, STYLES: STYLES, TAILLES: TAILLES, DATES: DATES, TYPES: TYPES, VIFS: VIFS,
+    SEMAINES: SEMAINES,
     PARTIES: { hm: 'Heures:minutes', h: 'Heures seules', m: 'Minutes seules', s: 'Secondes seules' },
     BAGUES: { m: 'Minutes', s: 'Secondes', h: 'Heures' }, MARQUES: { cadre: 'Cadre', fleche: 'Flèche', trait: 'Trait', aucune: 'Aucune' },
     HEURE: { numerique: 'Numérique', analogique: 'À aiguilles', mixte: 'Aiguilles + heure' }, TAILLE: { grande: 'Grande', moyenne: 'Moyenne' },
@@ -114,10 +116,10 @@
     if (b.t === 'bague') { o.r = Math.round(num(b.r, 60, 240, 200)); o.unite = { m: 1, s: 1, h: 1 }[b.unite] ? b.unite : 'm'; o.repere = Math.round(num(b.repere, 0, 359, 90)); o.taille = Math.round(num(b.taille, 10, 44, 20));
       o.marque = { cadre: 1, fleche: 1, trait: 1, aucune: 1 }[b.marque] ? b.marque : 'cadre'; o.marqueCoul = col(b.marqueCoul, 'accent'); o.traits = b.traits !== false; o.couleur = col(b.couleur, 'doux'); o.police = POLICES[b.police] ? b.police : 'nette'; delete o.effet; }
     if (b.t === 'aiguilles') { o.style = AIGUILLES[b.style] ? b.style : 'epees'; o.secondes = !!b.secondes; o.echelle = num(b.echelle, .2, 1, 1); o.trot = col(b.trot, 'accent'); o.trotStyle = TROTS[b.trotStyle] ? b.trotStyle : 'fine'; o.ombre = !!b.ombre; o.lume = !!b.lume; o.fluide = !!b.fluide; o.reveil = !!b.reveil; }
-    if (b.t === 'date') { o.format = DATES[b.format] ? b.format : 'long'; o.taille = Math.round(num(b.taille, 12, 40, 21)); o.jour = col(b.jour, 'accent'); o.cadre = !!b.cadre; }
+    if (b.t === 'date') { o.format = DATES[b.format] ? b.format : 'long'; o.taille = Math.round(num(b.taille, 12, 40, 21)); o.jour = col(b.jour, 'accent'); o.cadre = !!b.cadre; o.vertical = !!b.vertical && (o.format === 'jour' || o.format === 'jour3'); }
     if (b.t === 'info') { o.d = INFOS[b.d] && INFOS[b.d].type ? b.d : 'pas'; o.style = STYLES[b.style] ? b.style : 'simple'; o.taille = TAILLES[b.taille] ? b.taille : 'm'; o.choix = !!b.choix; o.barre = !!b.barre && !!INFOS[o.d].prog; o.valeur = col(b.valeur, 'texte'); if (o.style === 'aiguille' && !INFOS[o.d].prog) o.style = 'jauge'; o.relief = !!b.relief; }
     if (b.t === 'meteo') { o.taille = TAILLES[b.taille] ? b.taille : 'm'; o.minmax = b.minmax !== false; o.valeur = col(b.valeur, 'texte'); }
-    if (b.t === 'texte') { o.txt = String(b.txt == null ? 'TEXTE' : b.txt).replace(/[\u0000-\u001f]/g, '').slice(0, 24); o.taille = Math.round(num(b.taille, 10, 80, 18)); o.esp = num(b.esp, 0, 10, 2); }
+    if (b.t === 'texte') { o.txt = String(b.txt == null ? 'TEXTE' : b.txt).replace(/[\u0000-\u001f]/g, '').slice(0, 24); o.taille = Math.round(num(b.taille, 10, 80, 18)); o.esp = num(b.esp, 0, 10, 2); o.vertical = !!b.vertical; }
     if (b.t === 'image') { o.img = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(b.img || '') && b.img.length < 30000 ? b.img : ''; o.motif = b.motif === 'perso' && o.img ? 'perso' : MOTIFS[b.motif] ? b.motif : 'fleur'; o.taille = Math.round(num(b.taille, 16, 240, 60)); o.rot = Math.round(num(b.rot, -180, 180, 0)); o.couleur = b.couleur === 'auto' ? 'auto' : col(b.couleur, 'auto'); }
     if (b.t === 'anim') { o.motif = ANIMS[b.motif] ? b.motif : 'engrenages'; o.taille = Math.round(num(b.taille, 40, 240, 110)); o.couleur = col(b.couleur, 'accent'); }
     if (b.t === 'mots') { o.taille = Math.round(num(b.taille, 14, 34, 22)); o.couleur = col(b.couleur, 'accent'); o.eteinte = num(b.eteinte, .05, .6, .2); o.police = POLICES[b.police] ? b.police : 'nette'; o.points = b.points !== false; }
@@ -126,6 +128,8 @@
     if (b.t === 'fuseau') { o.txt = String(b.txt == null ? 'NEW YORK' : b.txt).replace(/[\u0000-\u001f]/g, '').slice(0, 16); o.ecart = Math.round(num(b.ecart, -14, 14, -6) * 2) / 2;
       o.taille = Math.round(num(b.taille, 16, 60, 28)); o.libelle = col(b.libelle, 'doux'); }
     if (b.t === 'voyants') { o.liste = (Array.isArray(b.liste) ? b.liste : ['DISCONNECT', 'DISTURB', 'CLOCK']).filter(function (k, i, l) { return VOYANTS[k] && l.indexOf(k) === i; }); o.taille = Math.round(num(b.taille, 16, 48, 24)); o.couleur = col(b.couleur, 'accent'); }
+    // bande des jours de la semaine, le jour en cours allumé (une image par jour : IMG_WEEK)
+    if (b.t === 'semaine') { o.format = SEMAINES[b.format] ? b.format : 'court'; o.taille = Math.round(num(b.taille, 10, 40, 18)); o.couleur = col(b.couleur, 'doux'); o.jour = col(b.jour, 'accent'); o.cadre = b.cadre !== false; o.vertical = !!b.vertical; o.police = POLICES[b.police] ? b.police : 'nette'; }
     if (b.t === 'lune') { o.taille = Math.round(num(b.taille, 40, 220, 90)); o.halo = b.halo !== false; }
     if (b.t === 'trait') { o.l = Math.round(num(b.l, 10, 440, 200)); o.ep = num(b.ep, 1, 12, 2); o.vertical = !!b.vertical; }
     if (b.t === 'panneau') { o.l = Math.round(num(b.l, 20, 460, 300)); o.h = Math.round(num(b.h, 10, 460, 110)); o.r = Math.round(num(b.r, 0, 80, 14)); o.style = PANNEAUX[b.style] ? b.style : 'lcd'; o.couleur = col(b.couleur, 'accent'); }
@@ -185,8 +189,10 @@
     return '#' + [16, 8, 0].map(function (s) { return ('0' + r(s).toString(16)).slice(-2); }).join('');
   }
   /* marge à prévoir autour du texte pour un effet (relief, ombre, lueur…) */
+  /* reflet : la marge n'est utile qu'en hauteur (le reflet est sous le texte) */
+  function padFxW(fx, taille) { return fx === 'reflet' ? 2 : padFx(fx, taille); }
   function padFx(fx, taille) {
-    var k = { relief: .08, ombre: .12, lueur: .16, contour: .09, biseau: .03, metal: .03, creux: .04 }[fx] || 0;
+    var k = { relief: .08, ombre: .12, lueur: .16, contour: .09, biseau: .03, metal: .03, creux: .04, reflet: .5 }[fx] || 0;
     return k ? Math.ceil(taille * k) + 2 : 0;
   }
   function texte(g, t, x, y, fam, taille, coul, align, esp, fx) {
@@ -207,6 +213,19 @@
       g.globalAlpha = .14;
       if (!esp) g.fillText(gh, x0, y); else { var xg = x0; for (var gi = 0; gi < gh.length; gi++) { g.fillText(gh[gi], xg, y); xg += mesure(fam, taille0, t[gi] || gh[gi]) + esp; } }
       g.globalAlpha = 1; trace(0, 0); fx = null;
+    }
+    if (fx === 'reflet') {
+      // le texte, puis son reflet renversé qui s'efface vers le bas (comme sur un sol brillant)
+      trace(0, 0);
+      var hr = Math.round(taille * .26), wr = Math.ceil(w) + 4, off = toile(wr, hr), og = off.getContext('2d');
+      og.font = g.font; og.textBaseline = 'alphabetic'; og.fillStyle = coul;
+      og.save(); og.translate(0, -2); og.scale(1, -1);
+      if (!esp) og.fillText(t, 2, 0); else { var xr = 2; for (var ri = 0; ri < t.length; ri++) { og.fillText(t[ri], xr, 0); xr += mesure(fam, taille0, t[ri]) + esp; } }
+      og.restore();
+      og.globalCompositeOperation = 'destination-in';
+      var gf = og.createLinearGradient(0, 0, 0, hr); gf.addColorStop(0, 'rgba(0,0,0,.42)'); gf.addColorStop(1, 'rgba(0,0,0,0)'); og.fillStyle = gf; og.fillRect(0, 0, wr, hr);
+      g.drawImage(off, x0 - 2, y + Math.max(2, Math.round(taille * .04)));
+      fx = null; g.restore(); return;
     }
     if (fx && fx !== 'aucun') {
       var fonce = mix(coul, '#000000', .62), clair = mix(coul, '#ffffff', .6), k = Math.max(1, Math.round(taille / 45));
@@ -242,7 +261,7 @@
     g.restore();
   }
   function boiteTxt(w, h, t, fam, taille, coul, align, esp, fx) {
-    var c = toile(w, h), g = c.getContext('2d'), p = padFx(fx, taille);
+    var c = toile(w, h), g = c.getContext('2d'), p = padFxW(fx, taille);
     var base = Math.round(h / 2 + taille * .36);
     texte(g, t, align === 'center' ? w / 2 : align === 'right' ? w - 1 - p / 2 : 1 + p / 2, base, fam, taille, coul, align, esp, fx);
     return c;
@@ -491,21 +510,87 @@
   var CACHE_G = {};
   var DPARTS = { long: [['sem', JOURS], ['jour'], ['mois', MOIS]], court: [['sem', JOURS3], ['jour'], ['mois', MOIS4]], jourNum: [['sem', JOURS3], ['jour']], numMois: [['jour'], ['mois', MOIS4]],
     jour: [['sem', JOURS]], jour3: [['sem', JOURS3]], numero: [['jour']] };
+  /* palette d'horloge à volets, cuir cousu, plaque de couleur */
+  function panneauMatiere(g, st, x, y, w, h, r, c) {
+    g.save();
+    g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 10; g.shadowOffsetY = 3;
+    rond(g, x, y, w, h, r); g.fillStyle = st === 'volet' ? '#15181d' : c; g.fill();
+    g.shadowColor = 'transparent';
+    g.save(); rond(g, x, y, w, h, r); g.clip();
+    if (st === 'volet') {
+      var m = y + h / 2, gh = g.createLinearGradient(0, y, 0, m); gh.addColorStop(0, '#3a3f47'); gh.addColorStop(1, '#23272d'); g.fillStyle = gh; g.fillRect(x, y, w, h / 2);
+      var gb = g.createLinearGradient(0, m, 0, y + h); gb.addColorStop(0, '#1b1e23'); gb.addColorStop(1, '#0c0e11'); g.fillStyle = gb; g.fillRect(x, m, w, h / 2);
+      var gr = g.createLinearGradient(x, y, x + w, y); gr.addColorStop(0, 'rgba(255,255,255,.07)'); gr.addColorStop(.5, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,0,.18)'); g.fillStyle = gr; g.fillRect(x, y, w, h);
+      g.fillStyle = 'rgba(0,0,0,.85)'; g.fillRect(x, m - 1.5, w, 3); g.fillStyle = 'rgba(255,255,255,.10)'; g.fillRect(x, m + 1.5, w, 1);
+    } else if (st === 'cuir') {
+      var rnd = hasard(Math.round(x * 7 + y * 13 + w + h) || 7), n = Math.round(w * h / 9);
+      for (var i = 0; i < n; i++) { var px = x + rnd() * w, py = y + rnd() * h, sz = .6 + rnd() * 1.8; g.fillStyle = rnd() < .5 ? 'rgba(0,0,0,' + (.08 + rnd() * .14) + ')' : 'rgba(255,255,255,' + (.03 + rnd() * .06) + ')'; g.beginPath(); g.arc(px, py, sz, 0, 7); g.fill(); }
+      var gv = g.createLinearGradient(0, y, 0, y + h); gv.addColorStop(0, 'rgba(255,255,255,.10)'); gv.addColorStop(.5, 'rgba(255,255,255,0)'); gv.addColorStop(1, 'rgba(0,0,0,.25)'); g.fillStyle = gv; g.fillRect(x, y, w, h);
+    } else {
+      var gp = g.createLinearGradient(0, y, 0, y + h); gp.addColorStop(0, 'rgba(255,255,255,.18)'); gp.addColorStop(.55, 'rgba(255,255,255,0)'); gp.addColorStop(1, 'rgba(0,0,0,.22)'); g.fillStyle = gp; g.fillRect(x, y, w, h);
+    }
+    // ombre intérieure
+    g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.28)'; rond(g, x - 2, y - 2, w + 4, h + 4, r + 2); g.stroke();
+    g.restore();
+    if (st === 'cuir') {   // couture
+      var ins = Math.max(4, Math.min(8, Math.min(w, h) * .09));
+      g.setLineDash([5, 4]); g.lineWidth = 1.6; g.lineCap = 'round';
+      g.strokeStyle = 'rgba(0,0,0,.45)'; rond(g, x + ins, y + ins + 1, w - 2 * ins, h - 2 * ins, Math.max(0, r - ins)); g.stroke();
+      g.strokeStyle = mix(c, '#fff3d6', .55); rond(g, x + ins, y + ins, w - 2 * ins, h - 2 * ins, Math.max(0, r - ins)); g.stroke();
+      g.setLineDash([]);
+    }
+    if (st === 'volet') {   // charnières de part et d'autre
+      var hh = Math.max(10, Math.round(h * .22)), hw = Math.max(5, Math.round(w * .05));
+      [x - hw + 2, x + w - 2].forEach(function (hx) {
+        var gm = g.createLinearGradient(0, y + h / 2 - hh / 2, 0, y + h / 2 + hh / 2); gm.addColorStop(0, '#9aa1aa'); gm.addColorStop(.5, '#e4e8ec'); gm.addColorStop(1, '#5d636b');
+        rond(g, hx, y + h / 2 - hh / 2, hw, hh, 2); g.fillStyle = gm; g.fill(); g.lineWidth = 1; g.strokeStyle = 'rgba(0,0,0,.6)'; g.stroke();
+      });
+      rond(g, x, y, w, h, r); g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,.10)'; g.stroke();
+    } else { rond(g, x, y, w, h, r); g.lineWidth = 1; g.strokeStyle = 'rgba(0,0,0,.5)'; g.stroke(); }
+    g.restore();
+  }
+  /* texte vertical : l'image tournée d'un quart de tour (se lit de haut en bas) */
+  function rot90(c) { var r = toile(c.height, c.width), g = r.getContext('2d'); g.translate(c.height, 0); g.rotate(Math.PI / 2); g.drawImage(c, 0, 0); return r; }
+  function labelsSemaine(f) { return f === 'lettre' ? ['L', 'M', 'M', 'J', 'V', 'S', 'D'] : f === 'long' ? JOURS : JOURS3; }
+  function geoSemaine(b) {
+    var P = POLICES[b.police] || PETITE, fs = b.taille, l = labelsSemaine(b.format), esp = b.format === 'lettre' ? 0 : 1;
+    var cw = Math.ceil(Math.max.apply(null, l.map(function (t) { return mesure(P.fam, fs, t, esp); }))) + Math.round(fs * .7), gap = Math.round(fs * .25), h = Math.round(fs * 1.55);
+    var w = 7 * cw + 6 * gap;
+    if (b.vertical) return { x: Math.round(b.x - h / 2), y: Math.round(b.y - w / 2), w: h, h: w, cw: cw, gap: gap, fs: fs, L: w, H: h, l: l, esp: esp, fam: P.fam };
+    return { x: Math.round(b.x - w / 2), y: Math.round(b.y - h / 2), w: w, h: h, cw: cw, gap: gap, fs: fs, L: w, H: h, l: l, esp: esp, fam: P.fam };
+  }
+  // bande des jours, le jour « actif » allumé (dans une pastille si b.cadre)
+  function imageSemaine(b, cfg, actif, aod) {
+    var G = geoSemaine(b), c = toile(G.L, G.H), g = c.getContext('2d'), cj = aod ? aodDimDe(cfg) : coul(cfg, b.jour), co = aod ? mix(cfg.doux, '#000000', .55) : coul(cfg, b.couleur);
+    G.l.forEach(function (t, i) {
+      var x = i * (G.cw + G.gap), on = i === actif;
+      if (on && b.cadre && !aod) { rond(g, x + 1, 1, G.cw - 2, G.H - 2, Math.min(8, G.H / 2)); g.fillStyle = cj; g.fill(); }
+      texte(g, t, x + G.cw / 2, Math.round(G.H / 2 + tl(G.fam, G.fs) * .36), G.fam, G.fs, on ? (b.cadre && !aod ? (lum(cj) > .55 ? '#111418' : '#ffffff') : cj) : co, 'center', G.esp, on && !b.cadre && !aod ? b.effet : null);
+    });
+    return b.vertical ? rot90(c) : c;
+  }
+  function lum(hex) { var n = parseInt(String(hex).slice(1), 16); return ((n >> 16 & 255) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) / 255; }
   function geo(b, cfg) {
+    var G0 = geo0(b, cfg);
+    if (b.vertical && (b.t === 'texte' || b.t === 'date')) return { x: Math.round(b.x - G0.h / 2), y: Math.round(b.y - G0.w / 2), w: G0.h, h: G0.w, G0: G0 };
+    return G0;
+  }
+  function geo0(b, cfg) {
     var P = POLICES[b.police] || PETITE;
+    if (b.t === 'semaine') return geoSemaine(b);
     if (b.t === 'heure') {
       var gr = b.taille, ft = Math.round(gr * P.echelle), k = 'h' + b.police + gr;
       var cw = CACHE_G[k] || (CACHE_G[k] = Math.ceil(Math.max.apply(null, '0123456789'.split('').map(function (d) { return mesure(P.fam, ft, d); }))) + 2);
-      var pf = padFx(b.effet, ft), hT = Math.round(gr * .82) + pf, dpw = Math.max(10, Math.round(gr * .3)) + pf, s = b.secondes ? Math.round(gr * .4) : 0;
-      var ps = s ? padFx(b.effet, Math.round(s * P.echelle)) : 0, scw = s ? Math.ceil(mesure(P.fam, Math.round(s * P.echelle), '0') + 2) + ps : 0;
-      cw += pf;
+      var pf = padFx(b.effet, ft), pfw = padFxW(b.effet, ft), hT = Math.round(gr * .82) + pf, dpw = Math.max(10, Math.round(gr * .3)) + pfw, s = b.secondes ? Math.round(gr * .4) : 0;
+      var ps = s ? padFx(b.effet, Math.round(s * P.echelle)) : 0, scw = s ? Math.ceil(mesure(P.fam, Math.round(s * P.echelle), '0') + 2) + padFxW(b.effet, Math.round(s * P.echelle)) : 0;
+      cw += pfw;
       var w = b.partie && b.partie !== 'hm' ? 2 * cw : 4 * cw + dpw + (s ? 2 * scw + 6 : 0);
       return { x: Math.round(b.x - w / 2), y: Math.round(b.y - hT / 2), w: w, h: hT, cw: cw, dpw: dpw, ft: ft, s: s, scw: scw, sh: Math.round(s * .82) + ps };
     }
     if (b.t === 'aiguilles') { var r = Math.round(200 * b.echelle); return { x: b.x - r, y: b.y - r, w: 2 * r, h: 2 * r }; }
     if (b.t === 'date') {
-      var fs = b.taille, pd = padFx(b.effet, fs + 2), hD = Math.round(fs * 1.4) + pd, esp = fs > 18 ? 2 : 1, wD = Math.round(fs * 2.4) + pd, gap = Math.round(fs * .3);
-      var DF = famDate(b), larg = function (l) { return Math.ceil(Math.max.apply(null, l.map(function (t) { return mesure(DF, fs, DF === PETITE.fam ? t : String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase(), esp); }))) + 4 + pd; };
+      var fs = b.taille, pd = padFx(b.effet, fs + 2), pdw = padFxW(b.effet, fs + 2), hD = Math.round(fs * 1.4) + pd, esp = fs > 18 ? 2 : 1, wD = Math.round(fs * 2.4) + pdw, gap = Math.round(fs * .3);
+      var DF = famDate(b), larg = function (l) { return Math.ceil(Math.max.apply(null, l.map(function (t) { return mesure(DF, fs, DF === PETITE.fam ? t : String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase(), esp); }))) + 4 + pdw; };
       var f = b.format, P0 = DPARTS[f] || DPARTS.long;
       if (f === 'chiffres') { var wc = wD * 2 + gap * 2 + 8; return { x: Math.round(b.x - wc / 2), y: Math.round(b.y - hD / 2), w: wc, h: hD, wD: wD, gap: gap, fs: fs, esp: esp, parts: [] }; }
       var parts = P0.map(function (q) { return { k: q[0], l: q[1], w: q[0] === 'jour' ? wD : larg(q[1]) }; });
@@ -523,7 +608,7 @@
       return { x: Math.round(b.x - T.w / 2), y: Math.round(b.y - hs / 2), w: T.w, h: hs, T: T, hv: hv };
     }
     if (b.t === 'meteo') { var T2 = TI[b.taille], ic = T2.ic * 2.2, hv2 = Math.round(T2.val * 1.08) + padFx(b.effet, Math.round(T2.val * P.echelle)), wm = Math.round(ic + 12 + T2.w * .9), hm = Math.round(Math.max(ic, hv2 + (b.minmax ? T2.lab * 1.6 + 4 : 0))); return { x: Math.round(b.x - wm / 2), y: Math.round(b.y - hm / 2), w: wm, h: hm, T: T2, ic: Math.round(ic), hv: hv2 }; }
-    if (b.t === 'texte') { var pt = padFx(b.effet, b.taille), wt = Math.ceil(mesure(P.fam, Math.round(b.taille * P.echelle), b.txt, b.esp)) + 4 + pt, ht = Math.round(b.taille * 1.3) + pt; return { x: Math.round(b.x - wt / 2), y: Math.round(b.y - ht / 2), w: wt, h: ht }; }
+    if (b.t === 'texte') { var pt = padFx(b.effet, b.taille), wt = Math.ceil(mesure(P.fam, Math.round(b.taille * P.echelle), b.txt, b.esp)) + 4 + padFxW(b.effet, b.taille), ht = Math.round(b.taille * 1.3) + pt; return { x: Math.round(b.x - wt / 2), y: Math.round(b.y - ht / 2), w: wt, h: ht }; }
     if (b.t === 'mots') { var gm = grilleMots(b); return { x: Math.round(gm.x0 - 8), y: Math.round(gm.y0 - 8), w: Math.round(gm.w + 16), h: Math.round(gm.h + 16), gm: gm }; }
     if (b.t === 'compte') { var hc = Math.round(b.taille * 1.1), wc2 = Math.round(b.taille * 3.2); return { x: Math.round(b.x - wc2 / 2), y: Math.round(b.y - hc / 2), w: wc2, h: Math.round(hc + b.taille * .7) }; }
     if (b.t === 'fuseau') { var hf = Math.round(b.taille * 1.1), wf = Math.round(b.taille * 3.1); return { x: Math.round(b.x - wf / 2), y: Math.round(b.y - hf / 2), w: wf, h: Math.round(hf + b.taille * .62) }; }
@@ -581,8 +666,8 @@
     /* jeu de chiffres (police, taille, couleur) partagé entre éléments identiques */
     var FX = 'aucun', ICN = 'trait';   // effet et icônes de l'élément en cours
     var chiffres = function (police, val, couleur) {
-      var P = POLICES[police] || PETITE, fv = Math.round(val * (P.echelle || 1)), cc = coul(cfg, couleur), fx = FX, dos = 'n' + hash(police + fv + cc + fx), pf = padFx(fx, fv);
-      var cw = Math.ceil(Math.max.apply(null, '0123456789'.split('').map(function (d) { return mesure(P.fam, fv, d); }))) + 1 + pf, h = Math.round(val * 1.08) + pf;
+      var P = POLICES[police] || PETITE, fv = Math.round(val * (P.echelle || 1)), cc = coul(cfg, couleur), fx = FX, dos = 'n' + hash(police + fv + cc + fx), pf = padFx(fx, fv), pfw = padFxW(fx, fv);
+      var cw = Math.ceil(Math.max.apply(null, '0123456789'.split('').map(function (d) { return mesure(P.fam, fv, d); }))) + 1 + pfw, h = Math.round(val * 1.08) + pf;
       if (!IM[dos + '/0.png']) {
         for (var d = 0; d <= 9; d++) put(dos + '/' + d + '.png', boiteTxt(cw, h, String(d), P.fam, fv, cc, 'center', 0, fx));
         put(dos + '/moins.png', boiteTxt(Math.round(cw * .7), h, '-', P.fam, fv, cc, 'center', 0, fx));
@@ -692,6 +777,25 @@
             w.sec = { x: G.x + 4 * G.cw + G.dpw + 6, y: G.y + G.h - G.sh - Math.round(G.h * .04), dossier: sd, cw: G.scw, h: G.sh, g: { px: Math.round(G.s * P.echelle), c: coul(cfg, b.dp) } };
           }
           add(w);
+        });
+      }
+      else if (b.t === 'semaine') {
+        // une image par jour : toute la bande, ce jour-là allumé (la montre choisit l'image du jour : IMG_WEEK)
+        ['', '_aod'].forEach(function (suf, k) {
+          if (k && cfg.aod !== 'heure_date') return;
+          var ds = 'sem' + bi + suf;
+          for (var j0 = 0; j0 < 7; j0++) put(ds + '/semaine/' + j0 + '.png', imageSemaine(b, cfg, j0, !!k));
+          add({ k: 'date', aod: k ? 1 : 0, dossier: ds, h: G.h, sem: { x: G.x, y: G.y }, g: { fx: 'aucun', fs: b.taille, esp: 0, fam: PETITE.fam, parts: [] } });
+        });
+      }
+      else if (b.t === 'date' && G.G0) {
+        // jour de la semaine écrit à la verticale : les sept images tournées d'un quart de tour
+        var GV = G.G0, qv = GV.parts[0];
+        ['', '_aod'].forEach(function (suf, k) {
+          if (k && cfg.aod !== 'heure_date') return;
+          var dv = 'date' + bi + suf, colv = k ? aodDim : coul(cfg, b.couleur === 'texte' ? 'doux' : b.couleur);
+          qv.l.forEach(function (j, i) { put(dv + '/semaine/' + i + '.png', rot90(boiteTxt(qv.w, GV.h, j, famDate(b), GV.fs, colv, 'center', GV.esp, k ? null : FX))); });
+          add({ k: 'date', aod: k ? 1 : 0, dossier: dv, h: G.h, sem: { x: G.x, y: G.y }, g: { fx: 'aucun', fs: GV.fs, esp: GV.esp, fam: famDate(b), parts: [] } });
         });
       }
       else if (b.t === 'date') {
@@ -1001,7 +1105,7 @@
       if (b.t === 'mots') { if (aod) return; var gq = grilleMots(b); GRILLE.forEach(function (row, ri) { lettres(g, b, row, gq.x0, gq.y0 + ri * gq.rh, gq.cw, gq.rh, rgba(aod ? cfg.doux : cfg.texte, aod ? b.eteinte * .6 : b.eteinte), false); }); return; }
       if (b.t === 'fuseau') { if (!aod) texte(g, b.txt.toUpperCase(), b.x, Math.round(b.y + b.taille * .62 + 12), PETITE.fam, Math.max(11, Math.round(b.taille * .4)), coul(cfg, b.libelle), 'center', 2); return; }
       if (b.t === 'compte') { if (!aod) texte(g, b.txt.toUpperCase(), b.x, Math.round(b.y + b.taille * .62 + 12), PETITE.fam, Math.max(11, Math.round(b.taille * .34)), coul(cfg, b.libelle), 'center', 2); return; }
-      if (b.t === 'texte') { var P = POLICES[b.police] || PETITE; texte(g, b.txt, b.x, Math.round(b.y + b.taille * .36), P.fam, Math.round(b.taille * P.echelle), aod ? aodDimDe(cfg) : cc, 'center', b.esp, aod ? null : b.effet); return; }
+      if (b.t === 'texte') { var P = POLICES[b.police] || PETITE; if (b.vertical) { g.save(); g.translate(b.x, b.y); g.rotate(Math.PI / 2); texte(g, b.txt, 0, Math.round(b.taille * .36), P.fam, Math.round(b.taille * P.echelle), aod ? aodDimDe(cfg) : cc, 'center', b.esp, aod ? null : b.effet); g.restore(); return; } texte(g, b.txt, b.x, Math.round(b.y + b.taille * .36), P.fam, Math.round(b.taille * P.echelle), aod ? aodDimDe(cfg) : cc, 'center', b.esp, aod ? null : b.effet); return; }
       if (b.t === 'image') {
         if (!aod) { g.save(); g.translate(b.x, b.y); g.rotate(b.rot * Math.PI / 180);
           if (b.motif === 'perso') { var ip = photoImg(b.img); if (ip) { var kq = b.taille / Math.max(ip.width, ip.height); g.drawImage(ip, -ip.width * kq / 2, -ip.height * kq / 2, ip.width * kq, ip.height * kq); } }
@@ -1911,6 +2015,7 @@
     var x = G.x, y = G.y, w = G.w, h = G.h, r = Math.min(b.r, w / 2, h / 2), bord = coul(cfg, b.couleur), st = b.style;
     var LCD = { lcd: ['#c4cbb0', '#a9b394', '#6d7560'], lcdvert: ['#a8c39a', '#86a77a', '#4f6a47'], ambre: ['#3a2a10', '#24190a', '#5a4214'] };
     g.save();
+    if (st === 'volet' || st === 'cuir' || st === 'plaque') { panneauMatiere(g, st, x, y, w, h, r, bord); g.restore(); return; }
     if (st === 'metal') {
       cadreMetal(g, x, y, w, h, r, 8, bord, true);
       rond(g, x, y, w, h, r); var gm = g.createLinearGradient(0, y, 0, y + h); gm.addColorStop(0, '#15191e'); gm.addColorStop(1, '#06080a'); g.fillStyle = gm; g.fill();

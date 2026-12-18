@@ -1,0 +1,143 @@
+{
+  "id": "palettes",
+  "appId": 1093244,
+  "nom": "Palettes",
+  "fond": "brosse",
+  "c1": "#0b0d10",
+  "c2": "#1b1f25",
+  "accent": "#a6e22e",
+  "texte": "#f3f5f7",
+  "doux": "#7d8590",
+  "anneau": "graduations",
+  "aod": "heure_date",
+  "blocs": [
+    {
+      "t": "panneau",
+      "x": 240,
+      "y": 74,
+      "l": 112,
+      "h": 38,
+      "r": 12,
+      "style": "sombre",
+      "couleur": "accent"
+    },
+    {
+      "t": "date",
+      "x": 240,
+      "y": 74,
+      "format": "jour3",
+      "taille": 20,
+      "couleur": "accent",
+      "jour": "accent"
+    },
+    {
+      "t": "panneau",
+      "x": 240,
+      "y": 122,
+      "l": 58,
+      "h": 30,
+      "r": 15,
+      "style": "sombre",
+      "couleur": "doux"
+    },
+    {
+      "t": "date",
+      "x": 240,
+      "y": 122,
+      "format": "numero",
+      "taille": 17,
+      "couleur": "texte",
+      "jour": "texte"
+    },
+    {
+      "t": "info",
+      "d": "batterie",
+      "x": 136,
+      "y": 158,
+      "style": "ligne",
+      "taille": "s",
+      "couleur": "accent",
+      "valeur": "texte"
+    },
+    {
+      "t": "info",
+      "d": "meteo",
+      "x": 344,
+      "y": 158,
+      "style": "ligne",
+      "taille": "s",
+      "couleur": "accent",
+      "valeur": "texte"
+    },
+    {
+      "t": "panneau",
+      "x": 166,
+      "y": 250,
+      "l": 132,
+      "h": 132,
+      "r": 16,
+      "style": "volet",
+      "couleur": "doux"
+    },
+    {
+      "t": "panneau",
+      "x": 314,
+      "y": 250,
+      "l": 132,
+      "h": 132,
+      "r": 16,
+      "style": "volet",
+      "couleur": "doux"
+    },
+    {
+      "t": "heure",
+      "x": 166,
+      "y": 250,
+      "partie": "h",
+      "taille": 92,
+      "police": "sport",
+      "couleur": "texte",
+      "effet": "ombre"
+    },
+    {
+      "t": "heure",
+      "x": 314,
+      "y": 250,
+      "partie": "m",
+      "taille": 92,
+      "police": "sport",
+      "couleur": "texte",
+      "effet": "ombre"
+    },
+    {
+      "t": "info",
+      "d": "calories",
+      "x": 136,
+      "y": 346,
+      "style": "ligne",
+      "taille": "s",
+      "couleur": "#ff7a1a",
+      "valeur": "texte"
+    },
+    {
+      "t": "info",
+      "d": "coeur",
+      "x": 344,
+      "y": 346,
+      "style": "ligne",
+      "taille": "s",
+      "couleur": "#ff3b5c",
+      "valeur": "texte"
+    },
+    {
+      "t": "info",
+      "d": "pas",
+      "x": 240,
+      "y": 396,
+      "style": "ligne",
+      "taille": "m",
+      "couleur": "accent",
+      "valeur": "texte"
+    }
+  ]
+}

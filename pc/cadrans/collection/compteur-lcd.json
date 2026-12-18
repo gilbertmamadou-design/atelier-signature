@@ -1,0 +1,130 @@
+{
+  "id": "compteur-lcd",
+  "appId": 1093247,
+  "nom": "Compteur LCD",
+  "fond": "uni",
+  "c1": "#030607",
+  "c2": "#0b1214",
+  "accent": "#3fe0d0",
+  "texte": "#e8fffd",
+  "doux": "#5d6b70",
+  "anneau": "graduations",
+  "aod": "heure_date",
+  "blocs": [
+    {
+      "t": "bague",
+      "x": 46,
+      "y": 240,
+      "r": 96,
+      "unite": "s",
+      "repere": 90,
+      "taille": 14,
+      "marque": "fleche",
+      "marqueCoul": "#ff9f1a",
+      "couleur": "accent",
+      "traits": true
+    },
+    {
+      "t": "panneau",
+      "x": 276,
+      "y": 240,
+      "l": 316,
+      "h": 96,
+      "r": 14,
+      "style": "sombre",
+      "couleur": "doux"
+    },
+    {
+      "t": "heure",
+      "x": 282,
+      "y": 238,
+      "taille": 74,
+      "police": "lcd",
+      "effet": "lcd",
+      "couleur": "accent",
+      "dp": "accent",
+      "secondes": true
+    },
+    {
+      "t": "semaine",
+      "x": 276,
+      "y": 306,
+      "format": "court",
+      "taille": 14,
+      "couleur": "doux",
+      "jour": "#ff3b3b",
+      "cadre": true
+    },
+    {
+      "t": "date",
+      "x": 276,
+      "y": 176,
+      "format": "court",
+      "taille": 15,
+      "police": "lcd14",
+      "effet": "lcd",
+      "couleur": "accent",
+      "jour": "#ff3b3b"
+    },
+    {
+      "t": "info",
+      "d": "calories",
+      "x": 198,
+      "y": 110,
+      "style": "cercle",
+      "taille": "s",
+      "couleur": "accent",
+      "valeur": "texte"
+    },
+    {
+      "t": "info",
+      "d": "pas",
+      "x": 198,
+      "y": 372,
+      "style": "cercle",
+      "taille": "s",
+      "couleur": "accent",
+      "valeur": "texte"
+    },
+    {
+      "t": "info",
+      "d": "coeur",
+      "x": 330,
+      "y": 96,
+      "style": "ligne",
+      "taille": "s",
+      "couleur": "accent",
+      "valeur": "texte"
+    },
+    {
+      "t": "info",
+      "d": "meteo",
+      "x": 340,
+      "y": 134,
+      "style": "ligne",
+      "taille": "s",
+      "couleur": "accent",
+      "valeur": "texte"
+    },
+    {
+      "t": "info",
+      "d": "batterie",
+      "x": 340,
+      "y": 348,
+      "style": "ligne",
+      "taille": "s",
+      "couleur": "accent",
+      "valeur": "texte"
+    },
+    {
+      "t": "info",
+      "d": "debout",
+      "x": 330,
+      "y": 388,
+      "style": "ligne",
+      "taille": "s",
+      "couleur": "accent",
+      "valeur": "texte"
+    }
+  ]
+}
