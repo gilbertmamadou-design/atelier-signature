@@ -98,6 +98,8 @@
   var CHOIX = { CHOIX_INFOS: CHOIX_INFOS, VOYANTS: VOYANTS, ANIMS: ANIMS, PANNEAUX: PANNEAUX, MOTIFS: MOTIFS, TROTS: TROTS, CALQUES: CALQUES, EFFETS: EFFETS, ICONES: { trait: 'Dessin', couleur: 'En couleur' }, POLICES: POLICES, INFOS: INFOS, FONDS: FONDS, ANNEAUX: ANNEAUX, AIGUILLES: AIGUILLES, STYLES: STYLES, TAILLES: TAILLES, DATES: DATES, TYPES: TYPES, VIFS: VIFS,
     SEMAINES: SEMAINES,
     PARTIES: { hm: 'Heures:minutes', h: 'Heures seules', m: 'Minutes seules', s: 'Secondes seules', h1: '1er chiffre des heures', h2: '2e chiffre des heures', m1: '1er chiffre des minutes', m2: '2e chiffre des minutes' },
+    AUTOS: { non: 'Non', heure: 'Chaque heure', minute: 'Chaque minute' },
+    COULEURS_AUTO: ['#ff453a', '#ff9f0a', '#ffd60a', '#32d74b', '#40c8e0', '#0a84ff', '#bf5af2', '#ff375f'],
     COURONNES: { heures: '1 à 12', minutes: '05 à 60' },
     ORIENTS: { tangente: 'Suivent le tour', lisible: 'Suivent le tour, à l\'endroit', droite: 'Droits' },
     BAGUES: { m: 'Minutes', s: 'Secondes', h: 'Heures' }, MARQUES: { cadre: 'Cadre', fleche: 'Flèche', trait: 'Trait', aucune: 'Aucune' },
@@ -137,6 +139,10 @@
     if (b.t === 'heure' && !{ h: 1, m: 1, h1: 1, h2: 1, m1: 1, m2: 1 }[o.partie]) o.rot = 0;
     if (b.t === 'date' && (o.format === 'chiffres' || o.vertical)) o.rot = 0;
     if (b.t === 'texte') o.courbe = !!b.courbe;
+    // bulle de couleur derrière la date : elle penche avec la date
+    if (b.t === 'date') o.bulle = b.bulle && b.bulle !== 'aucune' ? col(b.bulle, 'accent') : 'aucune';
+    // couleurs qui changent toutes seules (chiffres de l'heure) : chaque heure ou chaque minute
+    if (b.t === 'heure') o.auto = { heure: 1, minute: 1 }[b.auto] && { h: 1, m: 1, h1: 1, h2: 1, m1: 1, m2: 1 }[o.partie] ? b.auto : 'non';
     // couronne de chiffres (1 à 12 ou 05 à 60) autour d'un centre, chiffres qui suivent le tour ou droits
     if (b.t === 'couronne') { o.serie = b.serie === 'minutes' ? 'minutes' : 'heures'; o.taille = Math.round(num(b.taille, 12, 140, 60)); o.rayon = Math.round(num(b.rayon, 40, 236, 178)); o.orient = { droite: 1, lisible: 1 }[b.orient] ? b.orient : 'tangente'; o.couleur = col(b.couleur, 'doux'); o.police = POLICES[b.police] ? b.police : 'grasse'; }
     if (b.t === 'semaine') { o.format = SEMAINES[b.format] ? b.format : 'court'; o.taille = Math.round(num(b.taille, 10, 40, 18)); o.couleur = col(b.couleur, 'doux'); o.jour = col(b.jour, 'accent'); o.cadre = b.cadre !== false; o.vertical = !!b.vertical; o.police = POLICES[b.police] ? b.police : 'nette'; }
@@ -574,6 +580,13 @@
     var H = d.getHours(), M = d.getMinutes();
     return v === 'h1' ? Math.floor(H / 10) : v === 'h2' ? H % 10 : v === 'm1' ? Math.floor(M / 10) : v === 'm2' ? M % 10 : v === 'sem' ? (d.getDay() + 6) % 7 : v === 'jour' ? d.getDate() - 1 : v === 'mois' ? d.getMonth() : 0;
   }
+  // image d'un morceau posé : avec des couleurs qui changent, « k_chiffre.png » (k : couleur de l'heure ou de la minute)
+  function cheminPose(it, d) {
+    var v = valeurPose(it.val, d);
+    if (!it.nc) return it.dossier + '/' + v + '.png';
+    var t = it.auto === 'minute' ? d.getHours() * 60 + d.getMinutes() : d.getHours();
+    return it.dossier + '/' + ((t + (it.dec || 0)) % it.nc) + '_' + v + '.png';
+  }
   /* couronne de chiffres : 1 à 12 (ou 05 à 60) sur un cercle, droits ou qui suivent le tour */
   function couronne(g, b, c, fx) {
     var P = POLICES[b.police] || PETITE, fs = Math.round(b.taille * (P.echelle || 1));
@@ -791,14 +804,17 @@
     blocsP.forEach(function (b, bi) {
       if (b.t === 'info' && b.choix && nChoix < 6) { choixInfo(b, bi, ++nChoix); return; }
       var G = geo(b, cfg), P = POLICES[b.police] || PETITE; FX = b.effet || 'aucun'; ICN = b.icone || 'trait';
-      if (b.t === 'heure' && (UNCHIFFRE[b.partie] || (b.rot && (b.partie === 'h' || b.partie === 'm')))) {
+      if (b.t === 'heure' && (UNCHIFFRE[b.partie] || ((b.rot || b.auto !== 'non') && (b.partie === 'h' || b.partie === 'm')))) {
         // un chiffre seul, ou des heures / minutes inclinées : chaque chiffre est une image (tournée) que la montre change
-        var dz = 'hr' + bi, colz = coul(cfg, b.couleur);
-        for (var dg = 0; dg <= 9; dg++) put(dz + '/' + dg + '.png', tourner(boiteTxt(G.cw, G.h, String(dg), P.fam, G.ft, colz, 'center', 0, FX), b.rot));
-        var imz = IM[dz + '/0.png'], vals = UNCHIFFRE[b.partie] ? [b.partie] : b.partie === 'h' ? ['h1', 'h2'] : ['m1', 'm2'];
+        var dz = 'hr' + bi, nca = b.auto !== 'non' ? CHOIX.COULEURS_AUTO.length : 0;
+        (nca ? CHOIX.COULEURS_AUTO : [coul(cfg, b.couleur)]).forEach(function (cz, ci) {
+          for (var dg = 0; dg <= 9; dg++) put(dz + '/' + (nca ? ci + '_' : '') + dg + '.png', tourner(boiteTxt(G.cw, G.h, String(dg), P.fam, G.ft, cz, 'center', 0, FX), b.rot));
+        });
+        var decal = cfg.blocs.slice(0, bi).filter(function (x) { return x.t === 'heure' && x.auto !== 'non'; }).length;
+        var imz = IM[dz + '/' + (nca ? '0_' : '') + '0.png'], vals = UNCHIFFRE[b.partie] ? [b.partie] : b.partie === 'h' ? ['h1', 'h2'] : ['m1', 'm2'];
         var items = vals.map(function (v, i) {
           var c0 = vals.length === 1 ? { x: b.x, y: b.y } : autour(b, b.x + (i ? 1 : -1) * G.cw / 2, b.y);
-          return { x: Math.round(c0.x - imz.width / 2), y: Math.round(c0.y - imz.height / 2), dossier: dz, val: v };
+          var it = { x: Math.round(c0.x - imz.width / 2), y: Math.round(c0.y - imz.height / 2), dossier: dz, val: v }; if (nca) { it.nc = nca; it.auto = b.auto; it.dec = decal + i; } return it;
         });
         add({ k: 'pose', items: items });
         // écran toujours allumé : heures ou minutes droites (le 1er chiffre seul donne les deux chiffres, le 2e rien)
@@ -1200,6 +1216,9 @@
       if (b.t === 'panneau') { if (!aod) panneau(g, b, G, cfg); return; }
       if (b.t === 'trait') { g.strokeStyle = aod ? mix(cfg.doux, '#000', .6) : cc; g.lineWidth = b.ep; g.lineCap = 'round'; g.beginPath(); if (b.vertical) { g.moveTo(b.x, G.y); g.lineTo(b.x, G.y + G.h); } else { g.moveTo(G.x, b.y); g.lineTo(G.x + G.w, b.y); } g.stroke(); return; }
       if (aod) return;
+      if (b.t === 'date' && b.bulle !== 'aucune' && !aod && !b.vertical) {
+        var hb = G.h + 14; panneauMatiere(g, 'plaque', Math.round(G.x - 16), Math.round(b.y - hb / 2), Math.round(G.w + 32), hb, hb / 2, coul(cfg, b.bulle));
+      }
       if (b.t === 'date' && b.cadre) {
         g.save(); rond(g, G.x - 7, G.y - 2, G.w + 14, G.h + 4, Math.min(10, G.h / 2)); g.fillStyle = 'rgba(0,0,0,.45)'; g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 5; g.fill(); g.restore();
         rond(g, G.x - 7, G.y - 2, G.w + 14, G.h + 4, Math.min(10, G.h / 2)); g.strokeStyle = rgba(cfg.accent, .7); g.lineWidth = 1.5; g.stroke();
@@ -2043,7 +2062,7 @@
         [hs[0], hs[1], 'dp', hs[2], hs[3]].forEach(function (ch) { var ifu = IM[w.dossier + '/' + ch + '.png']; if (ifu) g.drawImage(ifu, xf, w.y); xf += ch === 'dp' ? w.dpw : w.cw; });
       }
       else if (w.k === 'statut') { if (opt.voyants !== false && (opt.voyants || ['DISCONNECT', 'CLOCK']).indexOf(w.type) >= 0) { var ist = im(w.src); if (ist) g.drawImage(ist, w.x, w.y); } }
-      else if (w.k === 'pose') { w.items.forEach(function (it) { var ip = IM[it.dossier + '/' + valeurPose(it.val, d) + '.png']; if (ip) g.drawImage(ip, it.x, it.y); }); }
+      else if (w.k === 'pose') { w.items.forEach(function (it) { var ip = IM[cheminPose(it, d)]; if (ip) g.drawImage(ip, it.x, it.y); }); }
       else if (w.k === 'lune') { var il = IM[w.dossier + '/' + lunePhase(d) + '.png']; if (il) g.drawImage(il, w.x, w.y); }
       else if (w.k === 'anim') { var fi = opt.frame != null ? opt.frame % w.n : Math.floor(Date.now() / (1000 / w.fps)) % w.n, ia = IM[w.dossier + '/f_' + fi + '.png']; if (ia) g.drawImage(ia, w.x, w.y); }
       else if (w.k === 'level') {
