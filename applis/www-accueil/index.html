@@ -364,6 +364,32 @@ body.libre.edit .page:not(.jvpage) .tile .poignee{display:flex}
 .tile.pf-mono{font-family:'Courier New',monospace}
 .tile.pf-etroite{font-family:sans-serif-condensed,'Roboto Condensed','Arial Narrow',sans-serif;letter-spacing:-.3px}
 .tile.dt-maj .date{text-transform:uppercase;letter-spacing:2px;font-size:13px}
+/* Style des icônes d'applis, sur tout l'accueil (tuiles, favoris, dock, liste des applis) : Réglages › Style des icônes */
+body.ic-fo-ronde .aic{border-radius:50%!important}
+body.ic-fo-carree .aic{border-radius:5px!important}
+body.ic-fo-goutte .aic{border-radius:50% 50% 50% 14%!important}
+body.ic-fo-feuille .aic{border-radius:50% 6px!important}
+body.ic-fo-fleur .aic{border-radius:38% 62% 45% 55% / 52% 40% 60% 48%!important}
+body.ic-ca-contour .aic{box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+body.ic-ca-neon .aic{box-shadow:0 0 0 2px var(--acc),0 0 12px var(--acc),0 0 22px color-mix(in srgb,var(--acc) 50%,transparent)}
+body.ic-ca-autocollant .aic{box-shadow:0 0 0 4px #fff,0 5px 10px 4px rgba(0,0,0,.5)}
+body.ic-ca-cartoon .aic{box-shadow:0 0 0 3px #0a0a0a,4px 4px 0 3px #0a0a0a}
+body.ic-ca-ombre .aic{box-shadow:0 8px 16px rgba(0,0,0,.6)}
+body.ic-ca-relief .aic{box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),0 3px 0 rgba(0,0,0,.45),0 6px 12px rgba(0,0,0,.4)}
+body.ic-fi-nb .aic{filter:grayscale(1) contrast(1.1)}
+body.ic-fi-sepia .aic{filter:sepia(.85) saturate(1.2)}
+body.ic-fi-pastel .aic{filter:saturate(.55) brightness(1.12)}
+body.ic-fi-vif .aic{filter:saturate(1.6) contrast(1.08)}
+body.ic-fi-nuit .aic{filter:brightness(.7) saturate(.8)}
+body.ic-fi-teinte .aic{filter:grayscale(1) brightness(1.1) sepia(1) hue-rotate(var(--ichue,180deg)) saturate(2.4)}
+body.ic-ta-p .app .aic{width:42px;height:42px}body.ic-ta-g .app .aic{width:60px;height:60px}body.ic-ta-tg .app .aic{width:68px;height:68px}
+body.ic-ta-p .t-app .aic{width:44px;height:44px}body.ic-ta-g .t-app .aic{width:64px;height:64px}body.ic-ta-tg .t-app .aic{width:74px;height:74px}
+body.ic-nm-cache .app span,body.ic-nm-cache .t-app>.nm{display:none}
+body.ic-nm-gras .app span,body.ic-nm-gras :is(.t-app .nm,.anm){font-weight:800}
+body.ic-nm-autocollant .app span,body.ic-nm-autocollant :is(.t-app .nm,.anm){font-weight:900;color:#15171f;-webkit-text-stroke:4px #fff;paint-order:stroke fill;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));overflow:visible}
+body.ic-nm-cartoon .app span,body.ic-nm-cartoon :is(.t-app .nm,.anm){font-weight:900;color:#fff;-webkit-text-stroke:4px #0a0a0a;paint-order:stroke fill;text-shadow:1px 2px 0 #0a0a0a}
+body.ic-nm-neon .app span,body.ic-nm-neon :is(.t-app .nm,.anm){color:#fff;text-shadow:0 0 4px var(--acc),0 0 10px var(--acc)}
+body.ic-nm-majuscules .app span,body.ic-nm-majuscules :is(.t-app .nm,.anm){text-transform:uppercase;letter-spacing:1px;font-size:10.5px}
 .t-clock .ana{display:block}
 .t-clock .ana svg{display:block}
 .t-clock .time.ht-p{font-size:42px}.t-clock .time.ht-g{font-size:78px}.t-clock .time.ht-tg{font-size:100px}
@@ -475,7 +501,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
     var s=JSON.parse(localStorage.getItem('socle-snap')||'null');
     if(!s || !s.h || Math.abs((s.w||0)-window.innerWidth)>2) return;
     if(s.css) document.documentElement.setAttribute('style', s.css);
-    var p=document.getElementById('pages'); p.innerHTML=s.h; p.classList.add('snap'); if(s.jv) document.body.classList.add('jvcur'); if(s.lib) document.body.classList.add('libre');
+    var p=document.getElementById('pages'); p.innerHTML=s.h; p.classList.add('snap'); if(s.jv) document.body.classList.add('jvcur'); if(s.lib) document.body.classList.add('libre'); if(s.ic) s.ic.split(' ').forEach(function(c){ if(/^ic-[a-z]+-[a-z]+$/.test(c)) document.body.classList.add(c); });
     var d=new Date(), t=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
     var tm=p.querySelector('.t-clock .time'); if(tm) tm.textContent=t;
     window.__snap=1;
@@ -676,8 +702,22 @@ var STY={
   tt:{p:'Petit', n:'Normal', g:'Grand', tg:'Très grand'},
   pf:{auto:'Normale', arrondie:'Arrondie', bd:'BD', manuscrite:'Manuscrite', serif:'Classique', mono:'Machine', etroite:'Étroite'},
   dt:{normale:'Normale', maj:'Majuscules', courte:'Courte', cachee:'Cachée'},
-  mt:{oui:'Affichée', non:'Cachée'}
+  mt:{oui:'Affichée', non:'Cachée'},
+  ifo:{origine:'Arrondie', ronde:'Ronde', carree:'Carrée', goutte:'Goutte', feuille:'Feuille', fleur:'Galet'},
+  ica:{aucun:'Aucun', contour:'Contour', neon:'Néon', autocollant:'Autocollant', cartoon:'Cartoon', ombre:'Ombre', relief:'Relief'},
+  ifi:{aucun:'Normales', vif:'Vives', pastel:'Pastel', nb:'Noir et blanc', sepia:'Sépia', nuit:'Sombres', teinte:'D\'une seule couleur'},
+  ita:{p:'Petites', n:'Normales', g:'Grandes', tg:'Très grandes'},
+  inm:{normal:'Normal', gras:'Gras', majuscules:'Majuscules', autocollant:'Autocollant', cartoon:'Cartoon', neon:'Néon', cache:'Caché'}
 };
+/* Style des icônes : classes sur la page, valables partout où une icône d'appli apparaît */
+function icoStyle(){
+  var I=C.ico||{}, b=document.body;
+  b.className=b.className.replace(/\bic-(fo|ca|fi|ta|nm)-\S+/g,'').trim();
+  if(I.fo) b.classList.add('ic-fo-'+I.fo); if(I.ca) b.classList.add('ic-ca-'+I.ca); if(I.fi) b.classList.add('ic-fi-'+I.fi); if(I.ta) b.classList.add('ic-ta-'+I.ta); if(I.nm) b.classList.add('ic-nm-'+I.nm);
+  var acc=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim(), m=/^#?([0-9a-f]{6})$/i.exec(acc);
+  if(m){ var n=parseInt(m[1],16), r=(n>>16)/255, g=(n>>8&255)/255, bb=(n&255)/255, mx=Math.max(r,g,bb), mn=Math.min(r,g,bb), h=0, d=mx-mn;
+    if(d){ h = mx===r ? ((g-bb)/d)%6 : mx===g ? (bb-r)/d+2 : (r-g)/d+4; h*=60; } b.style.setProperty('--ichue', Math.round(h-38)+'deg'); }
+}
 function cleanTile(t){
   if(!t || typeof t!=='object' || !TYPES[t.t]) return null;
   t.w = t.w===2 ? 2 : 1; t.h = t.h===2 ? 2 : 0;
@@ -727,6 +767,8 @@ function loadConf(){
   if(typeof o.accent!=='string') o.accent='auto';
   o.opacity=Math.max(20,Math.min(90,+o.opacity||55)); if(o.cols!==5) o.cols=4;
   o.jv=jvConf(o.jv); o.libre=!!o.libre;
+  var I=(o.ico && typeof o.ico==='object') ? o.ico : {}; o.ico={};
+  [['fo','ifo'],['ca','ica'],['fi','ifi'],['ta','ita'],['nm','inm']].forEach(function(x){ if(STY[x[1]][I[x[0]]] && ['origine','aucun','n','normal'].indexOf(I[x[0]])<0) o.ico[x[0]]=I[x[0]]; });
   return o;
 }
 var confFixed=false;
@@ -875,9 +917,9 @@ function defaultFavs(){
 }
 function iconHtml(a){
   var src=iconCache[a.key];
-  if(src) return '<img alt="" src="'+src+'">';
+  if(src) return '<img class="aic" alt="" src="'+src+'">';
   queueIcon(a);
-  return '<div class="ph" data-ik="'+esc(a.key)+'"></div>';
+  return '<div class="ph aic" data-ik="'+esc(a.key)+'"></div>';
 }
 function queueIcon(a){ if(iconQ.indexOf(a)<0) iconQ.push(a); if(!iconBusy){ iconBusy=true; setTimeout(pumpIcons,0); } }
 function pumpIcons(){
@@ -887,7 +929,7 @@ function pumpIcons(){
     if(!iconCache[a.key]){ iconCache[a.key] = A ? A.homeIcon(a.pkg, a.cls, 108, a.upd||0) : ''; }
     var src=iconCache[a.key];
     document.querySelectorAll('[data-ik="'+CSS.escape(a.key)+'"]').forEach(function(ph){
-      if(src){ var im=document.createElement('img'); im.alt=''; im.src=src; ph.replaceWith(im); }
+      if(src){ var im=document.createElement('img'); im.alt=''; im.className='aic'; im.src=src; ph.replaceWith(im); }
     });
   }
   if(iconQ.length) setTimeout(pumpIcons,16); else iconBusy=false;
@@ -1044,10 +1086,10 @@ if(INT){
 }
 function mjAct(o){ if(INT){ intShow(); mjCall('onSocle', JSON.stringify(o)); return; } if(A) A.homeLaunchWith(MJ, JSON.stringify(o)); }
 function mjBtn(){ var b=$('bMj'); if(b) b.toggleAttribute('hidden', !(C.mjBtn!==false && app(MJ))); }
-function render(){ document.body.classList.toggle('libre', !!C.libre); if(intFix()) save(); mjBtn(); ensurePages(); for(var p=0;p<C.pages.length;p++) renderPage(p); snapSoon(); jvChrome(); }
+function render(){ document.body.classList.toggle('libre', !!C.libre); icoStyle(); if(intFix()) save(); mjBtn(); ensurePages(); for(var p=0;p<C.pages.length;p++) renderPage(p); snapSoon(); jvChrome(); }
 /* Démarrage : la page affichée d'abord, les autres juste après (l'écran apparaît plus tôt) */
 function renderProgressive(done){
-  document.body.classList.toggle('libre', !!C.libre);
+  document.body.classList.toggle('libre', !!C.libre); icoStyle();
   ensurePages(); renderPage(CP); jvChrome();
   var q=[]; for(var p=0;p<C.pages.length;p++) if(p!==CP) q.push(p);
   (function next(){ if(!q.length){ if(done) done(); return; } setTimeout(safe(function(){ renderPage(q.shift()); next(); },'Rendu'), 0); })();
@@ -1086,7 +1128,7 @@ function saveSnap(){
   if(INT) h=h.replace(/<iframe[^>]*><\/iframe>/g,'<div style="width:100%;height:100%;background:#070b14"></div>');   // accueil complet : pas de second Majordome au démarrage
   if(h.length>900000) h=h.replace(/src="data:[^"]{2000,}"/g,'src=""');   // trop lourd : on garde la mise en page, sans les grandes images
   if(h===lastSnap) return; lastSnap=h;
-  lsSet('socle-snap', JSON.stringify({h:h, w:window.innerWidth, css:document.documentElement.getAttribute('style')||'', jv:isJvPage(0)&&C.jv.nodock?1:0, lib:C.libre?1:0, at:Date.now()}));
+  lsSet('socle-snap', JSON.stringify({h:h, w:window.innerWidth, css:document.documentElement.getAttribute('style')||'', jv:isJvPage(0)&&C.jv.nodock?1:0, lib:C.libre?1:0, ic:(document.body.className.match(/\bic-\S+/g)||[]).join(' '), at:Date.now()}));
 }
 
 /* Horloge */
@@ -2438,6 +2480,22 @@ $('dock').addEventListener('touchend', function(e){ if(dockY!=null && dockY-e.ch
 function startEdit(){ closeDrawer(); document.body.classList.add('edit'); $('bLibre').classList.toggle('on', !!C.libre); roomSync(); }
 function endEdit(){ if(!document.body.classList.contains('edit')) return; document.body.classList.remove('edit'); snapSoon(); mjOrbKick(); }
 $('bDone').onclick=endEdit;
+/* ---------- Style des icônes d'applis (tout l'accueil) ---------- */
+function icoSheet(){
+  var I=C.ico||{}, row=function(k, m, v, d){ return '<div class="row">'+Object.keys(m).map(function(x){ return '<button data-ik2="'+k+'" data-iv="'+x+'"'+(x===(v||d)?' class="on"':'')+'>'+esc(m[x])+'</button>'; }).join('')+'</div>'; };
+  var ex=APPS.slice(0,4).map(appBtn).join('');
+  var h='<h2>Style des icônes</h2><div class="stl">'+(ex?'<div class="apps4" style="grid-template-columns:repeat(4,1fr);margin:4px 0 12px">'+ex+'</div>':'')+
+    '<div class="lbl">Forme</div>'+row('fo', STY.ifo, I.fo, 'origine')+'<div class="lbl">Cadre</div>'+row('ca', STY.ica, I.ca, 'aucun')+
+    '<div class="lbl">Couleurs</div>'+row('fi', STY.ifi, I.fi, 'aucun')+'<div class="lbl">Taille</div>'+row('ta', STY.ita, I.ta, 'n')+
+    '<div class="lbl">Nom des applis</div>'+row('nm', STY.inm, I.nm, 'normal')+
+    '<div class="row"><button data-ik2="reset" data-iv="1">Remettre les icônes d\'origine</button></div><p class="note" style="font-size:12.5px;color:var(--tx2)">« D\'une seule couleur » prend la couleur d\'accent de Socle. Le néon et les noms colorés aussi.</p></div>';
+  openSheet(h, 'ico');
+  $('sbody').querySelectorAll('[data-ik2]').forEach(function(b){ b.onclick=safe(function(){
+    var k=b.dataset.ik2, v=b.dataset.iv; C.ico=C.ico||{};
+    if(k==='reset') C.ico={}; else if(['origine','aucun','n','normal'].indexOf(v)>=0) delete C.ico[k]; else C.ico[k]=v;
+    save(); icoStyle(); icoSheet();
+  },'Icônes'); });
+}
 /* ---------- Style d'une tuile : forme, effet, couleur ; pour l'horloge, le style et la taille de l'heure ---------- */
 function styleSheet(p, i){
   var o=C.pages[p] && C.pages[p][i]; if(!o) return;
@@ -2844,6 +2902,7 @@ function settingsSheet(){
    '<div class="row"><div class="t"><div>Masquer la barre du haut</div><div>Heure, wifi, réseau et batterie cachés sur l\'accueil (glisser depuis le haut les montre un instant)</div></div><label class="sw"><input type="checkbox" id="sBar"'+(C.hideBar?' checked':'')+'><span></span></label></div>'+
    '<div class="row"><div class="t"><div>Applis au style de Socle</div><div>Téléphone, Messages, WhatsApp… : titre et icône comme les autres tuiles, avec appels manqués, messages non lus, prochain réveil</div></div><label class="sw"><input type="checkbox" id="sAppSt"'+(C.appStyle!=='origine'?' checked':'')+'><span></span></label></div>'+
    (A&&A.homeNotifs&&J(A.homeNotifs(),{}).off?'<div class="row"><div class="t"><div>Appels manqués et messages non lus</div><div>Autoriser « Socle : musique et notifications » (le même accès que la tuile Musique)</div></div><button class="pbtn" id="bNfAcc">Autoriser</button></div>':'')+
+   '<div class="row"><div class="t"><div>Style des icônes</div><div>Forme, cadre, couleurs, taille et nom des applis, partout sur l\'accueil</div></div><button class="sbtn" id="bIcoSt">Choisir</button></div>'+
    '<div class="row"><div class="t"><div>Icônes en couleur</div><div>Photo, QR, musique, lampe, agenda… chaque icône a sa couleur</div></div><label class="sw"><input type="checkbox" id="sIcc"'+(C.iconColor!==false?' checked':'')+'><span></span></label></div>'+
    '<div class="row"><div class="t"><div>Météo en couleur</div><div>Soleil jaune, nuages gris, pluie bleue, orage jaune</div></div><label class="sw"><input type="checkbox" id="sWxc"'+(C.wxColor!==false?' checked':'')+'><span></span></label></div>'+
    '<div class="row"><div class="t"><div>Gestes</div><div>Double appui : verrouiller · glisser vers le bas : notifications</div></div><label class="sw"><input type="checkbox" id="sGest"'+(C.gestures?' checked':'')+'><span></span></label></div>'+
@@ -2862,6 +2921,7 @@ function settingsSheet(){
   $('sGest').onchange=function(){ C.gestures=this.checked; save(); };
   $('sWxc').onchange=function(){ C.wxColor=this.checked; save(); render(); };
   $('sIcc').onchange=function(){ C.iconColor=this.checked; save(); render(); };
+  $('bIcoSt').onclick=safe(function(){ icoSheet(); },'Icônes');
   $('sAppSt').onchange=function(){ C.appStyle=this.checked?'socle':'origine'; save(); render(); };
   if($('bNfAcc')) $('bNfAcc').onclick=function(){ if(A&&A.homeMediaAccess) A.homeMediaAccess(); };
   $('sMjB').onchange=function(){ C.mjBtn=this.checked; save(); mjBtn(); };
