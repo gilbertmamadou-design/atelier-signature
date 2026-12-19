@@ -587,6 +587,11 @@ body.ic-vs-mignonne .lic{overflow:visible}
 @keyframes mRespire{0%,100%{transform:scale(1,1)}50%{transform:scale(1.04,.97)}}
 @keyframes mSaut{0%{transform:translateY(0)}40%{transform:translateY(-34px) scale(1.05)}70%{transform:translateY(0) scale(1.08,.92)}100%{transform:translateY(0)}}
 #masc.parle .mmarche{animation-play-state:paused}
+#masc.partout{top:0;bottom:auto;height:0}
+#masc.partout .mmarche,#masc.partout.repos .mmarche{animation:none;left:0;top:0;bottom:auto;transform:translate(50vw,60vh)}
+#masc.partout:not(.marche):not(.repos) .mperso{animation:mRespire 3s ease-in-out infinite}
+#masc.partout.gauche .mperso svg{transform:scaleX(-1)}
+#masc.partout .mbulle{bottom:auto;top:-40px}
 .mgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0 12px}
 .mch{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:14px;background:rgba(255,255,255,.06);border:2px solid var(--tile-b);font-size:12px;color:var(--tx)}
 .mch svg{width:48px;height:52px}.mch.on{border-color:var(--acc)}
@@ -1019,7 +1024,7 @@ function loadConf(){
   if(typeof o.fond!=='string' || !/^[a-z]{2,20}$/.test(o.fond)) o.fond=null; o.fondAnim = o.fondAnim!==false;
   if(typeof o.theme!=='string') delete o.theme;
   o.nuit = {auto:1, toujours:1}[o.nuit] ? o.nuit : 'non'; o.parallaxe=!!o.parallaxe;
-  var M=(o.masc && typeof o.masc==='object') ? o.masc : {}; o.masc={k: /^(blob|chat|robot|fantome)$/.test(M.k) ? M.k : null, c: /^#[0-9a-f]{6}$/i.test(M.c) ? M.c : null, noel: !!M.noel};
+  var M=(o.masc && typeof o.masc==='object') ? o.masc : {}; o.masc={k: /^(blob|chat|robot|fantome)$/.test(M.k) ? M.k : null, c: /^#[0-9a-f]{6}$/i.test(M.c) ? M.c : null, noel: !!M.noel, zone: M.zone==='partout' ? 'partout' : 'bas'};
   var I=(o.ico && typeof o.ico==='object') ? o.ico : {}; o.ico={};
   [['fo','ifo'],['ca','ica'],['fi','ifi'],['ta','ita'],['nm','inm'],['vi','ivi'],['vs','ivs']].forEach(function(x){ if(STY[x[1]][I[x[0]]] && ['origine','aucun','n','normal','oui','classique'].indexOf(I[x[0]])<0) o.ico[x[0]]=I[x[0]]; });
   return o;
@@ -3083,7 +3088,28 @@ function mascApply(){
   var hum=mascHumeur(), sig=M.k+M.c+hum+(M.noel?1:0);
   if(el.dataset.s!==sig){ el.querySelector('.mperso').innerHTML=mascSvg(M.k, M.c||MASC_COUL[0], hum, M.noel); el.dataset.s=sig; }
   el.classList.toggle('repos', hum==='dort' || hum==='fatigue' || hum==='charge');
+  el.classList.toggle('partout', M.zone==='partout'); if(M.zone==='partout') mascBalade(); else { var mm=el.querySelector('.mmarche'); mm.style.cssText=''; }
 }
+/* Partout : la mascotte choisit un endroit au hasard sur l'écran, souvent le haut d'un widget, y marche, s'assoit un moment, recommence */
+var MBAL={t:0};
+function mascBalade(){
+  if(MBAL.t) return;
+  var pas=function(){
+    MBAL.t=0; var el=$('masc'); if(!el || !el.classList.contains('partout')) return;
+    var mm=el.querySelector('.mmarche'), W0=window.innerWidth, H0=window.innerHeight;
+    if(el.classList.contains('repos') || el.classList.contains('parle') || document.hidden){ MBAL.t=setTimeout(pas, 4000); return; }
+    var st=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--st'))||24, nb=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nb'))||24;
+    var x, y, tl=[].slice.call(document.querySelectorAll('.page .tile')).filter(function(t){ var r=t.getBoundingClientRect(); return r.top>st+70 && r.top<H0-nb-160 && r.left>=-2 && r.right<=W0+2 && r.width>70; });
+    if(tl.length && Math.random()<.55){ var r=tl[Math.floor(Math.random()*tl.length)].getBoundingClientRect(); x=r.left+8+Math.random()*Math.max(0,r.width-80); y=r.top-74; }
+    else { x=8+Math.random()*(W0-80); y=st+20+Math.random()*Math.max(40,H0-nb-st-230); }
+    var x0=parseFloat(mm.dataset.x||(W0/2)), y0=parseFloat(mm.dataset.y||(H0-nb-200)), d=Math.hypot(x-x0,y-y0), dur=Math.max(1.2, d/55);
+    mm.dataset.x=x; mm.dataset.y=y; el.classList.add('marche'); el.classList.toggle('gauche', x<x0);
+    mm.style.transition='transform '+dur.toFixed(1)+'s linear'; mm.style.transform='translate('+x.toFixed(0)+'px,'+y.toFixed(0)+'px)';
+    MBAL.t=setTimeout(function(){ el.classList.remove('marche'); MBAL.t=setTimeout(pas, 2500+Math.random()*5000); }, dur*1000);
+  };
+  MBAL.t=setTimeout(pas, 600);
+}
+
 function mascParle(t){
   var el=$('masc'); if(!el) return; var hum=mascHumeur(), l=MASC_PH[hum]||MASC_PH.content;
   var d=new Date(), b=BAT&&BAT.level!=null?BAT.level:'?', wt=W&&W.current?Math.round(W.current.temperature_2m)+' °, '+wmo(W.current.weather_code,W.current.is_day)[0].toLowerCase():'Touche-moi encore !';
@@ -3096,11 +3122,13 @@ function mascSheet(){
   var h='<h2>Mascotte</h2><p class="note" style="font-size:13px;color:var(--tx2)">Un petit personnage se promène en bas de l\'écran. Il dort la nuit, sort son parapluie quand il pleut, transpire quand la batterie est faible et sourit en charge. Touche-le : il te dit l\'heure, la météo ou la batterie.</p>'+
     '<div class="mgrid"><button class="mch'+(!M.k?' on':'')+'" data-mk=""><span style="font-size:30px">∅</span><b>Aucune</b></button>'+Object.keys(MASC).map(function(k){ return '<button class="mch'+(M.k===k?' on':'')+'" data-mk="'+k+'">'+mascSvg(k, M.c||MASC_COUL[0], 'content', M.noel)+'<b>'+MASC[k]+'</b></button>'; }).join('')+'</div>'+
     '<div class="stl"><div class="lbl">Couleur</div><div class="row">'+MASC_COUL.map(function(c){ return '<button class="tsw'+((M.c||MASC_COUL[0])===c?' on':'')+'" data-mc="'+c+'" style="background:'+c+'" aria-label="Couleur"></button>'; }).join('')+'</div>'+
+    '<div class="lbl">Où se promène-t-elle ?</div><div class="row"><button data-mz="bas"'+(M.zone!=='partout'?' class="on"':'')+'>En bas de l\'écran</button><button data-mz="partout"'+(M.zone==='partout'?' class="on"':'')+'>Partout, sur les widgets</button></div>'+
     '<div class="lbl">Bonnet de Noël</div><div class="row"><button data-mn="1"'+(M.noel?' class="on"':'')+'>Oui</button><button data-mn="0"'+(!M.noel?' class="on"':'')+'>Non</button></div></div>';
   openSheet(h, 'masc');
   var upd=function(f){ return safe(function(){ C.masc=C.masc||{}; f(); save(); mascApply(); mascSheet(); },'Mascotte'); };
   $('sbody').querySelectorAll('[data-mk]').forEach(function(b){ b.onclick=upd(function(){ C.masc.k=b.dataset.mk||null; }); });
   $('sbody').querySelectorAll('[data-mc]').forEach(function(b){ b.onclick=upd(function(){ C.masc.c=b.dataset.mc; }); });
+  $('sbody').querySelectorAll('[data-mz]').forEach(function(b){ b.onclick=upd(function(){ C.masc.zone=b.dataset.mz; }); });
   $('sbody').querySelectorAll('[data-mn]').forEach(function(b){ b.onclick=upd(function(){ C.masc.noel=b.dataset.mn==='1'; }); });
 }
 /* ---------- Dossiers d'applis : plusieurs applis rangées dans un seul widget ---------- */
