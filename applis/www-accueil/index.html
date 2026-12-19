@@ -547,6 +547,12 @@ body.ic-vs-mignonne .lic{overflow:visible}
 .ffusee{animation:fFusee 4s ease-in-out infinite}
 .fflamme{animation:lFlamme .25s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:top}
 .fpop{animation:fPop 3s ease-in-out infinite}
+.fpluie{animation:fPluie .7s linear infinite}
+.fneige{animation:fNeige 8s linear infinite}
+.feclair{opacity:0;animation:fEclair 7s linear infinite}
+@keyframes fPluie{from{transform:translate(0,-40px)}to{transform:translate(-14px,60px)}}
+@keyframes fNeige{from{transform:translate(0,0)}to{transform:translate(20px,960px)}}
+@keyframes fEclair{0%,88%,92%,96%,100%{opacity:0}89%,94%{opacity:1}}
 .fbalance{animation:lBalance 5s ease-in-out infinite}
 @keyframes fDerive{from{transform:translateX(-200px)}to{transform:translateX(500px)}}
 @keyframes fFlotte{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
@@ -1392,7 +1398,7 @@ function fetchWeather(force){
   weatherBusy=true;
   var u='https://api.open-meteo.com/v1/forecast?latitude='+C.city.lat+'&longitude='+C.city.lon+'&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m,is_day&hourly=precipitation_probability,temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_gusts_10m_max&timezone=auto&forecast_days=4';
   fetch(u).then(function(r){ return r.json(); }).then(function(d){
-    if(d && d.current){ d.at=Date.now(); d.lat=C.city.lat; W=d; lsSet('socle-meteo', JSON.stringify(d)); refresh('weather'); refresh('clock'); refresh('wxdetail'); refresh('mjpanel'); snapSoon(); if(sheetType==='weather') weatherSheet(); }
+    if(d && d.current){ d.at=Date.now(); d.lat=C.city.lat; W=d; lsSet('socle-meteo', JSON.stringify(d)); refresh('weather'); refresh('clock'); refresh('wxdetail'); refresh('mjpanel'); fondApply(); snapSoon(); if(sheetType==='weather') weatherSheet(); }
   }).catch(function(){}).then(function(){ weatherBusy=false; });
 }
 function placeName(lat, lon){ try{ var n=A&&A.homePlace?A.homePlace(lat, lon):''; return n||'Ma position'; }catch(e){ return 'Ma position'; } }
@@ -2753,17 +2759,41 @@ function fetesHtml(){
   var f=L[0], j=Math.round((f[1]-auj)/86400000);
   return '<div class="hd">'+ic('cal')+'Prochaine fête</div><div class="wrow"><span class="wfete lsaut">'+f[2]+'</span><div><div class="big">'+(j===0?'Aujourd\'hui !':j+' <small>jour'+(j>1?'s':'')+'</small>')+'</div><div class="sub">'+f[0]+'</div></div></div>';
 }
+/* Météo des fonds : le ciel des décors suit le temps réel de ta ville et l'heure (aube, jour, coucher, nuit) */
+function meteoScene(){
+  var h=new Date().getHours()+new Date().getMinutes()/60, cur=W&&W.current, w=cur?wmo(cur.weather_code, cur.is_day)[1]:'sun';
+  var nuit = cur ? !cur.is_day : (h<7||h>=20), aube=!nuit&&h<9, soir=!nuit&&h>=17.5;
+  if(w==='moon') w='sun'; if(nuit && w==='psun') w='cloud';
+  var gris=/cloud|fog|rain|storm|snow/.test(w);
+  var ciel = nuit ? (gris?['#1a2030','#2c3446']:['#0b1236','#2a3570']) : w==='storm' ? ['#3a4150','#6b7385'] : gris ? ['#8e9aab','#c9d2de'] : aube ? ['#ffb88c','#ffe2c4'] : soir ? ['#ff7e5f','#feb47b'] : ['#6ec6ff','#d7f0ff'];
+  return {w:w, nuit:nuit, gris:gris, ciel:ciel};
+}
+function cielMeteo(S, sx, sy, sr){
+  var o='<defs><linearGradient id="fmc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+S.ciel[0]+'"/><stop offset="1" stop-color="'+S.ciel[1]+'"/></linearGradient></defs><rect width="400" height="860" fill="url(#fmc)"/>';
+  if(S.nuit){ for(var k=0;k<(S.gris?8:40);k++) o+='<circle class="fclign" style="animation-delay:-'+(k%7*.45)+'s" cx="'+((k*89)%400)+'" cy="'+((k*53)%(sy+120))+'" r="'+(k%4?1.1:1.8)+'" fill="#fff"/>';
+    if(!S.gris) o+='<path d="M'+(sx+10)+' '+(sy-sr)+'a'+sr+' '+sr+' 0 1 0 '+(sr*.9).toFixed(0)+' '+(sr*1.7).toFixed(0)+' '+(sr*.8).toFixed(0)+' '+(sr*.8).toFixed(0)+' 0 0 1-'+(sr*.9).toFixed(0)+'-'+(sr*1.7).toFixed(0)+'z" fill="#fff4c2" stroke="#111" stroke-width="4"/>'; }
+  else if(S.w==='sun'||S.w==='psun') o+='<g class="frot" style="transform-origin:'+sx+'px '+sy+'px">'+[0,30,60,90,120,150,180,210,240,270,300,330].map(function(a){ return '<rect x="'+(sx-4)+'" y="'+(sy-sr-26)+'" width="8" height="22" rx="4" fill="#ffd54f" stroke="#111" stroke-width="2.5" transform="rotate('+a+' '+sx+' '+sy+')"/>'; }).join('')+'</g><circle cx="'+sx+'" cy="'+sy+'" r="'+sr+'" fill="#ffd54f" stroke="#111" stroke-width="4"/>';
+  var nb = S.w==='sun' ? 1 : S.w==='psun' ? 2 : 5, col = S.w==='storm' ? '#7d8596' : S.gris ? '#e6eaf0' : '#fff';
+  for(var i=0;i<nb;i++) o+='<g class="fderive" style="animation-duration:'+(50+i*17)+'s;animation-delay:-'+(i*13)+'s"><path transform="translate('+((i*137)%300-40)+' '+(90+(i*71)%200)+') scale('+(0.8+(i%3)*.25)+')" d="M0 40h90a22 22 0 0 0 0-44 30 30 0 0 0-56-8 22 22 0 0 0-34 52z" fill="'+col+'" stroke="#111" stroke-width="4"/></g>';
+  return o;
+}
+function precipMeteo(S){
+  var o='';
+  if(S.w==='rain'||S.w==='storm') for(var i=0;i<46;i++){ var x=(i*37)%420-10, y=(i*113)%860; o+='<line class="fpluie" style="animation-delay:-'+((i%9)*.12).toFixed(2)+'s" x1="'+x+'" y1="'+y+'" x2="'+(x-6)+'" y2="'+(y+18)+'" stroke="rgba(190,225,255,.85)" stroke-width="2.5" stroke-linecap="round"/>'; }
+  if(S.w==='storm') o+='<path class="feclair" d="M230 60l-40 120h34l-26 110 70-150h-36l30-80z" fill="#ffe14d" stroke="#111" stroke-width="4"/><rect class="feclair" width="400" height="860" fill="rgba(255,255,255,.25)"/>';
+  if(S.w==='snow') for(var j=0;j<40;j++) o+='<circle class="fneige" style="animation-delay:-'+((j%11)*.7).toFixed(1)+'s;animation-duration:'+(6+j%5)+'s" cx="'+((j*53)%400)+'" cy="'+((j*97)%860-860)+'" r="'+(2+j%3)+'" fill="#fff"/>';
+  if(S.w==='fog') o+='<rect y="300" width="400" height="560" fill="rgba(230,234,240,.35)"/>';
+  return o;
+}
 /* ---------- Fonds de Socle : des décors dessinés derrière les tuiles (cartoon, autocollants, néon…), animés si on veut ---------- */
 var FONDS={
-  ville:{n:'Ville cartoon', f:function(){
+  ville:{n:'Ville cartoon (météo)', meteo:1, f:function(){
     var b=[[0,520,70,'#ff8a65'],[62,470,80,'#4fc3f7'],[136,540,64,'#ffd54f'],[194,430,86,'#9575cd'],[274,500,66,'#81c784'],[334,460,80,'#ff5c8a']];
     var imm=b.map(function(x,i){ var w='';
       for(var yy=x[1]+20; yy<800; yy+=34) for(var xx=x[0]+12; xx<x[0]+x[2]-18; xx+=22) w+='<rect class="'+((xx*7+yy)%5===0?'fclign':'')+'" x="'+xx+'" y="'+yy+'" width="12" height="16" rx="2" fill="'+((xx+yy)%3?'#fff8c4':'#2b2f3a')+'" stroke="#111" stroke-width="2"/>';
       return '<rect x="'+x[0]+'" y="'+x[1]+'" width="'+x[2]+'" height="'+(860-x[1])+'" rx="8" fill="'+x[3]+'" stroke="#111" stroke-width="4"/>'+w; }).join('');
-    var nuage=function(x,y,s,d){ return '<g class="fderive" style="animation-duration:'+d+'s"><path transform="translate('+x+' '+y+') scale('+s+')" d="M0 40h90a22 22 0 0 0 0-44 30 30 0 0 0-56-8 22 22 0 0 0-34 52z" fill="#fff" stroke="#111" stroke-width="4"/></g>'; };
-    return '<defs><linearGradient id="fv1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ec6ff"/><stop offset="1" stop-color="#d7f0ff"/></linearGradient></defs><rect width="400" height="860" fill="url(#fv1)"/>'+
-      '<g class="frot" style="transform-origin:320px 140px">'+[0,30,60,90,120,150,180,210,240,270,300,330].map(function(a){ return '<rect x="316" y="70" width="8" height="22" rx="4" fill="#ffd54f" stroke="#111" stroke-width="2.5" transform="rotate('+a+' 320 140)"/>'; }).join('')+'</g><circle cx="320" cy="140" r="44" fill="#ffd54f" stroke="#111" stroke-width="4"/>'+
-      nuage(20,120,1,60)+nuage(160,250,.8,80)+imm+'<rect y="820" width="400" height="40" fill="#5d6475" stroke="#111" stroke-width="4"/>'; }},
+    var S=meteoScene(); if(S.nuit) imm=imm.replace(/#fff8c4/g,'#ffe066');
+    return cielMeteo(S, 320, 140, 44)+imm+'<rect y="820" width="400" height="40" fill="#5d6475" stroke="#111" stroke-width="4"/>'+precipMeteo(S); }},
   autocollants:{n:'Autocollants', f:function(){
     var st=[['star',60,120,-12,'#ffd740'],['coeur',300,90,14,'#ff5c8a'],['eclair',180,230,-6,'#ffea00'],['smile',80,380,10,'#ffd740'],['planete',300,330,-10,'#7c4dff'],['wow',190,520,-8,'#00e5ff'],['star',330,560,20,'#69f0ae'],['coeur',60,640,-16,'#ff9f43'],['smile',290,740,-12,'#64ffda'],['eclair',110,790,12,'#ff5c8a'],['planete',200,690,8,'#ff8a65']];
     var forme={star:'<path d="M0-30l9 19 21 3-15 15 4 21-19-10-19 10 4-21-15-15 21-3z"/>', coeur:'<path d="M0 26S-30 6-30-10a15 15 0 0 1 30-4 15 15 0 0 1 30 4C30 6 0 26 0 26z"/>', eclair:'<path d="M6-34L-18 4h14l-8 30 26-40H0z"/>',
@@ -2792,12 +2822,11 @@ var FONDS={
       '<circle cx="320" cy="430" r="40" fill="#4fc3f7" stroke="#111" stroke-width="5"/><path d="M296 416q12-10 30 0q-8 14 4 26" fill="#81c784" stroke="#111" stroke-width="3"/>'+
       '<circle cx="110" cy="700" r="90" fill="#9575cd" stroke="#111" stroke-width="5"/><circle cx="80" cy="670" r="14" fill="#7e57c2" stroke="#111" stroke-width="3"/><circle cx="140" cy="730" r="20" fill="#7e57c2" stroke="#111" stroke-width="3"/>'+
       '<g class="ffusee"><g transform="translate(270 640) rotate(35)"><path d="M0-50c18 16 22 46 14 76H-14C-22-4-18-34 0-50z" fill="#fff" stroke="#111" stroke-width="4"/><circle cy="-8" r="9" fill="#4fc3f7" stroke="#111" stroke-width="3"/><path d="M-14 16l-14 22 16-6zM14 16l14 22-16-6z" fill="#ff5c8a" stroke="#111" stroke-width="3"/><path class="fflamme" d="M-9 28q9 30 18 0z" fill="#ffd54f" stroke="#111" stroke-width="3"/></g></g>'; }},
-  mer:{n:'Mer cartoon', f:function(){
+  mer:{n:'Mer cartoon (météo)', meteo:1, f:function(){
     var vague=function(y,c,d){ return '<g class="fhoule" style="animation-duration:'+d+'s"><path d="M-200 '+y+' q50 -26 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 V860 H-200z" fill="'+c+'" stroke="#111" stroke-width="4"/></g>'; };
-    return '<defs><linearGradient id="fm1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf8a"/><stop offset="1" stop-color="#ff9a76"/></linearGradient></defs><rect width="400" height="860" fill="url(#fm1)"/>'+
-      '<circle cx="200" cy="330" r="90" fill="#ffe066" stroke="#111" stroke-width="5"/>'+
-      '<g class="fderive" style="animation-duration:70s"><path transform="translate(40 150)" d="M0 30h80a18 18 0 0 0 0-36 24 24 0 0 0-46-6 18 18 0 0 0-34 42z" fill="#fff" stroke="#111" stroke-width="4"/></g>'+
-      vague(430,'#4fc3f7',9)+'<g class="fbateau"><g transform="translate(250 420)"><path d="M-36 0h72l-12 18h-48z" fill="#ff5c8a" stroke="#111" stroke-width="4"/><path d="M0 0v-46l30 40z" fill="#fff" stroke="#111" stroke-width="4"/></g></g>'+vague(540,'#29a8e8',7)+vague(660,'#1e88e5',11)+vague(780,'#1565c0',8); }},
+    var S=meteoScene();
+    return cielMeteo(S, 200, 330, 70)+
+      vague(430,'#4fc3f7',9)+'<g class="fbateau"><g transform="translate(250 420)"><path d="M-36 0h72l-12 18h-48z" fill="#ff5c8a" stroke="#111" stroke-width="4"/><path d="M0 0v-46l30 40z" fill="#fff" stroke="#111" stroke-width="4"/></g></g>'+vague(540,'#29a8e8',7)+vague(660,'#1e88e5',11)+vague(780,'#1565c0',8)+precipMeteo(S); }},
   bd:{n:'Bande dessinée', f:function(){
     var r=''; for(var i=0;i<24;i++){ var a=i*Math.PI/12; r+='<path d="M200 690 L'+(200+900*Math.cos(a)).toFixed(0)+' '+(690+900*Math.sin(a)).toFixed(0)+' L'+(200+900*Math.cos(a+.13)).toFixed(0)+' '+(690+900*Math.sin(a+.13)).toFixed(0)+'z" fill="#ffe14d"/>'; }
     return '<defs><pattern id="fpt" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="3.2" fill="rgba(230,60,40,.35)"/></pattern></defs><rect width="400" height="860" fill="#ffcc1a"/><g class="frot" style="transform-origin:200px 690px;animation-duration:90s">'+r+'</g><rect width="400" height="860" fill="url(#fpt)"/>'+
@@ -2806,6 +2835,12 @@ var FONDS={
     var f=function(x,y,a,c,s){ return '<g class="fbalance" style="transform-origin:'+x+'px '+y+'px;animation-delay:-'+(x%5)+'s"><path transform="translate('+x+' '+y+') rotate('+a+') scale('+s+')" d="M0 0 C30 -40 90 -50 140 -20 C90 -10 40 10 0 0z" fill="'+c+'" stroke="#111" stroke-width="4"/></g>'; };
     return '<rect width="400" height="860" fill="#14532d"/>'+f(-20,120,-10,'#2e7d32',1.6)+f(420,240,190,'#43a047',1.4)+f(-30,420,10,'#66bb6a',1.5)+f(430,520,170,'#2e7d32',1.7)+f(-10,700,-20,'#43a047',1.5)+f(420,800,200,'#66bb6a',1.4)+
       '<g class="fflotte" style="animation-duration:6s"><g transform="translate(250 360)"><path d="M0 0c-20-26-48-6-30 16l30 26 30-26c18-22-10-42-30-16z" fill="#ff5c8a" stroke="#111" stroke-width="4"/></g></g><circle cx="120" cy="600" r="16" fill="#ffd54f" stroke="#111" stroke-width="4"/><circle cx="114" cy="596" r="3" fill="#111"/>'; }},
+  paysage:{n:'Campagne (météo)', meteo:1, f:function(){
+    var S=meteoScene(), herbe=S.w==='snow'?['#f4f7fb','#e3e9f2','#d2dbe8']:S.nuit?['#1f4a2e','#173b24','#0f2b1a']:['#8bd36a','#5fb84a','#3f9a3a'];
+    var arbre=function(x,y,s){ return '<g class="fbalance" style="transform-origin:'+x+'px '+y+'px;animation-delay:-'+(x%4)+'s"><rect x="'+(x-5*s)+'" y="'+(y-30*s)+'" width="'+(10*s)+'" height="'+(30*s)+'" fill="#8d5a3b" stroke="#111" stroke-width="3"/><circle cx="'+x+'" cy="'+(y-44*s)+'" r="'+(26*s)+'" fill="'+(S.w==='snow'?'#eef3f8':S.nuit?'#24563a':'#43a047')+'" stroke="#111" stroke-width="4"/></g>'; };
+    return cielMeteo(S, 300, 160, 48)+'<path d="M-20 560 Q100 470 220 540 T440 520 V860 H-20z" fill="'+herbe[0]+'" stroke="#111" stroke-width="4"/>'+arbre(70,560,1.2)+arbre(330,540,1)+
+      '<path d="M-20 650 Q120 590 260 660 T440 640 V860 H-20z" fill="'+herbe[1]+'" stroke="#111" stroke-width="4"/><g transform="translate(220 640)"><rect x="-34" y="-40" width="68" height="44" fill="#ffccbc" stroke="#111" stroke-width="4"/><path d="M-44 -38 L0 -76 L44 -38z" fill="#e53935" stroke="#111" stroke-width="4"/><rect x="-10" y="-22" width="20" height="26" fill="#8d5a3b" stroke="#111" stroke-width="3"/><rect class="'+(S.nuit?'fclign':'')+'" x="16" y="-30" width="12" height="12" fill="'+(S.nuit?'#ffe066':'#b3e5fc')+'" stroke="#111" stroke-width="3"/></g>'+
+      '<path d="M-20 760 Q140 700 300 770 T440 750 V860 H-20z" fill="'+herbe[2]+'" stroke="#111" stroke-width="4"/>'+precipMeteo(S); }},
   vagues:{n:'Vagues dégradées', f:function(){
     return '<defs><linearGradient id="fw1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2a6c"/><stop offset=".5" stop-color="#b21f1f"/><stop offset="1" stop-color="#fdbb2d"/></linearGradient></defs><rect width="400" height="860" fill="url(#fw1)"/>'+
       [0,1,2,3].map(function(i){ return '<g class="fhoule" style="animation-duration:'+(12+i*4)+'s"><path d="M-200 '+(300+i*130)+' q100 -60 200 0 t200 0 t200 0 t200 0 V860 H-200z" fill="rgba(255,255,255,'+(0.06+i*.03)+')"/></g>'; }).join(''); }}
@@ -2818,11 +2853,12 @@ function fondApply(){
   var el=$('sfond');
   if(!C.fond || !FONDS[C.fond]){ if(el) el.remove(); document.body.classList.remove('afond'); return; }
   if(!el){ el=document.createElement('div'); el.id='sfond'; document.body.insertBefore(el, document.body.firstChild); }
-  if(el.dataset.k!==C.fond){ el.innerHTML=fondSvg(C.fond); el.dataset.k=C.fond; }
+  var sig=C.fond; if(FONDS[C.fond].meteo){ var S=meteoScene(); sig+='|'+S.w+'|'+S.nuit+'|'+S.ciel[0]; }
+  if(el.dataset.k!==sig){ el.innerHTML=fondSvg(C.fond); el.dataset.k=sig; }
   el.classList.toggle('fixe', C.fondAnim===false); document.body.classList.add('afond');
 }
 function fondSheet(){
-  var h='<h2>Fond de Socle</h2><p class="note" style="font-size:13px;color:var(--tx2)">Un décor dessiné derrière tes widgets. « Aucun » garde le fond d\'écran du téléphone.</p><div class="fgrid"><button class="fch'+(!C.fond?' on':'')+'" data-fd=""><span class="fvide">Aucun</span><b>Fond du téléphone</b></button>'+
+  var h='<h2>Fond de Socle</h2><p class="note" style="font-size:13px;color:var(--tx2)">Un décor dessiné derrière tes widgets. Les décors « météo » suivent le temps de ta ville et l\'heure : soleil, nuages, pluie, orage, neige, nuit étoilée. « Aucun » garde le fond d\'écran du téléphone.</p><div class="fgrid"><button class="fch'+(!C.fond?' on':'')+'" data-fd=""><span class="fvide">Aucun</span><b>Fond du téléphone</b></button>'+
     Object.keys(FONDS).map(function(k){ return '<button class="fch'+(C.fond===k?' on':'')+'" data-fd="'+k+'">'+fondSvg(k)+'<b>'+esc(FONDS[k].n)+'</b></button>'; }).join('')+'</div>'+
     '<div class="stl"><div class="lbl">Animation du fond</div><div class="row"><button data-fa="1"'+(C.fondAnim!==false?' class="on"':'')+'>Animé</button><button data-fa="0"'+(C.fondAnim===false?' class="on"':'')+'>Immobile</button></div></div>';
   openSheet(h, 'fond');
@@ -3564,7 +3600,7 @@ setInterval(safe(function(){
 },'Station'), 60000);
 setInterval(safe(function(){ hueTick(false); somfyTick(false); },'Lumières'), 60000);
 setInterval(safe(function(){ pollMedia(); if(!document.hidden) document.querySelectorAll('[data-since]').forEach(function(el){ el.textContent=mt(Date.now()-el.dataset.since); }); },'Musique'), 1000);
-setInterval(safe(function(){ if(!document.hidden){ ['battery','alarm','agenda','nextev','device','mjpanel','ciel','lune','journee','plante','fetes'].forEach(refresh); fetchWeather(false); } },'Mise à jour'), 120000);
+setInterval(safe(function(){ if(!document.hidden){ ['battery','alarm','agenda','nextev','device','mjpanel','ciel','lune','journee','plante','fetes'].forEach(refresh); fondApply(); fetchWeather(false); } },'Mise à jour'), 120000);
 document.addEventListener('visibilitychange', safe(function(){
   if(!document.hidden){ window.accueilResume(); refresh('magrecent'); NOTIFS.t=0; refresh('app'); MJO.act=performance.now(); mjOrbKick(); if(C.jv.station || STN.on) stationCheck(); }
   else { endEdit(); saveSnap(); persistW(); if(MJO.raf){ cancelAnimationFrame(MJO.raf); MJO.raf=0; } stationApply(); roomSync(); }   // on quitte l'accueil : instantané et cache pour le prochain démarrage
