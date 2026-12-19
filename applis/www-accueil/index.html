@@ -3343,7 +3343,8 @@ function chevetCheck(){
 /* ---------- Mascotte à s'occuper : faim, joie, niveaux et tenues ---------- */
 var TENUES={aucune:['Aucune',1], lunettes:['Lunettes',2], echarpe:['Écharpe',3], chapeau:['Chapeau',4], couronne:['Couronne',5], casquette:['Casquette',6]};
 function soin(){ var M=C.masc||{}, S=M.soin; if(!S || typeof S!=='object'){ S=M.soin={faim:80, joie:80, xp:0, at:Date.now()}; }
-  var h=(Date.now()-(S.at||Date.now()))/3600000; if(h>0){ S.faim=Math.max(0,S.faim-h*4); S.joie=Math.max(0,S.joie-h*3); S.at=Date.now(); }
+  if(!(S.at<=Date.now())) S.at=Date.now();
+  var h=(Date.now()-S.at)/3600000; if(h>0){ S.faim=Math.max(0,S.faim-h*4); S.joie=Math.max(0,S.joie-h*3); S.at=Date.now(); }
   return S; }
 function niveau(S){ return Math.min(9, Math.floor(Math.sqrt((S.xp||0)/20))+1); }
 function soigner(k){
@@ -3379,7 +3380,7 @@ function morpJoue(o, p, i, k){
   save(); refresh('morpion');
   if(r==='X'){ var t=document.querySelector('.tile[data-p="'+p+'"][data-i="'+i+'"]'); if(t) confettis(t); }
 }
-function memoireHtml(cfg){ return '<div class="hd">'+ic('grid')+'Jeu de mémoire</div><div class="wrow"><span class="wfete lsaut">🃏</span><div><div class="big" style="font-size:20px">'+(cfg.record?'Record : '+cfg.record+' coups':'Retrouve les paires')+'</div><button class="tajout" data-act="mem-go">Jouer</button></div></div>'; }
+function memoireHtml(cfg){ return '<div class="hd">'+ic('grid')+'Jeu de mémoire</div><div class="wrow"><span class="wfete lsaut">🃏</span><div><div class="big" style="font-size:16px;line-height:1.2">'+(cfg.record?'Record : '+cfg.record+' coups':'Retrouve les paires')+'</div><button class="tajout" data-act="mem-go">Jouer</button></div></div>'; }
 function memoireJeu(o){
   var em=['🍎','⚽','🐱','🚀','🌙','🎈','🍕','🌻'], cartes=em.concat(em).sort(function(){ return Math.random()-.5; }), vu=[], trouve=[], coups=0, bloque=false;
   var dessine=function(){ $('memg').innerHTML=cartes.map(function(c,k){ var ouv=vu.indexOf(k)>=0||trouve.indexOf(k)>=0; return '<button class="memc'+(ouv?' ouv':'')+(trouve.indexOf(k)>=0?' ok':'')+'" data-mk="'+k+'">'+(ouv?c:'')+'</button>'; }).join(''); $('memn').textContent=coups+' coups'; };
