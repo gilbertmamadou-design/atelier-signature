@@ -456,6 +456,11 @@ body.ic-ta-p .app .lic{width:42px;height:42px}body.ic-ta-g .app .lic{width:60px;
 @keyframes lVague{to{transform:translateX(-32px)}}
 @keyframes lBadge{0%,85%,100%{transform:scale(1)}92%{transform:scale(1.2)}}
 @media (prefers-reduced-motion:reduce){.lic *,.lbadge,.lbat *{animation:none!important}}
+/* Masquer le nom du widget, et pour la batterie : pile, pourcentage, jauge, temps restant */
+.tile.ti-non>.hd,.tile.ti-non .apps>.hd,.tile.ti-non>.nm{display:none}
+.tile.bj-non .bar{display:none}.tile.be-non .sub{display:none}.tile.bp-non .lbat{display:none}.tile.bv-non .big{display:none}
+.tile.t-battery.ti-non .lbat{margin-top:0}
+.tile.t-battery.bv-non .lbat{width:100%;max-width:240px;height:auto}
 .t-clock .ana{display:block}
 .t-clock .ana svg{display:block}
 .t-clock .time.ht-p{font-size:42px}.t-clock .time.ht-g{font-size:78px}.t-clock .time.ht-tg{font-size:100px}
@@ -772,6 +777,11 @@ var STY={
   pn:{'0':'Droite', g2:'Un peu à gauche', g5:'À gauche', d2:'Un peu à droite', d5:'À droite'},
   an:{aucune:'Aucune', respire:'Respire', flotte:'Flotte', brille:'Reflet qui passe', arcenciel:'Bord arc-en-ciel', battement:'Battement', balance:'Balance'},
   al:{auto:'Normal', gauche:'À gauche', centre:'Centré', droite:'À droite'},
+  ti:{oui:'Affiché', non:'Caché'},
+  bj:{oui:'Affichée', non:'Cachée'},
+  be:{oui:'Affichée', non:'Cachée'},
+  bp:{oui:'Affichée', non:'Cachée'},
+  bv:{oui:'Affiché', non:'Caché'},
   op:{'100':'Normal', '70':'Plus transparent', '40':'Très transparent', '0':'Sans fond'},
   ifo:{origine:'Arrondie', ronde:'Ronde', carree:'Carrée', goutte:'Goutte', feuille:'Feuille', fleur:'Galet'},
   ica:{aucun:'Aucun', contour:'Contour', neon:'Néon', autocollant:'Autocollant', cartoon:'Cartoon', ombre:'Ombre', relief:'Relief'},
@@ -795,7 +805,7 @@ function cleanTile(t){
   // forme, effet, couleur de la tuile ; style et taille de l'heure
   if(!STY.forme[t.forme]) delete t.forme; if(!STY.fx[t.fx]) delete t.fx; if(STY.teintes.indexOf(t.teinte)<0) delete t.teinte;
   if(!STY.hs[t.hs]) delete t.hs; if(!STY.ht[t.ht]) delete t.ht;
-  ['te','tt','pf','dt','mt','pn','an','al','op'].forEach(function(k){ if(!STY[k][t[k]]) delete t[k]; });
+  ['te','tt','pf','dt','mt','pn','an','al','op','ti','bj','be','bp','bv'].forEach(function(k){ if(!STY[k][t[k]]) delete t[k]; });
   // placement libre : colonne (1 à 4), largeur, ligne, hauteur en lignes de 24 px
   if(!(t.c>=1 && t.cw>=1 && t.c+t.cw<=5 && t.r>=1 && t.r<=300 && t.rh>=2 && t.rh<=40) || [t.c,t.cw,t.r,t.rh].some(function(v){ return v!==Math.round(v); })){ delete t.c; delete t.cw; delete t.r; delete t.rh; }
   if(t.full){ if(t.t==='mjpanel'){ t.full=1; t.w=2; t.h=2; } else delete t.full; }
@@ -1092,7 +1102,7 @@ function tileBody(cfg){
 }
 /* Une tuile en erreur n'empêche jamais l'affichage des autres : elle se signale et l'erreur part au journal */
 function tileHtml(cfg, p, idx){
-  var w = (cfg.w===2 ? ' w2' : '')+(cfg.h===2 ? ' h2' : '')+(cfg.full ? ' full' : '')+(cfg.forme ? ' fo-'+cfg.forme : '')+(cfg.fx && cfg.fx!=='verre' ? ' fx-'+cfg.fx : '')+(cfg.te ? ' te-'+cfg.te : '')+(cfg.tt ? ' tt-'+cfg.tt : '')+(cfg.pf ? ' pf-'+cfg.pf : '')+(cfg.dt ? ' dt-'+cfg.dt : '')+(cfg.pn ? ' pn-'+cfg.pn : '')+(cfg.an ? ' an-'+cfg.an : '')+(cfg.al ? ' al-'+cfg.al : '')+(cfg.op ? ' op-'+cfg.op : ''), body='', tp=TYPES[cfg.t]||{};
+  var w = (cfg.w===2 ? ' w2' : '')+(cfg.h===2 ? ' h2' : '')+(cfg.full ? ' full' : '')+(cfg.forme ? ' fo-'+cfg.forme : '')+(cfg.fx && cfg.fx!=='verre' ? ' fx-'+cfg.fx : '')+(cfg.te ? ' te-'+cfg.te : '')+(cfg.tt ? ' tt-'+cfg.tt : '')+(cfg.pf ? ' pf-'+cfg.pf : '')+(cfg.dt ? ' dt-'+cfg.dt : '')+(cfg.pn ? ' pn-'+cfg.pn : '')+(cfg.an ? ' an-'+cfg.an : '')+(cfg.al ? ' al-'+cfg.al : '')+(cfg.op ? ' op-'+cfg.op : '')+(cfg.ti==='non' ? ' ti-non' : '')+(cfg.bj==='non' ? ' bj-non' : '')+(cfg.be==='non' ? ' be-non' : '')+(cfg.bp==='non' ? ' bp-non' : '')+(cfg.bv==='non' ? ' bv-non' : ''), body='', tp=TYPES[cfg.t]||{};
   try{ body=tileBody(cfg); }
   catch(e){ logErr('Tuile « '+(tp.n||cfg.t)+' » : '+(e&&e.message||e)); body='<div class="hd">'+ic(tp.i||'info')+esc(tp.n||'Tuile')+'</div><div class="terr">Indisponible pour le moment</div>'; }
   var ed = '<div class="ed"><button data-ed="left" aria-label="Avant">'+ic('left')+'</button><button data-ed="size" aria-label="Taille">'+ic('size')+'</button><button data-ed="style" aria-label="Style">'+ic('palette')+'</button><button data-ed="right" aria-label="Après">'+ic('right')+'</button><button class="x" data-ed="del" aria-label="Retirer">'+ic('x')+'</button></div>';
@@ -2641,7 +2651,10 @@ function icoSheet(){
 function styleSheet(p, i){
   var o=C.pages[p] && C.pages[p][i]; if(!o) return;
   var row=function(k, m, v){ return '<div class="row">'+Object.keys(m).map(function(x){ return '<button data-sk="'+k+'" data-sv="'+x+'"'+(x===v?' class="on"':'')+'>'+esc(m[x])+'</button>'; }).join('')+'</div>'; };
-  var h='<h2>Style de la tuile</h2><div class="stl"><div class="lbl">Forme</div>'+row('forme', STY.forme, o.forme||'arrondi')+'<div class="lbl">Effet</div>'+row('fx', STY.fx, o.fx||'verre')+
+  var h='<h2>Style de la tuile</h2><div class="stl"><div class="lbl">Nom du widget (en haut)</div>'+row('ti', STY.ti, o.ti||'oui')+
+    (o.t==='battery' ? '<div class="lbl">Pile animée</div>'+row('bp', STY.bp, o.bp||'oui')+'<div class="lbl">Pourcentage</div>'+row('bv', STY.bv, o.bv||'oui')+
+      '<div class="lbl">Jauge du bas</div>'+row('bj', STY.bj, o.bj||'oui')+'<div class="lbl">Temps restant (« Estimation… »)</div>'+row('be', STY.be, o.be||'oui') : '')+
+    '<div class="lbl">Forme</div>'+row('forme', STY.forme, o.forme||'arrondi')+'<div class="lbl">Effet</div>'+row('fx', STY.fx, o.fx||'verre')+
     '<div class="lbl">Couleur (néon, dégradé, pastel, icônes)</div><div class="row"><button data-sk="teinte" data-sv=""'+(o.teinte?'':' class="on"')+'>Auto</button>'+STY.teintes.map(function(c){ return '<button class="tsw'+(o.teinte===c?' on':'')+'" data-sk="teinte" data-sv="'+c+'" style="background:'+c+'" aria-label="Couleur '+c+'"></button>'; }).join('')+'</div>';
   if(o.t==='clock') h+='<div class="lbl">Style de l\'heure</div>'+row('hs', STY.hs, o.hs||'classique')+'<div class="lbl">Taille de l\'heure</div>'+row('ht', STY.ht, o.ht||'n')+
     '<div class="lbl">Date</div>'+row('dt', STY.dt, o.dt||'normale')+'<div class="lbl">Météo à côté de l\'heure</div>'+row('mt', STY.mt, o.mt||'oui');
@@ -2653,8 +2666,8 @@ function styleSheet(p, i){
   openSheet(h, 'style');
   $('sbody').querySelectorAll('[data-sk]').forEach(function(b){ b.onclick=safe(function(){
     var k=b.dataset.sk, v=b.dataset.sv;
-    if(k==='reset'){ ['forme','fx','teinte','hs','ht','te','tt','pf','dt','mt','pn','an','al','op'].forEach(function(x){ delete o[x]; }); }
-    else if(!v || { forme:'arrondi', fx:'verre', hs:'classique', ht:'n', te:'aucun', tt:'n', pf:'auto', dt:'normale', mt:'oui', pn:'0', an:'aucune', al:'auto', op:'100' }[k]===v) delete o[k]; else o[k]=v;
+    if(k==='reset'){ ['forme','fx','teinte','hs','ht','te','tt','pf','dt','mt','pn','an','al','op','ti','bj','be','bp','bv'].forEach(function(x){ delete o[x]; }); }
+    else if(!v || { forme:'arrondi', fx:'verre', hs:'classique', ht:'n', te:'aucun', tt:'n', pf:'auto', dt:'normale', mt:'oui', pn:'0', an:'aucune', al:'auto', op:'100', ti:'oui', bj:'oui', be:'oui', bp:'oui', bv:'oui' }[k]===v) delete o[k]; else o[k]=v;
     save(); render(); styleSheet(p, i);
   },'Style'); });
 }
