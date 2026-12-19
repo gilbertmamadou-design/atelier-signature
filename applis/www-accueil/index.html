@@ -471,6 +471,19 @@ body.ic-ta-p .app .lic{width:42px;height:42px}body.ic-ta-g .app .lic{width:60px;
 @keyframes lPage{0%,60%,100%{transform:scaleX(1)}80%{transform:scaleX(-1)}}
 @keyframes lEcran{0%{fill:#4fc3f7}33%{fill:#ff8a65}66%{fill:#81c784}100%{fill:#4fc3f7}}
 @keyframes lBadge{0%,85%,100%{transform:scale(1)}92%{transform:scale(1.2)}}
+/* Styles des icônes vivantes */
+body.ic-vs-cartoon .lic svg :is(path,rect,circle,ellipse,polygon):not(svg>rect:first-of-type):not([fill="none"]){stroke:#0a0a0a;stroke-width:3.5px;paint-order:stroke fill;stroke-linejoin:round}
+body.ic-vs-cartoon .lic{box-shadow:0 0 0 2.5px #0a0a0a,3px 3px 0 2.5px #0a0a0a}
+body.ic-vs-autocollant .lic svg :is(path,rect,circle,ellipse,polygon):not(svg>rect:first-of-type):not([fill="none"]){stroke:rgba(20,24,36,.55);stroke-width:3px;paint-order:stroke fill;stroke-linejoin:round}
+body.ic-vs-autocollant .lic{box-shadow:0 0 0 3px #fff,0 4px 8px 3px rgba(0,0,0,.45)}
+body.ic-vs-neon .lic svg>rect:first-of-type{fill:#0b0e1a}
+body.ic-vs-neon .lic svg text{fill:#fff}
+body.ic-vs-neon .lic svg>:not(defs):not(rect:first-of-type){filter:drop-shadow(0 0 2px var(--acc)) drop-shadow(0 0 5px var(--acc))}
+body.ic-vs-neon .lic{box-shadow:0 0 0 1.5px var(--acc),0 0 10px var(--acc)}
+body.ic-vs-bonbon .lic:after{content:'';position:absolute;left:8%;right:8%;top:5%;height:38%;border-radius:50% 50% 45% 45%/70% 70% 30% 30%;background:linear-gradient(rgba(255,255,255,.65),rgba(255,255,255,.05));pointer-events:none}
+body.ic-vs-bonbon .lic{box-shadow:inset 0 -6px 10px rgba(0,0,0,.25),0 4px 10px rgba(0,0,0,.35)}
+.lic .lface{position:absolute;right:-3px;bottom:-3px;width:46%;height:46%;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+body.ic-vs-mignonne .lic{overflow:visible}
 @media (prefers-reduced-motion:reduce){.lic *,.lbadge,.lbat *{animation:none!important}}
 /* Masquer le nom du widget, et pour la batterie : pile, pourcentage, jauge, temps restant */
 .tile.ti-non>.hd,.tile.ti-non .apps>.hd,.tile.ti-non>.nm{display:none}
@@ -851,13 +864,14 @@ var STY={
   ifi:{aucun:'Normales', vif:'Vives', pastel:'Pastel', nb:'Noir et blanc', sepia:'Sépia', nuit:'Sombres', teinte:'D\'une seule couleur'},
   ita:{p:'Petites', n:'Normales', g:'Grandes', tg:'Très grandes'},
   ivi:{oui:'Animées', non:'Normales'},
+  ivs:{classique:'Classique', cartoon:'Cartoon', autocollant:'Autocollant', neon:'Néon', bonbon:'Bonbon', mignonne:'Mignonnes (avec un visage)'},
   inm:{normal:'Normal', gras:'Gras', majuscules:'Majuscules', autocollant:'Autocollant', cartoon:'Cartoon', neon:'Néon', cache:'Caché'}
 };
 /* Style des icônes : classes sur la page, valables partout où une icône d'appli apparaît */
 function icoStyle(){
   var I=C.ico||{}, b=document.body;
-  b.className=b.className.replace(/\bic-(fo|ca|fi|ta|nm)-\S+/g,'').trim();
-  if(I.fo) b.classList.add('ic-fo-'+I.fo); if(I.ca) b.classList.add('ic-ca-'+I.ca); if(I.fi) b.classList.add('ic-fi-'+I.fi); if(I.ta) b.classList.add('ic-ta-'+I.ta); if(I.nm) b.classList.add('ic-nm-'+I.nm);
+  b.className=b.className.replace(/\bic-(fo|ca|fi|ta|nm|vs)-\S+/g,'').trim();
+  if(I.fo) b.classList.add('ic-fo-'+I.fo); if(I.ca) b.classList.add('ic-ca-'+I.ca); if(I.fi) b.classList.add('ic-fi-'+I.fi); if(I.ta) b.classList.add('ic-ta-'+I.ta); if(I.nm) b.classList.add('ic-nm-'+I.nm); if(I.vs) b.classList.add('ic-vs-'+I.vs);
   var acc=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim(), m=/^#?([0-9a-f]{6})$/i.exec(acc);
   if(m){ var n=parseInt(m[1],16), r=(n>>16)/255, g=(n>>8&255)/255, bb=(n&255)/255, mx=Math.max(r,g,bb), mn=Math.min(r,g,bb), h=0, d=mx-mn;
     if(d){ h = mx===r ? ((g-bb)/d)%6 : mx===g ? (bb-r)/d+2 : (r-g)/d+4; h*=60; } b.style.setProperty('--ichue', Math.round(h-38)+'deg'); }
@@ -912,7 +926,7 @@ function loadConf(){
   o.opacity=Math.max(20,Math.min(90,+o.opacity||55)); if(o.cols!==5) o.cols=4;
   o.jv=jvConf(o.jv); o.libre=!!o.libre;
   var I=(o.ico && typeof o.ico==='object') ? o.ico : {}; o.ico={};
-  [['fo','ifo'],['ca','ica'],['fi','ifi'],['ta','ita'],['nm','inm'],['vi','ivi']].forEach(function(x){ if(STY[x[1]][I[x[0]]] && ['origine','aucun','n','normal','oui'].indexOf(I[x[0]])<0) o.ico[x[0]]=I[x[0]]; });
+  [['fo','ifo'],['ca','ica'],['fi','ifi'],['ta','ita'],['nm','inm'],['vi','ivi'],['vs','ivs']].forEach(function(x){ if(STY[x[1]][I[x[0]]] && ['origine','aucun','n','normal','oui','classique'].indexOf(I[x[0]])<0) o.ico[x[0]]=I[x[0]]; });
   return o;
 }
 var confFixed=false;
@@ -2786,7 +2800,8 @@ var LIVE={
 function liveIcon(a){
   if(!C.ico || C.ico.vi==='non') return '';
   var k=liveKind(a); if(!k) return '';
-  try{ return '<span class="aic lic lic-'+k+'">'+LIVE[k](a)+'</span>'; }catch(e){ return ''; }
+  var face = C.ico.vs==='mignonne' ? '<svg class="lface" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff3c4" stroke="#1d2433" stroke-width="2.5"/><g class="lcligne" style="transform-origin:20px 17px"><ellipse cx="14" cy="17" rx="2.6" ry="3.4" fill="#1d2433"/><ellipse cx="26" cy="17" rx="2.6" ry="3.4" fill="#1d2433"/></g><path d="M14 25 q6 5 12 0" stroke="#1d2433" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="9" cy="23" r="2.4" fill="rgba(255,120,140,.55)"/><circle cx="31" cy="23" r="2.4" fill="rgba(255,120,140,.55)"/></svg>' : '';
+  try{ return '<span class="aic lic lic-'+k+'">'+LIVE[k](a)+face+'</span>'; }catch(e){ return ''; }
 }
 /* Batterie animée : la pile se vide ou se remplit avec le niveau réel, vagues pendant la charge, rouge qui clignote sous 15 %.
    Styles : classique, cartoon, autocollant, néon, pile ronde, bonbon, mignonne (avec un visage) ; couchée, debout ou penchée. */
@@ -2843,6 +2858,7 @@ function icoSheet(){
   var ex=APPS.slice(0,4).map(appBtn).join('');
   var h='<h2>Style des icônes</h2><div class="stl">'+(ex?'<div class="apps4" style="grid-template-columns:repeat(4,1fr);margin:4px 0 12px">'+ex+'</div>':'')+
     '<div class="lbl">Icônes vivantes (horloge à l\'heure, agenda du jour, météo, messages, musique, batterie…)</div>'+row('vi', STY.ivi, I.vi, 'oui')+
+    '<div class="lbl">Style des icônes vivantes</div>'+row('vs', STY.ivs, I.vs, 'classique')+
     '<div class="lbl">Forme</div>'+row('fo', STY.ifo, I.fo, 'origine')+'<div class="lbl">Cadre</div>'+row('ca', STY.ica, I.ca, 'aucun')+
     '<div class="lbl">Couleurs</div>'+row('fi', STY.ifi, I.fi, 'aucun')+'<div class="lbl">Taille</div>'+row('ta', STY.ita, I.ta, 'n')+
     '<div class="lbl">Nom des applis</div>'+row('nm', STY.inm, I.nm, 'normal')+
@@ -2850,8 +2866,8 @@ function icoSheet(){
   openSheet(h, 'ico');
   $('sbody').querySelectorAll('[data-ik2]').forEach(function(b){ b.onclick=safe(function(){
     var k=b.dataset.ik2, v=b.dataset.iv; C.ico=C.ico||{};
-    if(k==='reset') C.ico={}; else if(['origine','aucun','n','normal','oui'].indexOf(v)>=0) delete C.ico[k]; else C.ico[k]=v;
-    save(); icoStyle(); if(k==='vi' || k==='reset') render(); icoSheet();
+    if(k==='reset') C.ico={}; else if(['origine','aucun','n','normal','oui','classique'].indexOf(v)>=0) delete C.ico[k]; else C.ico[k]=v;
+    save(); icoStyle(); if(k==='vi' || k==='vs' || k==='reset') render(); icoSheet();
   },'Icônes'); });
 }
 /* ---------- Style d'une tuile : forme, effet, couleur ; pour l'horloge, le style et la taille de l'heure ---------- */
