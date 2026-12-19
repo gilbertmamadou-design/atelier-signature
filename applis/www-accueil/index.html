@@ -326,6 +326,44 @@ body.libre.edit .page:not(.jvpage) .tile .poignee{display:flex}
 .t-clock .time.hs-volets i{font-style:normal;align-self:center;opacity:.7}
 .t-clock .time.hs-empile{display:flex;flex-direction:column;font-weight:800;line-height:.86;letter-spacing:-2px}
 .t-clock .time.hs-empile span+span{color:var(--acc)}
+/* Nouveaux styles de l'heure */
+.t-clock .time.hs-autocollant{font-weight:900;color:var(--acc);-webkit-text-stroke:7px #fff;paint-order:stroke fill;filter:drop-shadow(0 4px 5px rgba(0,0,0,.55));letter-spacing:2px;padding:3px 4px}
+.t-clock .time.hs-bonbon{font-weight:900;background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 35%,#fff) 0 36%,var(--acc) 50%,color-mix(in srgb,var(--acc) 82%,#000));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+.t-clock .time.hs-bloc3d{font-weight:900;color:var(--acc);text-shadow:1px 1px 0 color-mix(in srgb,var(--acc) 70%,#000),2px 2px 0 color-mix(in srgb,var(--acc) 62%,#000),3px 3px 0 color-mix(in srgb,var(--acc) 55%,#000),4px 4px 0 color-mix(in srgb,var(--acc) 48%,#000),5px 5px 0 color-mix(in srgb,var(--acc) 40%,#000),6px 6px 0 color-mix(in srgb,var(--acc) 32%,#000),8px 9px 10px rgba(0,0,0,.6)}
+.t-clock .time.hs-decale{font-weight:900;color:#fff;text-shadow:-4px 3px 0 #ff2fb0,4px -2px 0 #18e0ff}
+.t-clock .time.hs-retro{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:700;color:#ffd9a0;text-shadow:3px 3px 0 #8a3b12}
+.t-clock .time.hs-bulles{display:flex;gap:8px;font-weight:800;letter-spacing:-1px}
+.t-clock .time.hs-bulles b{padding:.04em .22em;border-radius:.45em;background:var(--acc);color:#0c0f18;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.t-clock .time.hs-bulles b+b{background:#fff}
+.t-clock .time.hs-mots{display:flex;flex-direction:column;font-size:30px;font-weight:700;line-height:1.08;letter-spacing:0}
+.t-clock .time.hs-mots span+span{color:var(--acc)}
+.t-clock .time.hs-mots.ht-p{font-size:22px}.t-clock .time.hs-mots.ht-g{font-size:40px}.t-clock .time.hs-mots.ht-tg{font-size:52px}
+/* Effets du texte (heure, températures, valeurs des tuiles) */
+.tile[class*=" te-"] :is(.time,.big,.cwx .tp,.cdeg){font-weight:900}
+.tile.te-autocollant :is(.time,.big,.cwx .tp){color:var(--acc);-webkit-text-stroke:.14em #fff;paint-order:stroke fill;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}
+.tile.te-cartoon :is(.time,.big,.cwx .tp){color:var(--acc);-webkit-text-stroke:.09em #0a0a0a;paint-order:stroke fill;text-shadow:.06em .06em 0 #0a0a0a}
+.tile.te-bonbon :is(.time,.big,.cwx .tp){background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 35%,#fff) 0 36%,var(--acc) 50%,color-mix(in srgb,var(--acc) 82%,#000));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+.tile.te-neon :is(.time,.big,.cwx .tp){color:#fff;font-weight:400;text-shadow:0 0 5px var(--acc),0 0 14px var(--acc),0 0 28px var(--acc)}
+.tile.te-bloc3d :is(.time,.big,.cwx .tp){color:var(--acc);text-shadow:1px 1px 0 color-mix(in srgb,var(--acc) 65%,#000),2px 2px 0 color-mix(in srgb,var(--acc) 55%,#000),3px 3px 0 color-mix(in srgb,var(--acc) 45%,#000),4px 4px 0 color-mix(in srgb,var(--acc) 35%,#000),6px 7px 8px rgba(0,0,0,.6)}
+.tile.te-decale :is(.time,.big,.cwx .tp){color:#fff;text-shadow:-.05em .04em 0 #ff2fb0,.05em -.03em 0 #18e0ff}
+.tile.te-ombre :is(.time,.big,.cwx .tp){color:var(--acc);text-shadow:1px 1px 0 rgba(0,0,0,.5),2px 2px 0 rgba(0,0,0,.45),3px 3px 0 rgba(0,0,0,.4),4px 4px 0 rgba(0,0,0,.35),5px 5px 0 rgba(0,0,0,.3),6px 6px 0 rgba(0,0,0,.25),7px 7px 0 rgba(0,0,0,.2),8px 8px 0 rgba(0,0,0,.15),10px 10px 0 rgba(0,0,0,.1)}
+.tile.te-contour :is(.time,.big,.cwx .tp){color:transparent;-webkit-text-stroke:2px var(--acc)}
+.tile.te-degrade :is(.time,.big,.cwx .tp){background:linear-gradient(90deg,#ff5f6d,#ffc371,#6dffb0,#5ec8ff,#c37bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tile.te-relief :is(.time,.big,.cwx .tp){color:rgba(255,255,255,.2);text-shadow:0 1px 1px rgba(255,255,255,.55),0 -1px 1px rgba(0,0,0,.8)}
+.tile.te-or :is(.time,.big,.cwx .tp){background:linear-gradient(180deg,#fff6c8,#f5c542 45%,#a8761a 55%,#ffe58a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+.tile.te-glace :is(.time,.big,.cwx .tp){background:linear-gradient(180deg,#ffffff,#bfe9ff 50%,#6ec3ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 6px rgba(110,195,255,.7))}
+.tile[class*=" te-"] .time:is(.hs-volets,.hs-bulles) b{-webkit-text-stroke:0;filter:none}
+/* Taille du texte des valeurs */
+.tile.tt-p .big{font-size:22px!important}.tile.tt-g .big{font-size:40px!important}.tile.tt-tg .big{font-size:54px!important}
+.tile.tt-g .cwx .tp{font-size:40px}.tile.tt-tg .cwx .tp{font-size:50px}
+/* Polices */
+.tile.pf-arrondie{font-family:ui-rounded,'SF Pro Rounded','Nunito','Varela Round',system-ui,sans-serif}
+.tile.pf-bd{font-family:casual,'Comic Neue','Comic Sans MS','Chalkboard SE',cursive}
+.tile.pf-manuscrite{font-family:cursive,'Dancing Script','Segoe Script','Brush Script MT'}
+.tile.pf-serif{font-family:Georgia,'Noto Serif',serif}
+.tile.pf-mono{font-family:'Courier New',monospace}
+.tile.pf-etroite{font-family:sans-serif-condensed,'Roboto Condensed','Arial Narrow',sans-serif;letter-spacing:-.3px}
+.tile.dt-maj .date{text-transform:uppercase;letter-spacing:2px;font-size:13px}
 .t-clock .ana{display:block}
 .t-clock .ana svg{display:block}
 .t-clock .time.ht-p{font-size:42px}.t-clock .time.ht-g{font-size:78px}.t-clock .time.ht-tg{font-size:100px}
@@ -632,8 +670,13 @@ var STY={
   forme:{arrondi:'Arrondie', carre:'Carrée', bulle:'Bulle', pilule:'Pilule', goutte:'Goutte', ticket:'Ticket'},
   fx:{verre:'Verre', plein:'Pleine', transparent:'Transparente', contour:'Contour', neon:'Néon', degrade:'Dégradé', relief:'Relief', pastel:'Pastel'},
   teintes:['#8fb4ff','#4fc3f7','#64ffda','#69f0ae','#ffd740','#ff9f43','#ff5c8a','#c792ea','#ffffff'],
-  hs:{classique:'Classique', grasse:'Grasse', fine:'Fine', neon:'Néon', degrade:'Dégradé', cartoon:'Cartoon', lcd:'Écran LCD', volets:'Volets', empile:'Empilée', analogique:'Aiguilles'},
-  ht:{p:'Petite', n:'Normale', g:'Grande', tg:'Très grande'}
+  hs:{classique:'Classique', grasse:'Grasse', fine:'Fine', neon:'Néon', degrade:'Dégradé', cartoon:'Cartoon', autocollant:'Autocollant', bonbon:'Bonbon', bloc3d:'Bloc 3D', decale:'Décalé pop', retro:'Rétro', lcd:'Écran LCD', volets:'Volets', empile:'Empilée', bulles:'Bulles', mots:'En toutes lettres', analogique:'Aiguilles'},
+  ht:{p:'Petite', n:'Normale', g:'Grande', tg:'Très grande'},
+  te:{aucun:'Aucun', autocollant:'Autocollant', cartoon:'Cartoon', bonbon:'Bonbon', neon:'Néon', bloc3d:'Bloc 3D', decale:'Décalé pop', ombre:'Ombre longue', contour:'Contour', degrade:'Arc-en-ciel', relief:'Gravé', or:'Doré', glace:'Glacé'},
+  tt:{p:'Petit', n:'Normal', g:'Grand', tg:'Très grand'},
+  pf:{auto:'Normale', arrondie:'Arrondie', bd:'BD', manuscrite:'Manuscrite', serif:'Classique', mono:'Machine', etroite:'Étroite'},
+  dt:{normale:'Normale', maj:'Majuscules', courte:'Courte', cachee:'Cachée'},
+  mt:{oui:'Affichée', non:'Cachée'}
 };
 function cleanTile(t){
   if(!t || typeof t!=='object' || !TYPES[t.t]) return null;
@@ -641,6 +684,7 @@ function cleanTile(t){
   // forme, effet, couleur de la tuile ; style et taille de l'heure
   if(!STY.forme[t.forme]) delete t.forme; if(!STY.fx[t.fx]) delete t.fx; if(STY.teintes.indexOf(t.teinte)<0) delete t.teinte;
   if(!STY.hs[t.hs]) delete t.hs; if(!STY.ht[t.ht]) delete t.ht;
+  ['te','tt','pf','dt','mt'].forEach(function(k){ if(!STY[k][t[k]]) delete t[k]; });
   // placement libre : colonne (1 à 4), largeur, ligne, hauteur en lignes de 24 px
   if(!(t.c>=1 && t.cw>=1 && t.c+t.cw<=5 && t.r>=1 && t.r<=300 && t.rh>=2 && t.rh<=40) || [t.c,t.cw,t.r,t.rh].some(function(v){ return v!==Math.round(v); })){ delete t.c; delete t.cw; delete t.r; delete t.rh; }
   if(t.full){ if(t.t==='mjpanel'){ t.full=1; t.w=2; t.h=2; } else delete t.full; }
@@ -934,7 +978,7 @@ function tileBody(cfg){
 }
 /* Une tuile en erreur n'empêche jamais l'affichage des autres : elle se signale et l'erreur part au journal */
 function tileHtml(cfg, p, idx){
-  var w = (cfg.w===2 ? ' w2' : '')+(cfg.h===2 ? ' h2' : '')+(cfg.full ? ' full' : '')+(cfg.forme ? ' fo-'+cfg.forme : '')+(cfg.fx && cfg.fx!=='verre' ? ' fx-'+cfg.fx : ''), body='', tp=TYPES[cfg.t]||{};
+  var w = (cfg.w===2 ? ' w2' : '')+(cfg.h===2 ? ' h2' : '')+(cfg.full ? ' full' : '')+(cfg.forme ? ' fo-'+cfg.forme : '')+(cfg.fx && cfg.fx!=='verre' ? ' fx-'+cfg.fx : '')+(cfg.te ? ' te-'+cfg.te : '')+(cfg.tt ? ' tt-'+cfg.tt : '')+(cfg.pf ? ' pf-'+cfg.pf : '')+(cfg.dt ? ' dt-'+cfg.dt : ''), body='', tp=TYPES[cfg.t]||{};
   try{ body=tileBody(cfg); }
   catch(e){ logErr('Tuile « '+(tp.n||cfg.t)+' » : '+(e&&e.message||e)); body='<div class="hd">'+ic(tp.i||'info')+esc(tp.n||'Tuile')+'</div><div class="terr">Indisponible pour le moment</div>'; }
   var ed = '<div class="ed"><button data-ed="left" aria-label="Avant">'+ic('left')+'</button><button data-ed="size" aria-label="Taille">'+ic('size')+'</button><button data-ed="style" aria-label="Style">'+ic('palette')+'</button><button data-ed="right" aria-label="Après">'+ic('right')+'</button><button class="x" data-ed="del" aria-label="Retirer">'+ic('x')+'</button></div>';
@@ -1050,7 +1094,7 @@ function alarmInfo(){ return A ? J(A.homeAlarm(), {at:0}) : {at:0}; }
 function clockHtml(cfg){
   cfg=cfg||{};
   var d=new Date(), hh=String(d.getHours()).padStart(2,'0'), mn=String(d.getMinutes()).padStart(2,'0'), t=hh+':'+mn, hs=cfg.hs||'classique', ht=cfg.ht||'n';
-  var date=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}); date=date.charAt(0).toUpperCase()+date.slice(1);
+  var date=d.toLocaleDateString('fr-FR', cfg.dt==='courte' ? {weekday:'short',day:'numeric',month:'short'} : {weekday:'long',day:'numeric',month:'long'}); date=date.charAt(0).toUpperCase()+date.slice(1);
   var al=alarmInfo(), alh = al.at ? '<div class="al">'+ic('alarm')+'Réveil '+dayLabel(al.at)+' à '+hm(al.at)+'</div>' : '';
   var tm;
   if(hs==='analogique'){
@@ -1061,9 +1105,21 @@ function clockHtml(cfg){
       '<line x1="50" y1="50" x2="50" y2="26" stroke="#fff" stroke-width="5" stroke-linecap="round" transform="rotate('+ah+' 50 50)"/><line x1="50" y1="54" x2="50" y2="13" stroke="var(--acc)" stroke-width="3" stroke-linecap="round" transform="rotate('+am+' 50 50)"/><circle cx="50" cy="50" r="4" fill="#fff"/></svg></div>';
   }
   else if(hs==='volets') tm='<div class="time hs-volets ht-'+ht+'"><b>'+hh[0]+'</b><b>'+hh[1]+'</b><i>:</i><b>'+mn[0]+'</b><b>'+mn[1]+'</b></div>';
+  else if(hs==='bulles') tm='<div class="time hs-bulles ht-'+ht+'"><b>'+hh+'</b><b>'+mn+'</b></div>';
+  else if(hs==='mots') tm='<div class="time hs-mots ht-'+ht+'">'+heureMots(d)+'</div>';
   else if(hs==='empile') tm='<div class="time hs-empile ht-'+ht+'"><span>'+hh+'</span><span>'+mn+'</span></div>';
   else tm='<div class="time hs-'+hs+' ht-'+ht+'">'+t+'</div>';
-  return '<div class="crow"><div style="min-width:0">'+tm+'<div class="date">'+date+'</div></div>'+clockWx()+'</div>'+alh;
+  return '<div class="crow"><div style="min-width:0">'+tm+(cfg.dt==='cachee'?'':'<div class="date">'+date+'</div>')+'</div>'+(cfg.mt==='non'?'':clockWx())+'</div>'+alh;
+}
+/* L'heure en toutes lettres : « Huit heures dix-sept », « Midi et quart » */
+function heureMots(d){
+  var U=['zéro','une','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf'];
+  var T=['','','vingt','trente','quarante','cinquante'];
+  var nb=function(n){ if(n<20) return U[n]; var t=Math.floor(n/10), u=n%10; return T[t]+(u===1?' et une':u?'-'+U[u]:''); };
+  var h=d.getHours(), m=d.getMinutes(), hm=h===0?'Minuit':h===12?'Midi':nb(h)+(h===1?' heure':' heures');
+  hm=hm.charAt(0).toUpperCase()+hm.slice(1);
+  var mm=m===0?'':m===15?' et quart':m===30?' et demie':' '+nb(m);
+  return '<span>'+hm+'</span><span>'+mm+'</span>';
 }
 /* Météo de ma position à côté de l'heure */
 function clockWx(){
@@ -2388,13 +2444,16 @@ function styleSheet(p, i){
   var row=function(k, m, v){ return '<div class="row">'+Object.keys(m).map(function(x){ return '<button data-sk="'+k+'" data-sv="'+x+'"'+(x===v?' class="on"':'')+'>'+esc(m[x])+'</button>'; }).join('')+'</div>'; };
   var h='<h2>Style de la tuile</h2><div class="stl"><div class="lbl">Forme</div>'+row('forme', STY.forme, o.forme||'arrondi')+'<div class="lbl">Effet</div>'+row('fx', STY.fx, o.fx||'verre')+
     '<div class="lbl">Couleur (néon, dégradé, pastel, icônes)</div><div class="row"><button data-sk="teinte" data-sv=""'+(o.teinte?'':' class="on"')+'>Auto</button>'+STY.teintes.map(function(c){ return '<button class="tsw'+(o.teinte===c?' on':'')+'" data-sk="teinte" data-sv="'+c+'" style="background:'+c+'" aria-label="Couleur '+c+'"></button>'; }).join('')+'</div>';
-  if(o.t==='clock') h+='<div class="lbl">Style de l\'heure</div>'+row('hs', STY.hs, o.hs||'classique')+'<div class="lbl">Taille de l\'heure</div>'+row('ht', STY.ht, o.ht||'n');
+  if(o.t==='clock') h+='<div class="lbl">Style de l\'heure</div>'+row('hs', STY.hs, o.hs||'classique')+'<div class="lbl">Taille de l\'heure</div>'+row('ht', STY.ht, o.ht||'n')+
+    '<div class="lbl">Date</div>'+row('dt', STY.dt, o.dt||'normale')+'<div class="lbl">Météo à côté de l\'heure</div>'+row('mt', STY.mt, o.mt||'oui');
+  h+='<div class="lbl">Effet du texte ('+(o.t==='clock'?'heure et température':'chiffres et valeurs')+')</div>'+row('te', STY.te, o.te||'aucun')+
+    '<div class="lbl">Police</div>'+row('pf', STY.pf, o.pf||'auto')+(o.t!=='clock' ? '<div class="lbl">Taille des valeurs</div>'+row('tt', STY.tt, o.tt||'n') : '');
   h+='<div class="row"><button data-sk="reset" data-sv="1">Remettre le style d\'origine</button></div></div>';
   openSheet(h, 'style');
   $('sbody').querySelectorAll('[data-sk]').forEach(function(b){ b.onclick=safe(function(){
     var k=b.dataset.sk, v=b.dataset.sv;
-    if(k==='reset'){ delete o.forme; delete o.fx; delete o.teinte; delete o.hs; delete o.ht; }
-    else if(!v || v==='arrondi' && k==='forme' || v==='verre' && k==='fx' || v==='classique' && k==='hs' || v==='n' && k==='ht') delete o[k]; else o[k]=v;
+    if(k==='reset'){ ['forme','fx','teinte','hs','ht','te','tt','pf','dt','mt'].forEach(function(x){ delete o[x]; }); }
+    else if(!v || { forme:'arrondi', fx:'verre', hs:'classique', ht:'n', te:'aucun', tt:'n', pf:'auto', dt:'normale', mt:'oui' }[k]===v) delete o[k]; else o[k]=v;
     save(); render(); styleSheet(p, i);
   },'Style'); });
 }
