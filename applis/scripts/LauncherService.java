@@ -347,14 +347,16 @@ public class LauncherService {
     static String insets(Activity a) {
         try {
             float d = a.getResources().getDisplayMetrics().density;
-            int top = 0, bot = 0;
+            int top = 0, bot = 0, cut = 0;
             if (Build.VERSION.SDK_INT >= 23 && a.getWindow().getDecorView().getRootWindowInsets() != null) {
                 android.view.WindowInsets wi = a.getWindow().getDecorView().getRootWindowInsets();
                 top = wi.getSystemWindowInsetTop(); bot = wi.getSystemWindowInsetBottom();
+                // encoche de la caméra : la page la laisse libre quand la barre du haut est masquée
+                if (Build.VERSION.SDK_INT >= 28 && wi.getDisplayCutout() != null) cut = wi.getDisplayCutout().getSafeInsetTop();
             }
             if (top == 0) { int id = a.getResources().getIdentifier("status_bar_height", "dimen", "android"); if (id > 0) top = a.getResources().getDimensionPixelSize(id); }
             if (bot == 0) { int id = a.getResources().getIdentifier("navigation_bar_height", "dimen", "android"); if (id > 0) bot = a.getResources().getDimensionPixelSize(id); }
-            return "{\"top\":" + Math.round(top / d) + ",\"bottom\":" + Math.round(bot / d) + "}";
+            return "{\"top\":" + Math.round(top / d) + ",\"bottom\":" + Math.round(bot / d) + ",\"cut\":" + Math.round(cut / d) + "}";
         } catch (Exception e) { return "{\"top\":24,\"bottom\":24}"; }
     }
 
