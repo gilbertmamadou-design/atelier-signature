@@ -290,9 +290,12 @@ body.edit .tile>*:not(.ed):not(.poignee){pointer-events:none;opacity:.55}
 /* Placement libre : chaque tuile a sa case (4 colonnes, lignes de 24 px), les vides restent vides */
 body.libre .page:not(.jvpage)>.grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:24px;gap:8px}
 body.libre .page:not(.jvpage) .tile{min-height:0!important;grid-column:var(--c,1) / span var(--cw,2);grid-row:var(--row,auto) / span var(--rh,4)}
-body.libre.edit .page:not(.jvpage) .tile{touch-action:none;cursor:grab}
+body.edit .page:not(.jvpage) .tile{touch-action:pan-y}
+body.libre.edit .page:not(.jvpage) .tile{touch-action:none}
+body.libre.edit .page:not(.jvpage) .tile{cursor:grab}
+.tile.pince{outline:2px dashed var(--acc);outline-offset:3px}
 body.libre.edit .page:not(.jvpage)>.grid{background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px);background-size:100% 32px;min-height:60vh}
-.tile .poignee{display:none;position:absolute;right:5px;bottom:5px;width:30px;height:30px;border-radius:9px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.35);z-index:3;touch-action:none;align-items:center;justify-content:center}
+.tile .poignee{display:none;position:absolute;right:5px;top:5px;width:30px;height:30px;border-radius:9px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.35);z-index:3;touch-action:none;align-items:center;justify-content:center}
 .tile .poignee svg{width:16px;height:16px}
 body.libre.edit .page:not(.jvpage) .tile .poignee{display:flex}
 .tile.glisse{z-index:10;animation:none!important;transition:none!important;box-shadow:0 12px 30px rgba(0,0,0,.55);opacity:.92}
@@ -390,6 +393,28 @@ body.ic-nm-autocollant .app span,body.ic-nm-autocollant :is(.t-app .nm,.anm){fon
 body.ic-nm-cartoon .app span,body.ic-nm-cartoon :is(.t-app .nm,.anm){font-weight:900;color:#fff;-webkit-text-stroke:4px #0a0a0a;paint-order:stroke fill;text-shadow:1px 2px 0 #0a0a0a}
 body.ic-nm-neon .app span,body.ic-nm-neon :is(.t-app .nm,.anm){color:#fff;text-shadow:0 0 4px var(--acc),0 0 10px var(--acc)}
 body.ic-nm-majuscules .app span,body.ic-nm-majuscules :is(.t-app .nm,.anm){text-transform:uppercase;letter-spacing:1px;font-size:10.5px}
+/* Pencher, animer, aligner, fond plus ou moins visible */
+.tile.pn-g2{rotate:-2deg}.tile.pn-g5{rotate:-5deg}.tile.pn-d2{rotate:2deg}.tile.pn-d5{rotate:5deg}
+body.edit .tile[class*=" pn-"]{rotate:0deg}
+.tile.al-gauche{text-align:left;align-items:flex-start}.tile.al-centre{text-align:center;align-items:center}.tile.al-droite{text-align:right;align-items:flex-end}
+.tile.al-centre .crow{justify-content:center}.tile.al-droite .crow{justify-content:flex-end}
+.tile.op-70{background-color:color-mix(in srgb,var(--tile) 55%,transparent)}
+.tile.op-40{background-color:color-mix(in srgb,var(--tile) 25%,transparent);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.tile.op-0{background:transparent!important;border-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;text-shadow:0 1px 4px rgba(0,0,0,.85)}
+@keyframes anRespire{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+@keyframes anFlotte{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes anBattement{0%,40%,100%{transform:scale(1)}20%{transform:scale(1.05)}30%{transform:scale(.99)}}
+@keyframes anBalance{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
+@keyframes anBrille{0%{transform:translateX(-120%) skewX(-20deg)}55%,100%{transform:translateX(260%) skewX(-20deg)}}
+@keyframes anArc{0%,100%{border-color:#ff5c8a;box-shadow:0 0 12px #ff5c8a}25%{border-color:#ffd740;box-shadow:0 0 12px #ffd740}50%{border-color:#64ffda;box-shadow:0 0 12px #64ffda}75%{border-color:#8fb4ff;box-shadow:0 0 12px #8fb4ff}}
+body:not(.edit) .tile.an-respire{animation:anRespire 4s ease-in-out infinite}
+body:not(.edit) .tile.an-flotte{animation:anFlotte 3.6s ease-in-out infinite}
+body:not(.edit) .tile.an-battement{animation:anBattement 1.6s ease-in-out infinite}
+body:not(.edit) .tile.an-balance{animation:anBalance 3s ease-in-out infinite}
+.tile.an-brille{overflow:hidden}
+body:not(.edit) .tile.an-brille:after{content:'';position:absolute;top:0;bottom:0;left:0;width:35%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);animation:anBrille 4.5s ease-in-out infinite;pointer-events:none}
+body:not(.edit) .tile.an-arcenciel{border:2px solid #ff5c8a;animation:anArc 6s linear infinite}
+@media (prefers-reduced-motion:reduce){body:not(.edit) .tile[class*=" an-"],body:not(.edit) .tile.an-brille:after{animation:none}}
 .t-clock .ana{display:block}
 .t-clock .ana svg{display:block}
 .t-clock .time.ht-p{font-size:42px}.t-clock .time.ht-g{font-size:78px}.t-clock .time.ht-tg{font-size:100px}
@@ -703,6 +728,10 @@ var STY={
   pf:{auto:'Normale', arrondie:'Arrondie', bd:'BD', manuscrite:'Manuscrite', serif:'Classique', mono:'Machine', etroite:'Étroite'},
   dt:{normale:'Normale', maj:'Majuscules', courte:'Courte', cachee:'Cachée'},
   mt:{oui:'Affichée', non:'Cachée'},
+  pn:{'0':'Droite', g2:'Un peu à gauche', g5:'À gauche', d2:'Un peu à droite', d5:'À droite'},
+  an:{aucune:'Aucune', respire:'Respire', flotte:'Flotte', brille:'Reflet qui passe', arcenciel:'Bord arc-en-ciel', battement:'Battement', balance:'Balance'},
+  al:{auto:'Normal', gauche:'À gauche', centre:'Centré', droite:'À droite'},
+  op:{'100':'Normal', '70':'Plus transparent', '40':'Très transparent', '0':'Sans fond'},
   ifo:{origine:'Arrondie', ronde:'Ronde', carree:'Carrée', goutte:'Goutte', feuille:'Feuille', fleur:'Galet'},
   ica:{aucun:'Aucun', contour:'Contour', neon:'Néon', autocollant:'Autocollant', cartoon:'Cartoon', ombre:'Ombre', relief:'Relief'},
   ifi:{aucun:'Normales', vif:'Vives', pastel:'Pastel', nb:'Noir et blanc', sepia:'Sépia', nuit:'Sombres', teinte:'D\'une seule couleur'},
@@ -724,7 +753,7 @@ function cleanTile(t){
   // forme, effet, couleur de la tuile ; style et taille de l'heure
   if(!STY.forme[t.forme]) delete t.forme; if(!STY.fx[t.fx]) delete t.fx; if(STY.teintes.indexOf(t.teinte)<0) delete t.teinte;
   if(!STY.hs[t.hs]) delete t.hs; if(!STY.ht[t.ht]) delete t.ht;
-  ['te','tt','pf','dt','mt'].forEach(function(k){ if(!STY[k][t[k]]) delete t[k]; });
+  ['te','tt','pf','dt','mt','pn','an','al','op'].forEach(function(k){ if(!STY[k][t[k]]) delete t[k]; });
   // placement libre : colonne (1 à 4), largeur, ligne, hauteur en lignes de 24 px
   if(!(t.c>=1 && t.cw>=1 && t.c+t.cw<=5 && t.r>=1 && t.r<=300 && t.rh>=2 && t.rh<=40) || [t.c,t.cw,t.r,t.rh].some(function(v){ return v!==Math.round(v); })){ delete t.c; delete t.cw; delete t.r; delete t.rh; }
   if(t.full){ if(t.t==='mjpanel'){ t.full=1; t.w=2; t.h=2; } else delete t.full; }
@@ -1020,14 +1049,14 @@ function tileBody(cfg){
 }
 /* Une tuile en erreur n'empêche jamais l'affichage des autres : elle se signale et l'erreur part au journal */
 function tileHtml(cfg, p, idx){
-  var w = (cfg.w===2 ? ' w2' : '')+(cfg.h===2 ? ' h2' : '')+(cfg.full ? ' full' : '')+(cfg.forme ? ' fo-'+cfg.forme : '')+(cfg.fx && cfg.fx!=='verre' ? ' fx-'+cfg.fx : '')+(cfg.te ? ' te-'+cfg.te : '')+(cfg.tt ? ' tt-'+cfg.tt : '')+(cfg.pf ? ' pf-'+cfg.pf : '')+(cfg.dt ? ' dt-'+cfg.dt : ''), body='', tp=TYPES[cfg.t]||{};
+  var w = (cfg.w===2 ? ' w2' : '')+(cfg.h===2 ? ' h2' : '')+(cfg.full ? ' full' : '')+(cfg.forme ? ' fo-'+cfg.forme : '')+(cfg.fx && cfg.fx!=='verre' ? ' fx-'+cfg.fx : '')+(cfg.te ? ' te-'+cfg.te : '')+(cfg.tt ? ' tt-'+cfg.tt : '')+(cfg.pf ? ' pf-'+cfg.pf : '')+(cfg.dt ? ' dt-'+cfg.dt : '')+(cfg.pn ? ' pn-'+cfg.pn : '')+(cfg.an ? ' an-'+cfg.an : '')+(cfg.al ? ' al-'+cfg.al : '')+(cfg.op ? ' op-'+cfg.op : ''), body='', tp=TYPES[cfg.t]||{};
   try{ body=tileBody(cfg); }
   catch(e){ logErr('Tuile « '+(tp.n||cfg.t)+' » : '+(e&&e.message||e)); body='<div class="hd">'+ic(tp.i||'info')+esc(tp.n||'Tuile')+'</div><div class="terr">Indisponible pour le moment</div>'; }
   var ed = '<div class="ed"><button data-ed="left" aria-label="Avant">'+ic('left')+'</button><button data-ed="size" aria-label="Taille">'+ic('size')+'</button><button data-ed="style" aria-label="Style">'+ic('palette')+'</button><button data-ed="right" aria-label="Après">'+ic('right')+'</button><button class="x" data-ed="del" aria-label="Retirer">'+ic('x')+'</button></div>';
   var lib = C.libre && cfg.c && !isJvPage(p);
   var sv = (lib ? '--c:'+cfg.c+';--cw:'+cfg.cw+';--row:'+cfg.r+';--rh:'+cfg.rh+';' : '')+(cfg.teinte ? '--acc:'+cfg.teinte+';' : '');
   var st = sv ? ' style="'+sv+'"' : '';
-  var po = lib ? '<div class="poignee" aria-label="Agrandir"><svg class="i" viewBox="0 0 24 24"><path d="M21 15v6h-6M21 21l-8-8M9 3H3v6"/></svg></div>' : '';
+  var po = lib ? '<div class="poignee" aria-label="Agrandir"><svg class="i" viewBox="0 0 24 24"><path d="M15 3h6v6M21 3l-8 8M3 15v6h6"/></svg></div>' : '';
   return '<div class="tile sh t-'+cfg.t+w+'" data-p="'+p+'" data-i="'+idx+'" data-t="'+cfg.t+'"'+st+'>'+body+ed+po+'</div>';
 }
 setInterval(function(){ if(!document.hidden && C.appStyle!=='origine' && document.querySelector('.tile[data-t="app"]')){ NOTIFS.t=0; refresh('app'); } }, 20000);
@@ -2505,13 +2534,15 @@ function styleSheet(p, i){
   if(o.t==='clock') h+='<div class="lbl">Style de l\'heure</div>'+row('hs', STY.hs, o.hs||'classique')+'<div class="lbl">Taille de l\'heure</div>'+row('ht', STY.ht, o.ht||'n')+
     '<div class="lbl">Date</div>'+row('dt', STY.dt, o.dt||'normale')+'<div class="lbl">Météo à côté de l\'heure</div>'+row('mt', STY.mt, o.mt||'oui');
   h+='<div class="lbl">Effet du texte ('+(o.t==='clock'?'heure et température':'chiffres et valeurs')+')</div>'+row('te', STY.te, o.te||'aucun')+
-    '<div class="lbl">Police</div>'+row('pf', STY.pf, o.pf||'auto')+(o.t!=='clock' ? '<div class="lbl">Taille des valeurs</div>'+row('tt', STY.tt, o.tt||'n') : '');
+    '<div class="lbl">Police</div>'+row('pf', STY.pf, o.pf||'auto')+'<div class="lbl">Alignement</div>'+row('al', STY.al, o.al||'auto')+
+    '<div class="lbl">Fond de la tuile</div>'+row('op', STY.op, o.op||'100')+'<div class="lbl">Pencher la tuile</div>'+row('pn', STY.pn, o.pn||'0')+
+    '<div class="lbl">Animation</div>'+row('an', STY.an, o.an||'aucune')+(o.t!=='clock' ? '<div class="lbl">Taille des valeurs</div>'+row('tt', STY.tt, o.tt||'n') : '');
   h+='<div class="row"><button data-sk="reset" data-sv="1">Remettre le style d\'origine</button></div></div>';
   openSheet(h, 'style');
   $('sbody').querySelectorAll('[data-sk]').forEach(function(b){ b.onclick=safe(function(){
     var k=b.dataset.sk, v=b.dataset.sv;
-    if(k==='reset'){ ['forme','fx','teinte','hs','ht','te','tt','pf','dt','mt'].forEach(function(x){ delete o[x]; }); }
-    else if(!v || { forme:'arrondi', fx:'verre', hs:'classique', ht:'n', te:'aucun', tt:'n', pf:'auto', dt:'normale', mt:'oui' }[k]===v) delete o[k]; else o[k]=v;
+    if(k==='reset'){ ['forme','fx','teinte','hs','ht','te','tt','pf','dt','mt','pn','an','al','op'].forEach(function(x){ delete o[x]; }); }
+    else if(!v || { forme:'arrondi', fx:'verre', hs:'classique', ht:'n', te:'aucun', tt:'n', pf:'auto', dt:'normale', mt:'oui', pn:'0', an:'aucune', al:'auto', op:'100' }[k]===v) delete o[k]; else o[k]=v;
     save(); render(); styleSheet(p, i);
   },'Style'); });
 }
@@ -2571,29 +2602,57 @@ $('bLibre').onclick=safe(function(){
   else { libreMesure(); save(); render(); toast('Placement libre : glisse les tuiles où tu veux, la poignée en bas à droite change leur taille'); }
   $('bLibre').classList.toggle('on', !!C.libre);
 });
-var LG=null;
+var LG=null, DOIGTS={};
+/* Gestes en mode modification : un doigt glisse la tuile, deux doigts l'agrandissent ou la rétrécissent (écarter / pincer),
+   la poignée en bas à droite change aussi sa taille. Pincer passe tout seul en placement libre. */
 $('pages').addEventListener('pointerdown', function(e){
-  if(!C.libre || !document.body.classList.contains('edit') || e.target.closest('[data-ed]') || e.target.closest('[data-pg]')) return;
+  if(!document.body.classList.contains('edit') || e.target.closest('[data-ed]') || e.target.closest('[data-pg]')) return;
   var tl=e.target.closest('.tile'); if(!tl || tl.closest('.jvpage')) return;
-  var p=+tl.dataset.p, i=+tl.dataset.i, o=C.pages[p] && C.pages[p][i]; if(!o || !o.c) return;
-  var g=tl.parentNode.getBoundingClientRect();
-  LG={tl:tl, p:p, i:i, o:o, x0:e.clientX, y0:e.clientY, taille:!!e.target.closest('.poignee'), colw:(g.width+8)/4, c:o.c, r:o.r, cw:o.cw, rh:o.rh};
+  DOIGTS[e.pointerId]={x:e.clientX, y:e.clientY};
+  var ids=Object.keys(DOIGTS);
+  if(ids.length===2 && LG && LG.tl===tl){ pinceDebut(); e.preventDefault(); return; }
+  if(ids.length===2 && !C.libre){
+    var p0=+tl.dataset.p, i0=+tl.dataset.i; libreMesure(); save(); render(); toast('Placement libre activé : écarte ou pince deux doigts sur une tuile');
+    tl=document.querySelector('.page .tile[data-p="'+p0+'"][data-i="'+i0+'"]'); if(!tl) return;
+    LG=libreEtat(tl, e, false); if(LG) pinceDebut(); e.preventDefault(); return;
+  }
+  if(!C.libre || ids.length>1) return;
+  LG=libreEtat(tl, e, !!e.target.closest('.poignee')); if(!LG) return;
   try{ tl.setPointerCapture(e.pointerId); }catch(er){}
   tl.classList.add('glisse'); e.preventDefault();
 });
+function libreEtat(tl, e, taille){
+  var p=+tl.dataset.p, i=+tl.dataset.i, o=C.pages[p] && C.pages[p][i]; if(!o || !o.c) return null;
+  var g=tl.parentNode.getBoundingClientRect(); tl.classList.add('glisse');
+  return {tl:tl, p:p, i:i, o:o, x0:e.clientX, y0:e.clientY, taille:taille, colw:(g.width+8)/4, c:o.c, r:o.r, cw:o.cw, rh:o.rh};
+}
+function ecart(){ var v=Object.keys(DOIGTS).map(function(k){ return DOIGTS[k]; }); return v.length<2 ? null : {x:Math.abs(v[0].x-v[1].x), y:Math.abs(v[0].y-v[1].y)}; }
+function pinceDebut(){ var d=ecart(); if(!d || !LG) return; LG.pince=true; LG.taille=false; LG.e0=d; LG.tl.style.transform=''; LG.tl.classList.add('pince'); }
 $('pages').addEventListener('pointermove', function(e){
+  if(DOIGTS[e.pointerId]){ DOIGTS[e.pointerId].x=e.clientX; DOIGTS[e.pointerId].y=e.clientY; }
   if(!LG) return; var dx=e.clientX-LG.x0, dy=e.clientY-LG.y0;
-  if(LG.taille){
-    var cw=Math.max(1, Math.min(5-LG.c, Math.round((LG.cw*LG.colw+dx)/LG.colw))), rh=Math.max(2, Math.min(40, Math.round((LG.rh*LRH+dy)/LRH)));
-    LG.tl.style.setProperty('--cw', cw); LG.tl.style.setProperty('--rh', rh); LG.ncw=cw; LG.nrh=rh;
+  if(LG.pince){
+    var d=ecart(); if(!d) return;
+    // écart horizontal → largeur, écart vertical → hauteur (un geste en biais change les deux)
+    var fx = LG.e0.x>40 ? d.x/LG.e0.x : 1 + (d.x-LG.e0.x)/(LG.colw*1.5);
+    var fy = LG.e0.y>40 ? d.y/LG.e0.y : 1 + (d.y-LG.e0.y)/(LRH*3);
+    var cw=Math.max(1, Math.min(4, Math.round(LG.cw*fx))), rh=Math.max(2, Math.min(40, Math.round(LG.rh*fy)));
+    var c=Math.max(1, Math.min(LG.c, 5-cw));
+    LG.tl.style.setProperty('--cw', cw); LG.tl.style.setProperty('--rh', rh); LG.tl.style.setProperty('--c', c); LG.ncw=cw; LG.nrh=rh; LG.nc=c;
+  } else if(LG.taille){
+    var cw2=Math.max(1, Math.min(5-LG.c, Math.round((LG.cw*LG.colw+dx)/LG.colw))), rh2=Math.max(2, Math.min(40, Math.round((LG.rh*LRH+dy)/LRH)));
+    LG.tl.style.setProperty('--cw', cw2); LG.tl.style.setProperty('--rh', rh2); LG.ncw=cw2; LG.nrh=rh2;
   } else LG.tl.style.transform='translate('+dx+'px,'+dy+'px)';
 });
 function libreFin(e){
-  if(!LG) return; var L=LG; LG=null; L.tl.classList.remove('glisse'); L.tl.style.transform='';
+  delete DOIGTS[e.pointerId];
+  if(!LG) return;
+  if(LG.pince && Object.keys(DOIGTS).length) return;   // un doigt encore posé : on attend qu'il se lève
+  var L=LG; LG=null; DOIGTS={}; L.tl.classList.remove('glisse'); L.tl.classList.remove('pince'); L.tl.style.transform='';
   var dx=e.clientX-L.x0, dy=e.clientY-L.y0, o=L.o;
-  if(L.taille){
-    var cw=L.ncw||o.cw, rh=L.nrh||o.rh;
-    o.cw=cw; o.rh=rh; librePousse(L.p, L.i);
+  if(L.pince || L.taille){
+    o.cw=L.ncw||o.cw; o.rh=L.nrh||o.rh; if(L.nc) o.c=L.nc; librePousse(L.p, L.i);
+    if(L.pince) toast('Taille : '+o.cw+' colonne'+(o.cw>1?'s':'')+' × '+o.rh+' lignes');
   } else {
     if(Math.abs(dx)<6 && Math.abs(dy)<6){ render(); return; }
     var c=Math.max(1, Math.min(5-o.cw, L.c+Math.round(dx/L.colw))), r=Math.max(1, L.r+Math.round(dy/LRH));
