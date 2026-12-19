@@ -3467,7 +3467,8 @@ $('pages').addEventListener('pointerdown', function(e){
 function libreEtat(tl, e, taille){
   var p=+tl.dataset.p, i=+tl.dataset.i, o=C.pages[p] && C.pages[p][i]; if(!o || !o.c) return null;
   var g=tl.parentNode.getBoundingClientRect(); tl.classList.add('glisse');
-  return {tl:tl, p:p, i:i, o:o, x0:e.clientX, y0:e.clientY, taille:taille, colw:(g.width+8)/4, c:o.c, r:o.r, cw:o.cw, rh:o.rh};
+  var pgEl=tl.closest('.page');
+  return {tl:tl, p:p, i:i, o:o, x0:e.clientX, y0:e.clientY, taille:taille, colw:(g.width+8)/4, c:o.c, r:o.r, cw:o.cw, rh:o.rh, pg:pgEl, sc0:pgEl?pgEl.scrollTop:0, vit:0};
 }
 function ecart(){ var v=Object.keys(DOIGTS).map(function(k){ return DOIGTS[k]; }); return v.length<2 ? null : {x:Math.abs(v[0].x-v[1].x), y:Math.abs(v[0].y-v[1].y)}; }
 function pinceDebut(){ var d=ecart(); if(!d || !LG) return; LG.pince=true; LG.taille=false; LG.e0=d; LG.tl.style.transform=''; LG.tl.classList.add('pince'); }
@@ -3485,22 +3486,36 @@ $('pages').addEventListener('pointermove', function(e){
   } else if(LG.taille){
     var cw2=Math.max(1, Math.min(5-LG.c, Math.round((LG.cw*LG.colw+dx)/LG.colw))), rh2=Math.max(2, Math.min(40, Math.round((LG.rh*LRH+dy)/LRH)));
     LG.tl.style.setProperty('--cw', cw2); LG.tl.style.setProperty('--rh', rh2); LG.ncw=cw2; LG.nrh=rh2;
-  } else LG.tl.style.transform='translate('+dx+'px,'+dy+'px)';
+  } else {
+    // près du haut ou du bas de l'écran, la page défile toute seule et la tuile suit le doigt
+    LG.dx=dx; LG.dyD=dy; var H=window.innerHeight, zone=110;
+    LG.vit = e.clientY<zone ? -Math.ceil((zone-e.clientY)/7) : e.clientY>H-zone ? Math.ceil((e.clientY-(H-zone))/7) : 0;
+    libreDecale(); if(LG.vit && !LG.raf) LG.raf=requestAnimationFrame(libreDefile);
+  }
 });
+function libreDecale(){ if(!LG || !LG.pg) return; var ds=LG.pg.scrollTop-LG.sc0; LG.tl.style.transform='translate('+(LG.dx||0)+'px,'+((LG.dyD||0)+ds)+'px)'; }
+function libreDefile(){
+  if(!LG){ return; } LG.raf=0; if(!LG.vit || !LG.pg) return;
+  var avant=LG.pg.scrollTop; LG.pg.scrollTop=avant+LG.vit;
+  // tout en bas : on agrandit la zone pour pouvoir descendre la tuile plus bas
+  if(LG.vit>0 && LG.pg.scrollTop===avant){ var gr=LG.tl.parentNode; gr.style.minHeight=(gr.scrollHeight+LG.vit*4)+'px'; LG.pg.scrollTop=avant+LG.vit; }
+  libreDecale(); LG.raf=requestAnimationFrame(libreDefile);
+}
 function libreFin(e){
   delete DOIGTS[e.pointerId];
   if(!LG) return;
   if(LG.pince && Object.keys(DOIGTS).length) return;   // un doigt encore posé : on attend qu'il se lève
   var L=LG; LG=null; DOIGTS={}; L.tl.classList.remove('glisse'); L.tl.classList.remove('pince'); L.tl.style.transform='';
-  var dx=e.clientX-L.x0, dy=e.clientY-L.y0, o=L.o;
+  if(L.raf) cancelAnimationFrame(L.raf);
+  var dx=e.clientX-L.x0, dy=e.clientY-L.y0+(L.pg ? L.pg.scrollTop-L.sc0 : 0), o=L.o;
   if(L.pince || L.taille){
     o.cw=L.ncw||o.cw; o.rh=L.nrh||o.rh; if(L.nc) o.c=L.nc; librePousse(L.p, L.i);
     if(L.pince) toast('Taille : '+o.cw+' colonne'+(o.cw>1?'s':'')+' × '+o.rh+' lignes');
   } else {
     if(Math.abs(dx)<6 && Math.abs(dy)<6){ render(); return; }
     var c=Math.max(1, Math.min(5-o.cw, L.c+Math.round(dx/L.colw))), r=Math.max(1, L.r+Math.round(dy/LRH));
-    var f=libreOccupe(L.p, L.i, c, r, o.cw, o.rh) ? libreLibre(L.p, L.i, c, r, o.cw, o.rh) : {c:c, r:r};
-    if(f){ o.c=f.c; o.r=f.r; }
+    // la tuile se pose là où on la lâche ; celles qu'elle recouvre descendent pour lui faire de la place
+    o.c=c; o.r=r; librePousse(L.p, L.i);
   }
   save(); render();
 }
