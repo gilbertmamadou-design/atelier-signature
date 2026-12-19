@@ -262,6 +262,25 @@ public class MainActivity extends BridgeActivity {
                 return o.toString();
             } catch (Throwable t) { return ""; }
         }
+        // Temps d'écran du jour (Socle, tuile « Temps d'écran ») : minutes au premier plan depuis minuit, par appli ; "" sans l'accès à l'utilisation
+        @JavascriptInterface
+        public String homeScreenTime() {
+            try {
+                android.app.AppOpsManager ops = (android.app.AppOpsManager) getSystemService(android.content.Context.APP_OPS_SERVICE);
+                int mode = android.os.Build.VERSION.SDK_INT >= 29 ? ops.unsafeCheckOpNoThrow(android.app.AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), getPackageName())
+                                                                  : ops.checkOpNoThrow(android.app.AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), getPackageName());
+                if (mode != android.app.AppOpsManager.MODE_ALLOWED) return "";
+                android.app.usage.UsageStatsManager usm = (android.app.usage.UsageStatsManager) getSystemService(android.content.Context.USAGE_STATS_SERVICE);
+                java.util.Calendar cal = java.util.Calendar.getInstance(); cal.set(java.util.Calendar.HOUR_OF_DAY, 0); cal.set(java.util.Calendar.MINUTE, 0); cal.set(java.util.Calendar.SECOND, 0); cal.set(java.util.Calendar.MILLISECOND, 0);
+                java.util.Map<String, android.app.usage.UsageStats> m = usm.queryAndAggregateUsageStats(cal.getTimeInMillis(), System.currentTimeMillis());
+                org.json.JSONObject o = new org.json.JSONObject(); long tot = 0;
+                if (m != null) for (java.util.Map.Entry<String, android.app.usage.UsageStats> e : m.entrySet()) {
+                    long ms = e.getValue().getTotalTimeInForeground(); if (ms < 30000 || e.getKey().equals(getPackageName())) continue;
+                    o.put(e.getKey(), ms); tot += ms;
+                }
+                return new org.json.JSONObject().put("total", tot).put("apps", o).toString();
+            } catch (Throwable t) { return ""; }
+        }
         @JavascriptInterface
         public void homeUsageAsk() { runOnUiThread(new Runnable() { public void run() { try { startActivity(new Intent(android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { } } }); }
         @JavascriptInterface
