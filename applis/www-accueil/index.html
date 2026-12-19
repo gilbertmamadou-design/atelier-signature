@@ -507,7 +507,8 @@ body.ic-vs-mignonne .lic{overflow:visible}
 .wanim{display:block;width:100%;height:auto;min-height:64px;border-radius:12px;margin-top:4px}
 .t-aquarium,.t-feu{padding:6px}.t-aquarium .wanim,.t-feu .wanim{height:100%;min-height:90px;margin:0}
 .wrow{display:flex;align-items:center;gap:12px;margin-top:4px}
-.wlune{width:64px;height:64px;flex:none;overflow:visible}
+.wlune{width:76px;height:76px;flex:none;overflow:visible}
+.wrow.lg-g .wlune{width:112px;height:112px}.tile:not(.w2) .wrow.lg-g{flex-direction:column;align-items:center;text-align:center}.t-lune .wrow .big{white-space:nowrap}.wrow.lg-tg{flex-direction:column;align-items:center;text-align:center}.wrow.lg-tg .wlune{width:150px;height:150px}
 .wrow.wseule{justify-content:center;flex:1}.wrow.wseule .wlune{width:100%;height:auto;max-width:230px;max-height:100%}
 .t-lune:has(.wseule){display:flex;flex-direction:column}.t-lune.ti-non .wrow.wseule{margin-top:0}
 .wrings{display:flex;justify-content:space-between;gap:6px;margin-top:6px}
@@ -950,6 +951,7 @@ var STY={
   bs:{classique:'Classique', cartoon:'Cartoon', autocollant:'Autocollant', neon:'Néon', pile:'Pile ronde', bonbon:'Bonbon', mignonne:'Mignonne (avec un visage)'},
   ls:{realiste:'Réaliste', cartoon:'Cartoon', autocollant:'Autocollant', neon:'Néon', bonbon:'Bonbon', mignonne:'Mignonne (avec un visage)'},
   lo:{'0':'Droite', g:'Penchée à gauche', d:'Penchée à droite', gg:'Couchée à gauche', dd:'Couchée à droite'},
+  lg:{n:'Normale', g:'Grande', tg:'Très grande'},
   lp:{oui:'Affiché', non:'Caché'}, ln:{oui:'Affiché', non:'Caché'}, le:{oui:'Affichées', non:'Cachées'},
   bo:{h:'Couchée', v:'Debout', g:'Penchée à gauche', d:'Penchée à droite'},
   op:{'100':'Normal', '70':'Plus transparent', '40':'Très transparent', '0':'Sans fond'},
@@ -978,7 +980,7 @@ function cleanTile(t){
   // forme, effet, couleur de la tuile ; style et taille de l'heure
   if(!STY.forme[t.forme]) delete t.forme; if(!STY.fx[t.fx]) delete t.fx; if(STY.teintes.indexOf(t.teinte)<0) delete t.teinte;
   if(!STY.hs[t.hs]) delete t.hs; if(!STY.ht[t.ht]) delete t.ht;
-  ['te','tt','pf','dt','mt','pn','an','al','op','ti','bj','be','bp','bv','gi','bs','bo','ls','lo','lp','ln','le'].forEach(function(k){ if(!STY[k][t[k]]) delete t[k]; });
+  ['te','tt','pf','dt','mt','pn','an','al','op','ti','bj','be','bp','bv','gi','bs','bo','ls','lo','lp','ln','le','lg'].forEach(function(k){ if(!STY[k][t[k]]) delete t[k]; });
   // placement libre : colonne (1 à 4), largeur, ligne, hauteur en lignes de 24 px
   if(!(t.c>=1 && t.cw>=1 && t.c+t.cw<=5 && t.r>=1 && t.r<=300 && t.rh>=2 && t.rh<=40) || [t.c,t.cw,t.r,t.rh].some(function(v){ return v!==Math.round(v); })){ delete t.c; delete t.cw; delete t.r; delete t.rh; }
   if(t.full){ if(t.t==='mjpanel'){ t.full=1; t.w=2; t.h=2; } else delete t.full; }
@@ -2794,11 +2796,11 @@ function luneHtml(cfg){
   if(st==='bonbon') ap='<ellipse cx="42" cy="34" rx="12" ry="6" fill="rgba(255,255,255,.55)" transform="rotate(-30 42 34)"/>';
   if(st==='mignonne') ap='<g class="lcligne" style="transform-origin:50px 46px"><ellipse cx="41" cy="46" rx="3.2" ry="4.2" fill="#1d2433"/><ellipse cx="59" cy="46" rx="3.2" ry="4.2" fill="#1d2433"/></g><path d="M43 58 q7 6 14 0" stroke="#1d2433" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="35" cy="55" r="3.2" fill="rgba(255,120,140,.5)"/><circle cx="65" cy="55" r="3.2" fill="rgba(255,120,140,.5)"/>';
   var halo=st==='realiste'||st==='mignonne'?' style="filter:drop-shadow(0 0 6px rgba(255,240,200,.6))"':'';
-  var etoiles=cfg.le==='non'?'':'<circle class="lclign" cx="10" cy="16" r="1.6" fill="#fff"/><circle class="lclign" style="animation-delay:1.2s" cx="90" cy="12" r="1.3" fill="#fff"/><circle class="lclign" style="animation-delay:.6s" cx="88" cy="86" r="1.5" fill="#fff"/>';
+  var etoiles=cfg.le==='non'?'':'<circle class="lclign" cx="17" cy="20" r="1.3" fill="#fff"/><circle class="lclign" style="animation-delay:1.2s" cx="84" cy="17" r="1.1" fill="#fff"/><circle class="lclign" style="animation-delay:.6s" cx="83" cy="82" r="1.2" fill="#fff"/>';
   var rot={g:-25, d:25, gg:-60, dd:60}[cfg.lo]||0;
-  var svg='<svg class="wlune wl-'+st+'" viewBox="0 0 100 100">'+etoiles+'<g transform="rotate('+rot+' 50 50)">'+av+'<circle cx="50" cy="50" r="31" fill="'+sombre+'"'+trait+'/><path d="'+lit+'" fill="'+claire+'"'+trait+halo+'/>'+cr+ap+'</g></svg>';
+  var svg='<svg class="wlune wl-'+st+'" viewBox="13 13 74 74">'+etoiles+'<g transform="rotate('+rot+' 50 50)">'+av+'<circle cx="50" cy="50" r="31" fill="'+sombre+'"'+trait+'/><path d="'+lit+'" fill="'+claire+'"'+trait+halo+'/>'+cr+ap+'</g></svg>';
   var tx=(cfg.lp==='non'?'':'<div class="big">'+ecl+' %</div>')+(cfg.ln==='non'?'':'<div class="sub">'+nom+'</div>');
-  return '<div class="hd">'+ic('moon')+'Lune</div><div class="wrow'+(tx?'':' wseule')+'">'+svg+(tx?'<div>'+tx+'</div>':'')+'</div>';
+  return '<div class="hd">'+ic('moon')+'Lune</div><div class="wrow lg-'+(cfg.lg||'n')+(tx?'':' wseule')+'">'+svg+(tx?'<div>'+tx+'</div>':'')+'</div>';
 }
 function journeeHtml(){
   var d=new Date(), j=(d.getHours()*60+d.getMinutes())/1440, sem=(((d.getDay()+6)%7)+j)/7, nbm=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(), mo=(d.getDate()-1+j)/nbm;
@@ -3365,7 +3367,7 @@ function styleSheet(p, i){
   var o=C.pages[p] && C.pages[p][i]; if(!o) return;
   var row=function(k, m, v){ return '<div class="row">'+Object.keys(m).map(function(x){ return '<button data-sk="'+k+'" data-sv="'+x+'"'+(x===v?' class="on"':'')+'>'+esc(m[x])+'</button>'; }).join('')+'</div>'; };
   var h='<h2>Style de la tuile</h2><div class="stl"><div class="lbl">Nom du widget (en haut)</div>'+row('ti', STY.ti, o.ti||'oui')+
-    (o.t==='lune' ? '<div class="lbl">Style de la lune</div>'+row('ls', STY.ls, o.ls||'realiste')+'<div class="lbl">Pencher la lune</div>'+row('lo', STY.lo, o.lo||'0')+
+    (o.t==='lune' ? '<div class="lbl">Style de la lune</div>'+row('ls', STY.ls, o.ls||'realiste')+'<div class="lbl">Taille de la lune</div>'+row('lg', STY.lg, o.lg||'n')+'<div class="lbl">Pencher la lune</div>'+row('lo', STY.lo, o.lo||'0')+
       '<div class="lbl">Pourcentage</div>'+row('lp', STY.lp, o.lp||'oui')+'<div class="lbl">Nom de la phase</div>'+row('ln', STY.ln, o.ln||'oui')+'<div class="lbl">Étoiles</div>'+row('le', STY.le, o.le||'oui')+'<p class="note" style="font-size:12.5px;color:var(--tx2)">Pourcentage et nom cachés : la lune grandit et remplit le widget.</p>' : '')+
     (o.t==='battery' ? '<div class="lbl">Pile animée</div>'+row('bp', STY.bp, o.bp||'oui')+'<div class="lbl">Style de la pile</div>'+row('bs', STY.bs, o.bs||'classique')+'<div class="lbl">Sens de la pile</div>'+row('bo', STY.bo, o.bo||'h')+'<div class="lbl">Pourcentage</div>'+row('bv', STY.bv, o.bv||'oui')+
       '<div class="lbl">Jauge du bas</div>'+row('bj', STY.bj, o.bj||'oui')+'<div class="lbl">Temps restant (« Estimation… »)</div>'+row('be', STY.be, o.be||'oui') : '')+
@@ -3382,8 +3384,8 @@ function styleSheet(p, i){
   openSheet(h, 'style');
   $('sbody').querySelectorAll('[data-sk]').forEach(function(b){ b.onclick=safe(function(){
     var k=b.dataset.sk, v=b.dataset.sv;
-    if(k==='reset'){ ['forme','fx','teinte','hs','ht','te','tt','pf','dt','mt','pn','an','al','op','ti','bj','be','bp','bv','gi','bs','bo','ls','lo','lp','ln','le'].forEach(function(x){ delete o[x]; }); }
-    else if(!v || { forme:'arrondi', fx:'verre', hs:'classique', ht:'n', te:'aucun', tt:'n', pf:'auto', dt:'normale', mt:'oui', pn:'0', an:'aucune', al:'auto', op:'100', ti:'oui', bj:'oui', be:'oui', bp:'oui', bv:'oui', gi:'oui', bs:'classique', bo:'h', ls:'realiste', lo:'0', lp:'oui', ln:'oui', le:'oui' }[k]===v) delete o[k]; else o[k]=v;
+    if(k==='reset'){ ['forme','fx','teinte','hs','ht','te','tt','pf','dt','mt','pn','an','al','op','ti','bj','be','bp','bv','gi','bs','bo','ls','lo','lp','ln','le','lg'].forEach(function(x){ delete o[x]; }); }
+    else if(!v || { forme:'arrondi', fx:'verre', hs:'classique', ht:'n', te:'aucun', tt:'n', pf:'auto', dt:'normale', mt:'oui', pn:'0', an:'aucune', al:'auto', op:'100', ti:'oui', bj:'oui', be:'oui', bp:'oui', bv:'oui', gi:'oui', bs:'classique', bo:'h', ls:'realiste', lo:'0', lp:'oui', ln:'oui', le:'oui', lg:'n' }[k]===v) delete o[k]; else o[k]=v;
     save(); render(); styleSheet(p, i);
   },'Style'); });
 }
