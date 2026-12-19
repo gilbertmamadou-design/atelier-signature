@@ -315,6 +315,7 @@ body.libre.edit .page:not(.jvpage) .tile .poignee{display:flex}
 .tile.fx-relief{box-shadow:0 14px 28px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.18);transform:translateY(-2px)}
 .tile.fx-pastel{background:color-mix(in srgb,var(--acc) 55%,#fff);color:#141824;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
 .tile.fx-pastel .date,.tile.fx-pastel .hd{color:#2a3040}
+.tile.fx-pastel :is(.big,.time,.nm,.sub,.gnb){color:#141824}.tile.fx-pastel .sub{opacity:.8}
 /* Styles de l'heure */
 .t-clock .time.hs-grasse{font-weight:800;letter-spacing:-2px}
 .t-clock .time.hs-fine{font-weight:100;letter-spacing:1px}
@@ -506,7 +507,8 @@ body.ic-vs-mignonne .lic{overflow:visible}
 .wanim{display:block;width:100%;height:auto;min-height:64px;border-radius:12px;margin-top:4px}
 .t-aquarium,.t-feu{padding:6px}.t-aquarium .wanim,.t-feu .wanim{height:100%;min-height:90px;margin:0}
 .wrow{display:flex;align-items:center;gap:12px;margin-top:4px}
-.wlune{width:64px;height:64px;flex:none;overflow:visible}
+.wlune{width:76px;height:76px;flex:none;overflow:visible}
+.wrow.lg-g .wlune{width:112px;height:112px}.tile:not(.w2) .wrow.lg-g{flex-direction:column;align-items:center;text-align:center}.t-lune .wrow .big{white-space:nowrap}.wrow.lg-tg{flex-direction:column;align-items:center;text-align:center}.wrow.lg-tg .wlune{width:150px;height:150px}
 .wrow.wseule{justify-content:center;flex:1}.wrow.wseule .wlune{width:100%;height:auto;max-width:230px;max-height:100%}
 .t-lune:has(.wseule){display:flex;flex-direction:column}.t-lune.ti-non .wrow.wseule{margin-top:0}
 .wrings{display:flex;justify-content:space-between;gap:6px;margin-top:6px}
@@ -563,6 +565,64 @@ body.ic-vs-mignonne .lic{overflow:visible}
 @keyframes fPop{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 #sfond.fixe *,.fch *{animation:none!important}
 @media (prefers-reduced-motion:reduce){#sfond *{animation:none!important}}
+/* Mes dispositions */
+.dlist{display:flex;flex-direction:column;gap:8px;margin:6px 0 12px}
+.ditem{display:flex;align-items:center;gap:6px;padding:10px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--tile-b)}
+.ditem .dnom{flex:1;min-width:0;display:flex;flex-direction:column}.ditem .dnom b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ditem .dnom span{font-size:12px;color:var(--tx2)}
+.ditem button{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid var(--tile-b);font-size:13px}
+.dcode{width:100%;min-height:90px;margin-top:6px;border-radius:12px;background:rgba(0,0,0,.3);color:var(--tx);border:1px solid var(--tile-b);padding:10px;font:12px monospace;word-break:break-all}
+/* Mascotte */
+#masc{position:fixed;left:0;right:0;bottom:calc(var(--nb) + 128px);height:0;z-index:3;pointer-events:none}
+#masc .mmarche{position:absolute;bottom:0;left:0;width:64px;animation:mMarche 46s linear infinite}
+#masc.repos .mmarche{animation:none;left:calc(100% - 82px)}
+#masc .mperso{display:block;width:64px;height:70px;padding:0;border:0;background:none;pointer-events:auto;animation:mPas .5s ease-in-out infinite alternate;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
+#masc.repos .mperso{animation:mRespire 3s ease-in-out infinite}
+#masc .mperso svg{width:100%;height:100%;overflow:visible}
+#masc.saute .mperso{animation:mSaut .6s ease-out}
+#masc .mbulle{position:absolute;bottom:76px;left:50%;transform:translateX(-50%) scale(.6);opacity:0;white-space:nowrap;background:#fff;color:#141824;font-weight:700;font-size:13.5px;padding:8px 12px;border-radius:14px;border:3px solid #111;transition:all .2s;pointer-events:none}
+#masc.parle .mbulle{opacity:1;transform:translateX(-50%) scale(1)}
+#masc .mbulle:after{content:'';position:absolute;left:50%;bottom:-9px;margin-left:-7px;border:7px solid transparent;border-top-color:#111;border-bottom:0}
+.mcligne{animation:lCligne 4.5s infinite}.mclign{animation:lClign 1.4s steps(1) infinite}.mzz{animation:lFlotte 3s ease-in-out infinite}.mgoutte{animation:lGoutte 1.6s ease-in infinite}
+@keyframes mMarche{0%{transform:translateX(8px) scaleX(1)}46%{transform:translateX(calc(100vw - 72px)) scaleX(1)}50%{transform:translateX(calc(100vw - 72px)) scaleX(-1)}96%{transform:translateX(8px) scaleX(-1)}100%{transform:translateX(8px) scaleX(1)}}
+@keyframes mPas{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-4px) rotate(3deg)}}
+@keyframes mRespire{0%,100%{transform:scale(1,1)}50%{transform:scale(1.04,.97)}}
+@keyframes mSaut{0%{transform:translateY(0)}40%{transform:translateY(-34px) scale(1.05)}70%{transform:translateY(0) scale(1.08,.92)}100%{transform:translateY(0)}}
+#masc.parle .mmarche{animation-play-state:paused}
+#masc.partout{top:0;bottom:auto;height:0}
+#masc.partout .mmarche,#masc.partout.repos .mmarche{animation:none;left:0;top:0;bottom:auto;transform:translate(50vw,60vh)}
+#masc.partout:not(.marche):not(.repos) .mperso{animation:mRespire 3s ease-in-out infinite}
+#masc.partout.gauche .mperso svg{transform:scaleX(-1)}
+#masc.partout .mbulle{bottom:auto;top:-40px}
+.mgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0 12px}
+.mch{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:14px;background:rgba(255,255,255,.06);border:2px solid var(--tile-b);font-size:12px;color:var(--tx)}
+.mch svg{width:48px;height:52px}.mch.on{border-color:var(--acc)}
+@media (prefers-reduced-motion:reduce){#masc *{animation:none!important}}
+/* Dossiers, liste de tâches, minuteur */
+.dgrille{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px;position:relative;cursor:pointer}
+.dgrille.large{grid-template-columns:repeat(4,1fr)}
+.dgrille .dic{display:flex;justify-content:center}.dgrille .dic :is(img,.ph,.lic){width:40px;height:40px}
+.dgrille .dvide{grid-column:1/-1;font-size:13px;color:var(--tx2);padding:10px 0}
+.dgrille .dplus{position:absolute;right:-4px;bottom:-4px;background:var(--acc);color:#0c0f18;font-weight:800;font-size:11px;padding:2px 6px;border-radius:9px}
+.dchk{position:relative;border-radius:14px}.dchk.on{background:rgba(255,255,255,.12);outline:2px solid var(--acc)}
+.dchk.on:after{content:'✓';position:absolute;top:2px;right:6px;font-weight:900;color:var(--acc)}
+.tlist{display:flex;flex-direction:column;gap:4px;margin:6px 0}
+.titem{display:flex;align-items:center;gap:10px;padding:7px 4px;border-radius:10px;background:none;border:0;color:inherit;text-align:left;font-size:14.5px}
+.tcase{flex:none;width:24px;height:24px;border-radius:8px;border:2.5px solid var(--acc);display:flex;align-items:center;justify-content:center;font-weight:900;color:#0c0f18;transition:all .2s}
+.titem.ok .tcase{background:var(--acc);animation:tPop .35s ease-out}.titem.ok .ttx{text-decoration:line-through;opacity:.55}
+.tajout{margin-top:4px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid var(--tile-b);font-size:13px;color:inherit}
+.tvider{margin-left:6px}
+.confetti{position:fixed;width:8px;height:8px;border-radius:2px;z-index:30;pointer-events:none;animation:conf .9s ease-out forwards}
+@keyframes conf{to{transform:translate(var(--dx),calc(var(--dy) + 60px)) rotate(540deg);opacity:0}}
+@keyframes tPop{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.sablier{width:54px;height:90px;flex:none}.sablier.tourne{animation:sab 60s linear infinite}.sgrain{animation:sgr .5s linear infinite}
+@keyframes sab{0%,96%{transform:rotate(0)}100%{transform:rotate(0)}}
+@keyframes sgr{to{stroke-dashoffset:-7}}
+.mbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.mbtns button{padding:9px 4px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid var(--tile-b);font-size:13px;color:inherit}
+/* Mode nuit */
+body.modenuit #home{filter:brightness(.78) sepia(.22)}
+body.modenuit #sfond{filter:brightness(.55) saturate(.8)}
+body.modenuit #masc{filter:brightness(.8)}
+#sfond{transition:transform .25s ease-out}
 .t-clock .ana{display:block}
 .t-clock .ana svg{display:block}
 .t-clock .time.ht-p{font-size:42px}.t-clock .time.ht-g{font-size:78px}.t-clock .time.ht-tg{font-size:100px}
@@ -854,6 +914,7 @@ var TYPES = {
   meteoapp:{n:'Météo : aujourd\'hui',i:'sun',w:2}, reseau:{n:'Réseau : connexion, débit et VPN',i:'web',w:1}, lecteur:{n:'Lecteur PDF : documents récents',i:'pdf',w:2}, solaire:{n:'Solaire : dernier projet',i:'solar',w:1}, presentation:{n:'Présentation : dernière présentation',i:'easel',w:1}, voyage:{n:'Carnet de voyage : dernier carnet',i:'stamp',w:1}, majordome:{n:'Majordome : commande vocale',i:'orb',w:1}, mjpanel:{n:'Majordome : panneau d\'accueil (sphère et résumé)',i:'orb',w:2,tall:1,h:2}, texte:{n:'Texte : dernier document',i:'doc',w:1}, tableur:{n:'Tableur : dernier classeur',i:'sheet',w:1}, actu:{n:'Actualités : l\'essentiel',i:'news',w:2}, power:{n:'Éteindre le téléphone',i:'power',w:1}, mag:{n:'Mes applis MAG',i:'mag',w:2}, note:{n:'Note rapide',i:'note',w:1},
   ciel:{n:'Ciel du moment (animé)',i:'sun',w:2}, lune:{n:'Phase de la lune',i:'moon',w:1}, journee:{n:'Ma journée : jour, semaine, mois, année',i:'clock',w:2},
   aquarium:{n:'Aquarium (animé)',i:'sun',w:2}, feu:{n:'Feu de cheminée (animé)',i:'sun',w:2}, plante:{n:'Ma plante qui pousse',i:'sun',w:1}, fetes:{n:'Prochaine fête : compte à rebours',i:'cal',w:1},
+  dossier:{n:'Dossier d\'applis',i:'grid',w:1}, taches:{n:'Ma liste de tâches',i:'check',w:2,tall:1}, minuteur:{n:'Minuteur (sablier)',i:'clock',w:2},
   app:{n:'Une appli',i:'grid',w:1,pick:1}, contact:{n:'Un contact',i:'user',w:1,pick:1}, link:{n:'Un site web',i:'link',w:1,pick:1},
   lumieres:{n:'Lumières : pièces et scènes',i:'bulb',w:2,tall:1}, volets:{n:'Volets roulants',i:'blind',w:2,tall:1},
   nextev:{n:'Prochain rendez-vous',i:'cal',w:1}, magrecent:{n:'Ma Suite : applis récentes',i:'mag',w:2,tall:1}, device:{n:'Batterie et stockage',i:'phonedev',w:1}, wxdetail:{n:'Météo détaillée',i:'cloud',w:2}, bourse:{n:'Bourse : mes actions',i:'trend',w:2}
@@ -890,6 +951,7 @@ var STY={
   bs:{classique:'Classique', cartoon:'Cartoon', autocollant:'Autocollant', neon:'Néon', pile:'Pile ronde', bonbon:'Bonbon', mignonne:'Mignonne (avec un visage)'},
   ls:{realiste:'Réaliste', cartoon:'Cartoon', autocollant:'Autocollant', neon:'Néon', bonbon:'Bonbon', mignonne:'Mignonne (avec un visage)'},
   lo:{'0':'Droite', g:'Penchée à gauche', d:'Penchée à droite', gg:'Couchée à gauche', dd:'Couchée à droite'},
+  lg:{n:'Normale', g:'Grande', tg:'Très grande'},
   lp:{oui:'Affiché', non:'Caché'}, ln:{oui:'Affiché', non:'Caché'}, le:{oui:'Affichées', non:'Cachées'},
   bo:{h:'Couchée', v:'Debout', g:'Penchée à gauche', d:'Penchée à droite'},
   op:{'100':'Normal', '70':'Plus transparent', '40':'Très transparent', '0':'Sans fond'},
@@ -913,10 +975,12 @@ function icoStyle(){
 function cleanTile(t){
   if(!t || typeof t!=='object' || !TYPES[t.t]) return null;
   t.w = t.w===2 ? 2 : 1; t.h = t.h===2 ? 2 : 0;
+  if(t.t==='dossier'){ t.apps=Array.isArray(t.apps)?t.apps.filter(function(k){ return typeof k==='string'; }).slice(0,24):[]; t.nom=typeof t.nom==='string'?t.nom.slice(0,30):'Dossier'; }
+  if(t.t==='taches'){ t.items=Array.isArray(t.items)?t.items.filter(function(x){ return x && typeof x.t==='string'; }).slice(0,15).map(function(x){ return {t:x.t.slice(0,80), ok:!!x.ok}; }):[]; }
   // forme, effet, couleur de la tuile ; style et taille de l'heure
   if(!STY.forme[t.forme]) delete t.forme; if(!STY.fx[t.fx]) delete t.fx; if(STY.teintes.indexOf(t.teinte)<0) delete t.teinte;
   if(!STY.hs[t.hs]) delete t.hs; if(!STY.ht[t.ht]) delete t.ht;
-  ['te','tt','pf','dt','mt','pn','an','al','op','ti','bj','be','bp','bv','gi','bs','bo','ls','lo','lp','ln','le'].forEach(function(k){ if(!STY[k][t[k]]) delete t[k]; });
+  ['te','tt','pf','dt','mt','pn','an','al','op','ti','bj','be','bp','bv','gi','bs','bo','ls','lo','lp','ln','le','lg'].forEach(function(k){ if(!STY[k][t[k]]) delete t[k]; });
   // placement libre : colonne (1 à 4), largeur, ligne, hauteur en lignes de 24 px
   if(!(t.c>=1 && t.cw>=1 && t.c+t.cw<=5 && t.r>=1 && t.r<=300 && t.rh>=2 && t.rh<=40) || [t.c,t.cw,t.r,t.rh].some(function(v){ return v!==Math.round(v); })){ delete t.c; delete t.cw; delete t.r; delete t.rh; }
   if(t.full){ if(t.t==='mjpanel'){ t.full=1; t.w=2; t.h=2; } else delete t.full; }
@@ -941,7 +1005,7 @@ function jvConf(j){
   o.rooms=Array.isArray(j.rooms) ? j.rooms.filter(function(x){ return typeof x==='string'; }).slice(0,3) : null;
   return o;
 }
-function restoreNotes(n){ if(n && typeof n==='object') Object.keys(n).forEach(function(k){ if(/^socle-note/.test(k) && lsGet(k)==null) lsSet(k, String(n[k])); }); }
+function restoreNotes(n){ if(n && typeof n==='object') Object.keys(n).forEach(function(k){ if((/^socle-note/.test(k) || k==='socle-dispos') && lsGet(k)==null) lsSet(k, String(n[k])); }); }
 function loadConf(){
   var raw=lsGet(KEY), c=J(raw,null);
   if(!c || typeof c!=='object' || Array.isArray(c) || !cleanPages(c)){
@@ -960,6 +1024,9 @@ function loadConf(){
   o.opacity=Math.max(20,Math.min(90,+o.opacity||55)); if(o.cols!==5) o.cols=4;
   o.jv=jvConf(o.jv); o.libre=!!o.libre;
   if(typeof o.fond!=='string' || !/^[a-z]{2,20}$/.test(o.fond)) o.fond=null; o.fondAnim = o.fondAnim!==false;
+  if(typeof o.theme!=='string') delete o.theme;
+  o.nuit = {auto:1, toujours:1}[o.nuit] ? o.nuit : 'non'; o.parallaxe=!!o.parallaxe;
+  var M=(o.masc && typeof o.masc==='object') ? o.masc : {}; o.masc={k: /^(blob|chat|robot|fantome)$/.test(M.k) ? M.k : null, c: /^#[0-9a-f]{6}$/i.test(M.c) ? M.c : null, noel: !!M.noel, zone: M.zone==='partout' ? 'partout' : 'bas'};
   var I=(o.ico && typeof o.ico==='object') ? o.ico : {}; o.ico={};
   [['fo','ifo'],['ca','ica'],['fi','ifi'],['ta','ita'],['nm','inm'],['vi','ivi'],['vs','ivs']].forEach(function(x){ if(STY[x[1]][I[x[0]]] && ['origine','aucun','n','normal','oui','classique'].indexOf(I[x[0]])<0) o.ico[x[0]]=I[x[0]]; });
   return o;
@@ -999,6 +1066,7 @@ function backupNow(){
   if(!S || !S.stateSave) return;
   try{
     var n={}; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(/^socle-note/.test(k)) n[k]=localStorage.getItem(k); }
+    var dp=lsGet('socle-dispos'); if(dp) n['socle-dispos']=dp;
     S.stateSave(JSON.stringify({c:C, n:n, at:Date.now()}));
     if(!INT && A && A.backupPut) A.backupPut(JSON.stringify({app:'Socle', c:C, n:n}));   // reprise possible par l'accueil complet de Majordome
   }catch(e){ logErr('Copie de secours : '+e.message); }
@@ -1214,6 +1282,9 @@ function tileBody(cfg){
     case 'feu': body = feuHtml(); break;
     case 'plante': body = planteHtml(); break;
     case 'fetes': body = fetesHtml(); break;
+    case 'dossier': body = dossierHtml(cfg); break;
+    case 'taches': body = tachesHtml(cfg); break;
+    case 'minuteur': body = minuteurHtml(); break;
     case 'wxdetail': body = wxDetailHtml(cfg); break;
     case 'bourse': body = bourseHtml(cfg); break;
   }
@@ -1287,10 +1358,10 @@ if(INT){
 }
 function mjAct(o){ if(INT){ intShow(); mjCall('onSocle', JSON.stringify(o)); return; } if(A) A.homeLaunchWith(MJ, JSON.stringify(o)); }
 function mjBtn(){ var b=$('bMj'); if(b) b.toggleAttribute('hidden', !(C.mjBtn!==false && app(MJ))); }
-function render(){ document.body.classList.toggle('libre', !!C.libre); icoStyle(); fondApply(); if(intFix()) save(); mjBtn(); ensurePages(); for(var p=0;p<C.pages.length;p++) renderPage(p); snapSoon(); jvChrome(); }
+function render(){ document.body.classList.toggle('libre', !!C.libre); icoStyle(); fondApply(); mascApply(); if(intFix()) save(); mjBtn(); ensurePages(); for(var p=0;p<C.pages.length;p++) renderPage(p); snapSoon(); jvChrome(); }
 /* Démarrage : la page affichée d'abord, les autres juste après (l'écran apparaît plus tôt) */
 function renderProgressive(done){
-  document.body.classList.toggle('libre', !!C.libre); icoStyle(); fondApply();
+  document.body.classList.toggle('libre', !!C.libre); icoStyle(); fondApply(); mascApply();
   ensurePages(); renderPage(CP); jvChrome();
   var q=[]; for(var p=0;p<C.pages.length;p++) if(p!==CP) q.push(p);
   (function next(){ if(!q.length){ if(done) done(); return; } setTimeout(safe(function(){ renderPage(q.shift()); next(); },'Rendu'), 0); })();
@@ -1398,7 +1469,7 @@ function fetchWeather(force){
   weatherBusy=true;
   var u='https://api.open-meteo.com/v1/forecast?latitude='+C.city.lat+'&longitude='+C.city.lon+'&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m,is_day&hourly=precipitation_probability,temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_gusts_10m_max&timezone=auto&forecast_days=4';
   fetch(u).then(function(r){ return r.json(); }).then(function(d){
-    if(d && d.current){ d.at=Date.now(); d.lat=C.city.lat; W=d; lsSet('socle-meteo', JSON.stringify(d)); refresh('weather'); refresh('clock'); refresh('wxdetail'); refresh('mjpanel'); fondApply(); snapSoon(); if(sheetType==='weather') weatherSheet(); }
+    if(d && d.current){ d.at=Date.now(); d.lat=C.city.lat; W=d; lsSet('socle-meteo', JSON.stringify(d)); refresh('weather'); refresh('clock'); refresh('wxdetail'); refresh('mjpanel'); fondApply(); mascApply(); snapSoon(); if(sheetType==='weather') weatherSheet(); }
   }).catch(function(){}).then(function(){ weatherBusy=false; });
 }
 function placeName(lat, lon){ try{ var n=A&&A.homePlace?A.homePlace(lat, lon):''; return n||'Ma position'; }catch(e){ return 'Ma position'; } }
@@ -2547,7 +2618,13 @@ $('pages').addEventListener('click', safe(function(e){
   var ap=e.target.closest('[data-app]'); if(ap){ var a=byKey(ap.dataset.app); if(a) launch(a); return; }
   var act=e.target.closest('[data-act]');
   if(act){
-    var k2=act.dataset.act;
+    var k2=act.dataset.act, tl0=act.closest('.tile'), p0=tl0?+tl0.dataset.p:-1, i0=tl0?+tl0.dataset.i:-1, o0=tl0&&C.pages[p0]?C.pages[p0][i0]:null;
+    if(k2==='dos-open' && o0){ dossierSheet(p0, i0, !(o0.apps&&o0.apps.length)); return; }
+    if(k2==='tache-tog' && o0){ var it=o0.items[+act.dataset.j]; if(it){ it.ok=!it.ok; if(it.ok){ confettis(act); try{ navigator.vibrate&&navigator.vibrate(30); }catch(er){} } save(); refresh('taches'); } return; }
+    if(k2==='tache-add' && o0){ var tx=prompt('Nouvelle tâche'); if(tx&&tx.trim()){ o0.items=o0.items||[]; o0.items.push({t:tx.trim().slice(0,80), ok:false}); if(o0.items.length>15) o0.items.shift(); save(); refresh('taches'); } return; }
+    if(k2==='tache-clean' && o0){ o0.items=(o0.items||[]).filter(function(x){ return !x.ok; }); save(); refresh('taches'); return; }
+    if(k2==='min-go'){ minuteurGo(+act.dataset.m); return; }
+    if(k2==='min-stop'){ clearInterval(MINU.t); MINU.fin=0; lsSet('socle-minuteur',''); refresh('minuteur'); return; }
     if(k2==='torch'){ var r=A?A.homeTorch(!A.homeTorchState()):'Disponible dans l\'application'; if(r) toast(r); setTimeout(function(){ refresh('tools'); },150); }
     if(k2==='wx'){ if(C.city) weatherSheet(); else locateMe(); return; }
     if(k2==='compass') compassSheet();
@@ -2719,11 +2796,11 @@ function luneHtml(cfg){
   if(st==='bonbon') ap='<ellipse cx="42" cy="34" rx="12" ry="6" fill="rgba(255,255,255,.55)" transform="rotate(-30 42 34)"/>';
   if(st==='mignonne') ap='<g class="lcligne" style="transform-origin:50px 46px"><ellipse cx="41" cy="46" rx="3.2" ry="4.2" fill="#1d2433"/><ellipse cx="59" cy="46" rx="3.2" ry="4.2" fill="#1d2433"/></g><path d="M43 58 q7 6 14 0" stroke="#1d2433" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="35" cy="55" r="3.2" fill="rgba(255,120,140,.5)"/><circle cx="65" cy="55" r="3.2" fill="rgba(255,120,140,.5)"/>';
   var halo=st==='realiste'||st==='mignonne'?' style="filter:drop-shadow(0 0 6px rgba(255,240,200,.6))"':'';
-  var etoiles=cfg.le==='non'?'':'<circle class="lclign" cx="10" cy="16" r="1.6" fill="#fff"/><circle class="lclign" style="animation-delay:1.2s" cx="90" cy="12" r="1.3" fill="#fff"/><circle class="lclign" style="animation-delay:.6s" cx="88" cy="86" r="1.5" fill="#fff"/>';
+  var etoiles=cfg.le==='non'?'':'<circle class="lclign" cx="17" cy="20" r="1.3" fill="#fff"/><circle class="lclign" style="animation-delay:1.2s" cx="84" cy="17" r="1.1" fill="#fff"/><circle class="lclign" style="animation-delay:.6s" cx="83" cy="82" r="1.2" fill="#fff"/>';
   var rot={g:-25, d:25, gg:-60, dd:60}[cfg.lo]||0;
-  var svg='<svg class="wlune wl-'+st+'" viewBox="0 0 100 100">'+etoiles+'<g transform="rotate('+rot+' 50 50)">'+av+'<circle cx="50" cy="50" r="31" fill="'+sombre+'"'+trait+'/><path d="'+lit+'" fill="'+claire+'"'+trait+halo+'/>'+cr+ap+'</g></svg>';
+  var svg='<svg class="wlune wl-'+st+'" viewBox="13 13 74 74">'+etoiles+'<g transform="rotate('+rot+' 50 50)">'+av+'<circle cx="50" cy="50" r="31" fill="'+sombre+'"'+trait+'/><path d="'+lit+'" fill="'+claire+'"'+trait+halo+'/>'+cr+ap+'</g></svg>';
   var tx=(cfg.lp==='non'?'':'<div class="big">'+ecl+' %</div>')+(cfg.ln==='non'?'':'<div class="sub">'+nom+'</div>');
-  return '<div class="hd">'+ic('moon')+'Lune</div><div class="wrow'+(tx?'':' wseule')+'">'+svg+(tx?'<div>'+tx+'</div>':'')+'</div>';
+  return '<div class="hd">'+ic('moon')+'Lune</div><div class="wrow lg-'+(cfg.lg||'n')+(tx?'':' wseule')+'">'+svg+(tx?'<div>'+tx+'</div>':'')+'</div>';
 }
 function journeeHtml(){
   var d=new Date(), j=(d.getHours()*60+d.getMinutes())/1440, sem=(((d.getDay()+6)%7)+j)/7, nbm=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(), mo=(d.getDate()-1+j)/nbm;
@@ -2841,6 +2918,26 @@ var FONDS={
     return cielMeteo(S, 300, 160, 48)+'<path d="M-20 560 Q100 470 220 540 T440 520 V860 H-20z" fill="'+herbe[0]+'" stroke="#111" stroke-width="4"/>'+arbre(70,560,1.2)+arbre(330,540,1)+
       '<path d="M-20 650 Q120 590 260 660 T440 640 V860 H-20z" fill="'+herbe[1]+'" stroke="#111" stroke-width="4"/><g transform="translate(220 640)"><rect x="-34" y="-40" width="68" height="44" fill="#ffccbc" stroke="#111" stroke-width="4"/><path d="M-44 -38 L0 -76 L44 -38z" fill="#e53935" stroke="#111" stroke-width="4"/><rect x="-10" y="-22" width="20" height="26" fill="#8d5a3b" stroke="#111" stroke-width="3"/><rect class="'+(S.nuit?'fclign':'')+'" x="16" y="-30" width="12" height="12" fill="'+(S.nuit?'#ffe066':'#b3e5fc')+'" stroke="#111" stroke-width="3"/></g>'+
       '<path d="M-20 760 Q140 700 300 770 T440 750 V860 H-20z" fill="'+herbe[2]+'" stroke="#111" stroke-width="4"/>'+precipMeteo(S); }},
+  noel:{n:'Noël', f:function(){
+    var et=''; for(var k=0;k<30;k++) et+='<circle class="fclign" style="animation-delay:-'+(k%7*.4)+'s" cx="'+((k*89)%400)+'" cy="'+((k*53)%360)+'" r="'+(k%4?1:1.7)+'" fill="#fff"/>';
+    var neige=''; for(var j=0;j<45;j++) neige+='<circle class="fneige" style="animation-delay:-'+((j%11)*.7).toFixed(1)+'s;animation-duration:'+(7+j%5)+'s" cx="'+((j*53)%400)+'" cy="'+((j*97)%860-860)+'" r="'+(2+j%3)+'" fill="#fff"/>';
+    var bou=['#ffd740','#ff5252','#40c4ff','#69f0ae','#ff8ac8'], lum='';
+    [[200,470],[176,530],[226,520],[160,600],[240,590],[200,560],[150,670],[252,660],[200,640],[178,700],[224,710]].forEach(function(p,i){ lum+='<circle class="fclign" style="animation-delay:-'+(i*.31).toFixed(2)+'s;animation-duration:1.6s" cx="'+p[0]+'" cy="'+p[1]+'" r="7" fill="'+bou[i%5]+'" stroke="#111" stroke-width="2.5"/>'; });
+    return '<defs><linearGradient id="fno" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1236"/><stop offset="1" stop-color="#2a3570"/></linearGradient></defs><rect width="400" height="860" fill="url(#fno)"/>'+et+
+      '<circle cx="320" cy="120" r="38" fill="#fff4c2" stroke="#111" stroke-width="4"/><path d="M-20 760 Q120 700 260 750 T440 730 V860 H-20z" fill="#eef3f8" stroke="#111" stroke-width="4"/>'+
+      '<rect x="186" y="730" width="28" height="40" fill="#8d5a3b" stroke="#111" stroke-width="4"/><path d="M200 420 L280 740 H120z" fill="#2e7d32" stroke="#111" stroke-width="5" stroke-linejoin="round"/><path d="M200 420 L262 610 H138z" fill="#388e3c" stroke="#111" stroke-width="4" stroke-linejoin="round"/><path d="M200 420 L244 520 H156z" fill="#43a047" stroke="#111" stroke-width="4" stroke-linejoin="round"/>'+
+      '<g class="fpop" style="transform-origin:200px 414px"><path d="M200 390l8 16 18 3-13 12 3 18-16-9-16 9 3-18-13-12 18-3z" fill="#ffd740" stroke="#111" stroke-width="3" stroke-linejoin="round"/></g>'+lum+
+      '<g transform="translate(70 740)"><rect x="-26" y="-30" width="52" height="34" rx="4" fill="#e53935" stroke="#111" stroke-width="4"/><rect x="-5" y="-30" width="10" height="34" fill="#ffd740" stroke="#111" stroke-width="3"/><path d="M0 -30 q-14 -16 -18 -4 q8 6 18 4 q14 -16 18 -4 q-8 6 -18 4" fill="#ffd740" stroke="#111" stroke-width="3"/></g>'+
+      '<g transform="translate(330 748)"><rect x="-22" y="-24" width="44" height="28" rx="4" fill="#40c4ff" stroke="#111" stroke-width="4"/><rect x="-4" y="-24" width="8" height="28" fill="#fff" stroke="#111" stroke-width="3"/></g>'+neige; }},
+  halloween:{n:'Halloween', f:function(){
+    var chauve=function(x,y,d){ return '<g class="fderive" style="animation-duration:'+d+'s"><g class="fbalance" style="transform-origin:'+x+'px '+y+'px"><path transform="translate('+x+' '+y+')" d="M0 0 q-10 -12 -26 -6 q8 2 10 10 q8 -4 16 -4 q8 0 16 4 q2 -8 10 -10 q-16 -6 -26 6z" fill="#111"/></g></g>'; };
+    var citr=function(x,y,s){ return '<g transform="translate('+x+' '+y+') scale('+s+')"><ellipse cx="0" cy="0" rx="46" ry="38" fill="#ff8c1a" stroke="#111" stroke-width="5"/><path d="M-18 -36 q18 -6 36 0M0 -38 v-14 q6 -4 10 0" stroke="#111" stroke-width="5" fill="none"/><path d="M-26 -8 l10 -12 10 12zM6 -8 l10 -12 10 12z" fill="#ffe14d" stroke="#111" stroke-width="3" class="fclign"/><path d="M-26 12 q26 22 52 0 l-8 6 -6 -6 -8 8 -8 -8 -8 8 -6 -6z" fill="#ffe14d" stroke="#111" stroke-width="3" class="fclign"/></g>'; };
+    var et=''; for(var k=0;k<25;k++) et+='<circle class="fclign" style="animation-delay:-'+(k%7*.4)+'s" cx="'+((k*89)%400)+'" cy="'+((k*53)%400)+'" r="'+(k%4?1:1.6)+'" fill="#fff"/>';
+    return '<defs><linearGradient id="fha" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b0b2e"/><stop offset="1" stop-color="#5a1f6b"/></linearGradient></defs><rect width="400" height="860" fill="url(#fha)"/>'+et+
+      '<circle cx="300" cy="150" r="60" fill="#ffe9a8" stroke="#111" stroke-width="5"/>'+chauve(60,200,28)+chauve(200,120,36)+
+      '<path d="M-20 700 Q100 640 220 690 T440 670 V860 H-20z" fill="#2b1240" stroke="#111" stroke-width="5"/><path d="M40 700 L40 560 Q60 520 80 560 V700" fill="#1b0b2e" stroke="#111" stroke-width="4"/>'+
+      '<g class="fflotte" style="animation-duration:5s"><path d="M300 520 v-70 a40 40 0 0 1 80 0 v70 l-13 -10 -13 10 -14 -10 -13 10 -14 -10z" fill="#f2f2f2" stroke="#111" stroke-width="5"/><circle cx="326" cy="448" r="6" fill="#111"/><circle cx="352" cy="448" r="6" fill="#111"/><ellipse cx="339" cy="472" rx="6" ry="8" fill="#111"/></g>'+
+      citr(140,730,1.1)+citr(290,760,.8); }},
   vagues:{n:'Vagues dégradées', f:function(){
     return '<defs><linearGradient id="fw1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2a6c"/><stop offset=".5" stop-color="#b21f1f"/><stop offset="1" stop-color="#fdbb2d"/></linearGradient></defs><rect width="400" height="860" fill="url(#fw1)"/>'+
       [0,1,2,3].map(function(i){ return '<g class="fhoule" style="animation-duration:'+(12+i*4)+'s"><path d="M-200 '+(300+i*130)+' q100 -60 200 0 t200 0 t200 0 t200 0 V860 H-200z" fill="rgba(255,255,255,'+(0.06+i*.03)+')"/></g>'; }).join(''); }}
@@ -2850,20 +2947,274 @@ function fondSvg(k, mini){
   return '<svg viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+F.f()+'</svg>';
 }
 function fondApply(){
-  var el=$('sfond');
-  if(!C.fond || !FONDS[C.fond]){ if(el) el.remove(); document.body.classList.remove('afond'); return; }
+  var el=$('sfond'), fk = C.fond==='saison' ? fondSaison() : C.fond;
+  if(!fk || !FONDS[fk]){ if(el) el.remove(); document.body.classList.remove('afond'); return; }
   if(!el){ el=document.createElement('div'); el.id='sfond'; document.body.insertBefore(el, document.body.firstChild); }
-  var sig=C.fond; if(FONDS[C.fond].meteo){ var S=meteoScene(); sig+='|'+S.w+'|'+S.nuit+'|'+S.ciel[0]; }
-  if(el.dataset.k!==sig){ el.innerHTML=fondSvg(C.fond); el.dataset.k=sig; }
+  var sig=fk; if(FONDS[fk].meteo){ var S=meteoScene(); sig+='|'+S.w+'|'+S.nuit+'|'+S.ciel[0]; }
+  if(el.dataset.k!==sig){ el.innerHTML=fondSvg(fk); el.dataset.k=sig; }
+  if(!C.parallaxe) el.style.transform='';
+  nuitApply();
   el.classList.toggle('fixe', C.fondAnim===false); document.body.classList.add('afond');
 }
 function fondSheet(){
-  var h='<h2>Fond de Socle</h2><p class="note" style="font-size:13px;color:var(--tx2)">Un décor dessiné derrière tes widgets. Les décors « météo » suivent le temps de ta ville et l\'heure : soleil, nuages, pluie, orage, neige, nuit étoilée. « Aucun » garde le fond d\'écran du téléphone.</p><div class="fgrid"><button class="fch'+(!C.fond?' on':'')+'" data-fd=""><span class="fvide">Aucun</span><b>Fond du téléphone</b></button>'+
+  var h0='<h2>Fond de Socle</h2><p class="note" style="font-size:13px;color:var(--tx2)">Un décor dessiné derrière tes widgets. Les décors « météo » suivent le temps de ta ville et l\'heure : soleil, nuages, pluie, orage, neige, nuit étoilée. « Aucun » garde le fond d\'écran du téléphone.</p><div class="fgrid"><button class="fch'+(!C.fond?' on':'')+'" data-fd=""><span class="fvide">Aucun</span><b>Fond du téléphone</b></button><button class="fch'+(C.fond==='saison'?' on':'')+'" data-fd="saison">'+fondSvg(fondSaison())+'<b>Selon la saison</b></button>'+
     Object.keys(FONDS).map(function(k){ return '<button class="fch'+(C.fond===k?' on':'')+'" data-fd="'+k+'">'+fondSvg(k)+'<b>'+esc(FONDS[k].n)+'</b></button>'; }).join('')+'</div>'+
-    '<div class="stl"><div class="lbl">Animation du fond</div><div class="row"><button data-fa="1"'+(C.fondAnim!==false?' class="on"':'')+'>Animé</button><button data-fa="0"'+(C.fondAnim===false?' class="on"':'')+'>Immobile</button></div></div>';
+    '<div class="stl"><div class="lbl">Animation du fond</div><div class="row"><button data-fa="1"'+(C.fondAnim!==false?' class="on"':'')+'>Animé</button><button data-fa="0"'+(C.fondAnim===false?' class="on"':'')+'>Immobile</button></div>'+
+    '<div class="lbl">Bouge quand tu penches le téléphone</div><div class="row"><button data-fp="1"'+(C.parallaxe?' class="on"':'')+'>Oui</button><button data-fp="0"'+(!C.parallaxe?' class="on"':'')+'>Non</button></div>'+
+    '<div class="lbl">Mode nuit (écran plus sombre et plus chaud)</div><div class="row"><button data-fn="non"'+(C.nuit==='non'?' class="on"':'')+'>Non</button><button data-fn="auto"'+(C.nuit==='auto'?' class="on"':'')+'>De 21 h à 7 h</button><button data-fn="toujours"'+(C.nuit==='toujours'?' class="on"':'')+'>Toujours</button></div></div>';
+  var h=h0;
   openSheet(h, 'fond');
   $('sbody').querySelectorAll('[data-fd]').forEach(function(b){ b.onclick=safe(function(){ C.fond=b.dataset.fd||null; save(); fondApply(); fondSheet(); },'Fond'); });
   $('sbody').querySelectorAll('[data-fa]').forEach(function(b){ b.onclick=safe(function(){ C.fondAnim=b.dataset.fa==='1'; save(); fondApply(); fondSheet(); },'Fond'); });
+  $('sbody').querySelectorAll('[data-fp]').forEach(function(b){ b.onclick=safe(function(){ C.parallaxe=b.dataset.fp==='1'; save(); fondApply(); fondSheet(); if(C.parallaxe) toast('Penche le téléphone : le décor bouge doucement'); },'Fond'); });
+  $('sbody').querySelectorAll('[data-fn]').forEach(function(b){ b.onclick=safe(function(){ C.nuit=b.dataset.fn; save(); nuitApply(); fondSheet(); },'Fond'); });
+}
+/* ---------- Mes dispositions : garder plusieurs écrans complets (widgets, fond, styles) et passer de l'un à l'autre ---------- */
+var DISPK='socle-dispos';
+function dispos(){ var l=J(lsGet(DISPK), []); return Array.isArray(l) ? l.filter(function(d){ return d && d.n && d.c && Array.isArray(d.c.pages); }) : []; }
+function disposSet(l){ lsSet(DISPK, JSON.stringify(l.slice(0,12))); backupNow(); }
+function dispoGarder(nom){
+  var c=JSON.parse(JSON.stringify(C)); delete c.tiles;
+  var l=dispos().filter(function(d){ return d.n!==nom; }); l.unshift({n:nom, at:Date.now(), c:c}); disposSet(l);
+}
+function dispoRemettre(d){
+  // la disposition gardée remplace l'écran ; les réglages du téléphone (ville, barre, etc.) suivent aussi
+  var c=JSON.parse(JSON.stringify(d.c)); if(!cleanPages(c)) { toast('Cette disposition est abîmée'); return; }
+  if(C.city && !c.city) c.city=C.city;
+  lsSet(KEY, JSON.stringify(c)); C=loadConf(); save(); render(); goPage(0, true); toast('Disposition « '+d.n+' » remise');
+}
+function dispoCode(d){ try{ return 'SOCLE1:'+btoa(unescape(encodeURIComponent(JSON.stringify({n:d.n, c:d.c})))); }catch(e){ return ''; } }
+function dispoDuCode(t){ try{ var m=/SOCLE1:([A-Za-z0-9+\/=]+)/.exec(String(t).replace(/\s+/g,'')); if(!m) return null; var o=JSON.parse(decodeURIComponent(escape(atob(m[1])))); return o && o.c && Array.isArray(o.c.pages) ? o : null; }catch(e){ return null; } }
+function disposSheet(){
+  var l=dispos();
+  var h='<h2>Mes dispositions</h2><p class="note" style="font-size:13px;color:var(--tx2)">Garde ton écran tel qu\'il est (widgets, places, fond, styles) pour le retrouver plus tard. Les dispositions sont aussi recopiées dans la sauvegarde du téléphone.</p>'+
+    '<div class="stl"><div class="row"><button data-dp="garder">＋ Garder l\'écran actuel</button><button data-dp="coller">Coller un code</button></div></div>'+
+    (l.length ? '<div class="dlist">'+l.map(function(d,i){ return '<div class="ditem"><div class="dnom"><b>'+esc(d.n)+'</b><span>'+new Date(d.at).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' · '+d.c.pages.length+' page'+(d.c.pages.length>1?'s':'')+'</span></div><button data-dp="remettre" data-i="'+i+'">Remettre</button><button data-dp="code" data-i="'+i+'" aria-label="Copier le code">Code</button><button data-dp="suppr" data-i="'+i+'" aria-label="Supprimer">✕</button></div>'; }).join('')+'</div>'
+      : '<p class="note" style="font-size:13px;color:var(--tx2)">Aucune disposition gardée pour l\'instant.</p>')+
+    '<div id="dzone"></div>';
+  openSheet(h, 'dispos');
+  $('sbody').querySelectorAll('[data-dp]').forEach(function(b){ b.onclick=safe(function(){
+    var k=b.dataset.dp, d=l[+b.dataset.i];
+    if(k==='garder'){
+      var n=prompt('Nom de cette disposition', 'Mon écran du '+new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long'}));
+      if(n && n.trim()){ dispoGarder(n.trim().slice(0,40)); toast('Écran gardé'); disposSheet(); }
+    } else if(k==='remettre' && d){ if(confirm('Remettre « '+d.n+' » ? L\'écran actuel sera d\'abord gardé sous « Avant '+d.n+' ».')){ dispoGarder('Avant '+d.n); dispoRemettre(d); closeSheet(); } }
+    else if(k==='suppr' && d){ if(confirm('Supprimer « '+d.n+' » ?')){ l.splice(+b.dataset.i,1); disposSet(l); disposSheet(); } }
+    else if(k==='code' && d){
+      var c=dispoCode(d); $('dzone').innerHTML='<div class="lbl" style="margin-top:8px">Code de « '+esc(d.n)+' » (pour un autre téléphone)</div><textarea class="dcode" readonly>'+esc(c)+'</textarea>';
+      var ta=$('dzone').querySelector('textarea'); ta.select();
+      try{ navigator.clipboard.writeText(c).then(function(){ toast('Code copié'); }, function(){ toast('Sélectionne le code et copie-le'); }); }catch(e){ toast('Sélectionne le code et copie-le'); }
+    } else if(k==='coller'){
+      $('dzone').innerHTML='<div class="lbl" style="margin-top:8px">Colle ici le code d\'une disposition</div><textarea class="dcode" id="dcol" placeholder="SOCLE1:…"></textarea><div class="stl"><div class="row"><button id="dok">Ajouter à mes dispositions</button></div></div>';
+      $('dok').onclick=safe(function(){ var o=dispoDuCode($('dcol').value); if(!o){ toast('Code non reconnu'); return; } var l2=dispos(); l2.unshift({n:String(o.n||'Disposition reçue').slice(0,40), at:Date.now(), c:o.c}); disposSet(l2); toast('Disposition ajoutée'); disposSheet(); },'Code');
+    }
+  },'Dispositions'); });
+}
+
+/* ---------- Thèmes tout-en-un : fond, icônes, widgets et horloge assortis en un seul choix ---------- */
+var THEMES={
+  cartoon:{n:'Cartoon', fond:'ville', ico:{vs:'cartoon', ca:'cartoon', nm:'cartoon'}, tuile:{forme:'bulle', fx:'plein', te:'cartoon'}, hs:'cartoon', bs:'cartoon', ls:'cartoon', acc:'#ffd740'},
+  autocollants:{n:'Autocollants', fond:'autocollants', ico:{vs:'autocollant', ca:'autocollant', nm:'autocollant'}, tuile:{forme:'goutte', fx:'plein', te:'autocollant'}, hs:'autocollant', bs:'autocollant', ls:'autocollant', acc:'#64ffda'},
+  neon:{n:'Néon', fond:'neon', ico:{vs:'neon', ca:'neon', nm:'neon'}, tuile:{forme:'carre', fx:'neon', te:'neon'}, hs:'neon', bs:'neon', ls:'neon', acc:'#ff2fb0'},
+  bonbon:{n:'Bonbon', fond:'bonbon', ico:{vs:'bonbon', fo:'ronde', nm:'gras'}, tuile:{forme:'pilule', fx:'plein', te:'bonbon'}, hs:'bonbon', bs:'bonbon', ls:'bonbon', acc:'#ff8ac8'},
+  espace:{n:'Espace', fond:'espace', ico:{vs:'mignonne', fo:'ronde'}, tuile:{forme:'bulle', fx:'verre', te:'glace'}, hs:'fine', bs:'mignonne', ls:'mignonne', acc:'#8fb4ff'},
+  mer:{n:'Bord de mer', fond:'mer', ico:{fo:'goutte', ca:'ombre'}, tuile:{forme:'goutte', fx:'transparent', te:'ombre'}, hs:'grasse', bs:'bonbon', ls:'realiste', acc:'#4fc3f7'},
+  campagne:{n:'Campagne', fond:'paysage', ico:{fo:'fleur', vs:'mignonne'}, tuile:{forme:'bulle', fx:'plein', te:'ombre'}, hs:'mots', bs:'mignonne', ls:'mignonne', acc:'#69f0ae'},
+  bd:{n:'Bande dessinée', fond:'bd', ico:{vs:'cartoon', ca:'cartoon', nm:'cartoon'}, tuile:{forme:'ticket', fx:'contour', te:'decale'}, hs:'decale', bs:'cartoon', ls:'cartoon', acc:'#e53935'},
+  halloween:{n:'Halloween', fond:'halloween', ico:{vs:'cartoon', ca:'cartoon', fo:'ronde'}, tuile:{forme:'goutte', fx:'plein', te:'cartoon'}, hs:'cartoon', bs:'mignonne', ls:'cartoon', acc:'#ff8c1a'},
+  noel:{n:'Noël', fond:'noel', ico:{vs:'mignonne', ca:'autocollant', fo:'ronde'}, tuile:{forme:'bulle', fx:'degrade', te:'or'}, hs:'retro', bs:'mignonne', ls:'mignonne', acc:'#e53935'}
+};
+var TUILE_K=['forme','fx','teinte','te','hs','ht','bs','ls'];
+function themeAppliquer(k){
+  var T=THEMES[k]; if(!T) return;
+  dispoGarder('Avant le thème '+T.n);
+  C.fond=T.fond; C.fondAnim=true; C.ico=JSON.parse(JSON.stringify(T.ico)); C.theme=k;
+  C.pages.forEach(function(pg, p){ if(isJvPage(p)) return; pg.forEach(function(t){
+    TUILE_K.forEach(function(x){ delete t[x]; });
+    Object.keys(T.tuile).forEach(function(x){ t[x]=T.tuile[x]; }); t.teinte=T.acc;
+    if(t.t==='clock') t.hs=T.hs; if(t.t==='battery') t.bs=T.bs; if(t.t==='lune') t.ls=T.ls;
+  }); });
+  if(k==='noel' && C.masc && C.masc.k) C.masc.noel=true;
+  save(); render(); toast('Thème « '+T.n+' » appliqué. L\'écran d\'avant est gardé dans Mes dispositions.');
+}
+function themeApercu(k){
+  var T=THEMES[k], F=FONDS[T.fond];
+  return '<svg viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+(F?F.f():'')+
+    '<rect x="24" y="60" width="352" height="150" rx="'+(T.tuile.forme==='carre'?8:T.tuile.forme==='pilule'?75:34)+'" fill="'+(T.tuile.fx==='neon'?'rgba(6,8,14,.75)':T.tuile.fx==='pastel'?T.acc:'rgba(255,255,255,.25)')+'" stroke="'+(T.tuile.fx==='neon'||T.tuile.fx==='contour'?T.acc:'#111')+'" stroke-width="'+(/cartoon|bd/.test(k)?8:4)+'"/>'+
+    '<text x="200" y="165" text-anchor="middle" font-size="84" font-weight="900" font-family="sans-serif" fill="'+(T.tuile.fx==='pastel'?'#1d2433':T.acc)+'" stroke="'+(/cartoon|bd/.test(k)?'#111':'none')+'" stroke-width="5" paint-order="stroke">12:34</text>'+
+    [0,1,2,3].map(function(i){ return '<rect x="'+(40+i*86)+'" y="250" width="64" height="64" rx="'+(T.ico.fo==='ronde'?32:16)+'" fill="'+['#5b8cff','#3ddc84','#ff6b5b','#b45cff'][i]+'" stroke="'+(T.ico.ca==='autocollant'?'#fff':T.ico.ca==='neon'?T.acc:'#111')+'" stroke-width="'+(T.ico.ca?6:0)+'"/>'; }).join('')+'</svg>';
+}
+function themesSheet(){
+  var h='<h2>Thèmes tout-en-un</h2><p class="note" style="font-size:13px;color:var(--tx2)">Un seul choix change le fond, les icônes, les widgets et l\'horloge. Ton écran d\'avant est gardé dans « Mes dispositions » pour revenir en arrière.</p><div class="fgrid">'+
+    Object.keys(THEMES).map(function(k){ return '<button class="fch'+(C.theme===k?' on':'')+'" data-th="'+k+'">'+themeApercu(k)+'<b>'+esc(THEMES[k].n)+'</b></button>'; }).join('')+'</div>';
+  openSheet(h, 'themes');
+  $('sbody').querySelectorAll('[data-th]').forEach(function(b){ b.onclick=safe(function(){ themeAppliquer(b.dataset.th); closeSheet(); },'Thème'); });
+}
+
+/* ---------- Mascotte : un petit personnage qui se promène en bas de l'écran et réagit (nuit, pluie, batterie, charge) ---------- */
+var MASC={blob:'Pépite', chat:'Minou', robot:'Bip', fantome:'Boo'};
+var MASC_COUL=['#ffb84d','#ff8ac8','#7cd8ff','#9cf28a','#c792ea','#ffffff'];
+function mascHumeur(){
+  var h=new Date().getHours(), b=BAT && BAT.level!=null ? BAT : (A&&A.homeBattery ? J(A.homeBattery(),{}) : {}), S=meteoScene();
+  if(b.plugged) return 'charge'; if(b.level!=null && b.level<=20) return 'fatigue';
+  if(h>=23 || h<6) return 'dort'; if(S.w==='rain'||S.w==='storm') return 'pluie'; if(S.w==='snow') return 'neige';
+  return 'content';
+}
+function mascSvg(k, col, hum, noel){
+  var corps = k==='chat' ? '<path d="M14 30 L10 8 L28 20 Q40 14 52 20 L70 8 L66 30 Q74 44 68 60 Q60 76 40 76 Q20 76 12 60 Q6 44 14 30z" fill="'+col+'" stroke="#111" stroke-width="4" stroke-linejoin="round"/>'
+    : k==='robot' ? '<line x1="40" y1="4" x2="40" y2="16" stroke="#111" stroke-width="4"/><circle class="mclign" cx="40" cy="6" r="5" fill="#ff5252" stroke="#111" stroke-width="3"/><rect x="10" y="16" width="60" height="56" rx="14" fill="'+col+'" stroke="#111" stroke-width="4"/><rect x="18" y="26" width="44" height="28" rx="8" fill="#1d2433"/>'
+    : k==='fantome' ? '<path d="M10 74 V38 A30 30 0 0 1 70 38 V74 L60 66 L50 74 L40 66 L30 74 L20 66z" fill="'+col+'" stroke="#111" stroke-width="4" stroke-linejoin="round"/>'
+    : '<path d="M40 8 C64 8 74 30 72 52 C70 70 58 76 40 76 C22 76 10 70 8 52 C6 30 16 8 40 8z" fill="'+col+'" stroke="#111" stroke-width="4"/>';
+  var oc = k==='robot' ? '#7cffb2' : '#111', ey=k==='robot'?40:38;
+  var yeux = hum==='dort' || hum==='charge' ? '<path d="M24 '+ey+' q5 -5 10 0M46 '+ey+' q5 -5 10 0" stroke="'+oc+'" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+    : hum==='fatigue' ? '<path d="M23 '+(ey-2)+' h11M46 '+(ey-2)+' h11" stroke="'+oc+'" stroke-width="3.5" stroke-linecap="round"/><circle cx="29" cy="'+(ey+2)+'" r="3" fill="'+oc+'"/><circle cx="51" cy="'+(ey+2)+'" r="3" fill="'+oc+'"/>'
+    : '<g class="mcligne" style="transform-origin:40px '+ey+'px"><ellipse cx="29" cy="'+ey+'" rx="4.5" ry="6" fill="'+oc+'"/><ellipse cx="51" cy="'+ey+'" rx="4.5" ry="6" fill="'+oc+'"/><circle cx="30.5" cy="'+(ey-2)+'" r="1.6" fill="#fff"/><circle cx="52.5" cy="'+(ey-2)+'" r="1.6" fill="#fff"/></g>';
+  var by=k==='robot'?50:54;
+  var bouche = hum==='fatigue' ? '<path d="M32 '+(by+4)+' q8 -6 16 0" stroke="'+oc+'" stroke-width="3.5" fill="none" stroke-linecap="round"/>' : hum==='dort' ? '<ellipse cx="40" cy="'+(by+2)+'" rx="3" ry="4" fill="'+oc+'"/>' : '<path d="M31 '+by+' q9 9 18 0" stroke="'+oc+'" stroke-width="3.5" fill="'+(hum==='charge'?'#ff6b8a':'none')+'" stroke-linecap="round"/>';
+  var joues = k==='robot' ? '' : '<circle cx="19" cy="'+(ey+10)+'" r="4.5" fill="rgba(255,100,130,.45)"/><circle cx="61" cy="'+(ey+10)+'" r="4.5" fill="rgba(255,100,130,.45)"/>';
+  var pieds = k==='fantome' ? '' : '<g class="mpieds"><ellipse cx="28" cy="78" rx="9" ry="5" fill="#111"/><ellipse cx="52" cy="78" rx="9" ry="5" fill="#111"/></g>';
+  var extra = hum==='dort' ? '<g class="mzz"><text x="64" y="14" font-size="14" font-weight="900" fill="#fff" stroke="#111" stroke-width="2" paint-order="stroke" font-family="sans-serif">z</text><text x="72" y="4" font-size="10" font-weight="900" fill="#fff" stroke="#111" stroke-width="2" paint-order="stroke" font-family="sans-serif">z</text></g>'
+    : hum==='pluie' ? '<g transform="translate(40 -6)"><path d="M-34 12 A34 22 0 0 1 34 12z" fill="#ff5c8a" stroke="#111" stroke-width="3.5"/><line x1="0" y1="12" x2="0" y2="40" stroke="#111" stroke-width="3"/></g>'
+    : hum==='neige' ? '<path d="M14 18 q26 -16 52 0 v8 h-52z" fill="#e53935" stroke="#111" stroke-width="3"/><circle cx="40" cy="6" r="6" fill="#fff" stroke="#111" stroke-width="2.5"/>'
+    : hum==='fatigue' ? '<path class="mgoutte" d="M66 22 q4 7 0 10 q-4 -3 0 -10z" fill="#7cc4ff" stroke="#111" stroke-width="1.5"/>'
+    : hum==='charge' ? '<path d="M62 2l-8 14h6l-3 10 10-15h-6l3-9z" fill="#ffe14d" stroke="#111" stroke-width="2"/>' : '';
+  var bonnet = noel && hum!=='pluie' && hum!=='neige' ? '<path d="M16 18 Q40 -10 66 16 L60 22 Q40 10 22 22z" fill="#e53935" stroke="#111" stroke-width="3"/><path d="M66 16 q10 6 6 16" stroke="#111" stroke-width="3" fill="none"/><circle cx="72" cy="32" r="5" fill="#fff" stroke="#111" stroke-width="2.5"/><rect x="14" y="16" width="54" height="8" rx="4" fill="#fff" stroke="#111" stroke-width="2.5"/>' : '';
+  return '<svg viewBox="-6 -14 92 100" aria-hidden="true">'+pieds+corps+yeux+bouche+joues+extra+bonnet+'</svg>';
+}
+var MASC_PH={content:['Coucou ! 👋','Il est {h}.','Belle journée !','{t}'], dort:['Zzz… il est {h}.','Chut, je dors…'], pluie:['Il pleut, prends un parapluie ! ☔','{t}'], neige:['Il neige ! ❄️','{t}'], fatigue:['Batterie à {b} %, je fatigue…','Recharge-moi vite !'], charge:['Ça recharge ! {b} % ⚡','Miam, de l\'énergie !']};
+function mascApply(){
+  var M=C.masc||{}, el=$('masc');
+  if(!M.k || !MASC[M.k] || document.body.classList.contains('edit')){ if(el) el.remove(); return; }
+  if(!el){ el=document.createElement('div'); el.id='masc'; el.innerHTML='<div class="mmarche"><button class="mperso" aria-label="Mascotte"></button><div class="mbulle"></div></div>'; document.body.appendChild(el);
+    el.querySelector('.mperso').onclick=safe(function(){ mascParle(); },'Mascotte'); }
+  var hum=mascHumeur(), sig=M.k+M.c+hum+(M.noel?1:0);
+  if(el.dataset.s!==sig){ el.querySelector('.mperso').innerHTML=mascSvg(M.k, M.c||MASC_COUL[0], hum, M.noel); el.dataset.s=sig; }
+  el.classList.toggle('repos', hum==='dort' || hum==='fatigue' || hum==='charge');
+  el.classList.toggle('partout', M.zone==='partout'); if(M.zone==='partout') mascBalade(); else { var mm=el.querySelector('.mmarche'); mm.style.cssText=''; }
+}
+/* Partout : la mascotte choisit un endroit au hasard sur l'écran, souvent le haut d'un widget, y marche, s'assoit un moment, recommence */
+var MBAL={t:0};
+function mascBalade(){
+  if(MBAL.t) return;
+  var pas=function(){
+    MBAL.t=0; var el=$('masc'); if(!el || !el.classList.contains('partout')) return;
+    var mm=el.querySelector('.mmarche'), W0=window.innerWidth, H0=window.innerHeight;
+    if(el.classList.contains('repos') || el.classList.contains('parle') || document.hidden){ MBAL.t=setTimeout(pas, 4000); return; }
+    var st=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--st'))||24, nb=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nb'))||24;
+    var x, y, tl=[].slice.call(document.querySelectorAll('.page .tile')).filter(function(t){ var r=t.getBoundingClientRect(); return r.top>st+70 && r.top<H0-nb-160 && r.left>=-2 && r.right<=W0+2 && r.width>70; });
+    if(tl.length && Math.random()<.55){ var r=tl[Math.floor(Math.random()*tl.length)].getBoundingClientRect(); x=r.left+8+Math.random()*Math.max(0,r.width-80); y=r.top-74; }
+    else { x=8+Math.random()*(W0-80); y=st+20+Math.random()*Math.max(40,H0-nb-st-230); }
+    var x0=parseFloat(mm.dataset.x||(W0/2)), y0=parseFloat(mm.dataset.y||(H0-nb-200)), d=Math.hypot(x-x0,y-y0), dur=Math.max(1.2, d/55);
+    mm.dataset.x=x; mm.dataset.y=y; el.classList.add('marche'); el.classList.toggle('gauche', x<x0);
+    mm.style.transition='transform '+dur.toFixed(1)+'s linear'; mm.style.transform='translate('+x.toFixed(0)+'px,'+y.toFixed(0)+'px)';
+    MBAL.t=setTimeout(function(){ el.classList.remove('marche'); MBAL.t=setTimeout(pas, 2500+Math.random()*5000); }, dur*1000);
+  };
+  MBAL.t=setTimeout(pas, 600);
+}
+
+function mascParle(t){
+  var el=$('masc'); if(!el) return; var hum=mascHumeur(), l=MASC_PH[hum]||MASC_PH.content;
+  var d=new Date(), b=BAT&&BAT.level!=null?BAT.level:'?', wt=W&&W.current?Math.round(W.current.temperature_2m)+' °, '+wmo(W.current.weather_code,W.current.is_day)[0].toLowerCase():'Touche-moi encore !';
+  t=t||l[Math.floor(Math.random()*l.length)].replace('{h}', d.getHours()+' h '+String(d.getMinutes()).padStart(2,'0')).replace('{b}', b).replace('{t}', wt);
+  var bu=el.querySelector('.mbulle'); bu.textContent=t; el.classList.add('parle','saute'); clearTimeout(mascParle.t);
+  setTimeout(function(){ el.classList.remove('saute'); }, 600); mascParle.t=setTimeout(function(){ el.classList.remove('parle'); }, 3200);
+}
+function mascSheet(){
+  var M=C.masc||{};
+  var h='<h2>Mascotte</h2><p class="note" style="font-size:13px;color:var(--tx2)">Un petit personnage se promène en bas de l\'écran. Il dort la nuit, sort son parapluie quand il pleut, transpire quand la batterie est faible et sourit en charge. Touche-le : il te dit l\'heure, la météo ou la batterie.</p>'+
+    '<div class="mgrid"><button class="mch'+(!M.k?' on':'')+'" data-mk=""><span style="font-size:30px">∅</span><b>Aucune</b></button>'+Object.keys(MASC).map(function(k){ return '<button class="mch'+(M.k===k?' on':'')+'" data-mk="'+k+'">'+mascSvg(k, M.c||MASC_COUL[0], 'content', M.noel)+'<b>'+MASC[k]+'</b></button>'; }).join('')+'</div>'+
+    '<div class="stl"><div class="lbl">Couleur</div><div class="row">'+MASC_COUL.map(function(c){ return '<button class="tsw'+((M.c||MASC_COUL[0])===c?' on':'')+'" data-mc="'+c+'" style="background:'+c+'" aria-label="Couleur"></button>'; }).join('')+'</div>'+
+    '<div class="lbl">Où se promène-t-elle ?</div><div class="row"><button data-mz="bas"'+(M.zone!=='partout'?' class="on"':'')+'>En bas de l\'écran</button><button data-mz="partout"'+(M.zone==='partout'?' class="on"':'')+'>Partout, sur les widgets</button></div>'+
+    '<div class="lbl">Bonnet de Noël</div><div class="row"><button data-mn="1"'+(M.noel?' class="on"':'')+'>Oui</button><button data-mn="0"'+(!M.noel?' class="on"':'')+'>Non</button></div></div>';
+  openSheet(h, 'masc');
+  var upd=function(f){ return safe(function(){ C.masc=C.masc||{}; f(); save(); mascApply(); mascSheet(); },'Mascotte'); };
+  $('sbody').querySelectorAll('[data-mk]').forEach(function(b){ b.onclick=upd(function(){ C.masc.k=b.dataset.mk||null; }); });
+  $('sbody').querySelectorAll('[data-mc]').forEach(function(b){ b.onclick=upd(function(){ C.masc.c=b.dataset.mc; }); });
+  $('sbody').querySelectorAll('[data-mz]').forEach(function(b){ b.onclick=upd(function(){ C.masc.zone=b.dataset.mz; }); });
+  $('sbody').querySelectorAll('[data-mn]').forEach(function(b){ b.onclick=upd(function(){ C.masc.noel=b.dataset.mn==='1'; }); });
+}
+/* ---------- Dossiers d'applis : plusieurs applis rangées dans un seul widget ---------- */
+function dossierHtml(cfg){
+  var l=(cfg.apps||[]).map(byKey).filter(Boolean), n=cfg.w===2?8:4;
+  var g=l.slice(0,n).map(function(a){ return '<span class="dic">'+iconHtml(a)+'</span>'; }).join('');
+  return '<div class="hd">'+ic('grid')+esc(cfg.nom||'Dossier')+'</div><div class="dgrille'+(cfg.w===2?' large':'')+'" data-act="dos-open">'+(g||'<span class="dvide">Touche pour ajouter des applis</span>')+(l.length>n?'<span class="dplus">+'+(l.length-n)+'</span>':'')+'</div>';
+}
+function dossierSheet(p, i, edit){
+  var o=C.pages[p] && C.pages[p][i]; if(!o) return; o.apps=o.apps||[];
+  if(!edit){
+    var l=o.apps.map(byKey).filter(Boolean);
+    openSheet('<h2>'+esc(o.nom||'Dossier')+'</h2>'+(l.length?'<div class="apps4">'+l.map(appBtn).join('')+'</div>':'<p class="note">Ce dossier est vide.</p>')+'<div class="stl"><div class="row"><button id="dEdit">Choisir les applis</button><button id="dNom">Renommer</button></div></div>','dossier');
+    $('sbody').onclick=function(e){ var b=e.target.closest('[data-app]'); if(!b) return; var a=byKey(b.dataset.app); if(a){ closeSheet(); launch(a); } };
+    $('dEdit').onclick=safe(function(){ dossierSheet(p, i, true); },'Dossier');
+    $('dNom').onclick=safe(function(){ var n=prompt('Nom du dossier', o.nom||'Dossier'); if(n&&n.trim()){ o.nom=n.trim().slice(0,30); save(); render(); dossierSheet(p, i); } },'Dossier');
+    return;
+  }
+  openSheet('<h2>Applis du dossier</h2><div class="sbox" style="margin:0"><input id="dq" placeholder="Rechercher une appli" autocomplete="off"></div><div class="picks" id="dl"></div><div class="stl"><div class="row"><button id="dOk" class="on">Terminé</button></div></div>','dossier');
+  var draw=function(){ var q=norm($('dq').value.trim());
+    $('dl').innerHTML='<div class="apps4">'+APPS.filter(function(a){ return !q || norm(a.label).indexOf(q)>=0; }).map(function(a){ return '<div class="dchk'+(o.apps.indexOf(a.key)>=0?' on':'')+'" data-dk="'+esc(a.key)+'">'+appBtn(a)+'</div>'; }).join('')+'</div>'; };
+  draw(); $('dq').oninput=draw;
+  $('dl').onclick=function(e){ var b=e.target.closest('[data-dk]'); if(!b) return; e.preventDefault(); e.stopPropagation(); var k=b.dataset.dk, j=o.apps.indexOf(k); if(j>=0) o.apps.splice(j,1); else if(o.apps.length<24) o.apps.push(k); b.classList.toggle('on'); save(); };
+  $('dOk').onclick=safe(function(){ render(); dossierSheet(p, i); },'Dossier');
+}
+
+/* ---------- Ma liste : petites tâches à cocher, avec une animation quand on coche ---------- */
+function tachesHtml(cfg){
+  var l=cfg.items||[], fait=l.filter(function(x){ return x.ok; }).length;
+  return '<div class="hd">'+ic('check')+esc(cfg.nom||'Ma liste')+(l.length?' · '+fait+'/'+l.length:'')+'</div><div class="tlist">'+
+    l.map(function(x,j){ return '<button class="titem'+(x.ok?' ok':'')+'" data-act="tache-tog" data-j="'+j+'"><span class="tcase">'+(x.ok?'✓':'')+'</span><span class="ttx">'+esc(x.t)+'</span></button>'; }).join('')+
+    '</div><button class="tajout" data-act="tache-add">＋ Ajouter</button>'+(fait?'<button class="tajout tvider" data-act="tache-clean">Enlever les tâches faites</button>':'');
+}
+function confettis(el){
+  var r=el.getBoundingClientRect(), c=['#ffd740','#ff5c8a','#64ffda','#8fb4ff','#ff9f43'];
+  for(var i=0;i<14;i++){ var d=document.createElement('i'); d.className='confetti'; d.style.left=(r.left+20)+'px'; d.style.top=(r.top+r.height/2)+'px'; d.style.background=c[i%5];
+    d.style.setProperty('--dx', (Math.cos(i/14*6.28)*60).toFixed(0)+'px'); d.style.setProperty('--dy', (Math.sin(i/14*6.28)*60-30).toFixed(0)+'px'); document.body.appendChild(d); setTimeout(function(x){ return function(){ x.remove(); }; }(d), 900); }
+}
+
+/* ---------- Minuteur visuel : un sablier qui se vide, lancé d'un appui ---------- */
+var MINU={fin:0, total:0, t:null};
+function minuteurHtml(){
+  var now=Date.now(), reste=MINU.fin>now ? MINU.fin-now : 0, f=MINU.total ? reste/MINU.total : 0, m=Math.floor(reste/60000), s=Math.floor(reste%60000/1000);
+  var haut=(f*44).toFixed(1), bas=((1-f)*44).toFixed(1);
+  var sab='<svg class="sablier'+(reste?' tourne':'')+'" viewBox="0 0 60 100"><rect x="6" y="2" width="48" height="8" rx="3" fill="#a1887f" stroke="#111" stroke-width="3"/><rect x="6" y="90" width="48" height="8" rx="3" fill="#a1887f" stroke="#111" stroke-width="3"/>'+
+    '<clipPath id="sbh"><path d="M12 10 H48 L30 50z"/></clipPath><clipPath id="sbb"><path d="M30 50 L48 90 H12z"/></clipPath>'+
+    '<rect clip-path="url(#sbh)" x="0" y="'+(50-haut)+'" width="60" height="'+haut+'" fill="#ffd54f"/><rect clip-path="url(#sbb)" x="0" y="'+(90-bas)+'" width="60" height="'+bas+'" fill="#ffd54f"/>'+
+    (reste?'<line class="sgrain" x1="30" y1="50" x2="30" y2="88" stroke="#ffd54f" stroke-width="2" stroke-dasharray="3 4"/>':'')+
+    '<path d="M12 10 H48 L30 50 L48 90 H12 L30 50z" fill="rgba(200,230,255,.18)" stroke="#111" stroke-width="3" stroke-linejoin="round"/></svg>';
+  return '<div class="hd">'+ic('clock')+'Minuteur</div><div class="wrow">'+sab+'<div style="flex:1;min-width:0">'+(reste?'<div class="big">'+m+':'+String(s).padStart(2,'0')+'</div><button class="tajout" data-act="min-stop">Arrêter</button>':
+    '<div class="mbtns">'+[1,3,5,10,15,25].map(function(n){ return '<button data-act="min-go" data-m="'+n+'">'+n+' min</button>'; }).join('')+'</div>')+'</div></div>';
+}
+function minuteurGo(n){
+  MINU.total=n*60000; MINU.fin=Date.now()+MINU.total; clearInterval(MINU.t);
+  lsSet('socle-minuteur', JSON.stringify({fin:MINU.fin, total:MINU.total}));
+  MINU.t=setInterval(function(){ refresh('minuteur'); if(Date.now()>=MINU.fin){ clearInterval(MINU.t); MINU.fin=0; lsSet('socle-minuteur',''); minuteurSonne(); refresh('minuteur'); } }, 1000);
+  refresh('minuteur');
+}
+function minuteurSonne(){
+  toast('⏰ Le minuteur est terminé !'); try{ navigator.vibrate && navigator.vibrate([400,200,400,200,600]); }catch(e){}
+  try{ var ac=new (window.AudioContext||window.webkitAudioContext)(); [0,.35,.7].forEach(function(t){ var o=ac.createOscillator(), g=ac.createGain(); o.frequency.value=880; o.connect(g); g.connect(ac.destination); g.gain.setValueAtTime(.25,ac.currentTime+t); g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+.3); o.start(ac.currentTime+t); o.stop(ac.currentTime+t+.3); }); }catch(e){}
+  if(C.masc && C.masc.k) mascParle('Le minuteur est terminé ! ⏰');
+}
+(function(){ var m=J(lsGet('socle-minuteur'),null); if(m && m.fin>Date.now()){ MINU.fin=m.fin; MINU.total=m.total; MINU.t=setInterval(function(){ refresh('minuteur'); if(Date.now()>=MINU.fin){ clearInterval(MINU.t); MINU.fin=0; lsSet('socle-minuteur',''); minuteurSonne(); refresh('minuteur'); } }, 1000); } })();
+
+/* ---------- Mode nuit : écran plus sombre et couleurs plus chaudes le soir ---------- */
+function nuitApply(){
+  var h=new Date().getHours(), on = C.nuit==='toujours' || (C.nuit==='auto' && (h>=21 || h<7));
+  document.body.classList.toggle('modenuit', !!on);
+}
+/* ---------- Fond qui bouge quand on penche le téléphone ---------- */
+var PAR={x:0, y:0, raf:0};
+window.addEventListener('deviceorientation', function(e){
+  if(!C.parallaxe || !C.fond || e.gamma==null) return;
+  PAR.x=Math.max(-1,Math.min(1,e.gamma/30)); PAR.y=Math.max(-1,Math.min(1,(e.beta-45)/30));
+  if(!PAR.raf) PAR.raf=requestAnimationFrame(function(){ PAR.raf=0; var el=$('sfond'); if(el) el.style.transform='translate('+(-PAR.x*14).toFixed(1)+'px,'+(-PAR.y*14).toFixed(1)+'px) scale(1.08)'; });
+}, {passive:true});
+/* ---------- Fond selon la saison : Noël en décembre, citrouilles fin octobre, la mer l'été… ---------- */
+function fondSaison(){
+  var d=new Date(), m=d.getMonth()+1, j=d.getDate();
+  if((m===12) || (m===1 && j<=6)) return 'noel';
+  if((m===10 && j>=15) || (m===11 && j<=2)) return 'halloween';
+  if(m>=6 && m<=8) return 'mer'; if(m>=3 && m<=5) return 'paysage'; if(m===9 || m===10 || m===11) return 'jungle';
+  return 'ville';
 }
 /* ---------- Icônes vivantes : les applis connues ont une icône animée qui montre l'état réel
    (horloge à l'heure, agenda du jour, météo du moment, messages non lus, musique qui bat…) ---------- */
@@ -3016,7 +3367,7 @@ function styleSheet(p, i){
   var o=C.pages[p] && C.pages[p][i]; if(!o) return;
   var row=function(k, m, v){ return '<div class="row">'+Object.keys(m).map(function(x){ return '<button data-sk="'+k+'" data-sv="'+x+'"'+(x===v?' class="on"':'')+'>'+esc(m[x])+'</button>'; }).join('')+'</div>'; };
   var h='<h2>Style de la tuile</h2><div class="stl"><div class="lbl">Nom du widget (en haut)</div>'+row('ti', STY.ti, o.ti||'oui')+
-    (o.t==='lune' ? '<div class="lbl">Style de la lune</div>'+row('ls', STY.ls, o.ls||'realiste')+'<div class="lbl">Pencher la lune</div>'+row('lo', STY.lo, o.lo||'0')+
+    (o.t==='lune' ? '<div class="lbl">Style de la lune</div>'+row('ls', STY.ls, o.ls||'realiste')+'<div class="lbl">Taille de la lune</div>'+row('lg', STY.lg, o.lg||'n')+'<div class="lbl">Pencher la lune</div>'+row('lo', STY.lo, o.lo||'0')+
       '<div class="lbl">Pourcentage</div>'+row('lp', STY.lp, o.lp||'oui')+'<div class="lbl">Nom de la phase</div>'+row('ln', STY.ln, o.ln||'oui')+'<div class="lbl">Étoiles</div>'+row('le', STY.le, o.le||'oui')+'<p class="note" style="font-size:12.5px;color:var(--tx2)">Pourcentage et nom cachés : la lune grandit et remplit le widget.</p>' : '')+
     (o.t==='battery' ? '<div class="lbl">Pile animée</div>'+row('bp', STY.bp, o.bp||'oui')+'<div class="lbl">Style de la pile</div>'+row('bs', STY.bs, o.bs||'classique')+'<div class="lbl">Sens de la pile</div>'+row('bo', STY.bo, o.bo||'h')+'<div class="lbl">Pourcentage</div>'+row('bv', STY.bv, o.bv||'oui')+
       '<div class="lbl">Jauge du bas</div>'+row('bj', STY.bj, o.bj||'oui')+'<div class="lbl">Temps restant (« Estimation… »)</div>'+row('be', STY.be, o.be||'oui') : '')+
@@ -3033,8 +3384,8 @@ function styleSheet(p, i){
   openSheet(h, 'style');
   $('sbody').querySelectorAll('[data-sk]').forEach(function(b){ b.onclick=safe(function(){
     var k=b.dataset.sk, v=b.dataset.sv;
-    if(k==='reset'){ ['forme','fx','teinte','hs','ht','te','tt','pf','dt','mt','pn','an','al','op','ti','bj','be','bp','bv','gi','bs','bo','ls','lo','lp','ln','le'].forEach(function(x){ delete o[x]; }); }
-    else if(!v || { forme:'arrondi', fx:'verre', hs:'classique', ht:'n', te:'aucun', tt:'n', pf:'auto', dt:'normale', mt:'oui', pn:'0', an:'aucune', al:'auto', op:'100', ti:'oui', bj:'oui', be:'oui', bp:'oui', bv:'oui', gi:'oui', bs:'classique', bo:'h', ls:'realiste', lo:'0', lp:'oui', ln:'oui', le:'oui' }[k]===v) delete o[k]; else o[k]=v;
+    if(k==='reset'){ ['forme','fx','teinte','hs','ht','te','tt','pf','dt','mt','pn','an','al','op','ti','bj','be','bp','bv','gi','bs','bo','ls','lo','lp','ln','le','lg'].forEach(function(x){ delete o[x]; }); }
+    else if(!v || { forme:'arrondi', fx:'verre', hs:'classique', ht:'n', te:'aucun', tt:'n', pf:'auto', dt:'normale', mt:'oui', pn:'0', an:'aucune', al:'auto', op:'100', ti:'oui', bj:'oui', be:'oui', bp:'oui', bv:'oui', gi:'oui', bs:'classique', bo:'h', ls:'realiste', lo:'0', lp:'oui', ln:'oui', le:'oui', lg:'n' }[k]===v) delete o[k]; else o[k]=v;
     save(); render(); styleSheet(p, i);
   },'Style'); });
 }
@@ -3116,7 +3467,8 @@ $('pages').addEventListener('pointerdown', function(e){
 function libreEtat(tl, e, taille){
   var p=+tl.dataset.p, i=+tl.dataset.i, o=C.pages[p] && C.pages[p][i]; if(!o || !o.c) return null;
   var g=tl.parentNode.getBoundingClientRect(); tl.classList.add('glisse');
-  return {tl:tl, p:p, i:i, o:o, x0:e.clientX, y0:e.clientY, taille:taille, colw:(g.width+8)/4, c:o.c, r:o.r, cw:o.cw, rh:o.rh};
+  var pgEl=tl.closest('.page');
+  return {tl:tl, p:p, i:i, o:o, x0:e.clientX, y0:e.clientY, taille:taille, colw:(g.width+8)/4, c:o.c, r:o.r, cw:o.cw, rh:o.rh, pg:pgEl, sc0:pgEl?pgEl.scrollTop:0, vit:0};
 }
 function ecart(){ var v=Object.keys(DOIGTS).map(function(k){ return DOIGTS[k]; }); return v.length<2 ? null : {x:Math.abs(v[0].x-v[1].x), y:Math.abs(v[0].y-v[1].y)}; }
 function pinceDebut(){ var d=ecart(); if(!d || !LG) return; LG.pince=true; LG.taille=false; LG.e0=d; LG.tl.style.transform=''; LG.tl.classList.add('pince'); }
@@ -3134,22 +3486,36 @@ $('pages').addEventListener('pointermove', function(e){
   } else if(LG.taille){
     var cw2=Math.max(1, Math.min(5-LG.c, Math.round((LG.cw*LG.colw+dx)/LG.colw))), rh2=Math.max(2, Math.min(40, Math.round((LG.rh*LRH+dy)/LRH)));
     LG.tl.style.setProperty('--cw', cw2); LG.tl.style.setProperty('--rh', rh2); LG.ncw=cw2; LG.nrh=rh2;
-  } else LG.tl.style.transform='translate('+dx+'px,'+dy+'px)';
+  } else {
+    // près du haut ou du bas de l'écran, la page défile toute seule et la tuile suit le doigt
+    LG.dx=dx; LG.dyD=dy; var H=window.innerHeight, zone=110;
+    LG.vit = e.clientY<zone ? -Math.ceil((zone-e.clientY)/7) : e.clientY>H-zone ? Math.ceil((e.clientY-(H-zone))/7) : 0;
+    libreDecale(); if(LG.vit && !LG.raf) LG.raf=requestAnimationFrame(libreDefile);
+  }
 });
+function libreDecale(){ if(!LG || !LG.pg) return; var ds=LG.pg.scrollTop-LG.sc0; LG.tl.style.transform='translate('+(LG.dx||0)+'px,'+((LG.dyD||0)+ds)+'px)'; }
+function libreDefile(){
+  if(!LG){ return; } LG.raf=0; if(!LG.vit || !LG.pg) return;
+  var avant=LG.pg.scrollTop; LG.pg.scrollTop=avant+LG.vit;
+  // tout en bas : on agrandit la zone pour pouvoir descendre la tuile plus bas
+  if(LG.vit>0 && LG.pg.scrollTop===avant){ var gr=LG.tl.parentNode; gr.style.minHeight=(gr.scrollHeight+LG.vit*4)+'px'; LG.pg.scrollTop=avant+LG.vit; }
+  libreDecale(); LG.raf=requestAnimationFrame(libreDefile);
+}
 function libreFin(e){
   delete DOIGTS[e.pointerId];
   if(!LG) return;
   if(LG.pince && Object.keys(DOIGTS).length) return;   // un doigt encore posé : on attend qu'il se lève
   var L=LG; LG=null; DOIGTS={}; L.tl.classList.remove('glisse'); L.tl.classList.remove('pince'); L.tl.style.transform='';
-  var dx=e.clientX-L.x0, dy=e.clientY-L.y0, o=L.o;
+  if(L.raf) cancelAnimationFrame(L.raf);
+  var dx=e.clientX-L.x0, dy=e.clientY-L.y0+(L.pg ? L.pg.scrollTop-L.sc0 : 0), o=L.o;
   if(L.pince || L.taille){
     o.cw=L.ncw||o.cw; o.rh=L.nrh||o.rh; if(L.nc) o.c=L.nc; librePousse(L.p, L.i);
     if(L.pince) toast('Taille : '+o.cw+' colonne'+(o.cw>1?'s':'')+' × '+o.rh+' lignes');
   } else {
     if(Math.abs(dx)<6 && Math.abs(dy)<6){ render(); return; }
     var c=Math.max(1, Math.min(5-o.cw, L.c+Math.round(dx/L.colw))), r=Math.max(1, L.r+Math.round(dy/LRH));
-    var f=libreOccupe(L.p, L.i, c, r, o.cw, o.rh) ? libreLibre(L.p, L.i, c, r, o.cw, o.rh) : {c:c, r:r};
-    if(f){ o.c=f.c; o.r=f.r; }
+    // la tuile se pose là où on la lâche ; celles qu'elle recouvre descendent pour lui faire de la place
+    o.c=c; o.r=r; librePousse(L.p, L.i);
   }
   save(); render();
 }
@@ -3453,6 +3819,9 @@ function settingsSheet(){
    '<div class="row"><div class="t"><div>Masquer la barre du haut</div><div>Heure, wifi, réseau et batterie cachés sur l\'accueil (glisser depuis le haut les montre un instant)</div></div><label class="sw"><input type="checkbox" id="sBar"'+(C.hideBar?' checked':'')+'><span></span></label></div>'+
    '<div class="row"><div class="t"><div>Applis au style de Socle</div><div>Téléphone, Messages, WhatsApp… : titre et icône comme les autres tuiles, avec appels manqués, messages non lus, prochain réveil</div></div><label class="sw"><input type="checkbox" id="sAppSt"'+(C.appStyle!=='origine'?' checked':'')+'><span></span></label></div>'+
    (A&&A.homeNotifs&&J(A.homeNotifs(),{}).off?'<div class="row"><div class="t"><div>Appels manqués et messages non lus</div><div>Autoriser « Socle : musique et notifications » (le même accès que la tuile Musique)</div></div><button class="pbtn" id="bNfAcc">Autoriser</button></div>':'')+
+   '<div class="row"><div class="t"><div>Thèmes tout-en-un</div><div>Fond, icônes, widgets et horloge assortis en un choix'+(C.theme&&THEMES[C.theme]?' (actuel : '+esc(THEMES[C.theme].n)+')':'')+'</div></div><button class="sbtn" id="bTheme">Choisir</button></div>'+
+   '<div class="row"><div class="t"><div>Mascotte</div><div>Un petit personnage qui se promène et réagit à la météo, l\'heure et la batterie</div></div><button class="sbtn" id="bMasc">Choisir</button></div>'+
+   '<div class="row"><div class="t"><div>Mes dispositions</div><div>Garder ton écran, en changer, le passer à un autre téléphone</div></div><button class="sbtn" id="bDispo">Ouvrir</button></div>'+
    '<div class="row"><div class="t"><div>Fond de Socle</div><div>Décors cartoon, autocollants, néon, bonbons, espace, mer, BD…'+(C.fond&&FONDS[C.fond]?' (actuel : '+esc(FONDS[C.fond].n)+')':'')+'</div></div><button class="sbtn" id="bFond">Choisir</button></div>'+
    '<div class="row"><div class="t"><div>Style des icônes</div><div>Forme, cadre, couleurs, taille et nom des applis, partout sur l\'accueil</div></div><button class="sbtn" id="bIcoSt">Choisir</button></div>'+
    '<div class="row"><div class="t"><div>Icônes en couleur</div><div>Photo, QR, musique, lampe, agenda… chaque icône a sa couleur</div></div><label class="sw"><input type="checkbox" id="sIcc"'+(C.iconColor!==false?' checked':'')+'><span></span></label></div>'+
@@ -3473,6 +3842,9 @@ function settingsSheet(){
   $('sGest').onchange=function(){ C.gestures=this.checked; save(); };
   $('sWxc').onchange=function(){ C.wxColor=this.checked; save(); render(); };
   $('sIcc').onchange=function(){ C.iconColor=this.checked; save(); render(); };
+  $('bTheme').onclick=safe(function(){ themesSheet(); },'Thèmes');
+  $('bMasc').onclick=safe(function(){ mascSheet(); },'Mascotte');
+  $('bDispo').onclick=safe(function(){ disposSheet(); },'Dispositions');
   $('bFond').onclick=safe(function(){ fondSheet(); },'Fond');
   $('bIcoSt').onclick=safe(function(){ icoSheet(); },'Icônes');
   $('sAppSt').onchange=function(){ C.appStyle=this.checked?'socle':'origine'; save(); render(); };
@@ -3600,7 +3972,7 @@ setInterval(safe(function(){
 },'Station'), 60000);
 setInterval(safe(function(){ hueTick(false); somfyTick(false); },'Lumières'), 60000);
 setInterval(safe(function(){ pollMedia(); if(!document.hidden) document.querySelectorAll('[data-since]').forEach(function(el){ el.textContent=mt(Date.now()-el.dataset.since); }); },'Musique'), 1000);
-setInterval(safe(function(){ if(!document.hidden){ ['battery','alarm','agenda','nextev','device','mjpanel','ciel','lune','journee','plante','fetes'].forEach(refresh); fondApply(); fetchWeather(false); } },'Mise à jour'), 120000);
+setInterval(safe(function(){ if(!document.hidden){ ['battery','alarm','agenda','nextev','device','mjpanel','ciel','lune','journee','plante','fetes'].forEach(refresh); fondApply(); mascApply(); nuitApply(); fetchWeather(false); } },'Mise à jour'), 120000);
 document.addEventListener('visibilitychange', safe(function(){
   if(!document.hidden){ window.accueilResume(); refresh('magrecent'); NOTIFS.t=0; refresh('app'); MJO.act=performance.now(); mjOrbKick(); if(C.jv.station || STN.on) stationCheck(); }
   else { endEdit(); saveSnap(); persistW(); if(MJO.raf){ cancelAnimationFrame(MJO.raf); MJO.raf=0; } stationApply(); roomSync(); }   // on quitte l'accueil : instantané et cache pour le prochain démarrage
