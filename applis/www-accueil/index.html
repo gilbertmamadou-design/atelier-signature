@@ -286,7 +286,17 @@ body.jvcur:not(.edit) #dots{bottom:calc(var(--nb) + 10px)}
 
 /* Mode édition */
 body.edit .tile{animation:wig .35s ease-in-out infinite alternate;outline:2px dashed rgba(255,255,255,.35);outline-offset:-2px;min-height:96px}
-body.edit .tile>*:not(.ed){pointer-events:none;opacity:.55}
+body.edit .tile>*:not(.ed):not(.poignee){pointer-events:none;opacity:.55}
+/* Placement libre : chaque tuile a sa case (4 colonnes, lignes de 24 px), les vides restent vides */
+body.libre .page:not(.jvpage)>.grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:24px;gap:8px}
+body.libre .page:not(.jvpage) .tile{min-height:0!important;grid-column:var(--c,1) / span var(--cw,2);grid-row:var(--r,auto) / span var(--rh,4)}
+body.libre.edit .page:not(.jvpage) .tile{touch-action:none;cursor:grab}
+body.libre.edit .page:not(.jvpage)>.grid{background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px);background-size:100% 32px;min-height:60vh}
+.tile .poignee{display:none;position:absolute;right:5px;bottom:5px;width:30px;height:30px;border-radius:9px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.35);z-index:3;touch-action:none;align-items:center;justify-content:center}
+.tile .poignee svg{width:16px;height:16px}
+body.libre.edit .page:not(.jvpage) .tile .poignee{display:flex}
+.tile.glisse{z-index:10;animation:none!important;transition:none!important;box-shadow:0 12px 30px rgba(0,0,0,.55);opacity:.92}
+#bLibre.on{background:var(--acc,#3b82f6);color:#fff}
 @keyframes wig{from{transform:rotate(-.4deg)}to{transform:rotate(.4deg)}}
 .ed{display:none;position:absolute;inset:auto 8px 8px 8px;gap:6px;justify-content:center;z-index:2}
 body.edit .ed{display:flex}
@@ -294,6 +304,7 @@ body.edit .ed{display:flex}
 .ed button.x{background:#ff6b6bcc}
 #editBar{position:fixed;left:12px;right:12px;bottom:calc(var(--nb) + 10px);display:none;gap:8px;z-index:6}
 body.edit #editBar{display:flex}
+#editBar .pbtn{padding:13px 4px;font-size:14px;gap:5px;min-width:0;white-space:nowrap}
 body.edit #dock{display:none}
 .pbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:13px;border-radius:15px;background:var(--sheet);border:1px solid var(--tile-b);font-weight:600}
 .pbtn.main{background:var(--acc);color:var(--acc-d);border:0}
@@ -386,7 +397,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
     var s=JSON.parse(localStorage.getItem('socle-snap')||'null');
     if(!s || !s.h || Math.abs((s.w||0)-window.innerWidth)>2) return;
     if(s.css) document.documentElement.setAttribute('style', s.css);
-    var p=document.getElementById('pages'); p.innerHTML=s.h; p.classList.add('snap'); if(s.jv) document.body.classList.add('jvcur');
+    var p=document.getElementById('pages'); p.innerHTML=s.h; p.classList.add('snap'); if(s.jv) document.body.classList.add('jvcur'); if(s.lib) document.body.classList.add('libre');
     var d=new Date(), t=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
     var tm=p.querySelector('.t-clock .time'); if(tm) tm.textContent=t;
     window.__snap=1;
@@ -400,6 +411,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 <div id="editBar">
   <button class="pbtn" id="bAddTile"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Ajouter</button>
   <button class="pbtn" id="bAddPage"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M12 9v6M9 12h6"/></svg>Page</button>
+  <button class="pbtn" id="bLibre"><svg class="i" viewBox="0 0 24 24"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>Libre</button>
   <button class="pbtn main" id="bDone">Terminé</button>
 </div>
 
@@ -578,6 +590,8 @@ function clone(o){ return JSON.parse(JSON.stringify(o)); }
 function cleanTile(t){
   if(!t || typeof t!=='object' || !TYPES[t.t]) return null;
   t.w = t.w===2 ? 2 : 1; t.h = t.h===2 ? 2 : 0;
+  // placement libre : colonne (1 à 4), largeur, ligne, hauteur en lignes de 24 px
+  if(!(t.c>=1 && t.cw>=1 && t.c+t.cw<=5 && t.r>=1 && t.r<=300 && t.rh>=2 && t.rh<=40) || [t.c,t.cw,t.r,t.rh].some(function(v){ return v!==Math.round(v); })){ delete t.c; delete t.cw; delete t.r; delete t.rh; }
   if(t.full){ if(t.t==='mjpanel'){ t.full=1; t.w=2; t.h=2; } else delete t.full; }
   if(t.t==='app' && typeof t.k!=='string') return null;
   if(t.t==='contact' && !t.uri && !t.num) return null;
@@ -617,7 +631,7 @@ function loadConf(){
   if(o.city && (typeof o.city!=='object' || !isFinite(o.city.lat) || !isFinite(o.city.lon))) o.city=null;
   if(typeof o.accent!=='string') o.accent='auto';
   o.opacity=Math.max(20,Math.min(90,+o.opacity||55)); if(o.cols!==5) o.cols=4;
-  o.jv=jvConf(o.jv);
+  o.jv=jvConf(o.jv); o.libre=!!o.libre;
   return o;
 }
 var confFixed=false;
@@ -873,7 +887,10 @@ function tileHtml(cfg, p, idx){
   try{ body=tileBody(cfg); }
   catch(e){ logErr('Tuile « '+(tp.n||cfg.t)+' » : '+(e&&e.message||e)); body='<div class="hd">'+ic(tp.i||'info')+esc(tp.n||'Tuile')+'</div><div class="terr">Indisponible pour le moment</div>'; }
   var ed = '<div class="ed"><button data-ed="left" aria-label="Avant">'+ic('left')+'</button><button data-ed="size" aria-label="Taille">'+ic('size')+'</button><button data-ed="right" aria-label="Après">'+ic('right')+'</button><button class="x" data-ed="del" aria-label="Retirer">'+ic('x')+'</button></div>';
-  return '<div class="tile sh t-'+cfg.t+w+'" data-p="'+p+'" data-i="'+idx+'" data-t="'+cfg.t+'">'+body+ed+'</div>';
+  var lib = C.libre && cfg.c && !isJvPage(p);
+  var st = lib ? ' style="--c:'+cfg.c+';--cw:'+cfg.cw+';--r:'+cfg.r+';--rh:'+cfg.rh+'"' : '';
+  var po = lib ? '<div class="poignee" aria-label="Agrandir"><svg class="i" viewBox="0 0 24 24"><path d="M21 15v6h-6M21 21l-8-8M9 3H3v6"/></svg></div>' : '';
+  return '<div class="tile sh t-'+cfg.t+w+'" data-p="'+p+'" data-i="'+idx+'" data-t="'+cfg.t+'"'+st+'>'+body+ed+po+'</div>';
 }
 setInterval(function(){ if(!document.hidden && C.appStyle!=='origine' && document.querySelector('.tile[data-t="app"]')){ NOTIFS.t=0; refresh('app'); } }, 20000);
 /* ---------- Pages ---------- */
@@ -894,6 +911,7 @@ function renderPage(p){
   var n=C.pages.length;
   var jvp=isJvPage(p); pg.classList.toggle('jvpage', jvp); pg.classList.toggle('nodock', jvp && !!C.jv.nodock);
   pg.querySelector('.phd').innerHTML='<span class="sh">'+(n>1?(p===0?'Page principale':'Page '+(p+1))+' sur '+n:'Page principale')+'</span>'+(p>0?'<button data-pg="main" data-p="'+p+'">'+ic('star')+'Principale</button>':'')+(n>1?'<button data-pg="del" data-p="'+p+'">'+ic('trash')+'Supprimer</button>':'');
+  if(C.libre && !jvp) libreAuto(p);
   pg.querySelector('.grid').innerHTML=(p===0?mjOfferHtml():'')+C.pages[p].map(function(c,i){ return tileHtml(c,p,i); }).join('')+(C.pages[p].length?'':'<div class="pempty">Page vide : touche <b>Ajouter</b> pour y mettre une appli, un contact, un site ou un panneau.</div>');
   mjOrbSync();
 }
@@ -930,9 +948,10 @@ if(INT){
 }
 function mjAct(o){ if(INT){ intShow(); mjCall('onSocle', JSON.stringify(o)); return; } if(A) A.homeLaunchWith(MJ, JSON.stringify(o)); }
 function mjBtn(){ var b=$('bMj'); if(b) b.toggleAttribute('hidden', !(C.mjBtn!==false && app(MJ))); }
-function render(){ if(intFix()) save(); mjBtn(); ensurePages(); for(var p=0;p<C.pages.length;p++) renderPage(p); snapSoon(); jvChrome(); }
+function render(){ document.body.classList.toggle('libre', !!C.libre); if(intFix()) save(); mjBtn(); ensurePages(); for(var p=0;p<C.pages.length;p++) renderPage(p); snapSoon(); jvChrome(); }
 /* Démarrage : la page affichée d'abord, les autres juste après (l'écran apparaît plus tôt) */
 function renderProgressive(done){
+  document.body.classList.toggle('libre', !!C.libre);
   ensurePages(); renderPage(CP); jvChrome();
   var q=[]; for(var p=0;p<C.pages.length;p++) if(p!==CP) q.push(p);
   (function next(){ if(!q.length){ if(done) done(); return; } setTimeout(safe(function(){ renderPage(q.shift()); next(); },'Rendu'), 0); })();
@@ -971,7 +990,7 @@ function saveSnap(){
   if(INT) h=h.replace(/<iframe[^>]*><\/iframe>/g,'<div style="width:100%;height:100%;background:#070b14"></div>');   // accueil complet : pas de second Majordome au démarrage
   if(h.length>900000) h=h.replace(/src="data:[^"]{2000,}"/g,'src=""');   // trop lourd : on garde la mise en page, sans les grandes images
   if(h===lastSnap) return; lastSnap=h;
-  lsSet('socle-snap', JSON.stringify({h:h, w:window.innerWidth, css:document.documentElement.getAttribute('style')||'', jv:isJvPage(0)&&C.jv.nodock?1:0, at:Date.now()}));
+  lsSet('socle-snap', JSON.stringify({h:h, w:window.innerWidth, css:document.documentElement.getAttribute('style')||'', jv:isJvPage(0)&&C.jv.nodock?1:0, lib:C.libre?1:0, at:Date.now()}));
 }
 
 /* Horloge */
@@ -2136,6 +2155,12 @@ $('pages').addEventListener('click', safe(function(e){
     var eb=e.target.closest('[data-ed]'); if(!eb) return;
     var tl=eb.closest('.tile'), p=+tl.dataset.p, i=+tl.dataset.i, k=eb.dataset.ed, t=C.pages[p], go=-1;
     if(!t || !t[i]) return;
+    if(C.libre && !isJvPage(p) && (k==='left' || k==='right' || k==='size')){
+      // placement libre : les flèches envoient la tuile sur la page voisine, la taille fait le tour des largeurs
+      if(k==='size'){ var o=t[i], cw0=o.cw; o.cw = o.cw>=4 ? 1 : o.cw+1; if(o.c+o.cw>5) o.c=5-o.cw; var f=libreLibre(p, i, o.c, o.r, o.cw, o.rh); if(f){ o.c=f.c; o.r=f.r; } else { o.cw=cw0; toast('Pas de place pour l\'élargir'); } }
+      else { var q=k==='left' ? p-1 : p+1; if(q<0 || q>=C.pages.length){ toast('Ajoute une page pour y déplacer la tuile'); return; } var m=t.splice(i,1)[0]; delete m.c; delete m.r; C.pages[q].push(m); go=q; }
+      save(); render(); if(go>=0) goPage(go, true); return;
+    }
     /* Avant / après : au bord de la page, la tuile passe sur la page voisine */
     if(k==='left'){ if(i>0){ var x=t[i]; t[i]=t[i-1]; t[i-1]=x; } else if(p>0){ C.pages[p-1].push(t.splice(i,1)[0]); go=p-1; } }
     if(k==='right'){ if(i<t.length-1){ var y=t[i]; t[i]=t[i+1]; t[i+1]=y; } else if(p<C.pages.length-1){ C.pages[p+1].unshift(t.splice(i,1)[0]); go=p+1; } else toast('Ajoute une page pour y déplacer la tuile'); }
@@ -2289,9 +2314,98 @@ $('dock').addEventListener('touchstart', function(e){ dockY=e.touches[0].clientY
 $('dock').addEventListener('touchend', function(e){ if(dockY!=null && dockY-e.changedTouches[0].clientY>50) openDrawer(); dockY=null; }, {passive:true});
 
 /* ---------- Mode « Modifier l'écran » ---------- */
-function startEdit(){ closeDrawer(); document.body.classList.add('edit'); roomSync(); }
+function startEdit(){ closeDrawer(); document.body.classList.add('edit'); $('bLibre').classList.toggle('on', !!C.libre); roomSync(); }
 function endEdit(){ if(!document.body.classList.contains('edit')) return; document.body.classList.remove('edit'); snapSoon(); mjOrbKick(); }
 $('bDone').onclick=endEdit;
+/* ---------- Placement libre : les tuiles se posent où on veut (glisser), la poignée en bas à droite change leur taille ---------- */
+var LRH=32;   // une ligne : 24 px + 8 px d'écart
+function libreOccupe(p, sauf, c, r, cw, rh){
+  return C.pages[p].some(function(o, j){ return j!==sauf && o.c && o.c < c+cw && c < o.c+o.cw && o.r < r+rh && r < o.r+o.rh; });
+}
+// la place libre la plus proche de (c, r) pour une tuile cw × rh
+function libreLibre(p, i, c, r, cw, rh){
+  var best=null, bd=1e9, maxR=C.pages[p].reduce(function(m,o){ return o.r ? Math.max(m, o.r+o.rh) : m; }, 1)+rh+2;
+  for(var rr=1; rr<=Math.min(300, maxR); rr++) for(var cc=1; cc<=5-cw; cc++){
+    var d=Math.abs(cc-c)*3+Math.abs(rr-r); if(d>=bd) continue;
+    if(!libreOccupe(p, i, cc, rr, cw, rh)){ bd=d; best={c:cc, r:rr}; }
+  }
+  return best;
+}
+// la tuile i a grandi : celles qu'elle recouvre descendent juste en dessous (et ainsi de suite)
+function librePousse(p, i){
+  var file=[i], tours=0;
+  while(file.length && tours++<200){
+    var k=file.shift(), a=C.pages[p][k];
+    C.pages[p].forEach(function(o, j){
+      if(j===k || !o.c) return;
+      if(o.c < a.c+a.cw && a.c < o.c+o.cw && o.r < a.r+a.rh && a.r < o.r+o.rh){ o.r=Math.min(300, a.r+a.rh); file.push(j); }
+    });
+  }
+}
+// tuiles sans place (nouvelles, ou venues d'une autre page) : à la première place libre en partant du haut
+function libreAuto(p){
+  var ch=false;
+  C.pages[p].forEach(function(o, i){
+    if(o.c) return;
+    o.cw = o.w===2 ? 4 : 2; o.rh = o.h===2 ? 8 : 4;
+    var f=libreLibre(p, i, 1, 1, o.cw, o.rh) || {c:1, r:1}; o.c=f.c; o.r=f.r; ch=true;
+  });
+  if(ch) save();
+}
+// passage en placement libre : chaque tuile garde la place qu'elle avait (mesurée sur l'écran)
+function libreMesure(){
+  document.body.classList.remove('libre'); C.libre=false; render();
+  var els=pageEls();
+  C.pages.forEach(function(pgT, p){
+    if(isJvPage(p) || pgT.some(function(o){ return o.c; })) return;
+    var gr=els[p] && els[p].querySelector('.grid'); if(!gr) return;
+    var g=gr.getBoundingClientRect(), colw=(g.width+8)/4;
+    gr.querySelectorAll('.tile').forEach(function(el){
+      var o=pgT[+el.dataset.i], b=el.getBoundingClientRect(); if(!o) return;
+      o.cw=Math.max(1, Math.min(4, Math.round((b.width+8)/colw))); o.c=Math.max(1, Math.min(5-o.cw, Math.round((b.left-g.left)/colw)+1));
+      o.r=Math.max(1, Math.round((b.top-g.top)/LRH)+1); o.rh=Math.max(2, Math.min(40, Math.round((b.height+8)/LRH)));
+    });
+  });
+  C.libre=true;
+}
+$('bLibre').onclick=safe(function(){
+  if(C.libre){ C.libre=false; save(); render(); toast('Tuiles rangées automatiquement'); }
+  else { libreMesure(); save(); render(); toast('Placement libre : glisse les tuiles où tu veux, la poignée en bas à droite change leur taille'); }
+  $('bLibre').classList.toggle('on', !!C.libre);
+});
+var LG=null;
+$('pages').addEventListener('pointerdown', function(e){
+  if(!C.libre || !document.body.classList.contains('edit') || e.target.closest('[data-ed]') || e.target.closest('[data-pg]')) return;
+  var tl=e.target.closest('.tile'); if(!tl || tl.closest('.jvpage')) return;
+  var p=+tl.dataset.p, i=+tl.dataset.i, o=C.pages[p] && C.pages[p][i]; if(!o || !o.c) return;
+  var g=tl.parentNode.getBoundingClientRect();
+  LG={tl:tl, p:p, i:i, o:o, x0:e.clientX, y0:e.clientY, taille:!!e.target.closest('.poignee'), colw:(g.width+8)/4, c:o.c, r:o.r, cw:o.cw, rh:o.rh};
+  try{ tl.setPointerCapture(e.pointerId); }catch(er){}
+  tl.classList.add('glisse'); e.preventDefault();
+});
+$('pages').addEventListener('pointermove', function(e){
+  if(!LG) return; var dx=e.clientX-LG.x0, dy=e.clientY-LG.y0;
+  if(LG.taille){
+    var cw=Math.max(1, Math.min(5-LG.c, Math.round((LG.cw*LG.colw+dx)/LG.colw))), rh=Math.max(2, Math.min(40, Math.round((LG.rh*LRH+dy)/LRH)));
+    LG.tl.style.setProperty('--cw', cw); LG.tl.style.setProperty('--rh', rh); LG.ncw=cw; LG.nrh=rh;
+  } else LG.tl.style.transform='translate('+dx+'px,'+dy+'px)';
+});
+function libreFin(e){
+  if(!LG) return; var L=LG; LG=null; L.tl.classList.remove('glisse'); L.tl.style.transform='';
+  var dx=e.clientX-L.x0, dy=e.clientY-L.y0, o=L.o;
+  if(L.taille){
+    var cw=L.ncw||o.cw, rh=L.nrh||o.rh;
+    o.cw=cw; o.rh=rh; librePousse(L.p, L.i);
+  } else {
+    if(Math.abs(dx)<6 && Math.abs(dy)<6){ render(); return; }
+    var c=Math.max(1, Math.min(5-o.cw, L.c+Math.round(dx/L.colw))), r=Math.max(1, L.r+Math.round(dy/LRH));
+    var f=libreOccupe(L.p, L.i, c, r, o.cw, o.rh) ? libreLibre(L.p, L.i, c, r, o.cw, o.rh) : {c:c, r:r};
+    if(f){ o.c=f.c; o.r=f.r; }
+  }
+  save(); render();
+}
+$('pages').addEventListener('pointerup', libreFin);
+$('pages').addEventListener('pointercancel', libreFin);
 $('bAddPage').onclick=safe(function(){
   if(C.pages.length>=9){ toast('9 pages au maximum'); return; }
   C.pages.push([]); save(); render(); goPage(C.pages.length-1, true); toast('Page '+C.pages.length+' ajoutée : touche « Ajouter » pour la remplir');
