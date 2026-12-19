@@ -529,6 +529,34 @@ body.ic-vs-mignonne .lic{overflow:visible}
 @keyframes lBalance{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 @keyframes lAnneau{from{stroke-dasharray:0 200}}
 @media (prefers-reduced-motion:reduce){.wanim *,.lanneau,.wfete{animation:none!important}}
+/* Fonds de Socle */
+#sfond{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#sfond svg{width:100%;height:100%;display:block}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 14px}
+.fch{display:flex;flex-direction:column;gap:5px;align-items:stretch;padding:0;background:none;border:0;color:var(--tx);font-size:11.5px;text-align:center}
+.fch svg,.fch .fvide{width:100%;aspect-ratio:9/19;border-radius:12px;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(45deg,rgba(255,255,255,.06) 0 8px,transparent 8px 16px);border:2px solid var(--tile-b)}
+.fch.on svg,.fch.on .fvide{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.fch b{font-weight:600}
+.fderive{animation:fDerive 60s linear infinite}
+.fclign{animation:lClign 3s ease-in-out infinite}
+.frot{animation:lRot 40s linear infinite}
+.fflotte{animation:fFlotte 6s ease-in-out infinite}
+.fdefile{animation:fDefile 2.6s linear infinite}
+.fhoule{animation:fHoule 9s linear infinite}
+.fbateau{animation:fBateau 3s ease-in-out infinite;transform-origin:250px 420px}
+.ffusee{animation:fFusee 4s ease-in-out infinite}
+.fflamme{animation:lFlamme .25s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:top}
+.fpop{animation:fPop 3s ease-in-out infinite}
+.fbalance{animation:lBalance 5s ease-in-out infinite}
+@keyframes fDerive{from{transform:translateX(-200px)}to{transform:translateX(500px)}}
+@keyframes fFlotte{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes fDefile{from{transform:translateY(0)}to{transform:translateY(30px)}}
+@keyframes fHoule{from{transform:translateX(0)}to{transform:translateX(-200px)}}
+@keyframes fBateau{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(4deg) translateY(4px)}}
+@keyframes fFusee{0%,100%{transform:translate(0,0)}50%{transform:translate(8px,-14px)}}
+@keyframes fPop{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+#sfond.fixe *,.fch *{animation:none!important}
+@media (prefers-reduced-motion:reduce){#sfond *{animation:none!important}}
 .t-clock .ana{display:block}
 .t-clock .ana svg{display:block}
 .t-clock .time.ht-p{font-size:42px}.t-clock .time.ht-g{font-size:78px}.t-clock .time.ht-tg{font-size:100px}
@@ -925,6 +953,7 @@ function loadConf(){
   if(typeof o.accent!=='string') o.accent='auto';
   o.opacity=Math.max(20,Math.min(90,+o.opacity||55)); if(o.cols!==5) o.cols=4;
   o.jv=jvConf(o.jv); o.libre=!!o.libre;
+  if(typeof o.fond!=='string' || !/^[a-z]{2,20}$/.test(o.fond)) o.fond=null; o.fondAnim = o.fondAnim!==false;
   var I=(o.ico && typeof o.ico==='object') ? o.ico : {}; o.ico={};
   [['fo','ifo'],['ca','ica'],['fi','ifi'],['ta','ita'],['nm','inm'],['vi','ivi'],['vs','ivs']].forEach(function(x){ if(STY[x[1]][I[x[0]]] && ['origine','aucun','n','normal','oui','classique'].indexOf(I[x[0]])<0) o.ico[x[0]]=I[x[0]]; });
   return o;
@@ -1252,10 +1281,10 @@ if(INT){
 }
 function mjAct(o){ if(INT){ intShow(); mjCall('onSocle', JSON.stringify(o)); return; } if(A) A.homeLaunchWith(MJ, JSON.stringify(o)); }
 function mjBtn(){ var b=$('bMj'); if(b) b.toggleAttribute('hidden', !(C.mjBtn!==false && app(MJ))); }
-function render(){ document.body.classList.toggle('libre', !!C.libre); icoStyle(); if(intFix()) save(); mjBtn(); ensurePages(); for(var p=0;p<C.pages.length;p++) renderPage(p); snapSoon(); jvChrome(); }
+function render(){ document.body.classList.toggle('libre', !!C.libre); icoStyle(); fondApply(); if(intFix()) save(); mjBtn(); ensurePages(); for(var p=0;p<C.pages.length;p++) renderPage(p); snapSoon(); jvChrome(); }
 /* Démarrage : la page affichée d'abord, les autres juste après (l'écran apparaît plus tôt) */
 function renderProgressive(done){
-  document.body.classList.toggle('libre', !!C.libre); icoStyle();
+  document.body.classList.toggle('libre', !!C.libre); icoStyle(); fondApply();
   ensurePages(); renderPage(CP); jvChrome();
   var q=[]; for(var p=0;p<C.pages.length;p++) if(p!==CP) q.push(p);
   (function next(){ if(!q.length){ if(done) done(); return; } setTimeout(safe(function(){ renderPage(q.shift()); next(); },'Rendu'), 0); })();
@@ -2724,6 +2753,82 @@ function fetesHtml(){
   var f=L[0], j=Math.round((f[1]-auj)/86400000);
   return '<div class="hd">'+ic('cal')+'Prochaine fête</div><div class="wrow"><span class="wfete lsaut">'+f[2]+'</span><div><div class="big">'+(j===0?'Aujourd\'hui !':j+' <small>jour'+(j>1?'s':'')+'</small>')+'</div><div class="sub">'+f[0]+'</div></div></div>';
 }
+/* ---------- Fonds de Socle : des décors dessinés derrière les tuiles (cartoon, autocollants, néon…), animés si on veut ---------- */
+var FONDS={
+  ville:{n:'Ville cartoon', f:function(){
+    var b=[[0,520,70,'#ff8a65'],[62,470,80,'#4fc3f7'],[136,540,64,'#ffd54f'],[194,430,86,'#9575cd'],[274,500,66,'#81c784'],[334,460,80,'#ff5c8a']];
+    var imm=b.map(function(x,i){ var w='';
+      for(var yy=x[1]+20; yy<800; yy+=34) for(var xx=x[0]+12; xx<x[0]+x[2]-18; xx+=22) w+='<rect class="'+((xx*7+yy)%5===0?'fclign':'')+'" x="'+xx+'" y="'+yy+'" width="12" height="16" rx="2" fill="'+((xx+yy)%3?'#fff8c4':'#2b2f3a')+'" stroke="#111" stroke-width="2"/>';
+      return '<rect x="'+x[0]+'" y="'+x[1]+'" width="'+x[2]+'" height="'+(860-x[1])+'" rx="8" fill="'+x[3]+'" stroke="#111" stroke-width="4"/>'+w; }).join('');
+    var nuage=function(x,y,s,d){ return '<g class="fderive" style="animation-duration:'+d+'s"><path transform="translate('+x+' '+y+') scale('+s+')" d="M0 40h90a22 22 0 0 0 0-44 30 30 0 0 0-56-8 22 22 0 0 0-34 52z" fill="#fff" stroke="#111" stroke-width="4"/></g>'; };
+    return '<defs><linearGradient id="fv1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ec6ff"/><stop offset="1" stop-color="#d7f0ff"/></linearGradient></defs><rect width="400" height="860" fill="url(#fv1)"/>'+
+      '<g class="frot" style="transform-origin:320px 140px">'+[0,30,60,90,120,150,180,210,240,270,300,330].map(function(a){ return '<rect x="316" y="70" width="8" height="22" rx="4" fill="#ffd54f" stroke="#111" stroke-width="2.5" transform="rotate('+a+' 320 140)"/>'; }).join('')+'</g><circle cx="320" cy="140" r="44" fill="#ffd54f" stroke="#111" stroke-width="4"/>'+
+      nuage(20,120,1,60)+nuage(160,250,.8,80)+imm+'<rect y="820" width="400" height="40" fill="#5d6475" stroke="#111" stroke-width="4"/>'; }},
+  autocollants:{n:'Autocollants', f:function(){
+    var st=[['star',60,120,-12,'#ffd740'],['coeur',300,90,14,'#ff5c8a'],['eclair',180,230,-6,'#ffea00'],['smile',80,380,10,'#ffd740'],['planete',300,330,-10,'#7c4dff'],['wow',190,520,-8,'#00e5ff'],['star',330,560,20,'#69f0ae'],['coeur',60,640,-16,'#ff9f43'],['smile',290,740,-12,'#64ffda'],['eclair',110,790,12,'#ff5c8a'],['planete',200,690,8,'#ff8a65']];
+    var forme={star:'<path d="M0-30l9 19 21 3-15 15 4 21-19-10-19 10 4-21-15-15 21-3z"/>', coeur:'<path d="M0 26S-30 6-30-10a15 15 0 0 1 30-4 15 15 0 0 1 30 4C30 6 0 26 0 26z"/>', eclair:'<path d="M6-34L-18 4h14l-8 30 26-40H0z"/>',
+      smile:'<circle r="28"/>', planete:'<circle r="20"/>', wow:'<rect x="-44" y="-22" width="88" height="44" rx="14"/>'};
+    var deco={smile:'<circle cx="-9" cy="-6" r="4" fill="#111"/><circle cx="9" cy="-6" r="4" fill="#111"/><path d="M-12 7q12 12 24 0" stroke="#111" stroke-width="4" fill="none" stroke-linecap="round"/>', planete:'<ellipse rx="34" ry="9" fill="none" stroke="#111" stroke-width="4" transform="rotate(-20)"/>', wow:'<text y="10" text-anchor="middle" font-size="28" font-weight="900" font-family="sans-serif" fill="#111">WOW</text>'};
+    var s=st.map(function(x,i){ var g=forme[x[0]];
+      return '<g class="fflotte" style="animation-delay:-'+(i*.7)+'s;animation-duration:'+(5+i%3)+'s"><g transform="translate('+x[1]+' '+x[2]+') rotate('+x[3]+') scale(1.6)" style="filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))">'+
+        '<g fill="#fff" stroke="#fff" stroke-width="12" stroke-linejoin="round">'+g+'</g><g fill="'+x[4]+'" stroke="#111" stroke-width="3" stroke-linejoin="round">'+g+'</g>'+(deco[x[0]]||'')+'</g></g>'; }).join('');
+    return '<rect width="400" height="860" fill="#2d3561"/>'+[0,1,2,3,4,5,6,7,8].map(function(i){ return '<circle cx="'+((i*97)%400)+'" cy="'+((i*173)%860)+'" r="'+(30+i*6)+'" fill="rgba(255,255,255,.04)"/>'; }).join('')+s; }},
+  neon:{n:'Néon rétro', f:function(){
+    var g=''; for(var i=0;i<=12;i++){ var x=-400+i*100; g+='<line x1="200" y1="560" x2="'+x+'" y2="860" stroke="#ff2fb0" stroke-width="2"/>'; }
+    var h=''; for(var j=0;j<9;j++){ var y=560+Math.pow(j/8,1.8)*300; h+='<line class="fdefile" style="animation-delay:-'+(j*.35)+'s" x1="0" y1="'+y.toFixed(0)+'" x2="400" y2="'+y.toFixed(0)+'" stroke="#ff2fb0" stroke-width="2"/>'; }
+    var et=''; for(var k=0;k<40;k++) et+='<circle class="fclign" style="animation-delay:-'+(k%7*.4)+'s" cx="'+((k*89)%400)+'" cy="'+((k*53)%480)+'" r="'+(k%4?1:1.8)+'" fill="#fff"/>';
+    return '<defs><linearGradient id="fn1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0420"/><stop offset=".65" stop-color="#3a0b52"/><stop offset="1" stop-color="#12021f"/></linearGradient><linearGradient id="fn2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe259"/><stop offset="1" stop-color="#ff2fb0"/></linearGradient></defs>'+
+      '<rect width="400" height="860" fill="url(#fn1)"/>'+et+'<g style="filter:drop-shadow(0 0 18px #ff2fb0)"><circle cx="200" cy="470" r="110" fill="url(#fn2)"/></g>'+[0,1,2,3,4].map(function(i){ return '<rect x="80" y="'+(480+i*18)+'" width="240" height="'+(4+i*2)+'" fill="#3a0b52"/>'; }).join('')+
+      '<path d="M0 560 L60 500 L110 540 L170 480 L230 545 L290 490 L340 535 L400 505 V560z" fill="#1b0630" stroke="#00e5ff" stroke-width="2"/><g style="filter:drop-shadow(0 0 4px #ff2fb0)">'+g+h+'</g><line x1="0" y1="560" x2="400" y2="560" stroke="#00e5ff" stroke-width="3" style="filter:drop-shadow(0 0 6px #00e5ff)"/>'; }},
+  bonbon:{n:'Bonbons pastel', f:function(){
+    var c=['#ffb3d9','#b3e5ff','#c8ffb3','#fff2b3','#e0b3ff','#ffd1b3'], s='';
+    for(var i=0;i<14;i++){ var x=(i*131)%400, y=(i*197)%860, r=26+(i*13)%50, col=c[i%6];
+      s+='<g class="fflotte" style="animation-delay:-'+i*.6+'s;animation-duration:'+(6+i%4)+'s"><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+col+'"/><ellipse cx="'+(x-r*.3)+'" cy="'+(y-r*.4)+'" rx="'+(r*.42)+'" ry="'+(r*.22)+'" fill="rgba(255,255,255,.75)" transform="rotate(-30 '+(x-r*.3)+' '+(y-r*.4)+')"/></g>'; }
+    return '<defs><linearGradient id="fb1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffdcef"/><stop offset=".5" stop-color="#e6dcff"/><stop offset="1" stop-color="#d6f3ff"/></linearGradient></defs><rect width="400" height="860" fill="url(#fb1)"/>'+s; }},
+  espace:{n:'Espace cartoon', f:function(){
+    var et=''; for(var k=0;k<60;k++) et+='<circle class="fclign" style="animation-delay:-'+(k%9*.33)+'s" cx="'+((k*67)%400)+'" cy="'+((k*131)%860)+'" r="'+(k%5?1.2:2.2)+'" fill="#fff"/>';
+    return '<rect width="400" height="860" fill="#141a3a"/>'+et+
+      '<circle cx="90" cy="160" r="60" fill="#ff8a65" stroke="#111" stroke-width="5"/><ellipse cx="90" cy="160" rx="100" ry="22" fill="none" stroke="#ffd54f" stroke-width="9" transform="rotate(-18 90 160)"/><circle cx="70" cy="140" r="10" fill="#ff7043" stroke="#111" stroke-width="3"/>'+
+      '<circle cx="320" cy="430" r="40" fill="#4fc3f7" stroke="#111" stroke-width="5"/><path d="M296 416q12-10 30 0q-8 14 4 26" fill="#81c784" stroke="#111" stroke-width="3"/>'+
+      '<circle cx="110" cy="700" r="90" fill="#9575cd" stroke="#111" stroke-width="5"/><circle cx="80" cy="670" r="14" fill="#7e57c2" stroke="#111" stroke-width="3"/><circle cx="140" cy="730" r="20" fill="#7e57c2" stroke="#111" stroke-width="3"/>'+
+      '<g class="ffusee"><g transform="translate(270 640) rotate(35)"><path d="M0-50c18 16 22 46 14 76H-14C-22-4-18-34 0-50z" fill="#fff" stroke="#111" stroke-width="4"/><circle cy="-8" r="9" fill="#4fc3f7" stroke="#111" stroke-width="3"/><path d="M-14 16l-14 22 16-6zM14 16l14 22-16-6z" fill="#ff5c8a" stroke="#111" stroke-width="3"/><path class="fflamme" d="M-9 28q9 30 18 0z" fill="#ffd54f" stroke="#111" stroke-width="3"/></g></g>'; }},
+  mer:{n:'Mer cartoon', f:function(){
+    var vague=function(y,c,d){ return '<g class="fhoule" style="animation-duration:'+d+'s"><path d="M-200 '+y+' q50 -26 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 V860 H-200z" fill="'+c+'" stroke="#111" stroke-width="4"/></g>'; };
+    return '<defs><linearGradient id="fm1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf8a"/><stop offset="1" stop-color="#ff9a76"/></linearGradient></defs><rect width="400" height="860" fill="url(#fm1)"/>'+
+      '<circle cx="200" cy="330" r="90" fill="#ffe066" stroke="#111" stroke-width="5"/>'+
+      '<g class="fderive" style="animation-duration:70s"><path transform="translate(40 150)" d="M0 30h80a18 18 0 0 0 0-36 24 24 0 0 0-46-6 18 18 0 0 0-34 42z" fill="#fff" stroke="#111" stroke-width="4"/></g>'+
+      vague(430,'#4fc3f7',9)+'<g class="fbateau"><g transform="translate(250 420)"><path d="M-36 0h72l-12 18h-48z" fill="#ff5c8a" stroke="#111" stroke-width="4"/><path d="M0 0v-46l30 40z" fill="#fff" stroke="#111" stroke-width="4"/></g></g>'+vague(540,'#29a8e8',7)+vague(660,'#1e88e5',11)+vague(780,'#1565c0',8); }},
+  bd:{n:'Bande dessinée', f:function(){
+    var r=''; for(var i=0;i<24;i++){ var a=i*Math.PI/12; r+='<path d="M200 690 L'+(200+900*Math.cos(a)).toFixed(0)+' '+(690+900*Math.sin(a)).toFixed(0)+' L'+(200+900*Math.cos(a+.13)).toFixed(0)+' '+(690+900*Math.sin(a+.13)).toFixed(0)+'z" fill="#ffe14d"/>'; }
+    return '<defs><pattern id="fpt" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="3.2" fill="rgba(230,60,40,.35)"/></pattern></defs><rect width="400" height="860" fill="#ffcc1a"/><g class="frot" style="transform-origin:200px 690px;animation-duration:90s">'+r+'</g><rect width="400" height="860" fill="url(#fpt)"/>'+
+      '<g class="fpop" style="transform-origin:200px 690px"><path transform="translate(0 260)" d="M200 330 L222 382 L280 360 L250 408 L300 440 L240 452 L256 510 L208 474 L170 520 L168 462 L108 470 L146 428 L104 388 L162 392z" fill="#fff" stroke="#111" stroke-width="5" stroke-linejoin="round"/><text x="200" y="708" text-anchor="middle" font-size="40" font-weight="900" font-family="Impact,sans-serif" fill="#e53935" stroke="#111" stroke-width="2" transform="rotate(-8 200 700)">POW!</text></g>'; }},
+  jungle:{n:'Jungle cartoon', f:function(){
+    var f=function(x,y,a,c,s){ return '<g class="fbalance" style="transform-origin:'+x+'px '+y+'px;animation-delay:-'+(x%5)+'s"><path transform="translate('+x+' '+y+') rotate('+a+') scale('+s+')" d="M0 0 C30 -40 90 -50 140 -20 C90 -10 40 10 0 0z" fill="'+c+'" stroke="#111" stroke-width="4"/></g>'; };
+    return '<rect width="400" height="860" fill="#14532d"/>'+f(-20,120,-10,'#2e7d32',1.6)+f(420,240,190,'#43a047',1.4)+f(-30,420,10,'#66bb6a',1.5)+f(430,520,170,'#2e7d32',1.7)+f(-10,700,-20,'#43a047',1.5)+f(420,800,200,'#66bb6a',1.4)+
+      '<g class="fflotte" style="animation-duration:6s"><g transform="translate(250 360)"><path d="M0 0c-20-26-48-6-30 16l30 26 30-26c18-22-10-42-30-16z" fill="#ff5c8a" stroke="#111" stroke-width="4"/></g></g><circle cx="120" cy="600" r="16" fill="#ffd54f" stroke="#111" stroke-width="4"/><circle cx="114" cy="596" r="3" fill="#111"/>'; }},
+  vagues:{n:'Vagues dégradées', f:function(){
+    return '<defs><linearGradient id="fw1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2a6c"/><stop offset=".5" stop-color="#b21f1f"/><stop offset="1" stop-color="#fdbb2d"/></linearGradient></defs><rect width="400" height="860" fill="url(#fw1)"/>'+
+      [0,1,2,3].map(function(i){ return '<g class="fhoule" style="animation-duration:'+(12+i*4)+'s"><path d="M-200 '+(300+i*130)+' q100 -60 200 0 t200 0 t200 0 t200 0 V860 H-200z" fill="rgba(255,255,255,'+(0.06+i*.03)+')"/></g>'; }).join(''); }}
+};
+function fondSvg(k, mini){
+  var F=FONDS[k]; if(!F) return '';
+  return '<svg viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+F.f()+'</svg>';
+}
+function fondApply(){
+  var el=$('sfond');
+  if(!C.fond || !FONDS[C.fond]){ if(el) el.remove(); document.body.classList.remove('afond'); return; }
+  if(!el){ el=document.createElement('div'); el.id='sfond'; document.body.insertBefore(el, document.body.firstChild); }
+  if(el.dataset.k!==C.fond){ el.innerHTML=fondSvg(C.fond); el.dataset.k=C.fond; }
+  el.classList.toggle('fixe', C.fondAnim===false); document.body.classList.add('afond');
+}
+function fondSheet(){
+  var h='<h2>Fond de Socle</h2><p class="note" style="font-size:13px;color:var(--tx2)">Un décor dessiné derrière tes widgets. « Aucun » garde le fond d\'écran du téléphone.</p><div class="fgrid"><button class="fch'+(!C.fond?' on':'')+'" data-fd=""><span class="fvide">Aucun</span><b>Fond du téléphone</b></button>'+
+    Object.keys(FONDS).map(function(k){ return '<button class="fch'+(C.fond===k?' on':'')+'" data-fd="'+k+'">'+fondSvg(k)+'<b>'+esc(FONDS[k].n)+'</b></button>'; }).join('')+'</div>'+
+    '<div class="stl"><div class="lbl">Animation du fond</div><div class="row"><button data-fa="1"'+(C.fondAnim!==false?' class="on"':'')+'>Animé</button><button data-fa="0"'+(C.fondAnim===false?' class="on"':'')+'>Immobile</button></div></div>';
+  openSheet(h, 'fond');
+  $('sbody').querySelectorAll('[data-fd]').forEach(function(b){ b.onclick=safe(function(){ C.fond=b.dataset.fd||null; save(); fondApply(); fondSheet(); },'Fond'); });
+  $('sbody').querySelectorAll('[data-fa]').forEach(function(b){ b.onclick=safe(function(){ C.fondAnim=b.dataset.fa==='1'; save(); fondApply(); fondSheet(); },'Fond'); });
+}
 /* ---------- Icônes vivantes : les applis connues ont une icône animée qui montre l'état réel
    (horloge à l'heure, agenda du jour, météo du moment, messages non lus, musique qui bat…) ---------- */
 var LIVEK=[['meteo', /weather|meteo|météo/i, /^(météo|meteo|weather)/i], ['settings', /\.settings$|android\.settings/i, /^(paramètres|réglages|settings)$/i],
@@ -3312,6 +3417,7 @@ function settingsSheet(){
    '<div class="row"><div class="t"><div>Masquer la barre du haut</div><div>Heure, wifi, réseau et batterie cachés sur l\'accueil (glisser depuis le haut les montre un instant)</div></div><label class="sw"><input type="checkbox" id="sBar"'+(C.hideBar?' checked':'')+'><span></span></label></div>'+
    '<div class="row"><div class="t"><div>Applis au style de Socle</div><div>Téléphone, Messages, WhatsApp… : titre et icône comme les autres tuiles, avec appels manqués, messages non lus, prochain réveil</div></div><label class="sw"><input type="checkbox" id="sAppSt"'+(C.appStyle!=='origine'?' checked':'')+'><span></span></label></div>'+
    (A&&A.homeNotifs&&J(A.homeNotifs(),{}).off?'<div class="row"><div class="t"><div>Appels manqués et messages non lus</div><div>Autoriser « Socle : musique et notifications » (le même accès que la tuile Musique)</div></div><button class="pbtn" id="bNfAcc">Autoriser</button></div>':'')+
+   '<div class="row"><div class="t"><div>Fond de Socle</div><div>Décors cartoon, autocollants, néon, bonbons, espace, mer, BD…'+(C.fond&&FONDS[C.fond]?' (actuel : '+esc(FONDS[C.fond].n)+')':'')+'</div></div><button class="sbtn" id="bFond">Choisir</button></div>'+
    '<div class="row"><div class="t"><div>Style des icônes</div><div>Forme, cadre, couleurs, taille et nom des applis, partout sur l\'accueil</div></div><button class="sbtn" id="bIcoSt">Choisir</button></div>'+
    '<div class="row"><div class="t"><div>Icônes en couleur</div><div>Photo, QR, musique, lampe, agenda… chaque icône a sa couleur</div></div><label class="sw"><input type="checkbox" id="sIcc"'+(C.iconColor!==false?' checked':'')+'><span></span></label></div>'+
    '<div class="row"><div class="t"><div>Météo en couleur</div><div>Soleil jaune, nuages gris, pluie bleue, orage jaune</div></div><label class="sw"><input type="checkbox" id="sWxc"'+(C.wxColor!==false?' checked':'')+'><span></span></label></div>'+
@@ -3331,6 +3437,7 @@ function settingsSheet(){
   $('sGest').onchange=function(){ C.gestures=this.checked; save(); };
   $('sWxc').onchange=function(){ C.wxColor=this.checked; save(); render(); };
   $('sIcc').onchange=function(){ C.iconColor=this.checked; save(); render(); };
+  $('bFond').onclick=safe(function(){ fondSheet(); },'Fond');
   $('bIcoSt').onclick=safe(function(){ icoSheet(); },'Icônes');
   $('sAppSt').onchange=function(){ C.appStyle=this.checked?'socle':'origine'; save(); render(); };
   if($('bNfAcc')) $('bNfAcc').onclick=function(){ if(A&&A.homeMediaAccess) A.homeMediaAccess(); };
