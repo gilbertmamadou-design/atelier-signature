@@ -530,6 +530,16 @@ public class MainActivity extends BridgeActivity {
     }
     private void socleSetup(WebView wv) {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER);
+        // la page va jusqu'en haut de l'écran, encoche de la caméra comprise : les fonds de Socle couvrent tout l'écran
+        if (Build.VERSION.SDK_INT >= 28) {
+            try { WindowManager.LayoutParams lp = getWindow().getAttributes(); lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES; getWindow().setAttributes(lp); } catch (Exception e) { }
+        }
+        try {
+            wv.setFitsSystemWindows(false); wv.setPadding(0, 0, 0, 0);
+            android.view.ViewGroup.LayoutParams wl = wv.getLayoutParams();
+            if (wl instanceof android.view.ViewGroup.MarginLayoutParams) { ((android.view.ViewGroup.MarginLayoutParams) wl).setMargins(0, 0, 0, 0); wv.setLayoutParams(wl); }
+            for (android.view.ViewParent vp = wv.getParent(); vp instanceof android.view.View; vp = vp.getParent()) { android.view.View v = (android.view.View) vp; v.setFitsSystemWindows(false); v.setPadding(0, 0, 0, 0); if (v.getId() == android.R.id.content) break; }
+        } catch (Exception e) { }
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
         wv.setBackgroundColor(0);
         try { ((android.view.View) wv.getParent()).setBackgroundColor(0); } catch (Exception e) { }

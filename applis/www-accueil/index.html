@@ -1007,7 +1007,7 @@ function hasTile(t){ return allTiles().some(function(x){ return x.t===t; }); }
 if(C.hideBar===undefined){ C.hideBar=true; save(); }
 var INS={top:24,bottom:24};
 if(A){ INS=J(A.homeInsets(),INS); if(INS.bottom!=null) document.documentElement.style.setProperty('--nb', Math.max(8,INS.bottom)+'px'); }
-function applyBar(){ document.documentElement.style.setProperty('--st', (C.hideBar ? 6 : (INS.top||24))+'px'); }
+function applyBar(){ document.documentElement.style.setProperty('--st', (C.hideBar ? Math.max(6, INS.cut||0) : (INS.top||24))+'px'); }
 applyBar();
 if(A && A.homeStatusBar) A.homeStatusBar(!!C.hideBar);
 
