@@ -289,7 +289,7 @@ body.edit .tile{animation:wig .35s ease-in-out infinite alternate;outline:2px da
 body.edit .tile>*:not(.ed):not(.poignee){pointer-events:none;opacity:.55}
 /* Placement libre : chaque tuile a sa case (4 colonnes, lignes de 24 px), les vides restent vides */
 body.libre .page:not(.jvpage)>.grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:24px;gap:8px}
-body.libre .page:not(.jvpage) .tile{min-height:0!important;grid-column:var(--c,1) / span var(--cw,2);grid-row:var(--r,auto) / span var(--rh,4)}
+body.libre .page:not(.jvpage) .tile{min-height:0!important;grid-column:var(--c,1) / span var(--cw,2);grid-row:var(--row,auto) / span var(--rh,4)}
 body.libre.edit .page:not(.jvpage) .tile{touch-action:none;cursor:grab}
 body.libre.edit .page:not(.jvpage)>.grid{background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px);background-size:100% 32px;min-height:60vh}
 .tile .poignee{display:none;position:absolute;right:5px;bottom:5px;width:30px;height:30px;border-radius:9px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.35);z-index:3;touch-action:none;align-items:center;justify-content:center}
@@ -297,6 +297,46 @@ body.libre.edit .page:not(.jvpage)>.grid{background-image:linear-gradient(rgba(2
 body.libre.edit .page:not(.jvpage) .tile .poignee{display:flex}
 .tile.glisse{z-index:10;animation:none!important;transition:none!important;box-shadow:0 12px 30px rgba(0,0,0,.55);opacity:.92}
 #bLibre.on{background:var(--acc,#3b82f6);color:#fff}
+/* Formes des tuiles */
+.tile.fo-carre{border-radius:6px}
+.tile.fo-bulle{border-radius:34px}
+.tile.fo-pilule{border-radius:999px;padding-left:22px;padding-right:22px}
+.tile.fo-goutte{border-radius:34px 8px 34px 8px}
+.tile.fo-ticket{border-radius:14px;-webkit-mask:radial-gradient(circle 11px at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 11px at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat}
+/* Effets des tuiles */
+.tile.fx-plein{background:var(--sheet);-webkit-backdrop-filter:none;backdrop-filter:none}
+.tile.fx-transparent{background:transparent;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.tile.fx-contour{background:transparent;border:2px solid rgba(255,255,255,.75);-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.tile.fx-neon{background:rgba(6,8,14,.72);border:2px solid var(--acc);box-shadow:0 0 14px var(--acc),inset 0 0 12px rgba(255,255,255,.04)}
+.tile.fx-degrade{background:linear-gradient(140deg,var(--acc),rgba(10,12,20,.55) 75%);border-color:rgba(255,255,255,.2)}
+.tile.fx-relief{box-shadow:0 14px 28px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.18);transform:translateY(-2px)}
+.tile.fx-pastel{background:color-mix(in srgb,var(--acc) 55%,#fff);color:#141824;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+.tile.fx-pastel .date,.tile.fx-pastel .hd{color:#2a3040}
+/* Styles de l'heure */
+.t-clock .time.hs-grasse{font-weight:800;letter-spacing:-2px}
+.t-clock .time.hs-fine{font-weight:100;letter-spacing:1px}
+.t-clock .time.hs-neon{font-weight:300;color:#fff;text-shadow:0 0 6px var(--acc),0 0 16px var(--acc),0 0 30px var(--acc)}
+.t-clock .time.hs-degrade{font-weight:800;background:linear-gradient(100deg,var(--acc),#ff6fd8 55%,#ffd36f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.t-clock .time.hs-cartoon{font-weight:900;color:var(--acc);-webkit-text-stroke:3px #0a0a0a;paint-order:stroke fill;text-shadow:4px 4px 0 #0a0a0a;letter-spacing:1px}
+.t-clock .time.hs-lcd{position:relative;font-family:'Courier New',monospace;font-weight:700;letter-spacing:2px;color:#9dff7a;text-shadow:0 0 8px rgba(157,255,122,.6)}
+.t-clock .time.hs-lcd:before{content:'88:88';position:absolute;left:0;top:0;color:rgba(157,255,122,.08);text-shadow:none}
+.t-clock .time.hs-volets{display:flex;gap:4px;font-weight:700;letter-spacing:0}
+.t-clock .time.hs-volets b{position:relative;display:inline-block;min-width:.66em;text-align:center;padding:.06em .04em;border-radius:.12em;background:linear-gradient(#2a2f3d 50%,#20242f 50%);box-shadow:0 2px 4px rgba(0,0,0,.5);font-weight:700}
+.t-clock .time.hs-volets b:after{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.6)}
+.t-clock .time.hs-volets i{font-style:normal;align-self:center;opacity:.7}
+.t-clock .time.hs-empile{display:flex;flex-direction:column;font-weight:800;line-height:.86;letter-spacing:-2px}
+.t-clock .time.hs-empile span+span{color:var(--acc)}
+.t-clock .ana{display:block}
+.t-clock .ana svg{display:block}
+.t-clock .time.ht-p{font-size:42px}.t-clock .time.ht-g{font-size:78px}.t-clock .time.ht-tg{font-size:100px}
+.t-clock .time.hs-empile.ht-n{font-size:52px}
+/* Fenêtre « Style » */
+.stl .row{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 14px}
+.stl .row button{padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid var(--tile-b);font-size:13.5px}
+.stl .row button.on{background:var(--acc);color:#0c0f18;border-color:transparent;font-weight:700}
+.stl .row button.tsw{width:34px;height:34px;padding:0;border-radius:50%}
+.stl .row button.tsw.on{outline:3px solid #fff;outline-offset:2px}
+.stl .lbl{font-size:13px;color:var(--tx2);font-weight:600}
 @keyframes wig{from{transform:rotate(-.4deg)}to{transform:rotate(.4deg)}}
 .ed{display:none;position:absolute;inset:auto 8px 8px 8px;gap:6px;justify-content:center;z-index:2}
 body.edit .ed{display:flex}
@@ -538,6 +578,7 @@ var IC = {
   chat:'<path d="M12 3.5a8.5 8.5 0 0 0-7.4 12.7L3.5 20.5l4.4-1.1A8.5 8.5 0 1 0 12 3.5z"/>',
   play:'<rect x="3" y="5.5" width="18" height="13" rx="3.5"/><path d="m10 9 5 3-5 3z"/>',
   folder:'<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/>',
+  palette:'<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-.9.7-1.5 1.7-1.5H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/>',
   blind:'<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M4 7.5h16M4 11h16M4 14.5h16"/>'
 };
 /* Météo en couleur (Réglages › Météo en couleur) : soleil jaune, nuages gris clair, pluie bleue, éclair jaune */
@@ -587,9 +628,19 @@ var DEF = {
   favs:null, hidden:[], city:null, accent:'auto', opacity:55, cols:4, gestures:true, wxColor:true, iconColor:true, appStyle:'socle', seconds:false, preferMag:true, hideReplaced:false, magSeen:[]
 };
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
+var STY={
+  forme:{arrondi:'Arrondie', carre:'Carrée', bulle:'Bulle', pilule:'Pilule', goutte:'Goutte', ticket:'Ticket'},
+  fx:{verre:'Verre', plein:'Pleine', transparent:'Transparente', contour:'Contour', neon:'Néon', degrade:'Dégradé', relief:'Relief', pastel:'Pastel'},
+  teintes:['#8fb4ff','#4fc3f7','#64ffda','#69f0ae','#ffd740','#ff9f43','#ff5c8a','#c792ea','#ffffff'],
+  hs:{classique:'Classique', grasse:'Grasse', fine:'Fine', neon:'Néon', degrade:'Dégradé', cartoon:'Cartoon', lcd:'Écran LCD', volets:'Volets', empile:'Empilée', analogique:'Aiguilles'},
+  ht:{p:'Petite', n:'Normale', g:'Grande', tg:'Très grande'}
+};
 function cleanTile(t){
   if(!t || typeof t!=='object' || !TYPES[t.t]) return null;
   t.w = t.w===2 ? 2 : 1; t.h = t.h===2 ? 2 : 0;
+  // forme, effet, couleur de la tuile ; style et taille de l'heure
+  if(!STY.forme[t.forme]) delete t.forme; if(!STY.fx[t.fx]) delete t.fx; if(STY.teintes.indexOf(t.teinte)<0) delete t.teinte;
+  if(!STY.hs[t.hs]) delete t.hs; if(!STY.ht[t.ht]) delete t.ht;
   // placement libre : colonne (1 à 4), largeur, ligne, hauteur en lignes de 24 px
   if(!(t.c>=1 && t.cw>=1 && t.c+t.cw<=5 && t.r>=1 && t.r<=300 && t.rh>=2 && t.rh<=40) || [t.c,t.cw,t.r,t.rh].some(function(v){ return v!==Math.round(v); })){ delete t.c; delete t.cw; delete t.r; delete t.rh; }
   if(t.full){ if(t.t==='mjpanel'){ t.full=1; t.w=2; t.h=2; } else delete t.full; }
@@ -829,7 +880,7 @@ function noteKey(cfg){ return cfg.nid ? 'socle-note-'+cfg.nid : 'socle-note'; }
 function tileBody(cfg){
   var body='';
   switch(cfg.t){
-    case 'clock': body = clockHtml(); break;
+    case 'clock': body = clockHtml(cfg); break;
     case 'weather': body = weatherHtml(cfg.w===2); break;
     case 'battery': body = batteryHtml(); break;
     case 'agenda': body = agendaHtml(cfg.w===2, cfg.h===2); break;
@@ -883,12 +934,13 @@ function tileBody(cfg){
 }
 /* Une tuile en erreur n'empêche jamais l'affichage des autres : elle se signale et l'erreur part au journal */
 function tileHtml(cfg, p, idx){
-  var w = (cfg.w===2 ? ' w2' : '')+(cfg.h===2 ? ' h2' : '')+(cfg.full ? ' full' : ''), body='', tp=TYPES[cfg.t]||{};
+  var w = (cfg.w===2 ? ' w2' : '')+(cfg.h===2 ? ' h2' : '')+(cfg.full ? ' full' : '')+(cfg.forme ? ' fo-'+cfg.forme : '')+(cfg.fx && cfg.fx!=='verre' ? ' fx-'+cfg.fx : ''), body='', tp=TYPES[cfg.t]||{};
   try{ body=tileBody(cfg); }
   catch(e){ logErr('Tuile « '+(tp.n||cfg.t)+' » : '+(e&&e.message||e)); body='<div class="hd">'+ic(tp.i||'info')+esc(tp.n||'Tuile')+'</div><div class="terr">Indisponible pour le moment</div>'; }
-  var ed = '<div class="ed"><button data-ed="left" aria-label="Avant">'+ic('left')+'</button><button data-ed="size" aria-label="Taille">'+ic('size')+'</button><button data-ed="right" aria-label="Après">'+ic('right')+'</button><button class="x" data-ed="del" aria-label="Retirer">'+ic('x')+'</button></div>';
+  var ed = '<div class="ed"><button data-ed="left" aria-label="Avant">'+ic('left')+'</button><button data-ed="size" aria-label="Taille">'+ic('size')+'</button><button data-ed="style" aria-label="Style">'+ic('palette')+'</button><button data-ed="right" aria-label="Après">'+ic('right')+'</button><button class="x" data-ed="del" aria-label="Retirer">'+ic('x')+'</button></div>';
   var lib = C.libre && cfg.c && !isJvPage(p);
-  var st = lib ? ' style="--c:'+cfg.c+';--cw:'+cfg.cw+';--r:'+cfg.r+';--rh:'+cfg.rh+'"' : '';
+  var sv = (lib ? '--c:'+cfg.c+';--cw:'+cfg.cw+';--row:'+cfg.r+';--rh:'+cfg.rh+';' : '')+(cfg.teinte ? '--acc:'+cfg.teinte+';' : '');
+  var st = sv ? ' style="'+sv+'"' : '';
   var po = lib ? '<div class="poignee" aria-label="Agrandir"><svg class="i" viewBox="0 0 24 24"><path d="M21 15v6h-6M21 21l-8-8M9 3H3v6"/></svg></div>' : '';
   return '<div class="tile sh t-'+cfg.t+w+'" data-p="'+p+'" data-i="'+idx+'" data-t="'+cfg.t+'"'+st+'>'+body+ed+po+'</div>';
 }
@@ -995,11 +1047,23 @@ function saveSnap(){
 
 /* Horloge */
 function alarmInfo(){ return A ? J(A.homeAlarm(), {at:0}) : {at:0}; }
-function clockHtml(){
-  var d=new Date(), t=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+function clockHtml(cfg){
+  cfg=cfg||{};
+  var d=new Date(), hh=String(d.getHours()).padStart(2,'0'), mn=String(d.getMinutes()).padStart(2,'0'), t=hh+':'+mn, hs=cfg.hs||'classique', ht=cfg.ht||'n';
   var date=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}); date=date.charAt(0).toUpperCase()+date.slice(1);
   var al=alarmInfo(), alh = al.at ? '<div class="al">'+ic('alarm')+'Réveil '+dayLabel(al.at)+' à '+hm(al.at)+'</div>' : '';
-  return '<div class="crow"><div style="min-width:0"><div class="time">'+t+'</div><div class="date">'+date+'</div></div>'+clockWx()+'</div>'+alh;
+  var tm;
+  if(hs==='analogique'){
+    // aiguilles : cadran dessiné, l'heure écrite reste lisible pour les lecteurs d'écran
+    var sz={p:70,n:96,g:124,tg:150}[ht], ah=(d.getHours()%12+d.getMinutes()/60)*30, am=d.getMinutes()*6, tk='';
+    for(var k=0;k<12;k++){ var a=k*Math.PI/6; tk+='<line x1="'+(50+40*Math.sin(a)).toFixed(1)+'" y1="'+(50-40*Math.cos(a)).toFixed(1)+'" x2="'+(50+(k%3?44:46)*Math.sin(a)).toFixed(1)+'" y2="'+(50-(k%3?44:46)*Math.cos(a)).toFixed(1)+'" stroke="rgba(255,255,255,'+(k%3?.45:.9)+')" stroke-width="'+(k%3?1.5:3)+'" stroke-linecap="round"/>'; }
+    tm='<div class="ana" role="img" aria-label="'+t+'"><svg width="'+sz+'" height="'+sz+'" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="rgba(0,0,0,.25)" stroke="rgba(255,255,255,.25)" stroke-width="1.5"/>'+tk+
+      '<line x1="50" y1="50" x2="50" y2="26" stroke="#fff" stroke-width="5" stroke-linecap="round" transform="rotate('+ah+' 50 50)"/><line x1="50" y1="54" x2="50" y2="13" stroke="var(--acc)" stroke-width="3" stroke-linecap="round" transform="rotate('+am+' 50 50)"/><circle cx="50" cy="50" r="4" fill="#fff"/></svg></div>';
+  }
+  else if(hs==='volets') tm='<div class="time hs-volets ht-'+ht+'"><b>'+hh[0]+'</b><b>'+hh[1]+'</b><i>:</i><b>'+mn[0]+'</b><b>'+mn[1]+'</b></div>';
+  else if(hs==='empile') tm='<div class="time hs-empile ht-'+ht+'"><span>'+hh+'</span><span>'+mn+'</span></div>';
+  else tm='<div class="time hs-'+hs+' ht-'+ht+'">'+t+'</div>';
+  return '<div class="crow"><div style="min-width:0">'+tm+'<div class="date">'+date+'</div></div>'+clockWx()+'</div>'+alh;
 }
 /* Météo de ma position à côté de l'heure */
 function clockWx(){
@@ -2155,6 +2219,7 @@ $('pages').addEventListener('click', safe(function(e){
     var eb=e.target.closest('[data-ed]'); if(!eb) return;
     var tl=eb.closest('.tile'), p=+tl.dataset.p, i=+tl.dataset.i, k=eb.dataset.ed, t=C.pages[p], go=-1;
     if(!t || !t[i]) return;
+    if(k==='style'){ styleSheet(p, i); return; }
     if(C.libre && !isJvPage(p) && (k==='left' || k==='right' || k==='size')){
       // placement libre : les flèches envoient la tuile sur la page voisine, la taille fait le tour des largeurs
       if(k==='size'){ var o=t[i], cw0=o.cw; o.cw = o.cw>=4 ? 1 : o.cw+1; if(o.c+o.cw>5) o.c=5-o.cw; var f=libreLibre(p, i, o.c, o.r, o.cw, o.rh); if(f){ o.c=f.c; o.r=f.r; } else { o.cw=cw0; toast('Pas de place pour l\'élargir'); } }
@@ -2317,6 +2382,22 @@ $('dock').addEventListener('touchend', function(e){ if(dockY!=null && dockY-e.ch
 function startEdit(){ closeDrawer(); document.body.classList.add('edit'); $('bLibre').classList.toggle('on', !!C.libre); roomSync(); }
 function endEdit(){ if(!document.body.classList.contains('edit')) return; document.body.classList.remove('edit'); snapSoon(); mjOrbKick(); }
 $('bDone').onclick=endEdit;
+/* ---------- Style d'une tuile : forme, effet, couleur ; pour l'horloge, le style et la taille de l'heure ---------- */
+function styleSheet(p, i){
+  var o=C.pages[p] && C.pages[p][i]; if(!o) return;
+  var row=function(k, m, v){ return '<div class="row">'+Object.keys(m).map(function(x){ return '<button data-sk="'+k+'" data-sv="'+x+'"'+(x===v?' class="on"':'')+'>'+esc(m[x])+'</button>'; }).join('')+'</div>'; };
+  var h='<h2>Style de la tuile</h2><div class="stl"><div class="lbl">Forme</div>'+row('forme', STY.forme, o.forme||'arrondi')+'<div class="lbl">Effet</div>'+row('fx', STY.fx, o.fx||'verre')+
+    '<div class="lbl">Couleur (néon, dégradé, pastel, icônes)</div><div class="row"><button data-sk="teinte" data-sv=""'+(o.teinte?'':' class="on"')+'>Auto</button>'+STY.teintes.map(function(c){ return '<button class="tsw'+(o.teinte===c?' on':'')+'" data-sk="teinte" data-sv="'+c+'" style="background:'+c+'" aria-label="Couleur '+c+'"></button>'; }).join('')+'</div>';
+  if(o.t==='clock') h+='<div class="lbl">Style de l\'heure</div>'+row('hs', STY.hs, o.hs||'classique')+'<div class="lbl">Taille de l\'heure</div>'+row('ht', STY.ht, o.ht||'n');
+  h+='<div class="row"><button data-sk="reset" data-sv="1">Remettre le style d\'origine</button></div></div>';
+  openSheet(h, 'style');
+  $('sbody').querySelectorAll('[data-sk]').forEach(function(b){ b.onclick=safe(function(){
+    var k=b.dataset.sk, v=b.dataset.sv;
+    if(k==='reset'){ delete o.forme; delete o.fx; delete o.teinte; delete o.hs; delete o.ht; }
+    else if(!v || v==='arrondi' && k==='forme' || v==='verre' && k==='fx' || v==='classique' && k==='hs' || v==='n' && k==='ht') delete o[k]; else o[k]=v;
+    save(); render(); styleSheet(p, i);
+  },'Style'); });
+}
 /* ---------- Placement libre : les tuiles se posent où on veut (glisser), la poignée en bas à droite change leur taille ---------- */
 var LRH=32;   // une ligne : 24 px + 8 px d'écart
 function libreOccupe(p, sauf, c, r, cw, rh){
