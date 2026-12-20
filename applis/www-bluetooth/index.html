@@ -27,6 +27,8 @@ main{padding:4px 16px calc(100px + var(--safe-b));max-width:720px;margin:0 auto}
 .bars{display:inline-flex;gap:2px;align-items:flex-end;height:12px;margin-left:6px;vertical-align:middle}.bars i{width:3px;background:var(--tx3);border-radius:1px}.bars i.on{background:var(--acc)}
 .note{color:var(--tx3);font-size:13.5px;margin:8px 2px 0}
 .empty{color:var(--tx3);padding:10px 0}
+.etapes{margin:10px 0 0;padding-left:20px;color:var(--tx2);font-size:14px}.etapes li{margin:4px 0}.etapes b{color:var(--tx)}
+.actsx{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .warn{background:#ffb85c14;border:1px solid #ffb85c40;color:#ffd9a8;border-radius:12px;padding:12px;margin-bottom:12px}
 .spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--acc);animation:sp 1s linear infinite;display:inline-block}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -41,6 +43,7 @@ main{padding:4px 16px calc(100px + var(--safe-b));max-width:720px;margin:0 auto}
 <header><h1>Bluetooth</h1><button class="btn sm" id="bSet">Réglages</button><button class="btn sm" id="bQuit">Quitter</button></header>
 <main>
   <div id="state"></div>
+  <div id="alexaBox" hidden><div class="sect">Enceintes Alexa</div><div class="card" id="alexa"></div></div>
   <div class="sect">Mes appareils</div>
   <div class="card" id="paired"></div>
   <div class="sect">Appareils à proximité <span id="spin" class="spin" hidden></span></div>
@@ -80,7 +83,46 @@ main{padding:4px 16px calc(100px + var(--safe-b));max-width:720px;margin:0 auto}
     P = ST.perm && ST.on ? (J(B.paired(), []) || []) : [];
     P.sort(function (a, b) { return (b.connected ? 1 : 0) - (a.connected ? 1 : 0) || (a.name || '').localeCompare(b.name || '', 'fr'); });
     $('paired').innerHTML = P.length ? P.map(function (d) { return row(d, false); }).join('') : '<p class="empty">' + (ST.perm && ST.on ? 'Aucun appareil jumelé.' : '—') + '</p>';
+    paintAlexa();
     paintNear();
+  }
+  /* Enceintes Alexa : les Echo jumelées, un appui pour y envoyer le son du téléphone (une à la fois, limite d'Android),
+     et le chemin vers le groupe multi-pièces de l'appli Alexa pour jouer sur toutes en même temps (par le Wi-Fi). */
+  function estEcho(d) { return /echo|alexa|amazon/i.test(d.name || ''); }
+  function paintAlexa() {
+    var E = P.filter(estEcho), box = $('alexaBox');
+    box.hidden = !E.length && !ST.perm;
+    if (!ST.perm || !ST.on) { box.hidden = true; return; }
+    box.hidden = false;
+    $('alexa').innerHTML = (E.length ? E.map(function (d) {
+        return '<div class="dev' + (d.connected ? ' on' : '') + '"><div class="ico">🔵</div><div class="t"><b>' + esc(d.name) + '</b><small>' + (d.connected ? '<span class="c">Le son du téléphone part ici</span>' : 'Jumelée') + '</small></div>' +
+          (d.connected ? '<button class="btn sm" data-ax="off" data-a="' + esc(d.addr) + '">Couper</button>' : '<button class="btn sm pri" data-ax="on" data-a="' + esc(d.addr) + '">Écouter ici</button>') + '</div>';
+      }).join('') : '<p class="empty">Aucune Echo jumelée. Dis « Alexa, jumelage Bluetooth » près de l\'enceinte, puis touche « Rechercher » en bas.</p>') +
+      '<div class="actsx">' + (E.length > 1 ? '<button class="btn sm" data-ax="tout">Tout connecter</button>' : '') + '<button class="btn sm pri" data-ax="groupe">Toutes ensemble (groupe Alexa)</button></div>' +
+      '<p class="note">En Bluetooth, Android n\'envoie le son qu\'à une enceinte à la fois (deux sur certains Samsung avec « Double audio »). Pour jouer sur toutes tes Echo en même temps, crée un groupe dans l\'appli Alexa.</p>';
+  }
+  function guideGroupe() {
+    $('sheetBox').innerHTML = '<h2>Toutes les Echo ensemble</h2><p class="note" style="margin:0">Les Echo jouent ensemble par le Wi-Fi, grâce à un groupe « multi-pièces » de l\'appli Alexa :</p>' +
+      '<ol class="etapes"><li>Ouvre l\'appli <b>Amazon Alexa</b> (bouton ci-dessous).</li><li>Touche <b>Appareils</b>, puis <b>+</b>, puis <b>Combiner les haut-parleurs</b>.</li><li>Choisis <b>Musique multi-pièces</b>, coche toutes tes Echo, puis nomme le groupe, par exemple <b>Partout</b>.</li>' +
+      '<li>Ensuite, dis <b>« Alexa, joue de la musique sur Partout »</b>, ou « Alexa, joue Spotify sur Partout ». Avec Spotify ou Deezer, tu peux aussi choisir « Partout » comme sortie depuis le téléphone.</li></ol>' +
+      '<p class="note">Tes MP3 de Mélodie ne peuvent pas aller sur le groupe : Amazon ne l\'accepte que pour les services de musique (Spotify « Fichiers locaux », Deezer « Mes MP3 »…).</p>' +
+      '<div class="acts"><button class="btn pri" data-x="alexa">Ouvrir l\'appli Alexa</button><button class="btn" data-x="close">Fermer</button></div>';
+    $('sheet').hidden = false;
+    $('sheetBox').onclick = function (ev) {
+      var x = ev.target.closest('[data-x]'); if (!x) return;
+      if (x.dataset.x === 'alexa') { var r = B && B.openApp ? B.openApp('com.amazon.dee.app') : ''; toast(r === 'store' ? 'L\'appli Alexa n\'est pas installée : voici sa page dans le Play Store' : r ? 'Ouverture d\'Alexa…' : 'Ouvre l\'appli Amazon Alexa'); }
+      $('sheet').hidden = true;
+    };
+  }
+  function toutConnecter() {
+    var E = P.filter(estEcho).filter(function (d) { return !d.connected; }), k = 0;
+    if (!E.length) { toast('Elles sont déjà connectées'); return; }
+    toast('Connexion de ' + E.length + ' enceinte' + (E.length > 1 ? 's' : '') + '…');
+    (function suivant() {
+      if (k >= E.length) { setTimeout(function () { load(); var n = P.filter(estEcho).filter(function (d) { return d.connected; }).length;
+          toast(n > 1 ? n + ' enceintes connectées' : 'Ce téléphone ne garde qu\'une enceinte à la fois : utilise le groupe Alexa'); }, 3000); return; }
+      B.connect(E[k++].addr); setTimeout(suivant, 2500);
+    })();
   }
   function paintNear() {
     var known = {}; P.forEach(function (d) { known[d.addr] = 1; });
@@ -109,6 +151,13 @@ main{padding:4px 16px calc(100px + var(--safe-b));max-width:720px;margin:0 auto}
   document.body.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-pair]');
     if (b) { if (B.pair(b.dataset.pair)) toast('Confirme le jumelage dans la fenêtre d\'Android'); else toast('Jumelage impossible'); return; }
+    b = ev.target.closest('[data-ax]');
+    if (b) { var k = b.dataset.ax, r;
+      if (k === 'groupe') guideGroupe();
+      else if (k === 'tout') toutConnecter();
+      else if (k === 'on') { r = B.connect(b.dataset.a); toast(r === 'ok' ? 'Connexion à l\'enceinte…' : 'Touche l\'enceinte dans le réglage Bluetooth'); setTimeout(load, 2500); }
+      else if (k === 'off') { r = B.disconnect(b.dataset.a); toast(r === 'ok' ? 'Déconnectée' : 'Déconnecte-la dans le réglage Bluetooth'); setTimeout(load, 1500); }
+      return; }
     b = ev.target.closest('[data-more]');
     if (b) { sheet(P.filter(function (d) { return d.addr === b.dataset.more; })[0]); return; }
   });

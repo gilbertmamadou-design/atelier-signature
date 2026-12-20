@@ -157,6 +157,16 @@ public class BtBridge {
         ui.post(new Runnable() { public void run() { try { a.startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Throwable t) { } } });
     }
     /** Appareils jumelés : [{addr, name, kind, bonded, connected, audio, battery?}] */
+    // Ouvre une appli installée (ex. Amazon Alexa) ; sinon sa page dans le Play Store. Renvoie "ok", "store" ou "".
+    @JavascriptInterface public String openApp(final String pkg) {
+        try {
+            Intent i = a.getPackageManager().getLaunchIntentForPackage(pkg);
+            if (i != null) { i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); a.startActivity(i); return "ok"; }
+            Intent s = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=" + pkg)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try { a.startActivity(s); } catch (Throwable t) { a.startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://play.google.com/store/apps/details?id=" + pkg)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
+            return "store";
+        } catch (Throwable t) { return ""; }
+    }
     @JavascriptInterface public String paired() {
         JSONArray l = new JSONArray();
         try { BluetoothAdapter b = ad(); if (b != null && perms()) for (BluetoothDevice d : b.getBondedDevices()) l.put(dev(d)); } catch (Throwable t) { }
