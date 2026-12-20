@@ -17,8 +17,9 @@ Les chiffres et la date penchés sont des images tournées que la montre change 
   (`applis/www-cadrans`) et à la fabrication des images (`outils/fabriquer.mjs`, dans Chromium) : l'aperçu est fidèle.
 - `watchface/index.js` : cadran générique. Il crée, dans l'ordre, les widgets décrits par `shared/style.js` (fabriqué).
   Tout ce qui bouge est dessiné par le système (`IMG_TIME`, `TIME_POINTER`, `IMG_DATE`, `TEXT_IMG`, `IMG_LEVEL`) : ni minuteur, ni téléphone.
-- `collection/*.json` : la collection (appId fixes, 1093201 à 1093249 ; les cinq « Jarvis » : 1093234 à 1093238 ; « Palettes », « Cuir et coutures », « Pop », « Compteur LCD », « Miroir » : 1093244 à 1093248 ; « Pop arrondi » : 1093249). Un cadran perso prend un appId tiré de son nom
+- `collection/*.json` : la collection (appId fixes, 1093201 à 1093249 ; les cinq « Jarvis » : 1093234 à 1093238 ; « Palettes », « Cuir et coutures », « Pop », « Compteur LCD », « Miroir » : 1093244 à 1093248 ; « Pop arrondi » : 1093249 ; « Nova » : 1093250). Un cadran perso prend un appId tiré de son nom
   (même nom = même cadran, remplacé à l'installation).
+- Animation « Nova » (la mascotte de Socle, qui flotte, cligne des yeux et salue) et fond « Univers de Nova » : `novaDessin()` et `SCENES.nova` dans `cadran.js`.
 - Fonds et animations « Jarvis » (`j_sphere`, `j_reacteur`, `j_onde`, `j_atome`, `j_cristal`) : les modèles de Majordome
   (`applis/www-majordome/mj-orb.js`) redessinés par `jarvis()` dans `cadran.js`, à la couleur d'accent du cadran.
 - `polices/` : polices libres (OFL, Bitstream Vera, GUST), réduites au latin ; voir `polices/LISEZMOI.txt`.

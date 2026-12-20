@@ -26,7 +26,7 @@ function idDe(cfg, f) {
 }
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.otf': 'font/otf', '.ttf': 'font/ttf' }
-const navig = await chromium.launch()
+const navig = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {})
 const page = await navig.newPage()
 await page.route('http://cadrans.local/**', (r) => {
   const p = join(RACINE, decodeURIComponent(new URL(r.request().url()).pathname))
