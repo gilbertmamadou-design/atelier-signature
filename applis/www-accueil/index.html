@@ -1122,7 +1122,7 @@ function loadConf(){
   if(typeof o.accent!=='string') o.accent='auto';
   o.opacity=Math.max(20,Math.min(90,+o.opacity||55)); if(o.cols!==5) o.cols=4;
   o.jv=jvConf(o.jv); o.libre=!!o.libre;
-  if(typeof o.fond!=='string' || !/^[a-z]{2,20}$/.test(o.fond)) o.fond=null; o.fondAnim = o.fondAnim!==false;
+  if(typeof o.fond!=='string' || !/^[a-z]{2,20}$/.test(o.fond)) o.fond=null; o.fondAnim = o.fondAnim!==false; if(!/^(hg|hd|mg|md|bg|bd)$/.test(o.astre)) delete o.astre;
   if(typeof o.theme!=='string') delete o.theme;
   o.nuit = {auto:1, toujours:1}[o.nuit] ? o.nuit : 'non'; o.parallaxe=!!o.parallaxe;
   o.chevet = {nuit:1, toujours:1}[o.chevet] ? o.chevet : 'non'; o.sons=!!o.sons; o.code = typeof o.code==='string' ? o.code : null; o.verrou = Array.isArray(o.verrou) ? o.verrou.filter(function(k){ return typeof k==='string'; }) : [];
@@ -2977,10 +2977,12 @@ function luneCiel(cx, cy, r){
     (ecl>.02 ? '<path d="'+lit+'" fill="#fff4c2"/><g clip-path="url(#'+id+'c)" fill="rgba(160,140,90,.25)"><circle cx="'+t(cx-r*.3)+'" cy="'+t(cy-r*.25)+'" r="'+t(r*.16)+'"/><circle cx="'+t(cx+r*.25)+'" cy="'+t(cy+r*.3)+'" r="'+t(r*.22)+'"/><circle cx="'+t(cx+r*.35)+'" cy="'+t(cy-r*.35)+'" r="'+t(r*.1)+'"/><circle cx="'+t(cx-r*.35)+'" cy="'+t(cy+r*.4)+'" r="'+t(r*.09)+'"/></g>' : '')+
     '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="#111" stroke-width="4"/>';
 }
+var ASTRES={hg:[95,190,'En haut à gauche'], hd:[305,190,'En haut à droite'], mg:[95,420,'Au milieu à gauche'], md:[305,420,'Au milieu à droite'], bg:[95,620,'En bas à gauche'], bd:[305,620,'En bas à droite']};
 function cielMeteo(S, sx, sy, sr){
+  if(C.astre && ASTRES[C.astre]){ sx=ASTRES[C.astre][0]; sy=ASTRES[C.astre][1]; sr=Math.min(sr, 48); }
   var o='<defs><linearGradient id="fmc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+S.ciel[0]+'"/><stop offset="1" stop-color="'+S.ciel[1]+'"/></linearGradient></defs><rect width="400" height="860" fill="url(#fmc)"/>';
   if(S.nuit){ for(var k=0;k<(S.gris?8:40);k++) o+='<circle class="fclign" style="animation-delay:-'+(k%7*.45)+'s" cx="'+((k*89)%400)+'" cy="'+((k*53)%(sy+120))+'" r="'+(k%4?1.1:1.8)+'" fill="#fff"/>';
-    if(!S.gris) o+=luneCiel(sx, sy, sr); }
+    if(!/rain|storm|snow|fog/.test(S.w)) o+=luneCiel(sx, sy, sr); }
   else if(S.w==='sun'||S.w==='psun') o+='<g class="frot" style="transform-origin:'+sx+'px '+sy+'px">'+[0,30,60,90,120,150,180,210,240,270,300,330].map(function(a){ return '<rect x="'+(sx-4)+'" y="'+(sy-sr-26)+'" width="8" height="22" rx="4" fill="#ffd54f" stroke="#111" stroke-width="2.5" transform="rotate('+a+' '+sx+' '+sy+')"/>'; }).join('')+'</g><circle cx="'+sx+'" cy="'+sy+'" r="'+sr+'" fill="#ffd54f" stroke="#111" stroke-width="4"/>';
   var nb = S.w==='sun' ? 1 : S.w==='psun' ? 2 : 5, col = S.w==='storm' ? '#7d8596' : S.gris ? '#e6eaf0' : '#fff';
   for(var i=0;i<nb;i++) o+='<g class="fderive" style="animation-duration:'+(50+i*17)+'s;animation-delay:-'+(i*13)+'s"><path transform="translate('+((i*137)%300-40)+' '+(90+(i*71)%200)+') scale('+(0.8+(i%3)*.25)+')" d="M0 40h90a22 22 0 0 0 0-44 30 30 0 0 0-56-8 22 22 0 0 0-34 52z" fill="'+col+'" stroke="#111" stroke-width="4"/></g>';
@@ -3161,7 +3163,7 @@ function fondApply(){
   var el=$('sfond'), fk = C.fond==='saison' ? fondSaison() : C.fond;
   if(!fk || !FONDS[fk]){ if(el) el.remove(); document.body.classList.remove('afond'); return; }
   if(!el){ el=document.createElement('div'); el.id='sfond'; document.body.insertBefore(el, document.body.firstChild); }
-  var sig=fk; if(FONDS[fk].meteo){ var S=meteoScene(); sig+='|'+S.w+'|'+S.nuit+'|'+S.ciel[0]+'|'+(S.nuit?Math.round(phaseLune(new Date())*30):''); }
+  var sig=fk; if(FONDS[fk].meteo){ var S=meteoScene(); sig+='|'+S.w+'|'+S.nuit+'|'+S.ciel[0]+'|'+(C.astre||'')+'|'+(S.nuit?Math.round(phaseLune(new Date())*30):''); }
   if(el.dataset.k!==sig){ el.innerHTML=fondSvg(fk); el.dataset.k=sig; }
   if(!C.parallaxe) el.style.transform='';
   nuitApply();
@@ -3170,12 +3172,14 @@ function fondApply(){
 function fondSheet(){
   var h0='<h2>Fond de Socle</h2><p class="note" style="font-size:13px;color:var(--tx2)">Un décor dessiné derrière tes widgets. Les décors « météo » suivent le temps de ta ville et l\'heure : soleil, nuages, pluie, orage, neige, nuit étoilée. « Aucun » garde le fond d\'écran du téléphone.</p><div class="fgrid"><button class="fch'+(!C.fond?' on':'')+'" data-fd=""><span class="fvide">Aucun</span><b>Fond du téléphone</b></button><button class="fch'+(C.fond==='saison'?' on':'')+'" data-fd="saison">'+fondSvg(fondSaison())+'<b>Selon la saison</b></button>'+
     Object.keys(FONDS).map(function(k){ return '<button class="fch'+(C.fond===k?' on':'')+'" data-fd="'+k+'">'+fondSvg(k)+'<b>'+esc(FONDS[k].n)+'</b></button>'; }).join('')+'</div>'+
+    '<div class="stl"><div class="lbl">Place du soleil et de la lune (fonds météo)</div><div class="row" style="flex-wrap:wrap"><button data-astre=""'+(!C.astre?' class="on"':'')+'>Selon le décor</button>'+Object.keys(ASTRES).map(function(k){ return '<button data-astre="'+k+'"'+(C.astre===k?' class="on"':'')+'>'+ASTRES[k][2]+'</button>'; }).join('')+'</div><p class="note" style="font-size:12px;color:var(--tx2)">Si une case cache la lune, mets-la dans un coin libre de ton écran.</p></div>'+
     '<div class="stl"><div class="lbl">Animation du fond</div><div class="row"><button data-fa="1"'+(C.fondAnim!==false?' class="on"':'')+'>Animé</button><button data-fa="0"'+(C.fondAnim===false?' class="on"':'')+'>Immobile</button></div>'+
     '<div class="lbl">Bouge quand tu penches le téléphone</div><div class="row"><button data-fp="1"'+(C.parallaxe?' class="on"':'')+'>Oui</button><button data-fp="0"'+(!C.parallaxe?' class="on"':'')+'>Non</button></div>'+
     '<div class="lbl">Mode nuit (écran plus sombre et plus chaud)</div><div class="row"><button data-fn="non"'+(C.nuit==='non'?' class="on"':'')+'>Non</button><button data-fn="auto"'+(C.nuit==='auto'?' class="on"':'')+'>De 21 h à 7 h</button><button data-fn="toujours"'+(C.nuit==='toujours'?' class="on"':'')+'>Toujours</button></div></div>';
   var h=h0;
   openSheet(h, 'fond');
   $('sbody').querySelectorAll('[data-fd]').forEach(function(b){ b.onclick=safe(function(){ C.fond=b.dataset.fd||null; save(); fondApply(); fondSheet(); },'Fond'); });
+  $('sbody').querySelectorAll('[data-astre]').forEach(function(b){ b.onclick=safe(function(){ C.astre=b.dataset.astre||undefined; if(!C.astre) delete C.astre; save(); fondApply(); fondSheet(); },'Fond'); });
   $('sbody').querySelectorAll('[data-fa]').forEach(function(b){ b.onclick=safe(function(){ C.fondAnim=b.dataset.fa==='1'; save(); fondApply(); fondSheet(); },'Fond'); });
   $('sbody').querySelectorAll('[data-fp]').forEach(function(b){ b.onclick=safe(function(){ C.parallaxe=b.dataset.fp==='1'; save(); fondApply(); fondSheet(); if(C.parallaxe) toast('Penche le téléphone : le décor bouge doucement'); },'Fond'); });
   $('sbody').querySelectorAll('[data-fn]').forEach(function(b){ b.onclick=safe(function(){ C.nuit=b.dataset.fn; save(); nuitApply(); fondSheet(); },'Fond'); });
