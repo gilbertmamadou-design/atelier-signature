@@ -419,6 +419,7 @@ body:not(.edit) .tile.an-arcenciel{border:2px solid #ff5c8a;animation:anArc 6s l
 /* Icônes vivantes */
 .lic{display:block;position:relative;overflow:hidden;border-radius:14px;flex:none}
 .lic svg{display:block;width:100%;height:100%;border-radius:inherit}
+.lic canvas.mjsph{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .app .lic{width:50px;height:50px}.t-app .lic{width:54px;height:54px;border-radius:15px}.apps .aico .lic{width:20px;height:20px;border-radius:6px}
 body.ic-ta-p .app .lic{width:42px;height:42px}body.ic-ta-g .app .lic{width:60px;height:60px}body.ic-ta-tg .app .lic{width:68px;height:68px}
 .lbadge{position:absolute;top:2px;right:2px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#ff3b30;color:#fff;font:800 11px/17px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px rgba(0,0,0,.25);animation:lBadge 2.4s ease-in-out infinite}
@@ -3562,7 +3563,7 @@ function bonjourMatin(){
 }
 /* ---------- Icônes vivantes : les applis connues ont une icône animée qui montre l'état réel
    (horloge à l'heure, agenda du jour, météo du moment, messages non lus, musique qui bat…) ---------- */
-var LIVEK=[['meteo', /weather|meteo|météo/i, /^(météo|meteo|weather)/i], ['settings', /\.settings$|android\.settings/i, /^(paramètres|réglages|settings)$/i],
+var LIVEK=[['majordome', /^fr\.magformation13\.majordome$/i, /^majordome$/i], ['meteo', /weather|meteo|météo/i, /^(météo|meteo|weather)/i], ['settings', /\.settings$|android\.settings/i, /^(paramètres|réglages|settings)$/i],
   ['notes', /notes|keep|memo|carnet/i, /^(notes|keep|mémo|carnet|bloc-notes)/i], ['lampe', /torch|flashlight|lampe/i, /^(lampe|torche|flashlight)/i],
   ['boussole', /compass|boussole/i, /^(boussole|compass)/i], ['radio', /radio|podcast|ondes/i, /^(radio|podcasts?|ondes)/i],
   ['sante', /health|\.fit$|apps\.fitness|shealth/i, /^(santé|health|fit|pas)/i], ['enreg', /recorder|dictaphone|soundrecorder/i, /^(enregistreur|dictaphone|recorder)/i],
@@ -3630,6 +3631,12 @@ var LIVE={
   banque:function(){ return liveSvg(['#2fd08f','#12936a'], '<path d="M50 14l36 18H14z" fill="#fff"/>'+[24,40,56,72].map(function(x){ return '<rect x="'+(x-4)+'" y="36" width="8" height="30" fill="#fff"/>'; }).join('')+'<rect x="12" y="68" width="76" height="8" rx="2" fill="#fff"/><g class="lsaut"><circle cx="78" cy="22" r="9" fill="#ffd740"/><text x="78" y="26" text-anchor="middle" font-size="11" font-weight="800" fill="#12936a" font-family="sans-serif">€</text></g>'); },
   livres:function(){ return liveSvg(['#8d6e63','#5d4037'], '<path d="M14 26c12-6 24-6 36 2v54c-12-8-24-8-36-2z" fill="#fff"/><path d="M86 26c-12-6-24-6-36 2v54c12-8 24-8 36-2z" fill="#f1e7da"/><g class="lpage" style="transform-origin:50px 50px"><path d="M50 28c8-6 18-7 28-4v50c-10-3-20-2-28 4z" fill="#fffdf6"/></g>'); },
   tele:function(){ return liveSvg(['#37474f','#1c262b'], '<rect x="12" y="20" width="76" height="52" rx="7" fill="#1c262b" stroke="#cfd8dc" stroke-width="4"/><rect class="lecran" x="18" y="26" width="64" height="40" rx="3" fill="#4fc3f7"/><path d="M44 36v20l16-10z" fill="#fff"/><path d="M38 82h24" stroke="#cfd8dc" stroke-width="5" stroke-linecap="round"/>'); },
+  majordome:function(){
+    // la sphère de points de Majordome tourne en 3D (dessinée par mjSphere sur la toile), le cercle en pointillés tourne lentement
+    mjSphereGo();
+    return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lgmj" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2250"/><stop offset="1" stop-color="#10806f"/></linearGradient></defs><rect width="100" height="100" fill="url(#lgmj)"/>'+
+      '<g class="lrot" style="animation-duration:24s"><circle cx="50" cy="50" r="31" fill="none" stroke="#fff" stroke-width="2.2" stroke-dasharray="5 4" opacity=".9"/></g></svg><canvas class="mjsph"></canvas>';
+  },
   settings:function(){ var dents=''; for(var k=0;k<8;k++) dents+='<rect x="45" y="12" width="10" height="16" rx="3" fill="#fff" transform="rotate('+(k*45)+' 50 50)"/>';
     return liveSvg(['#6f7a8f','#3c4455'], '<g class="lrot" style="animation-duration:12s">'+dents+'<circle cx="50" cy="50" r="24" fill="#fff"/><circle cx="50" cy="50" r="10" fill="#4f586b"/></g>'); }
 };
@@ -3638,6 +3645,33 @@ function liveIcon(a){
   var k=liveKind(a); if(!k) return '';
   var face = C.ico.vs==='mignonne' ? '<svg class="lface" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff3c4" stroke="#1d2433" stroke-width="2.5"/><g class="lcligne" style="transform-origin:20px 17px"><ellipse cx="14" cy="17" rx="2.6" ry="3.4" fill="#1d2433"/><ellipse cx="26" cy="17" rx="2.6" ry="3.4" fill="#1d2433"/></g><path d="M14 25 q6 5 12 0" stroke="#1d2433" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="9" cy="23" r="2.4" fill="rgba(255,120,140,.55)"/><circle cx="31" cy="23" r="2.4" fill="rgba(255,120,140,.55)"/></svg>' : '';
   try{ return '<span class="aic lic lic-'+k+'">'+LIVE[k](a)+face+'</span>'; }catch(e){ return ''; }
+}
+/* Sphère de Majordome : points répartis sur une boule (spirale de Fibonacci) qui tourne et respire, sur toutes les icônes affichées */
+var MJS={pts:null, go:false, t0:0, last:0};
+function mjSphereGo(){
+  if(MJS.go) return; MJS.go=true;
+  if(!MJS.pts){ var n=170, g=Math.PI*(3-Math.sqrt(5)); MJS.pts=[]; for(var i=0;i<n;i++){ var y=1-(i/(n-1))*2, r=Math.sqrt(1-y*y), th=g*i; MJS.pts.push([Math.cos(th)*r, y, Math.sin(th)*r]); } }
+  var reduit = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var tour=function(ts){
+    var l=document.querySelectorAll('canvas.mjsph');
+    if(!l.length){ if(++MJS.vide>120){ MJS.go=false; MJS.vide=0; return; } } else MJS.vide=0;
+    requestAnimationFrame(tour);
+    if(document.hidden || ts-MJS.last<33) return; MJS.last=ts;
+    var a=reduit ? .6 : ts/2600, souffle=reduit ? 1 : 1+.035*Math.sin(ts/700), ca=Math.cos(a), sa=Math.sin(a), cb=Math.cos(.35), sb=Math.sin(.35), H=window.innerHeight;
+    for(var k=0;k<l.length;k++){
+      var cv=l[k], w=cv.clientWidth; if(!w) continue; var r0=cv.getBoundingClientRect(); if(r0.bottom<0 || r0.top>H) continue;
+      var d=Math.min(3, window.devicePixelRatio||1), W2=Math.round(w*d); if(cv.width!==W2){ cv.width=W2; cv.height=W2; }
+      var c=cv.getContext('2d'), R=W2*.235*souffle, cx=W2/2, cy=W2/2; c.clearRect(0,0,W2,W2);
+      for(var i=0;i<MJS.pts.length;i++){
+        var p=MJS.pts[i], x=p[0]*ca+p[2]*sa, z=-p[0]*sa+p[2]*ca, y=p[1]*cb-z*sb; z=p[1]*sb+z*cb;
+        var pr=(z+1.6)/2.6;   // de 0,23 (derrière) à 1 (devant)
+        c.globalAlpha=.25+.75*pr; c.fillStyle='#ffffff';
+        c.beginPath(); c.arc(cx+x*R, cy+y*R, Math.max(.7, W2*.0135*pr), 0, 6.283); c.fill();
+      }
+      c.globalAlpha=1;
+    }
+  };
+  requestAnimationFrame(tour);
 }
 /* Batterie animée : la pile se vide ou se remplit avec le niveau réel, vagues pendant la charge, rouge qui clignote sous 15 %.
    Styles : classique, cartoon, autocollant, néon, pile ronde, bonbon, mignonne (avec un visage) ; couchée, debout ou penchée. */
