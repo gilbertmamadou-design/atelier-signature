@@ -303,6 +303,23 @@ public class MainActivity extends BridgeActivity {
         public String homeContacts(String q) { return LauncherService.contacts(getApplicationContext(), q); }
         @JavascriptInterface
         public String homeTorch(boolean on) { return LauncherService.torch(getApplicationContext(), on); }
+        // Compteur de pas du téléphone (capteur TYPE_STEP_COUNTER : pas depuis le démarrage) ; -1 sans capteur, -2 sans autorisation.
+        // La page en déduit les pas du jour (point de départ gardé à la première lecture de la journée).
+        @JavascriptInterface
+        public long homeSteps() {
+            if (Build.VERSION.SDK_INT >= 29 && checkSelfPermission("android.permission.ACTIVITY_RECOGNITION") != PackageManager.PERMISSION_GRANTED) return -2;
+            final android.hardware.SensorManager sm = (android.hardware.SensorManager) getSystemService(SENSOR_SERVICE);
+            final android.hardware.Sensor cap = sm == null ? null : sm.getDefaultSensor(android.hardware.Sensor.TYPE_STEP_COUNTER);
+            if (cap == null) return -1;
+            if (pasEcoute == null) {
+                pasEcoute = new android.hardware.SensorEventListener() {
+                    public void onSensorChanged(android.hardware.SensorEvent e) { pasTotal = (long) e.values[0]; }
+                    public void onAccuracyChanged(android.hardware.Sensor s, int a) { }
+                };
+                sm.registerListener(pasEcoute, cap, android.hardware.SensorManager.SENSOR_DELAY_NORMAL);
+            }
+            return pasTotal;
+        }
         @JavascriptInterface
         public boolean homeTorchState() { return LauncherService.torchOn; }
         @JavascriptInterface
@@ -489,6 +506,8 @@ public class MainActivity extends BridgeActivity {
     }
     // ----- Action envoyée par une tuile de Socle (extra « socle ») -----
     private String pendingSocle = "";
+    private android.hardware.SensorEventListener pasEcoute = null;
+    private volatile long pasTotal = 0;
     private void socleIntent(Intent i, long delay) {
         if (i == null || i.getStringExtra("socle") == null) return;
         pendingSocle = i.getStringExtra("socle");
@@ -580,6 +599,7 @@ public class MainActivity extends BridgeActivity {
         else if ("contacts".equals(what)) p = new String[]{ Manifest.permission.READ_CONTACTS };
         else if ("location".equals(what)) p = new String[]{ Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION };
         else if ("photos".equals(what)) p = Build.VERSION.SDK_INT >= 33 ? new String[]{ "android.permission.READ_MEDIA_IMAGES" } : new String[]{ Manifest.permission.READ_EXTERNAL_STORAGE };
+        else if ("pas".equals(what)) { if (Build.VERSION.SDK_INT < 29) return; p = new String[]{ "android.permission.ACTIVITY_RECOGNITION" }; }
         else return;
         ActivityCompat.requestPermissions(this, p, 4310);
     }
@@ -1847,7 +1867,8 @@ XML
   sed -i 's#</application>#    <service android:name=".LauncherA11y" android:label="Socle : gestes" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" android:exported="false"><intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter><meta-data android:name="android.accessibilityservice" android:resource="@xml/socle_a11y" /></service>\n        <service android:name=".LauncherMedia" android:label="Socle : musique et notifications" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" android:exported="true"><intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter></service>\n    </application>#' "$MAN"
   sed -i 's#</manifest>#    <queries><intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent></queries>\n</manifest>#' "$MAN"
   # RECORD_AUDIO : option « Réagir aux sons de la pièce » de la page Jarvis (désactivée par défaut, demandée seulement quand on l'active)
-  for P in READ_CALENDAR READ_CONTACTS EXPAND_STATUS_BAR READ_MEDIA_IMAGES READ_MEDIA_VISUAL_USER_SELECTED ACCESS_NETWORK_STATE RECORD_AUDIO; do
+  # ACTIVITY_RECOGNITION : compteur de pas (tuile « Mes pas », demandé seulement quand on l'ajoute)
+  for P in READ_CALENDAR READ_CONTACTS EXPAND_STATUS_BAR READ_MEDIA_IMAGES READ_MEDIA_VISUAL_USER_SELECTED ACCESS_NETWORK_STATE RECORD_AUDIO ACTIVITY_RECOGNITION; do
     grep -q "android.permission.$P" "$MAN" || sed -i "s#</manifest>#    <uses-permission android:name=\"android.permission.$P\" />\n</manifest>#" "$MAN"
   done
   grep -n "category" "$MAN"
@@ -2246,7 +2267,7 @@ XML
 </resources>
 XML
   grep -q "LauncherA11y" "$MAN" || addactivity '<service android:name=".LauncherA11y" android:label="Majordome : gestes de l’accueil" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" android:exported="false"><intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter><meta-data android:name="android.accessibilityservice" android:resource="@xml/socle_a11y" /></service>'
-  addperm READ_CALENDAR READ_CONTACTS EXPAND_STATUS_BAR READ_MEDIA_IMAGES READ_MEDIA_VISUAL_USER_SELECTED
+  addperm READ_CALENDAR READ_CONTACTS EXPAND_STATUS_BAR READ_MEDIA_IMAGES READ_MEDIA_VISUAL_USER_SELECTED ACTIVITY_RECOGNITION
   addactivity '<receiver android:name=".MajordomeBridge$Rappel" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter></receiver>'
   # Widget Android « Jarvis » (MajordomeWidget) et fond d'écran animé (MajordomeWallpaper) : pour n'importe quel lanceur.
   # Widget : 4 mises en page (petite, moyenne, grande, plein écran), redimensionnable dans les deux sens sans taille maximale,
