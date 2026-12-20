@@ -581,6 +581,8 @@ body.ic-vs-mignonne .lic{overflow:visible}
 .ffilante{opacity:0;animation:fFilante 8s linear infinite}.fpapillon{animation:fBattre .3s ease-in-out infinite alternate}
 .fcrabe{animation:fCrabe 14s ease-in-out infinite}.fecume{animation:fEcume 4s ease-in-out infinite}
 .faurore{animation:fAurore 12s ease-in-out infinite alternate}
+.fhalo{animation:fHalo 6s ease-in-out infinite}
+@keyframes fHalo{0%,100%{opacity:.75}50%{opacity:1}}
 @keyframes fFilante{0%{opacity:0;transform:translate(0,0)}3%{opacity:1}12%{opacity:0;transform:translate(-160px,80px)}100%{opacity:0;transform:translate(-160px,80px)}}
 @keyframes fBattre{from{transform:scaleY(1)}to{transform:scaleY(.4)}}
 @keyframes fCrabe{0%,100%{transform:translateX(0)}45%,55%{transform:translateX(120px)}}
@@ -2964,10 +2966,21 @@ function meteoScene(){
   var ciel = nuit ? (gris?['#1a2030','#2c3446']:['#0b1236','#2a3570']) : w==='storm' ? ['#3a4150','#6b7385'] : gris ? ['#8e9aab','#c9d2de'] : aube ? ['#ffb88c','#ffe2c4'] : soir ? ['#ff7e5f','#feb47b'] : ['#6ec6ff','#d7f0ff'];
   return {w:w, nuit:nuit, gris:gris, ciel:ciel};
 }
+/* La lune des fonds météo : sa vraie phase du jour (nouvelle lune, croissant, quartier, gibbeuse, pleine lune…), avec son halo */
+function luneCiel(cx, cy, r){
+  var f=phaseLune(new Date()), k=Math.cos(f*2*Math.PI), rx=Math.abs(k)*r, croissant=f<.5, t=function(n){ return n.toFixed(1); };
+  var lit='M'+cx+' '+t(cy-r)+' A'+r+' '+r+' 0 0 '+(croissant?1:0)+' '+cx+' '+t(cy+r)+' A'+t(rx)+' '+r+' 0 0 '+((croissant?k>0:k<0)?0:1)+' '+cx+' '+t(cy-r)+'z';
+  var ecl=(1-k)/2, id='flm'+Math.round(cx)+'_'+Math.round(cy);
+  return '<defs><radialGradient id="'+id+'"><stop offset=".45" stop-color="#fff4c2" stop-opacity="'+(.18+.32*ecl).toFixed(2)+'"/><stop offset="1" stop-color="#fff4c2" stop-opacity="0"/></radialGradient><clipPath id="'+id+'c"><path d="'+lit+'"/></clipPath></defs>'+
+    '<circle class="fhalo" cx="'+cx+'" cy="'+cy+'" r="'+t(r*2.2)+'" fill="url(#'+id+')"/>'+
+    '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="#2b3350"/>'+
+    (ecl>.02 ? '<path d="'+lit+'" fill="#fff4c2"/><g clip-path="url(#'+id+'c)" fill="rgba(160,140,90,.25)"><circle cx="'+t(cx-r*.3)+'" cy="'+t(cy-r*.25)+'" r="'+t(r*.16)+'"/><circle cx="'+t(cx+r*.25)+'" cy="'+t(cy+r*.3)+'" r="'+t(r*.22)+'"/><circle cx="'+t(cx+r*.35)+'" cy="'+t(cy-r*.35)+'" r="'+t(r*.1)+'"/><circle cx="'+t(cx-r*.35)+'" cy="'+t(cy+r*.4)+'" r="'+t(r*.09)+'"/></g>' : '')+
+    '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="#111" stroke-width="4"/>';
+}
 function cielMeteo(S, sx, sy, sr){
   var o='<defs><linearGradient id="fmc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+S.ciel[0]+'"/><stop offset="1" stop-color="'+S.ciel[1]+'"/></linearGradient></defs><rect width="400" height="860" fill="url(#fmc)"/>';
   if(S.nuit){ for(var k=0;k<(S.gris?8:40);k++) o+='<circle class="fclign" style="animation-delay:-'+(k%7*.45)+'s" cx="'+((k*89)%400)+'" cy="'+((k*53)%(sy+120))+'" r="'+(k%4?1.1:1.8)+'" fill="#fff"/>';
-    if(!S.gris) o+='<path d="M'+(sx+10)+' '+(sy-sr)+'a'+sr+' '+sr+' 0 1 0 '+(sr*.9).toFixed(0)+' '+(sr*1.7).toFixed(0)+' '+(sr*.8).toFixed(0)+' '+(sr*.8).toFixed(0)+' 0 0 1-'+(sr*.9).toFixed(0)+'-'+(sr*1.7).toFixed(0)+'z" fill="#fff4c2" stroke="#111" stroke-width="4"/>'; }
+    if(!S.gris) o+=luneCiel(sx, sy, sr); }
   else if(S.w==='sun'||S.w==='psun') o+='<g class="frot" style="transform-origin:'+sx+'px '+sy+'px">'+[0,30,60,90,120,150,180,210,240,270,300,330].map(function(a){ return '<rect x="'+(sx-4)+'" y="'+(sy-sr-26)+'" width="8" height="22" rx="4" fill="#ffd54f" stroke="#111" stroke-width="2.5" transform="rotate('+a+' '+sx+' '+sy+')"/>'; }).join('')+'</g><circle cx="'+sx+'" cy="'+sy+'" r="'+sr+'" fill="#ffd54f" stroke="#111" stroke-width="4"/>';
   var nb = S.w==='sun' ? 1 : S.w==='psun' ? 2 : 5, col = S.w==='storm' ? '#7d8596' : S.gris ? '#e6eaf0' : '#fff';
   for(var i=0;i<nb;i++) o+='<g class="fderive" style="animation-duration:'+(50+i*17)+'s;animation-delay:-'+(i*13)+'s"><path transform="translate('+((i*137)%300-40)+' '+(90+(i*71)%200)+') scale('+(0.8+(i%3)*.25)+')" d="M0 40h90a22 22 0 0 0 0-44 30 30 0 0 0-56-8 22 22 0 0 0-34 52z" fill="'+col+'" stroke="#111" stroke-width="4"/></g>';
@@ -3148,7 +3161,7 @@ function fondApply(){
   var el=$('sfond'), fk = C.fond==='saison' ? fondSaison() : C.fond;
   if(!fk || !FONDS[fk]){ if(el) el.remove(); document.body.classList.remove('afond'); return; }
   if(!el){ el=document.createElement('div'); el.id='sfond'; document.body.insertBefore(el, document.body.firstChild); }
-  var sig=fk; if(FONDS[fk].meteo){ var S=meteoScene(); sig+='|'+S.w+'|'+S.nuit+'|'+S.ciel[0]; }
+  var sig=fk; if(FONDS[fk].meteo){ var S=meteoScene(); sig+='|'+S.w+'|'+S.nuit+'|'+S.ciel[0]+'|'+(S.nuit?Math.round(phaseLune(new Date())*30):''); }
   if(el.dataset.k!==sig){ el.innerHTML=fondSvg(fk); el.dataset.k=sig; }
   if(!C.parallaxe) el.style.transform='';
   nuitApply();
