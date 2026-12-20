@@ -1,0 +1,77 @@
+{
+ "id": "nova",
+ "appId": 1093250,
+ "nom": "Nova",
+ "fond": "nova",
+ "c1": "#03041a",
+ "c2": "#1d2160",
+ "accent": "#ffb84d",
+ "texte": "#ffffff",
+ "doux": "#9fdcff",
+ "anneau": "aucun",
+ "aod": "heure_date",
+ "blocs": [
+  {
+   "t": "anim",
+   "motif": "nova",
+   "x": 240,
+   "y": 132,
+   "taille": 170,
+   "couleur": "accent"
+  },
+  {
+   "t": "heure",
+   "x": 240,
+   "y": 272,
+   "taille": 78,
+   "police": "grasse",
+   "effet": "cartoon",
+   "couleur": "texte"
+  },
+  {
+   "t": "date",
+   "format": "court",
+   "x": 240,
+   "y": 330,
+   "taille": 20,
+   "effet": "ombre",
+   "couleur": "doux",
+   "jour": "#6ff6ff"
+  },
+  {
+   "t": "info",
+   "d": "pas",
+   "x": 150,
+   "y": 388,
+   "style": "simple",
+   "taille": "s",
+   "couleur": "#6ff6ff"
+  },
+  {
+   "t": "info",
+   "d": "batterie",
+   "x": 330,
+   "y": 388,
+   "style": "simple",
+   "taille": "s",
+   "couleur": "#ffb84d"
+  },
+  {
+   "t": "info",
+   "d": "coeur",
+   "x": 100,
+   "y": 150,
+   "style": "simple",
+   "taille": "s",
+   "couleur": "#ff6b8a"
+  },
+  {
+   "t": "meteo",
+   "x": 380,
+   "y": 150,
+   "taille": "s",
+   "icone": "couleur",
+   "minmax": false
+  }
+ ]
+}
