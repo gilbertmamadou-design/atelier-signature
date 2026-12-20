@@ -286,7 +286,7 @@ body.jvcur:not(.edit) #dots{bottom:calc(var(--nb) + 10px)}
 
 /* Mode édition */
 body.edit .tile{animation:wig .35s ease-in-out infinite alternate;outline:2px dashed rgba(255,255,255,.35);outline-offset:-2px;min-height:96px}
-body.edit .tile>*:not(.ed):not(.poignee){pointer-events:none;opacity:.55}
+body.edit .tile>*:not(.ed):not(.poignee):not(.xcoin):not(.mcoin){pointer-events:none;opacity:.55}
 /* Placement libre : chaque tuile a sa case (4 colonnes, lignes de 24 px), les vides restent vides */
 body.libre .page:not(.jvpage)>.grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:24px;gap:8px}
 body.libre .page:not(.jvpage) .tile{min-height:0!important;grid-column:var(--c,1) / span var(--cw,2);grid-row:var(--row,auto) / span var(--rh,4)}
@@ -732,6 +732,17 @@ body.modenuit #masc{filter:brightness(.8)}
 body.edit .ed{display:flex}
 .ed button{width:38px;height:34px;border-radius:11px;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}
 .ed button.x{background:#ff6b6bcc}
+/* Croix pour retirer et menu « ⋯ » des tuiles en mode édition (les petites tuiles n'ont plus que ça : le reste sert à les déplacer) */
+.xcoin,.mcoin{display:none;position:absolute;z-index:4;width:28px;height:28px;border-radius:50%;align-items:center;justify-content:center;padding:0;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.5);color:#fff}
+.xcoin{left:4px;top:4px;background:#ff4d4d}.xcoin svg{width:14px;height:14px;stroke-width:3}
+.mcoin{left:4px;bottom:4px;background:rgba(0,0,0,.7);font:900 16px/1 system-ui;letter-spacing:1px}
+body.edit .tile .xcoin{display:flex}body.edit .tile.petite .mcoin{display:flex}
+body.edit .tile.petite .ed{display:none}
+body.edit .tile.petite .poignee{width:26px;height:26px;right:4px;top:4px}
+body.edit .tile>.xcoin,body.edit .tile>.mcoin{pointer-events:auto;opacity:1}
+#edMenu{position:fixed;z-index:60;display:flex;flex-wrap:wrap;gap:6px;padding:8px;max-width:330px;border-radius:16px;background:rgba(20,24,34,.96);border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 30px rgba(0,0,0,.55)}
+#edMenu button{display:flex;align-items:center;gap:6px;padding:9px 11px;border-radius:11px;background:rgba(255,255,255,.1);color:#fff;font-size:13.5px}
+#edMenu button svg{width:16px;height:16px}#edMenu button.x{background:#ff4d4dcc}
 #editBar{position:fixed;left:12px;right:12px;bottom:calc(var(--nb) + 10px);display:none;gap:8px;z-index:6}
 body.edit #editBar{display:flex}
 #editBar .pbtn{padding:13px 4px;font-size:14px;gap:5px;min-width:0;white-space:nowrap}
@@ -1406,7 +1417,7 @@ function tileHtml(cfg, p, idx){
   var w = (cfg.w===2 ? ' w2' : '')+(cfg.h===2 ? ' h2' : '')+(cfg.full ? ' full' : '')+(cfg.forme ? ' fo-'+cfg.forme : '')+(cfg.fx && cfg.fx!=='verre' ? ' fx-'+cfg.fx : '')+(cfg.te ? ' te-'+cfg.te : '')+(cfg.tt ? ' tt-'+cfg.tt : '')+(cfg.pf ? ' pf-'+cfg.pf : '')+(cfg.dt ? ' dt-'+cfg.dt : '')+(cfg.pn ? ' pn-'+cfg.pn : '')+(cfg.an ? ' an-'+cfg.an : '')+(cfg.al ? ' al-'+cfg.al : '')+(cfg.op ? ' op-'+cfg.op : '')+(cfg.ti==='non' ? ' ti-non' : '')+(cfg.bj==='non' ? ' bj-non' : '')+(cfg.be==='non' ? ' be-non' : '')+(cfg.bp==='non' ? ' bp-non' : '')+(cfg.bv==='non' ? ' bv-non' : ''), body='', tp=TYPES[cfg.t]||{};
   try{ body=tileBody(cfg); }
   catch(e){ logErr('Tuile « '+(tp.n||cfg.t)+' » : '+(e&&e.message||e)); body='<div class="hd">'+ic(tp.i||'info')+esc(tp.n||'Tuile')+'</div><div class="terr">Indisponible pour le moment</div>'; }
-  var ed = '<div class="ed"><button data-ed="left" aria-label="Avant">'+ic('left')+'</button><button data-ed="size" aria-label="Taille">'+ic('size')+'</button><button data-ed="style" aria-label="Style">'+ic('palette')+'</button><button data-ed="right" aria-label="Après">'+ic('right')+'</button><button class="x" data-ed="del" aria-label="Retirer">'+ic('x')+'</button></div>';
+  var ed = '<div class="ed"><button data-ed="left" aria-label="Avant">'+ic('left')+'</button><button data-ed="size" aria-label="Taille">'+ic('size')+'</button><button data-ed="style" aria-label="Style">'+ic('palette')+'</button><button data-ed="right" aria-label="Après">'+ic('right')+'</button></div><button class="xcoin" data-ed="del" aria-label="Retirer la tuile">'+ic('x')+'</button><button class="mcoin" data-ed="menu" aria-label="Options de la tuile">⋯</button>';
   var lib = C.libre && cfg.c && !isJvPage(p);
   var sv = (lib ? '--c:'+cfg.c+';--cw:'+cfg.cw+';--row:'+cfg.r+';--rh:'+cfg.rh+';' : '')+(cfg.teinte ? '--acc:'+cfg.teinte+';' : '');
   var st = sv ? ' style="'+sv+'"' : '';
@@ -1469,7 +1480,7 @@ if(INT){
 }
 function mjAct(o){ if(INT){ intShow(); mjCall('onSocle', JSON.stringify(o)); return; } if(A) A.homeLaunchWith(MJ, JSON.stringify(o)); }
 function mjBtn(){ var b=$('bMj'); if(b) b.toggleAttribute('hidden', !(C.mjBtn!==false && app(MJ))); }
-function render(){ document.body.classList.toggle('libre', !!C.libre); icoStyle(); fondApply(); mascApply(); if(intFix()) save(); mjBtn(); ensurePages(); for(var p=0;p<C.pages.length;p++) renderPage(p); snapSoon(); jvChrome(); }
+function render(){ document.body.classList.toggle('libre', !!C.libre); icoStyle(); fondApply(); mascApply(); if(intFix()) save(); mjBtn(); ensurePages(); for(var p=0;p<C.pages.length;p++) renderPage(p); snapSoon(); jvChrome(); edMenuFerme(); marqueMini(); }
 /* Démarrage : la page affichée d'abord, les autres juste après (l'écran apparaît plus tôt) */
 function renderProgressive(done){
   document.body.classList.toggle('libre', !!C.libre); icoStyle(); fondApply(); mascApply();
@@ -1495,7 +1506,7 @@ home.addEventListener('scroll', function(){
   var p=Math.round(home.scrollLeft/Math.max(1,home.clientWidth));
   if(p!==CP && p>=0 && p<C.pages.length){ CP=p; dots(); jvChrome(); }
 }, {passive:true});
-window.addEventListener('resize', function(){ goPage(CP,false); });
+window.addEventListener('resize', function(){ goPage(CP,false); marqueMini(); });
 /* Notes rapides : chaque tuile a sa propre note */
 document.addEventListener('input', function(e){
   var ta=e.target; if(!ta.dataset || !ta.dataset.nk) return;
@@ -2703,8 +2714,17 @@ $('pages').addEventListener('click', safe(function(e){
   if(document.body.classList.contains('edit')){
     longFired=false;
     var pb=e.target.closest('[data-pg]'); if(pb){ if(pb.dataset.pg==='main') setMainPage(+pb.dataset.p); else delPage(+pb.dataset.p); return; }
-    var eb=e.target.closest('[data-ed]'); if(!eb) return;
-    var tl=eb.closest('.tile'), p=+tl.dataset.p, i=+tl.dataset.i, k=eb.dataset.ed, t=C.pages[p], go=-1;
+    var eb=e.target.closest('[data-ed]');
+    if(!eb){ var tm=e.target.closest('.tile.petite'); if(tm) edMenu(tm); return; }
+    edAction(eb.closest('.tile'), eb.dataset.ed); return;
+  }
+  if(longFired){ longFired=false; return; }
+  clicAccueil(e);
+}, 'Toucher'));
+/* Les actions d'édition d'une tuile (flèches, taille, style, retirer), depuis sa barre ou son menu « ⋯ » */
+function edAction(tl, k){
+    if(k==='menu'){ edMenu(tl); return; }
+    var p=+tl.dataset.p, i=+tl.dataset.i, t=C.pages[p], go=-1;
     if(!t || !t[i]) return;
     if(k==='style'){ styleSheet(p, i); return; }
     if(C.libre && !isJvPage(p) && (k==='left' || k==='right' || k==='size')){
@@ -2721,9 +2741,28 @@ $('pages').addEventListener('click', safe(function(e){
       else if(t[i].t==='mjpanel' && t[i].w===2 && t[i].h===2){ t[i].full=1; toast(mjName()+' en plein écran'+(t.length>1?' : les autres tuiles de la page passent en dessous':'')); }
       else if(t[i].w!==2){ t[i].w=2; t[i].h=0; } else if(tp.tall && t[i].h!==2){ t[i].h=2; } else { t[i].w=1; t[i].h=0; } }
     if(k==='del'){ var gone=t.splice(i,1)[0]; if(gone && gone.t==='note' && gone.nid) try{ localStorage.removeItem(noteKey(gone)); }catch(er){} }
-    save(); render(); if(go>=0) goPage(go, true); return;
-  }
-  if(longFired){ longFired=false; return; }
+    save(); render(); if(go>=0) goPage(go, true);
+}
+/* Petite tuile : sa barre ne tient pas dedans, alors un menu s'ouvre à côté d'elle */
+function edMenu(tl){
+  edMenuFerme();
+  var r=tl.getBoundingClientRect(), m=document.createElement('div'); m.id='edMenu';
+  var lib=C.libre && !isJvPage(+tl.dataset.p);
+  m.innerHTML=[['left','left',lib?'Page précédente':'Avant'],['size','size',lib?'Largeur':'Taille'],['style','palette','Style'],['right','right',lib?'Page suivante':'Après'],['del','x','Retirer']].map(function(b){ return '<button data-k="'+b[0]+'"'+(b[0]==='del'?' class="x"':'')+'>'+ic(b[1])+'<span>'+b[2]+'</span></button>'; }).join('');
+  document.body.appendChild(m);
+  var mh=m.offsetHeight, mw=m.offsetWidth, y=r.bottom+8; if(y+mh>innerHeight-10) y=Math.max(10, r.top-mh-8);
+  m.style.top=y+'px'; m.style.left=Math.max(8, Math.min(innerWidth-mw-8, r.left+r.width/2-mw/2))+'px';
+  m.onclick=safe(function(ev){ var b=ev.target.closest('[data-k]'); if(!b) return; edMenuFerme(); edAction(tl, b.dataset.k); },'Menu tuile');
+  setTimeout(function(){ document.addEventListener('pointerdown', edMenuDehors, true); }, 0);
+}
+function edMenuDehors(e){ if(!e.target.closest('#edMenu')) edMenuFerme(); }
+function edMenuFerme(){ var m=$('edMenu'); if(m) m.remove(); document.removeEventListener('pointerdown', edMenuDehors, true); }
+/* Une tuile est « petite » quand sa barre d'édition ne tient pas : elle garde sa croix et son menu « ⋯ », et le reste sert à la déplacer */
+function marqueMini(){
+  if(!document.body.classList.contains('edit')) return;
+  document.querySelectorAll('#pages .tile').forEach(function(t){ var r=t.getBoundingClientRect(); t.classList.toggle('petite', r.width<190 || r.height<104); });
+}
+function clicAccueil(e){
   if(domClick(e)) return;
   var mo=e.target.closest('[data-mjo]'); if(mo){ mjOffer(mo.dataset.mjo==='yes'); return; }
   var ap=e.target.closest('[data-app]'); if(ap){ var a=byKey(ap.dataset.app); if(a) launch(a); return; }
@@ -2834,7 +2873,7 @@ $('pages').addEventListener('click', safe(function(e){
   if(tp==='wxdetail'){ if(C.city) weatherSheet(); else locateMe(); }
   if(tp==='mjpanel'){ if(!(cfg && cfg.full)) mjListen(); return; }
   var tmap={camera:PHOTO,scandoc:SCANP,mesure:MESURE,backup:SAUVE,video:ECRAN,sos:URG,coffre:COF,qrcode:QRP,livre:LIS,budget:BUD,dicta:DIC,meteoapp:MET,reseau:RES,lecteur:LEC,solaire:SOL,presentation:PRES,voyage:VOY,texte:TEXTE,tableur:TABLEUR,majordome:MJ,actu:ACTU,bourse:BOURSE}; if(tmap[tp]){ var ap2=app(tmap[tp]); if(ap2) launch(ap2); }
-}, 'Toucher'));
+}
 
 /* ---------- Gestes ---------- */
 var tStart=null, longT=null, longFired=false, lastTap=0;
@@ -2882,8 +2921,8 @@ $('dock').addEventListener('touchstart', function(e){ dockY=e.touches[0].clientY
 $('dock').addEventListener('touchend', function(e){ if(dockY!=null && dockY-e.changedTouches[0].clientY>50) openDrawer(); dockY=null; }, {passive:true});
 
 /* ---------- Mode « Modifier l'écran » ---------- */
-function startEdit(){ closeDrawer(); document.body.classList.add('edit'); $('bLibre').classList.toggle('on', !!C.libre); roomSync(); }
-function endEdit(){ if(!document.body.classList.contains('edit')) return; document.body.classList.remove('edit'); snapSoon(); mjOrbKick(); }
+function startEdit(){ closeDrawer(); document.body.classList.add('edit'); $('bLibre').classList.toggle('on', !!C.libre); roomSync(); marqueMini(); }
+function endEdit(){ if(!document.body.classList.contains('edit')) return; document.body.classList.remove('edit'); edMenuFerme(); snapSoon(); mjOrbKick(); }
 $('bDone').onclick=endEdit;
 /* ---------- Widgets animés : ciel du moment, lune, ma journée, aquarium, cheminée, plante, compte à rebours des fêtes ---------- */
 function cielHtml(cfg){
@@ -4014,7 +4053,7 @@ var LG=null, DOIGTS={};
 /* Gestes en mode modification : un doigt glisse la tuile, deux doigts l'agrandissent ou la rétrécissent (écarter / pincer),
    la poignée en bas à droite change aussi sa taille. Pincer passe tout seul en placement libre. */
 $('pages').addEventListener('pointerdown', function(e){
-  if(!document.body.classList.contains('edit') || e.target.closest('[data-ed]') || e.target.closest('[data-pg]')) return;
+  if(!document.body.classList.contains('edit') || e.target.closest('[data-ed]') || e.target.closest('.xcoin,.mcoin') || e.target.closest('[data-pg]')) return;
   var tl=e.target.closest('.tile'); if(!tl || tl.closest('.jvpage')) return;
   DOIGTS[e.pointerId]={x:e.clientX, y:e.clientY};
   var ids=Object.keys(DOIGTS);
@@ -4077,7 +4116,7 @@ function libreFin(e){
     o.cw=L.ncw||o.cw; o.rh=L.nrh||o.rh; if(L.nc) o.c=L.nc; librePousse(L.p, L.i);
     if(L.pince) toast('Taille : '+o.cw+' colonne'+(o.cw>1?'s':'')+' × '+o.rh+' lignes');
   } else {
-    if(Math.abs(dx)<6 && Math.abs(dy)<6){ render(); return; }
+    if(Math.abs(dx)<6 && Math.abs(dy)<6){ if(L.tl.classList.contains('petite')) return; render(); return; }
     var c=Math.max(1, Math.min(5-o.cw, L.c+Math.round(dx/L.colw))), r=Math.max(1, L.r+Math.round(dy/LRH));
     // la tuile se pose là où on la lâche ; celles qu'elle recouvre descendent pour lui faire de la place
     o.c=c; o.r=r; librePousse(L.p, L.i);
