@@ -155,6 +155,14 @@ public class LauncherService {
                 case "uninstall": i = new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + arg)); break;
                 case "battery": i = new Intent(Intent.ACTION_POWER_USAGE_SUMMARY); break;
                 case "storage": i = new Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS); break;
+                // raccourcis rapides de Socle : petits panneaux d'Android (10 et plus) ou réglages complets
+                case "wifi": i = new Intent(Build.VERSION.SDK_INT >= 29 ? "android.settings.panel.action.INTERNET_CONNECTIVITY" : Settings.ACTION_WIFI_SETTINGS); break;
+                case "bluetooth": i = new Intent(Settings.ACTION_BLUETOOTH_SETTINGS); break;
+                case "volume": i = new Intent(Build.VERSION.SDK_INT >= 29 ? "android.settings.panel.action.VOLUME" : Settings.ACTION_SOUND_SETTINGS); break;
+                case "dnd": i = new Intent("android.settings.ZEN_MODE_SETTINGS"); break;
+                case "display": i = new Intent(Settings.ACTION_DISPLAY_SETTINGS); break;
+                case "location": i = new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS); break;
+                case "hotspot": i = new Intent(Intent.ACTION_MAIN).setClassName("com.android.settings", "com.android.settings.TetherSettings"); break;
                 default: return false;
             }
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
