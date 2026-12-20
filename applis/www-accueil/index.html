@@ -578,6 +578,10 @@ body.ic-vs-mignonne .lic{overflow:visible}
 #masc .mperso{display:block;width:64px;height:70px;padding:0;border:0;background:none;pointer-events:auto;animation:mPas .5s ease-in-out infinite alternate;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
 #masc.repos .mperso{animation:mRespire 3s ease-in-out infinite}
 #masc .mperso svg{width:100%;height:100%;overflow:visible}
+.njet{animation:nJet .35s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+.nbras{transform-box:fill-box;transform-origin:top right;animation:nBras 2.4s ease-in-out infinite}.nbras.d{transform-origin:top left;animation-delay:-1.2s}
+@keyframes nJet{from{transform:scale(.8,.7);opacity:.6}to{transform:scale(1.1,1.3);opacity:1}}
+@keyframes nBras{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(8deg)}}
 #masc.saute .mperso{animation:mSaut .6s ease-out}
 #masc .mbulle{position:absolute;bottom:76px;left:50%;transform:translateX(-50%) scale(.6);opacity:0;white-space:nowrap;background:#fff;color:#141824;font-weight:700;font-size:13.5px;padding:8px 12px;border-radius:14px;border:3px solid #111;transition:all .2s;pointer-events:none}
 #masc.parle .mbulle{opacity:1;transform:translateX(-50%) scale(1)}
@@ -1074,7 +1078,7 @@ function loadConf(){
   o.nuit = {auto:1, toujours:1}[o.nuit] ? o.nuit : 'non'; o.parallaxe=!!o.parallaxe;
   o.chevet = {nuit:1, toujours:1}[o.chevet] ? o.chevet : 'non'; o.sons=!!o.sons; o.code = typeof o.code==='string' ? o.code : null; o.verrou = Array.isArray(o.verrou) ? o.verrou.filter(function(k){ return typeof k==='string'; }) : [];
   o.anniv = /^\d\d-\d\d$/.test(o.anniv) ? o.anniv : null; o.prenom = typeof o.prenom==='string' ? o.prenom.slice(0,30) : '';
-  var M=(o.masc && typeof o.masc==='object') ? o.masc : {}; o.masc={k: /^(blob|chat|robot|fantome)$/.test(M.k) ? M.k : null, c: /^#[0-9a-f]{6}$/i.test(M.c) ? M.c : null, noel: !!M.noel, zone: M.zone==='partout' ? 'partout' : 'bas', tenue: /^(lunettes|echarpe|chapeau|couronne|casquette)$/.test(M.tenue) ? M.tenue : null, niv: +M.niv||1, soin: M.soin && typeof M.soin==='object' ? {faim:+M.soin.faim||0, joie:+M.soin.joie||0, xp:+M.soin.xp||0, at:+M.soin.at||Date.now()} : null};
+  var M=(o.masc && typeof o.masc==='object') ? o.masc : {}; o.masc={k: /^(nova|blob|chat|robot|fantome)$/.test(M.k) ? M.k : null, c: /^#[0-9a-f]{6}$/i.test(M.c) ? M.c : null, noel: !!M.noel, zone: M.zone==='partout' ? 'partout' : 'bas', tenue: /^(lunettes|echarpe|chapeau|couronne|casquette)$/.test(M.tenue) ? M.tenue : null, niv: +M.niv||1, soin: M.soin && typeof M.soin==='object' ? {faim:+M.soin.faim||0, joie:+M.soin.joie||0, xp:+M.soin.xp||0, at:+M.soin.at||Date.now()} : null};
   var I=(o.ico && typeof o.ico==='object') ? o.ico : {}; o.ico={};
   [['fo','ifo'],['ca','ica'],['fi','ifi'],['ta','ita'],['nm','inm'],['vi','ivi'],['vs','ivs']].forEach(function(x){ if(STY[x[1]][I[x[0]]] && ['origine','aucun','n','normal','oui','classique'].indexOf(I[x[0]])<0) o.ico[x[0]]=I[x[0]]; });
   return o;
@@ -3108,7 +3112,7 @@ function themesSheet(){
 }
 
 /* ---------- Mascotte : un petit personnage qui se promène en bas de l'écran et réagit (nuit, pluie, batterie, charge) ---------- */
-var MASC={blob:'Pépite', chat:'Minou', robot:'Bip', fantome:'Boo'};
+var MASC={nova:'Nova', blob:'Pépite', chat:'Minou', robot:'Bip', fantome:'Boo'};
 var MASC_COUL=['#ffb84d','#ff8ac8','#7cd8ff','#9cf28a','#c792ea','#ffffff'];
 function mascHumeur(){
   var h=new Date().getHours(), b=batNow(), S=meteoScene(), so=soin();
@@ -3118,18 +3122,31 @@ function mascHumeur(){
   return 'content';
 }
 function mascSvg(k, col, hum, noel, tenue){
-  var corps = k==='chat' ? '<path d="M14 30 L10 8 L28 20 Q40 14 52 20 L70 8 L66 30 Q74 44 68 60 Q60 76 40 76 Q20 76 12 60 Q6 44 14 30z" fill="'+col+'" stroke="#111" stroke-width="4" stroke-linejoin="round"/>'
+  // Nova : petit robot assistant qui flotte (casque brillant, visière sombre, yeux lumineux, antenne, micro)
+  var nid='nv'+(++mascSvg.n||(mascSvg.n=1));
+  var corps = k==='nova' ? '<defs><radialGradient id="'+nid+'c" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="'+col+'"/><stop offset="1" stop-color="color-mix(in srgb,'+col+' 55%,#1d2b4a)"/></radialGradient>'+
+      '<linearGradient id="'+nid+'v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3f73"/><stop offset="1" stop-color="#0b1c38"/></linearGradient></defs>'+
+      '<g class="nbras"><ellipse cx="12" cy="66" rx="6" ry="11" transform="rotate(30 12 66)" fill="url(#'+nid+'c)" stroke="#0d1f3c" stroke-width="2"/></g><g class="nbras d"><ellipse cx="68" cy="66" rx="6" ry="11" transform="rotate(-30 68 66)" fill="url(#'+nid+'c)" stroke="#0d1f3c" stroke-width="2"/></g>'+
+      '<path d="M30 60 h20 a6 6 0 0 1 6 6 l-3 10 a6 6 0 0 1 -6 4 h-14 a6 6 0 0 1 -6 -4 l-3 -10 a6 6 0 0 1 6 -6z" fill="url(#'+nid+'c)" stroke="#0d1f3c" stroke-width="2"/><circle cx="46" cy="68" r="2.6" fill="#6ff6ff" class="mclign"/>'+
+      '<ellipse class="njet" cx="40" cy="86" rx="6" ry="4" fill="#6ff6ff" opacity=".85" style="filter:blur(1.5px)"/>'+
+      '<line x1="58" y1="10" x2="64" y2="-6" stroke="#6ff6ff" stroke-width="3" stroke-linecap="round"/><circle cx="58" cy="10" r="3" fill="#2f6fe0"/>'+
+      '<circle cx="8" cy="34" r="7" fill="#2f6fe0" stroke="#0d1f3c" stroke-width="2"/><circle cx="72" cy="34" r="7" fill="#2f6fe0" stroke="#0d1f3c" stroke-width="2"/>'+
+      '<circle cx="40" cy="34" r="30" fill="url(#'+nid+'c)" stroke="#0d1f3c" stroke-width="2"/><ellipse cx="28" cy="16" rx="9" ry="5" fill="rgba(255,255,255,.55)" transform="rotate(-25 28 16)"/>'+
+      '<rect x="17" y="20" width="46" height="30" rx="14" fill="url(#'+nid+'v)"/>'+
+      '<path d="M72 40 q4 14 -10 20" fill="none" stroke="#6ff6ff" stroke-width="3" stroke-linecap="round"/><rect x="54" y="57" width="9" height="5" rx="2.5" fill="#6ff6ff"/>'
+    : k==='chat' ? '<path d="M14 30 L10 8 L28 20 Q40 14 52 20 L70 8 L66 30 Q74 44 68 60 Q60 76 40 76 Q20 76 12 60 Q6 44 14 30z" fill="'+col+'" stroke="#111" stroke-width="4" stroke-linejoin="round"/>'
     : k==='robot' ? '<line x1="40" y1="4" x2="40" y2="16" stroke="#111" stroke-width="4"/><circle class="mclign" cx="40" cy="6" r="5" fill="#ff5252" stroke="#111" stroke-width="3"/><rect x="10" y="16" width="60" height="56" rx="14" fill="'+col+'" stroke="#111" stroke-width="4"/><rect x="18" y="26" width="44" height="28" rx="8" fill="#1d2433"/>'
     : k==='fantome' ? '<path d="M10 74 V38 A30 30 0 0 1 70 38 V74 L60 66 L50 74 L40 66 L30 74 L20 66z" fill="'+col+'" stroke="#111" stroke-width="4" stroke-linejoin="round"/>'
     : '<path d="M40 8 C64 8 74 30 72 52 C70 70 58 76 40 76 C22 76 10 70 8 52 C6 30 16 8 40 8z" fill="'+col+'" stroke="#111" stroke-width="4"/>';
-  var oc = k==='robot' ? '#7cffb2' : '#111', ey=k==='robot'?40:38;
+  var oc = k==='robot' ? '#7cffb2' : k==='nova' ? '#6ff6ff' : '#111', ey=k==='robot'?40:k==='nova'?33:38;
   var yeux = hum==='dort' || hum==='charge' ? '<path d="M24 '+ey+' q5 -5 10 0M46 '+ey+' q5 -5 10 0" stroke="'+oc+'" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
     : hum==='fatigue' ? '<path d="M23 '+(ey-2)+' h11M46 '+(ey-2)+' h11" stroke="'+oc+'" stroke-width="3.5" stroke-linecap="round"/><circle cx="29" cy="'+(ey+2)+'" r="3" fill="'+oc+'"/><circle cx="51" cy="'+(ey+2)+'" r="3" fill="'+oc+'"/>'
+    : k==='nova' ? '<g class="mcligne" style="transform-origin:40px '+ey+'px;filter:drop-shadow(0 0 3px #6ff6ff)"><rect x="25" y="'+(ey-6)+'" width="8" height="12" rx="4" fill="#6ff6ff"/><rect x="47" y="'+(ey-6)+'" width="8" height="12" rx="4" fill="#6ff6ff"/></g>'
     : '<g class="mcligne" style="transform-origin:40px '+ey+'px"><ellipse cx="29" cy="'+ey+'" rx="4.5" ry="6" fill="'+oc+'"/><ellipse cx="51" cy="'+ey+'" rx="4.5" ry="6" fill="'+oc+'"/><circle cx="30.5" cy="'+(ey-2)+'" r="1.6" fill="#fff"/><circle cx="52.5" cy="'+(ey-2)+'" r="1.6" fill="#fff"/></g>';
-  var by=k==='robot'?50:54;
+  var by=k==='robot'?50:k==='nova'?43:54;
   var bouche = hum==='fatigue' || hum==='faim' || hum==='triste' ? '<path d="M32 '+(by+4)+' q8 -6 16 0" stroke="'+oc+'" stroke-width="3.5" fill="none" stroke-linecap="round"/>' : hum==='dort' ? '<ellipse cx="40" cy="'+(by+2)+'" rx="3" ry="4" fill="'+oc+'"/>' : '<path d="M31 '+by+' q9 9 18 0" stroke="'+oc+'" stroke-width="3.5" fill="'+(hum==='charge'?'#ff6b8a':'none')+'" stroke-linecap="round"/>';
-  var joues = k==='robot' ? '' : '<circle cx="19" cy="'+(ey+10)+'" r="4.5" fill="rgba(255,100,130,.45)"/><circle cx="61" cy="'+(ey+10)+'" r="4.5" fill="rgba(255,100,130,.45)"/>';
-  var pieds = k==='fantome' ? '' : '<g class="mpieds"><ellipse cx="28" cy="78" rx="9" ry="5" fill="#111"/><ellipse cx="52" cy="78" rx="9" ry="5" fill="#111"/></g>';
+  var joues = k==='robot' || k==='nova' ? '' : '<circle cx="19" cy="'+(ey+10)+'" r="4.5" fill="rgba(255,100,130,.45)"/><circle cx="61" cy="'+(ey+10)+'" r="4.5" fill="rgba(255,100,130,.45)"/>';
+  var pieds = k==='fantome' || k==='nova' ? '' : '<g class="mpieds"><ellipse cx="28" cy="78" rx="9" ry="5" fill="#111"/><ellipse cx="52" cy="78" rx="9" ry="5" fill="#111"/></g>';
   var extra = hum==='dort' ? '<g class="mzz"><text x="64" y="14" font-size="14" font-weight="900" fill="#fff" stroke="#111" stroke-width="2" paint-order="stroke" font-family="sans-serif">z</text><text x="72" y="4" font-size="10" font-weight="900" fill="#fff" stroke="#111" stroke-width="2" paint-order="stroke" font-family="sans-serif">z</text></g>'
     : hum==='pluie' ? '<g transform="translate(40 -6)"><path d="M-34 12 A34 22 0 0 1 34 12z" fill="#ff5c8a" stroke="#111" stroke-width="3.5"/><line x1="0" y1="12" x2="0" y2="40" stroke="#111" stroke-width="3"/></g>'
     : hum==='neige' ? '<path d="M14 18 q26 -16 52 0 v8 h-52z" fill="#e53935" stroke="#111" stroke-width="3"/><circle cx="40" cy="6" r="6" fill="#fff" stroke="#111" stroke-width="2.5"/>'
@@ -3150,7 +3167,7 @@ function mascApply(){
   var M=C.masc||{}, el=$('masc');
   if(!M.k || !MASC[M.k] || document.body.classList.contains('edit')){ if(el) el.remove(); return; }
   if(!el){ el=document.createElement('div'); el.id='masc'; el.innerHTML='<div class="mmarche"><button class="mperso" aria-label="Mascotte"></button><div class="mbulle"></div><div class="mact"><button data-sg="manger" aria-label="Nourrir">🍎</button><button data-sg="jouer" aria-label="Jouer">⚽</button><button data-sg="calin" aria-label="Câlin">💖</button></div><div class="mfx"></div></div>'; document.body.appendChild(el);
-    el.querySelector('.mperso').onclick=safe(function(){ mascParle(); sfx('boing'); el.classList.add('menu'); clearTimeout(mascApply.tm); mascApply.tm=setTimeout(function(){ el.classList.remove('menu'); }, 5000); },'Mascotte');
+    el.querySelector('.mperso').onclick=safe(function(){ mascParle(); sfx('boing'); el.classList.add('menu'); setTimeout(mascRecadre, 260); clearTimeout(mascApply.tm); mascApply.tm=setTimeout(function(){ el.classList.remove('menu'); }, 5000); },'Mascotte');
     el.querySelector('.mact').onclick=safe(function(e){ var b=e.target.closest('[data-sg]'); if(!b) return; soigner(b.dataset.sg); clearTimeout(mascApply.tm); mascApply.tm=setTimeout(function(){ el.classList.remove('menu'); }, 4000); },'Mascotte'); }
   var hum=mascHumeur(), sig=M.k+M.c+hum+(M.noel?1:0)+(M.tenue||'');
   if(el.dataset.s!==sig){ el.querySelector('.mperso').innerHTML=mascSvg(M.k, M.c||MASC_COUL[0], hum, M.noel, M.tenue); el.dataset.s=sig; }
@@ -3177,11 +3194,17 @@ function mascBalade(){
   MBAL.t=setTimeout(pas, 600);
 }
 
+// garde la bulle et les boutons de la mascotte dans l'écran quand elle est près d'un bord
+function mascRecadre(){
+  var el=$('masc'); if(!el) return;
+  ['.mbulle','.mact'].forEach(function(q){ var b=el.querySelector(q); if(!b) return; b.style.marginLeft='0px'; var r=b.getBoundingClientRect(), W0=window.innerWidth;
+    if(r.left<6) b.style.marginLeft=(6-r.left)+'px'; else if(r.right>W0-6) b.style.marginLeft=(W0-6-r.right)+'px'; });
+}
 function mascParle(t){
   var el=$('masc'); if(!el) return; var hum=mascHumeur(), l=MASC_PH[hum]||MASC_PH.content;
   var d=new Date(), b0=batNow(), b=b0.level!=null?b0.level:'?', wt=W&&W.current?Math.round(W.current.temperature_2m)+' °, '+wmo(W.current.weather_code,W.current.is_day)[0].toLowerCase():'Touche-moi encore !';
   t=t||l[Math.floor(Math.random()*l.length)].replace('{h}', d.getHours()+' h '+String(d.getMinutes()).padStart(2,'0')).replace('{b}', b).replace('{t}', wt);
-  var bu=el.querySelector('.mbulle'); bu.textContent=t; el.classList.add('parle','saute'); clearTimeout(mascParle.t);
+  var bu=el.querySelector('.mbulle'); bu.textContent=t; el.classList.add('parle','saute'); setTimeout(mascRecadre, 260); clearTimeout(mascParle.t);
   setTimeout(function(){ el.classList.remove('saute'); }, 600); mascParle.t=setTimeout(function(){ el.classList.remove('parle'); }, 3200);
 }
 function mascSheet(){
