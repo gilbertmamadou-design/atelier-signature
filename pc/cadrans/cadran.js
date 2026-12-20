@@ -63,7 +63,7 @@
   var VOYANTS = { DISCONNECT: { n: 'Bluetooth coupé', ic: 'bluex' }, DISTURB: { n: 'Ne pas déranger', ic: 'dnd' }, CLOCK: { n: 'Alarme réglée', ic: 'cloche' }, LOCK: { n: 'Écran verrouillé', ic: 'cadenas' } };
   // infos qu'on peut choisir sur la montre (appui long › Modifier) et leur nom dans Zepp OS (edit_type)
   var CHOIX_INFOS = { pas: 'STEP', coeur: 'HEART', batterie: 'BATTERY', calories: 'CAL', distance: 'DISTANCE', meteo: 'WEATHER', spo2: 'SPO2', stress: 'STRESS', pai: 'PAI', humidite: 'HUMIDITY', uv: 'UVI', debout: 'STAND' };
-  var FONDS = { brosse: 'Métal brossé', acier: 'Acier usiné', uni: 'Uni', degrade: 'Dégradé', radial: 'Halo', carbone: 'Carbone', grille: 'Grille', hud: 'HUD', camo: 'Camouflage', fleurs: 'Fleurs', printemps: 'Printemps', ete: 'Été', automne: 'Automne', hiver: 'Hiver', noel: 'Noël', espace: 'Espace', soleil: 'Soleillé', guilloche: 'Guilloché', damas: 'Damas', nacre: 'Nacre', mouvement: 'Mouvement mécanique', marbre: 'Marbre', bois: 'Bois', cuir: 'Cuir surpiqué', topo: 'Carte topographique', aurore: 'Aurore boréale', hexa: 'Nid d\'abeille', vagues: 'Vagues', j_sphere: 'Jarvis · Sphère', j_reacteur: 'Jarvis · Réacteur', j_onde: 'Jarvis · Onde sonore', j_atome: 'Jarvis · Atome', j_cristal: 'Jarvis · Cristal', photo: 'Ma photo' };
+  var FONDS = { brosse: 'Métal brossé', acier: 'Acier usiné', uni: 'Uni', degrade: 'Dégradé', radial: 'Halo', carbone: 'Carbone', grille: 'Grille', hud: 'HUD', camo: 'Camouflage', fleurs: 'Fleurs', printemps: 'Printemps', ete: 'Été', automne: 'Automne', hiver: 'Hiver', noel: 'Noël', espace: 'Espace', soleil: 'Soleillé', guilloche: 'Guilloché', damas: 'Damas', nacre: 'Nacre', mouvement: 'Mouvement mécanique', marbre: 'Marbre', bois: 'Bois', cuir: 'Cuir surpiqué', topo: 'Carte topographique', aurore: 'Aurore boréale', hexa: 'Nid d\'abeille', vagues: 'Vagues', j_sphere: 'Jarvis · Sphère', j_reacteur: 'Jarvis · Réacteur', j_onde: 'Jarvis · Onde sonore', j_atome: 'Jarvis · Atome', j_cristal: 'Jarvis · Cristal', photo: 'Ma photo' , nova: 'Univers de Nova'};
   var MOTIFS = { fleur: 'Fleur', marguerite: 'Marguerite', tulipe: 'Tulipe', feuille: 'Feuille', erable: 'Feuille d\'érable', flocon: 'Flocon', soleil: 'Soleil', lune: 'Lune', sapin: 'Sapin',
     etoile: 'Étoile', coeur: 'Cœur', papillon: 'Papillon', champignon: 'Champignon', citrouille: 'Citrouille', cadeau: 'Cadeau', montagne: 'Montagne',
     planete: 'Planète', saturne: 'Planète à anneau', terre: 'Terre', fusee: 'Fusée', atome: 'Atome', comete: 'Comète', ovni: 'Soucoupe' };
@@ -93,8 +93,8 @@
     variantes: [], nuit: null, photos: []
   };
   /* animations : une image par étape (f_0.png…), jouées par la montre (IMG_ANIM) quand l'écran est allumé */
-  var ANIMS = { engrenages: 'Engrenages', balancier: 'Balancier', radar: 'Radar', coeur: 'Cœur qui bat', etoiles: 'Étoiles scintillantes', flamme: 'Flamme', onde: 'Onde lumineuse', cage: 'Cage de tourbillon', pendule: 'Pendule', neige: 'Neige', bulles: 'Bulles', eclair: 'Éclair', sablier: 'Sablier', soleil: 'Soleil qui rayonne', vague: 'Vague', disco: 'Lumières disco', j_sphere: 'Jarvis · Sphère', j_reacteur: 'Jarvis · Réacteur', j_onde: 'Jarvis · Onde sonore', j_atome: 'Jarvis · Atome', j_cristal: 'Jarvis · Cristal' };
-  var ANIM_N = { engrenages: 24, balancier: 24, radar: 30, coeur: 20, etoiles: 24, flamme: 16, onde: 24, cage: 24, pendule: 24, neige: 24, bulles: 24, eclair: 20, sablier: 24, soleil: 24, vague: 24, disco: 16, j_sphere: 36, j_reacteur: 24, j_onde: 24, j_atome: 36, j_cristal: 36 };
+  var ANIMS = { engrenages: 'Engrenages', balancier: 'Balancier', radar: 'Radar', coeur: 'Cœur qui bat', etoiles: 'Étoiles scintillantes', flamme: 'Flamme', onde: 'Onde lumineuse', cage: 'Cage de tourbillon', pendule: 'Pendule', neige: 'Neige', bulles: 'Bulles', eclair: 'Éclair', sablier: 'Sablier', soleil: 'Soleil qui rayonne', vague: 'Vague', disco: 'Lumières disco', j_sphere: 'Jarvis · Sphère', j_reacteur: 'Jarvis · Réacteur', j_onde: 'Jarvis · Onde sonore', j_atome: 'Jarvis · Atome', j_cristal: 'Jarvis · Cristal', nova: 'Nova (la mascotte)' };
+  var ANIM_N = { engrenages: 24, balancier: 24, radar: 30, coeur: 20, etoiles: 24, flamme: 16, onde: 24, cage: 24, pendule: 24, neige: 24, bulles: 24, eclair: 20, sablier: 24, soleil: 24, vague: 24, disco: 16, j_sphere: 36, j_reacteur: 24, j_onde: 24, j_atome: 36, j_cristal: 36, nova: 36 };
   var CHOIX = { CHOIX_INFOS: CHOIX_INFOS, VOYANTS: VOYANTS, ANIMS: ANIMS, PANNEAUX: PANNEAUX, MOTIFS: MOTIFS, TROTS: TROTS, CALQUES: CALQUES, EFFETS: EFFETS, ICONES: { trait: 'Dessin', couleur: 'En couleur' }, POLICES: POLICES, INFOS: INFOS, FONDS: FONDS, ANNEAUX: ANNEAUX, AIGUILLES: AIGUILLES, STYLES: STYLES, TAILLES: TAILLES, DATES: DATES, TYPES: TYPES, VIFS: VIFS,
     SEMAINES: SEMAINES,
     PARTIES: { hm: 'Heures:minutes', h: 'Heures seules', m: 'Minutes seules', s: 'Secondes seules', h1: '1er chiffre des heures', h2: '2e chiffre des heures', m1: '1er chiffre des minutes', m2: '2e chiffre des minutes' },
@@ -1438,6 +1438,20 @@
   function degradeV(g, cols, plat) { if (PLAT && plat) { plat.forEach(function (c, i) { g.fillStyle = c; g.fillRect(0, i * W / plat.length, W, W / plat.length + 1); }); return; } var gr = g.createLinearGradient(0, 0, 0, W); cols.forEach(function (c, i) { gr.addColorStop(i / (cols.length - 1), c); }); g.fillStyle = gr; g.fillRect(0, 0, W, W); }
   function halo(g, c0, c1, plat) { if (PLAT && plat) { g.fillStyle = plat; g.fillRect(0, 0, W, W); return; } var gr = g.createRadialGradient(CX, CY * .85, 20, CX, CY, CX); gr.addColorStop(0, c0); gr.addColorStop(1, c1); g.fillStyle = gr; g.fillRect(0, 0, W, W); }
   var SCENES = {
+    nova: function (g) {
+      // l'univers de Nova : ciel étoilé, nébuleuse cyan, sa planète à anneau en bas et une petite lune
+      halo(g, '#1d2160', '#03041a', '#000033'); var rnd = hasard(17);
+      if (!PLAT) { var nb = g.createRadialGradient(360, 150, 10, 360, 150, 180); nb.addColorStop(0, 'rgba(111,246,255,.22)'); nb.addColorStop(1, 'rgba(111,246,255,0)'); g.fillStyle = nb; g.fillRect(0, 0, W, W); }
+      for (var i = 0; i < 120; i++) disque(g, rnd() * W, rnd() * W, rnd() < .1 ? 1.8 : .9, rnd() < .25 ? '#bff8ff' : '#ffffff');
+      var px = CX, py = W + 205, pr = 260;
+      g.save(); g.beginPath(); g.arc(px, py, pr, 0, 7);
+      if (PLAT) g.fillStyle = '#0055aa'; else { var gp = g.createLinearGradient(0, py - pr, 0, W); gp.addColorStop(0, '#6ff6ff'); gp.addColorStop(1, '#2f6fe0'); g.fillStyle = gp; }
+      g.fill(); g.lineWidth = 4; g.strokeStyle = '#0d1f3c'; g.stroke(); g.clip();
+      [[170, 448, 16], [290, 460, 22], [232, 474, 10]].forEach(function (c) { g.beginPath(); g.arc(c[0], c[1], c[2], 0, 7); g.fillStyle = 'rgba(13,31,60,.28)'; g.fill(); });
+      g.restore();
+      g.save(); g.translate(CX, W - 44); g.rotate(-.12); g.beginPath(); g.ellipse(0, 0, 250, 28, 0, Math.PI * 1.02, Math.PI * 1.98); g.lineWidth = 8; g.strokeStyle = '#ffd54f'; g.stroke(); g.restore();
+      disque(g, 150, 70, 13, '#ffccbc'); disque(g, 146, 66, 3.5, '#ff8a65');
+    },
     espace: function (g) {
       halo(g, '#141a3a', '#02030a', '#000000'); var rnd = hasard(9);
       if (!PLAT) { var nb = g.createRadialGradient(150, 340, 10, 150, 340, 170); nb.addColorStop(0, 'rgba(180,80,255,.35)'); nb.addColorStop(1, 'rgba(180,80,255,0)'); g.fillStyle = nb; g.fillRect(0, 0, W, W);
@@ -1831,9 +1845,46 @@
     }
   }
   /* animations : une image par étape (f_0.png…), jouées par la montre (IMG_ANIM) quand l'écran est allumé */
+  /* Nova, la mascotte de Socle : petit robot qui flotte, cligne des yeux, salue et allume son antenne (boucle sans saut) */
+  function novaDessin(g, cx, cy, s, col, t) {
+    var TAU = Math.PI * 2, k = s / 100, fl = Math.sin(t * TAU) * 4;
+    var ell = function (x, y, rx, ry, a, fill) { g.beginPath(); g.ellipse(x, y, rx, ry, a || 0, 0, TAU); g.fillStyle = fill; g.fill(); };
+    var corps = function () { if (PLAT) return col; var gr = g.createRadialGradient(28, 18, 2, 40, 34, 44); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.45, col); gr.addColorStop(1, mix(col, '#1d2b4a', .45)); return gr; };
+    g.save(); g.translate(cx - 46 * k, cy - 50 * k + fl * k); g.scale(k, k); g.translate(6, 14);
+    g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = 2; g.strokeStyle = '#0d1f3c';
+    // jet sous le corps (il vacille)
+    g.save(); g.globalAlpha = .55 + .35 * Math.abs(Math.sin(t * TAU * 6)); if (!PLAT) { g.shadowColor = '#6ff6ff'; g.shadowBlur = 8; } ell(40, 87, 6, 3.5 + 1.5 * Math.abs(Math.sin(t * TAU * 6)), 0, '#6ff6ff'); g.restore();
+    // bras : le droit fait coucou
+    var salut = Math.max(0, Math.sin(t * TAU * 2)) * .9;
+    [[12, 66, .52, 0], [68, 66, -.52, -salut]].forEach(function (b) { g.save(); g.translate(b[0], b[1] - 9); g.rotate(b[3]); g.beginPath(); g.ellipse(0, 9, 6, 11, b[2], 0, TAU); g.fillStyle = corps(); g.fill(); g.stroke(); g.restore(); });
+    // corps
+    g.beginPath(); g.moveTo(30, 60); g.lineTo(50, 60); g.quadraticCurveTo(56, 60, 56, 66); g.lineTo(53, 76); g.quadraticCurveTo(51, 80, 47, 80); g.lineTo(33, 80); g.quadraticCurveTo(29, 80, 27, 76); g.lineTo(24, 66); g.quadraticCurveTo(24, 60, 30, 60); g.closePath(); g.fillStyle = corps(); g.fill(); g.stroke();
+    disque(g, 46, 68, 2.6, (t * 4) % 1 < .5 ? '#6ff6ff' : '#2f6fe0');
+    // antenne et voyant
+    g.beginPath(); g.moveTo(58, 10); g.lineTo(64, -6); g.lineWidth = 3; g.strokeStyle = '#6ff6ff'; g.stroke(); g.lineWidth = 2; g.strokeStyle = '#0d1f3c';
+    g.save(); if (!PLAT) { g.shadowColor = '#6ff6ff'; g.shadowBlur = 6 + 6 * Math.abs(Math.sin(t * TAU * 2)); } disque(g, 64, -7, 3.2, '#bff8ff'); g.restore();
+    disque(g, 58, 10, 3, '#2f6fe0');
+    // oreilles et tête
+    [8, 72].forEach(function (x) { g.beginPath(); g.arc(x, 34, 7, 0, TAU); g.fillStyle = '#2f6fe0'; g.fill(); g.stroke(); });
+    g.beginPath(); g.arc(40, 34, 30, 0, TAU); g.fillStyle = corps(); g.fill(); g.stroke();
+    ell(28, 16, 9, 5, -.44, 'rgba(255,255,255,.55)');
+    // visière
+    g.beginPath(); if (g.roundRect) g.roundRect(17, 20, 46, 30, 14); else g.rect(17, 20, 46, 30);
+    if (PLAT) g.fillStyle = '#000033'; else { var gv = g.createLinearGradient(0, 20, 0, 50); gv.addColorStop(0, '#1b3f73'); gv.addColorStop(1, '#0b1c38'); g.fillStyle = gv; } g.fill();
+    // yeux (clignement vers le milieu de la boucle) et sourire
+    var cl = t > .46 && t < .54 ? .15 : 1, he = 12 * cl;
+    g.save(); if (!PLAT) { g.shadowColor = '#6ff6ff'; g.shadowBlur = 5; } g.fillStyle = '#6ff6ff';
+    [25, 47].forEach(function (x) { g.beginPath(); if (g.roundRect) g.roundRect(x, 33 - he / 2, 8, he, Math.min(4, he / 2)); else g.rect(x, 33 - he / 2, 8, he); g.fill(); });
+    g.beginPath(); g.moveTo(31, 43); g.quadraticCurveTo(40, 52, 49, 43); g.lineWidth = 3.5; g.strokeStyle = '#6ff6ff'; g.stroke(); g.restore();
+    // micro de casque
+    g.beginPath(); g.moveTo(72, 40); g.quadraticCurveTo(76, 54, 62, 60); g.lineWidth = 3; g.strokeStyle = '#6ff6ff'; g.stroke();
+    g.beginPath(); if (g.roundRect) g.roundRect(54, 57, 9, 5, 2.5); else g.rect(54, 57, 9, 5); g.fillStyle = '#6ff6ff'; g.fill();
+    g.restore();
+  }
   function imageAnim(b, cfg, f, n) {
     var s = b.taille, c = toile(s, s), g = c.getContext('2d'), cc = coul(cfg, b.couleur), t = f / n, R = s / 2, i;
     if (JFORMES[b.motif]) { jarvis(g, b.motif.slice(2), R, R, R * .96, cc, t, 1); return c; }
+    if (b.motif === 'nova') { novaDessin(g, R, R, s * .86, cc, t); return c; }
     g.lineCap = 'round'; g.lineJoin = 'round';
     if (b.motif === 'engrenages') {
       var dent = 2 * Math.PI / 24;   // la grande roue (24 dents) avance d'une dent par tour d'animation : boucle sans saut
