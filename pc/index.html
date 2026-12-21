@@ -7,10 +7,19 @@
 <title>Suite MAG sur PC</title>
 <meta name="description" content="Les applis de la Suite MAG, version ordinateur : à installer depuis Edge ou Chrome, utilisables hors ligne.">
 <link rel="icon" type="image/png" href="lecteur/icon-192.png">
+<script>/* thème choisi (« Automatique » ou « Super Nova »), appliqué avant l'affichage */try{if(localStorage.getItem('mag-pc-theme')==='supernova')document.documentElement.dataset.theme='supernova';}catch(e){}</script>
 <style>
 :root{--bg:#f4f5f8;--card:#fff;--tx:#141922;--tx2:#566072;--line:#dde1e9;--acc:#1f5fbf;--acc2:#e9f0fb;--ok:#1d7a4c;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#10131a;--card:#191d27;--tx:#eef0f5;--tx2:#a5adbd;--line:#ffffff1c;--acc:#7aaeff;--acc2:#1b2740;--ok:#6fd6a4;color-scheme:dark}}
 *{box-sizing:border-box}
+/* Thème Super Nova : bleu nuit, cartes mates, accent cyan, sphère bleue (assorti au téléphone) */
+:root[data-theme="supernova"]{--bg:#0b1020;--card:#182039;--tx:#e8ecf8;--tx2:#a9b2cc;--line:#263055;--acc:#5ee6ff;--acc2:rgba(94,230,255,.12);--ok:#7cf2a8;color-scheme:dark}
+:root[data-theme="supernova"] body{background:radial-gradient(circle at 85% 0,rgba(94,230,255,.10),transparent 40%),linear-gradient(#121a36,#0b1020 45%,#080c19) fixed}
+:root[data-theme="supernova"] .mark{border-radius:50%;color:transparent;background:radial-gradient(circle at 35% 32%,#f4fdff 0,#5ee6ff 42%,#1b5c8a 80%,#0a1a33 100%);box-shadow:0 0 22px rgba(94,230,255,.45)}
+:root[data-theme="supernova"] .btn.main{color:#04222b}
+:root[data-theme="supernova"] .tile:hover{box-shadow:0 10px 26px rgba(0,0,0,.4),0 0 0 1px rgba(94,230,255,.25)}
+.thm{margin-left:auto;align-self:flex-start;font-family:inherit;font-size:13.5px;font-weight:600;border-radius:99px;padding:8px 14px;border:1px solid var(--line);background:var(--card);color:var(--tx);cursor:pointer;white-space:nowrap}
+.thm:hover{border-color:var(--acc)}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:1040px;margin:0 auto;padding:40px 24px 56px}
 header{display:flex;align-items:center;gap:16px;margin-bottom:28px}
@@ -79,6 +88,7 @@ footer a,.card a{color:var(--acc)}
     <div class="mark" aria-hidden="true">MAG</div>
     <div><h1>Suite MAG sur PC</h1><p>Les applis du téléphone, version ordinateur : à installer depuis Edge ou Chrome, et utilisables sans internet.</p>
       <span class="priv">🔒 Les fichiers et les données restent sur cet ordinateur</span></div>
+    <button class="thm" id="thm" type="button" title="Changer l'apparence de la Suite MAG">Thème : automatique</button>
   </header>
 
   <h2>Applis (37)</h2>
@@ -184,6 +194,14 @@ footer a,.card a{color:var(--acc)}
     <input type="file" id="dFile" accept=".json,application/json" hidden></div>
   <div class="msg" id="dMsg"></div>
 </dialog>
+<script>
+(function () {
+  var b = document.getElementById('thm'); if (!b) return;
+  function maj() { var sn = document.documentElement.dataset.theme === 'supernova'; b.textContent = 'Thème : ' + (sn ? 'Super Nova' : 'automatique'); b.setAttribute('aria-pressed', sn ? 'true' : 'false'); }
+  b.onclick = function () { var sn = document.documentElement.dataset.theme !== 'supernova'; if (sn) document.documentElement.dataset.theme = 'supernova'; else delete document.documentElement.dataset.theme; try { localStorage.setItem('mag-pc-theme', sn ? 'supernova' : 'auto'); } catch (e) { } maj(); };
+  maj();
+})();
+</script>
 <script>
 /* Lanceur : versions publiées (pc/versions.json, écrites par build-pc.py) et versions installées sur ce PC (service worker
    de chaque appli déjà ouverte, interrogé par message VERSION) ; « Rechercher les mises à jour » les fait toutes vérifier. */
