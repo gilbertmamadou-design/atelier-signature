@@ -15,7 +15,9 @@ export function dessiner(liste, actions, hold) {
   const w = {}
   liste.forEach((s) => {
     let x = null
-    if (s.type === 'CIRCLE') x = createWidget(widget.CIRCLE, { center_x: s.center_x, center_y: s.center_y, radius: s.radius, color: s.color, alpha: s.alpha })
+    if (s.type === 'RECT') { x = createWidget(widget.FILL_RECT, { x: s.x, y: s.y, w: s.w, h: s.h, radius: s.radius || 0, color: s.color }); try { x.setEnable(false) } catch (e) {} }
+    else if (s.type === 'IMG') { x = createWidget(widget.IMG, { x: s.x, y: s.y, w: s.w, h: s.h, src: s.src }); try { x.setEnable(false) } catch (e) {} }
+    else if (s.type === 'CIRCLE') x = createWidget(widget.CIRCLE, { center_x: s.center_x, center_y: s.center_y, radius: s.radius, color: s.color, alpha: s.alpha })
     else if (s.type === 'TEXT') {
       x = createWidget(widget.TEXT, { x: s.x, y: s.y, w: s.w, h: s.h, text: s.text, text_size: s.text_size, color: s.color, align_h: align.CENTER_H, align_v: align.CENTER_V,
         text_style: s.wrap ? text_style.WRAP : (text_style.ELLIPSIS !== undefined ? text_style.ELLIPSIS : text_style.NONE) })
