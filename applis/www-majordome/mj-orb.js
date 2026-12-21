@@ -40,7 +40,9 @@
     blanc: { idle: [215, 228, 245], listen: [255, 255, 255], speak: [195, 215, 255] },
     nova: { idle: [94, 230, 255], listen: [150, 245, 255], speak: [155, 140, 255] }
   };
+  var CUR = 'cyan';   // palette en cours : « nova » dessine une sphère lisse et lumineuse au lieu des particules
   function theme(name) {
+    CUR = PALETTES.hasOwnProperty(name) ? name : 'cyan';
     var p = PALETTES[name] || null;
     Object.keys(DEF).forEach(function (k) { COLORS[k] = (p && p[k] ? p[k] : DEF[k]).slice(); });
     return !!PALETTES.hasOwnProperty(name);
@@ -190,6 +192,33 @@
         glowDot(cx, cy, base * (0.25 + lv * 0.25), 0.25 + lv * 0.5);
       }
     }
+    /* Sphère Nova : une boule lisse et brillante (reflet, cœur clair, bord bleu nuit) qui respire et grossit avec la voix */
+    function drawNova(t, cx, cy, base, lv, now) {
+      var R = base * 0.95, c0 = col[0] | 0, c1 = col[1] | 0, c2 = col[2] | 0, rgb = c0 + ',' + c1 + ',' + c2;
+      var dark = (c0 * 0.22 | 0) + ',' + (c1 * 0.42 | 0) + ',' + (c2 * 0.58 | 0);
+      // halo extérieur
+      var h = ctx.createRadialGradient(cx, cy, R * 0.7, cx, cy, Math.min(Math.min(W, H) / 2, R * (1.55 + lv * 0.35)));
+      h.addColorStop(0, 'rgba(' + rgb + ',' + (0.32 + lv * 0.4).toFixed(3) + ')'); h.addColorStop(1, 'rgba(' + rgb + ',0)');
+      ctx.fillStyle = h; ctx.beginPath(); ctx.arc(cx, cy, R * 1.9, 0, 6.2832); ctx.fill();
+      // corps de la sphère : reflet en haut à gauche, couleur au milieu, bord sombre
+      var hx = cx - R * 0.32, hy = cy - R * 0.36;
+      var b = ctx.createRadialGradient(hx, hy, R * 0.04, cx + R * 0.05, cy + R * 0.08, R * 1.08);
+      b.addColorStop(0, 'rgba(246,254,255,1)'); b.addColorStop(0.16, 'rgba(' + Math.min(255, c0 + 110) + ',' + Math.min(255, c1 + 30) + ',255,1)');
+      b.addColorStop(0.42, 'rgba(' + rgb + ',1)'); b.addColorStop(0.78, 'rgba(' + dark + ',1)'); b.addColorStop(1, 'rgba(6,14,34,1)');
+      ctx.fillStyle = b; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.2832); ctx.fill();
+      // lueur intérieure qui tourne lentement (la sphère « vit »)
+      if (!reduce) {
+        ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.2832); ctx.clip();
+        var a = t * (st === 'think' ? 1.6 : 0.45), lx = cx + Math.cos(a) * R * 0.45, ly = cy + Math.sin(a) * R * 0.3 + R * 0.25;
+        var s2 = ctx.createRadialGradient(lx, ly, 0, lx, ly, R * (0.6 + lv * 0.3));
+        s2.addColorStop(0, 'rgba(' + rgb + ',' + (0.35 + lv * 0.4).toFixed(3) + ')'); s2.addColorStop(1, 'rgba(' + rgb + ',0)');
+        ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = s2; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+        ctx.restore(); ctx.globalCompositeOperation = 'source-over';
+      }
+      // liseré de lumière sur le bord
+      ctx.strokeStyle = 'rgba(' + rgb + ',' + (0.35 + lv * 0.4).toFixed(3) + ')'; ctx.lineWidth = 1.2 + lv * 2;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.2832); ctx.stroke();
+    }
     function frame(now) {
       raf = 0; tmo = 0;
       var t = (now - t0) / 1000, dt = last ? clamp((now - last) / 1000, 0.001, 0.1) : 0.016; last = now;
@@ -231,6 +260,7 @@
         ctx.strokeStyle = 'rgba(' + rgb + ',' + ((1 - age) * 0.45 * rp.a).toFixed(3) + ')'; ctx.lineWidth = 1.2 + (1 - age) * 1.6;
         ctx.beginPath(); ctx.arc(cx, cy, base0 * (1.02 + age * 0.55), 0, 6.2832); ctx.stroke();
       }
+      if (CUR === 'nova' && FORME === 'sphere') { drawNova(t, cx, cy, base, lv, now); M.scale = scale; M.glow = a0; M.level = lvlS; M.frames++; if (opt.onLevel) try { opt.onLevel(lv); } catch (e) { } schedule(); return; }
       ctx.globalCompositeOperation = 'lighter';
       if (FORME !== 'sphere') { drawForme(t, dt, cx, cy, base, base0, lv, rgb); ctx.globalCompositeOperation = 'source-over'; M.scale = scale; M.glow = a0; M.level = lvlS; M.frames++; if (opt.onLevel) try { opt.onLevel(lv); } catch (e) { } schedule(); return; }
       var jitter = st === 'error' ? 0.06 : 0, amp = reduce ? 0 : 0.045 + lv * 0.22, disp = reduce ? 0 : lv * 0.16;

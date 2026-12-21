@@ -211,7 +211,7 @@
 
   /* ---------------- Thème, disposition, échelle ---------------- */
   // la sphère de Majordome a ses propres couleurs (sarcelle au repos) : rotation de teinte vers celle du thème
-  var orbHue = { cyan: 'hue-rotate(18deg) saturate(1.25) brightness(1.75)', nova: 'hue-rotate(28deg) saturate(1.35) brightness(1.8)', bleu: 'hue-rotate(50deg) saturate(1.3) brightness(1.75)', vert: 'hue-rotate(-28deg) saturate(1.25) brightness(1.65)', ambre: 'hue-rotate(-135deg) saturate(1.7) brightness(1.75)', rouge: 'hue-rotate(178deg) saturate(1.7) brightness(1.65)' };
+  var orbHue = { cyan: 'hue-rotate(18deg) saturate(1.25) brightness(1.75)', nova: 'saturate(1.05)', bleu: 'hue-rotate(50deg) saturate(1.3) brightness(1.75)', vert: 'hue-rotate(-28deg) saturate(1.25) brightness(1.65)', ambre: 'hue-rotate(-135deg) saturate(1.7) brightness(1.75)', rouge: 'hue-rotate(178deg) saturate(1.7) brightness(1.65)' };
   // dans l'appli Majordome (écran Jarvis en cadre) : la couleur choisie ici devient aussi celle de Majordome, et inversement
   FJ.syncCouleur = function (v) {
     try { var P = root.parent, M = P && P !== root && P.Majordome; if (M && M.couleur && M.couleurActuelle && M.couleurActuelle() !== v) M.couleur(v, true); } catch (e) { }
@@ -223,6 +223,7 @@
     if (THEMES.indexOf(S.theme) < 0) S.theme = 'cyan';
     if (LAYOUTS.indexOf(S.layout) < 0) S.layout = 'complet';
     R.dataset.theme = S.theme;
+    if (FJ.hud) FJ.hud.rings = S.theme !== 'nova';   // Nova : pas d'anneaux gradués autour de la sphère
     R.style.setProperty('--scale', clamp(+S.scale || 100, 70, 160) / 100);
     R.style.setProperty('--free', clamp(+S.free || 0, 0, 900) + 'px');
     var E = FJ.ecran(); R.dataset.ecran = E;
