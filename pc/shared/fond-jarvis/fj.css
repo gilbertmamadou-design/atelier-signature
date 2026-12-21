@@ -398,6 +398,15 @@ html[data-ecran="tel"] .kr > :nth-child(3) { grid-column: 1 / -1; }
 html[data-mode="app"] #mic, html[data-mode="app"] #fsBtn { display: none; }
 html[data-android="1"] #fsBtn { display: none; }   /* téléphone (appli ou visage de Majordome) : déjà en plein écran */
 html[data-ecran="tel"] #go { display: none; }       /* téléphone : la touche Entrée du clavier envoie */
+/* Thème Nova au téléphone (comme la maquette) : la sphère en grand, « Je vous écoute… » et trois boutons, sans les panneaux */
+#novaZone { display: none; }
+html[data-theme="nova"][data-ecran="tel"] #hud { grid-template-rows: minmax(0, 1fr) auto auto; grid-template-areas: "s" "n" "d"; }
+html[data-theme="nova"][data-ecran="tel"] #cols, html[data-theme="nova"][data-ecran="tel"] #keys { display: none !important; }
+html[data-theme="nova"][data-ecran="tel"] #novaZone { display: flex; grid-area: n; flex-direction: column; align-items: center; gap: 14px; padding: 4px 0 16px; }
+#novaZone .nz-t { font-size: 1.2em; font-weight: 500; letter-spacing: .02em; color: rgb(var(--ink)); min-height: 1.4em; text-align: center; }
+#novaZone .nz-c { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+#novaZone .nz-c button { min-height: 44px; padding: 0 1.2em; border-radius: 999px; background: rgb(var(--c) / .08); border: 1px solid rgb(var(--c) / .35); color: rgb(var(--ink)); font: inherit; font-size: .95em; cursor: pointer; }
+#novaZone .nz-c button:active { background: rgb(var(--c) / .2); }
 
 /* panneau Système dans Suite MAG.exe : disques et détails de la machine */
 .sysd { list-style: none; margin: .55em 0 0; padding: 0; display: grid; gap: .28em; font-size: .78em; }

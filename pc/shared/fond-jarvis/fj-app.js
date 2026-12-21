@@ -213,9 +213,34 @@
   // la sphère de Majordome a ses propres couleurs (sarcelle au repos) : rotation de teinte vers celle du thème
   var orbHue = { cyan: 'hue-rotate(18deg) saturate(1.25) brightness(1.75)', nova: 'saturate(1.05)', bleu: 'hue-rotate(50deg) saturate(1.3) brightness(1.75)', vert: 'hue-rotate(-28deg) saturate(1.25) brightness(1.65)', ambre: 'hue-rotate(-135deg) saturate(1.7) brightness(1.75)', rouge: 'hue-rotate(178deg) saturate(1.7) brightness(1.65)' };
   // dans l'appli Majordome (écran Jarvis en cadre) : la couleur choisie ici devient aussi celle de Majordome, et inversement
+  // au démarrage dans l'appli : reprendre la couleur choisie dans Majordome (ex. Nova)
+  try { var Mj0 = root.parent !== root && root.parent.Majordome, c0 = Mj0 && Mj0.couleurActuelle && Mj0.couleurActuelle(); if (c0 && THEMES.indexOf(c0) >= 0 && S.theme !== c0) { S.theme = c0; FJ.save(); } } catch (e) { }
   FJ.syncCouleur = function (v) {
     try { var P = root.parent, M = P && P !== root && P.Majordome; if (M && M.couleur && M.couleurActuelle && M.couleurActuelle() !== v) M.couleur(v, true); } catch (e) { }
   };
+  /* Thème Nova au téléphone : légende qui suit la sphère et trois boutons qui préparent une commande (CSS : #novaZone) */
+  (function () {
+    var hud = doc.getElementById('hud'); if (!hud) return;
+    var z = doc.createElement('div'); z.id = 'novaZone';
+    z.innerHTML = '<div class="nz-t" aria-live="polite"></div><div class="nz-c">' +
+      '<button type="button" data-nz="Minuteur de  minutes" data-at="12">Minuteur</button>' +
+      '<button type="button" data-nz="Combien de temps pour aller à ">Trajet</button>' +
+      '<button type="button" data-nz="Ouvre  sur le PC" data-at="6">PC</button></div>';
+    hud.appendChild(z);
+    var T = { idle: 'À votre service', listen: 'Je vous écoute…', think: 'Je réfléchis…', speak: 'Je vous réponds…', sleep: 'En veille', error: 'Un souci, réessayez' };
+    var cap = z.querySelector('.nz-t');
+    function maj() {
+      if (doc.documentElement.dataset.theme !== 'nova' || doc.hidden) return;
+      var s = FJ.orb && FJ.orb.get ? FJ.orb.get() : 'idle', v = T[s] || T.idle;
+      if (cap.textContent !== v) cap.textContent = v;
+    }
+    setInterval(maj, 400); maj();
+    z.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-nz]'), q = doc.getElementById('q'); if (!b || !q) return;
+      q.value = b.dataset.nz; q.focus();
+      var at = b.dataset.at ? +b.dataset.at : q.value.length; try { q.setSelectionRange(at, at); } catch (er) { }
+    });
+  })();
   FJ.apply = function (what) {
     // couleurs du modèle central accordées au thème (mj-orb.js : mêmes noms de palettes)
     try { if (root.MJOrb && root.MJOrb.theme) root.MJOrb.theme(S.theme || 'cyan'); } catch (e) { }
