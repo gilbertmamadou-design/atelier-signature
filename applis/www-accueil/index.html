@@ -3130,6 +3130,16 @@ var FONDS={
       '<path d="M226 640 v-30 a14 14 0 0 1 28 0 v30z" fill="#2f6fe0" stroke="#111" stroke-width="4"/>'+
       '<path d="M120 700 h40M190 690 h30M250 694 h40" stroke="'+fen+'" stroke-width="5" stroke-linecap="round" class="fclign"/>'+
       novaFond(70, 420, 120, novaHumeur(S))+precipMeteo(S); }},
+  novanuit:{n:'Nova nuit (bleu et cyan)', f:function(){
+    var et=''; for(var k=0;k<34;k++) et+='<circle class="fclign" style="animation-delay:-'+(k%8*.41)+'s;animation-duration:'+(4+k%3)+'s" cx="'+((k*97)%400)+'" cy="'+((k*149)%860)+'" r="'+(k%6?.9:1.6)+'" fill="#cfefff" opacity="'+(k%3?.5:.85)+'"/>';
+    return '<defs><linearGradient id="fnn1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121a36"/><stop offset=".55" stop-color="#0b1020"/><stop offset="1" stop-color="#070b18"/></linearGradient>'+
+      '<radialGradient id="fnn2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5ee6ff" stop-opacity=".34"/><stop offset=".6" stop-color="#2b7fd0" stop-opacity=".12"/><stop offset="1" stop-color="#2b7fd0" stop-opacity="0"/></radialGradient>'+
+      '<radialGradient id="fnn3" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#9b8cff" stop-opacity=".22"/><stop offset="1" stop-color="#9b8cff" stop-opacity="0"/></radialGradient></defs>'+
+      '<rect width="400" height="860" fill="url(#fnn1)"/>'+
+      '<circle class="fclign" style="animation-duration:9s" cx="330" cy="120" r="230" fill="url(#fnn2)"/>'+
+      '<circle cx="40" cy="760" r="220" fill="url(#fnn3)"/>'+et+
+      '<g fill="none" stroke="#5ee6ff" stroke-width="1.2" opacity=".18"><ellipse cx="330" cy="120" rx="150" ry="150"/><ellipse cx="330" cy="120" rx="200" ry="200" stroke-dasharray="2 10"/></g>'+
+      '<path d="M0 640 Q200 590 400 650" fill="none" stroke="#5ee6ff" stroke-width="1.2" opacity=".14"/><path d="M0 690 Q220 640 400 700" fill="none" stroke="#9b8cff" stroke-width="1.2" opacity=".12"/>'; }},
   novaespace:{n:'Nova dans l\'espace', f:function(){
     var et=''; for(var k=0;k<70;k++) et+='<circle class="fclign" style="animation-delay:-'+(k%9*.37)+'s" cx="'+((k*67)%400)+'" cy="'+((k*131)%860)+'" r="'+(k%5?1.1:2.1)+'" fill="#fff"/>';
     return '<defs><radialGradient id="fne1" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#2b2f7a"/><stop offset="1" stop-color="#0a0b24"/></radialGradient><linearGradient id="fne2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ff6ff"/><stop offset="1" stop-color="#2f6fe0"/></linearGradient></defs>'+
@@ -3267,6 +3277,7 @@ function disposSheet(){
 
 /* ---------- Thèmes tout-en-un : fond, icônes, widgets et horloge assortis en un seul choix ---------- */
 var THEMES={
+  nova:{n:'Nova', fond:'novanuit', ico:{fo:'origine', ca:'contour', vs:'classique', nm:'normal'}, tuile:{forme:'arrondi', fx:'verre', te:'aucun'}, hs:'fine', bs:'classique', ls:'realiste', acc:'#5ee6ff', accent:'#5ee6ff', opacity:62},
   cartoon:{n:'Cartoon', fond:'ville', ico:{vs:'cartoon', ca:'cartoon', nm:'cartoon'}, tuile:{forme:'bulle', fx:'plein', te:'cartoon'}, hs:'cartoon', bs:'cartoon', ls:'cartoon', acc:'#ffd740'},
   autocollants:{n:'Autocollants', fond:'autocollants', ico:{vs:'autocollant', ca:'autocollant', nm:'autocollant'}, tuile:{forme:'goutte', fx:'plein', te:'autocollant'}, hs:'autocollant', bs:'autocollant', ls:'autocollant', acc:'#64ffda'},
   neon:{n:'Néon', fond:'neon', ico:{vs:'neon', ca:'neon', nm:'neon'}, tuile:{forme:'carre', fx:'neon', te:'neon'}, hs:'neon', bs:'neon', ls:'neon', acc:'#ff2fb0'},
@@ -3283,13 +3294,14 @@ function themeAppliquer(k){
   var T=THEMES[k]; if(!T) return;
   dispoGarder('Avant le thème '+T.n);
   C.fond=T.fond; C.fondAnim=true; C.ico=JSON.parse(JSON.stringify(T.ico)); C.theme=k;
+  if(T.accent) C.accent=T.accent; if(T.opacity!=null) C.opacity=T.opacity;
   C.pages.forEach(function(pg, p){ if(isJvPage(p)) return; pg.forEach(function(t){
     TUILE_K.forEach(function(x){ delete t[x]; });
     Object.keys(T.tuile).forEach(function(x){ t[x]=T.tuile[x]; }); t.teinte=T.acc;
     if(t.t==='clock') t.hs=T.hs; if(t.t==='battery') t.bs=T.bs; if(t.t==='lune') t.ls=T.ls;
   }); });
   if(k==='noel' && C.masc && C.masc.k) C.masc.noel=true;
-  save(); render(); toast('Thème « '+T.n+' » appliqué. L\'écran d\'avant est gardé dans Mes dispositions.');
+  save(); theme(); render(); toast('Thème « '+T.n+' » appliqué. L\'écran d\'avant est gardé dans Mes dispositions.');
 }
 function themeApercu(k){
   var T=THEMES[k], F=FONDS[T.fond];
@@ -4356,7 +4368,7 @@ function levelSheet(){
 function stopLevel(){ window.removeEventListener('deviceorientation', levH); }
 
 /* Réglages */
-var PAL=['auto','#8fb4ff','#b79bff','#7fe0c4','#ffc46b','#ff9a8a','#f59fd0','#e6e6e6'];
+var PAL=['auto','#5ee6ff','#8fb4ff','#b79bff','#7fe0c4','#ffc46b','#ff9a8a','#f59fd0','#e6e6e6'];
 /* Transfert vers un autre appareil (toutes les applis de la Suite) et installation / mise à jour de la Suite (MAGTransfert) */
 var TR=window.MAGTransfert||null, trPoll=null;
 function trSuivre(job, fn){ clearInterval(trPoll); trPoll=setInterval(function(){ var e=J(TR.etat(),{}); if(e.job!==job) return; if(!e.fini){ var p=$('trProg'); if(p) p.textContent=(e.txt||'')+(e.total?' ('+e.n+'/'+e.total+')':''); return; } clearInterval(trPoll); fn(e); },400); }
