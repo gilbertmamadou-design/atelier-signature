@@ -94,7 +94,7 @@
   FJ.storeState = function () { return !ST.writable ? 'bloque' : ST.had ? 'ok' : (ST.file || anyLpUser()) ? 'efface' : 'nouveau'; };
   FJ.DISK_CACHE_HELP = 'Lively › Paramètres (roue dentée) › Fond d\'écran › Navigateur Internet › « Cache sur disque » : Activé, puis redémarrez Lively.';
   FJ.aiName = function () { return ((FJ.mode === 'mj' ? MJS.name || S.name : S.name || MJS.name) || 'Majordome').trim() || 'Majordome'; };
-  var THEMES = ['cyan', 'bleu', 'vert', 'ambre', 'rouge'], LAYOUTS = ['complet', 'epure', 'sphere'], PIPER = ['pierre', 'gilles', 'siwis', 'jessica'];
+  var THEMES = ['cyan', 'nova', 'bleu', 'vert', 'ambre', 'rouge'], LAYOUTS = ['complet', 'epure', 'sphere'], PIPER = ['pierre', 'gilles', 'siwis', 'jessica'];
   // modèle du centre (mj-orb.js, commun avec Majordome) : sphère de particules ou autre forme
   var FORMES = ['sphere', 'reacteur', 'onde', 'atome', 'cristal'], FORME_NOMS = ['Sphère', 'Réacteur', 'Onde sonore', 'Atome', 'Cristal'];
   FJ.THEMES = THEMES; FJ.LAYOUTS = LAYOUTS;
@@ -212,7 +212,11 @@
 
   /* ---------------- Thème, disposition, échelle ---------------- */
   // la sphère de Majordome a ses propres couleurs (sarcelle au repos) : rotation de teinte vers celle du thème
-  var orbHue = { cyan: 'hue-rotate(18deg) saturate(1.25) brightness(1.75)', bleu: 'hue-rotate(50deg) saturate(1.3) brightness(1.75)', vert: 'hue-rotate(-28deg) saturate(1.25) brightness(1.65)', ambre: 'hue-rotate(-135deg) saturate(1.7) brightness(1.75)', rouge: 'hue-rotate(178deg) saturate(1.7) brightness(1.65)' };
+  var orbHue = { cyan: 'hue-rotate(18deg) saturate(1.25) brightness(1.75)', nova: 'hue-rotate(28deg) saturate(1.35) brightness(1.8)', bleu: 'hue-rotate(50deg) saturate(1.3) brightness(1.75)', vert: 'hue-rotate(-28deg) saturate(1.25) brightness(1.65)', ambre: 'hue-rotate(-135deg) saturate(1.7) brightness(1.75)', rouge: 'hue-rotate(178deg) saturate(1.7) brightness(1.65)' };
+  // dans l'appli Majordome (écran Jarvis en cadre) : la couleur choisie ici devient aussi celle de Majordome, et inversement
+  FJ.syncCouleur = function (v) {
+    try { var P = root.parent, M = P && P !== root && P.Majordome; if (M && M.couleur && M.couleurActuelle && M.couleurActuelle() !== v) M.couleur(v, true); } catch (e) { }
+  };
   FJ.apply = function (what) {
     // couleurs du modèle central accordées au thème (mj-orb.js : mêmes noms de palettes)
     try { if (root.MJOrb && root.MJOrb.theme) root.MJOrb.theme(S.theme || 'cyan'); } catch (e) { }
@@ -968,7 +972,7 @@
       if (FJ.mode === 'app') h += chk('sEveil', 'Garder l\'écran allumé', S.eveil !== false, 'Pratique sur une tablette posée : l\'écran ne se met pas en veille tant que Jarvis est affiché.');
       h += fld('Disposition', sel('sLayout', [['complet', 'Complet'], ['epure', 'Épuré (horloge, sphère, raccourcis)'], ['sphere', 'Sphère seule']], S.layout));
       h += fld('Réponses de l\'assistant', sel('sSay', [['droite', 'À droite (sphère en grand)'], ['gauche', 'À gauche (sphère en grand)'], ['dessous', 'Sous la sphère']], S.say || 'droite'), 'À gauche ou à droite, la réponse s\'affiche par-dessus les panneaux du côté choisi : la sphère garde toute sa taille.');
-      h += fld('Thème', sel('sTheme', [['cyan', 'Cyan'], ['bleu', 'Bleu'], ['vert', 'Vert'], ['ambre', 'Ambre'], ['rouge', 'Rouge']], S.theme));
+      h += fld('Thème', sel('sTheme', [['cyan', 'Cyan'], ['nova', 'Nova (assorti à Socle)'], ['bleu', 'Bleu'], ['vert', 'Vert'], ['ambre', 'Ambre'], ['rouge', 'Rouge']], S.theme));
       h += fld('Modèle', sel('sForme', FORMES.map(function (f, i) { return [f, FORME_NOMS[i]]; }), S.forme || 'sphere'), 'Au centre : sphère de particules, réacteur, onde sonore, atome ou cristal. Tous réagissent à la voix.');
       h += '<h3>Panneaux affichés (disposition Complet)</h3>';
       [['clock', 'Horloge'], ['wx', 'Météo'], ['agenda', 'Agenda (s\'il y a des rendez-vous)'], ['sys', 'Système et batterie (si disponibles)'], ['news', 'Actualités'], ['music', 'Musique en cours (Lively)']].forEach(function (p) { h += chk('sP_' + p[0], p[1], S.panels[p[0]]); });
@@ -978,7 +982,7 @@
       bind('sEcran', function (v) { FJ.setEcran(v, true); });
       bind('sEveil', function (v) { setS('eveil', v); });
       bind('sSay', function (v) { setS('say', v); FJ.relayout(); });
-      bind('sTheme', function (v) { setS('theme', v); FJ.hud.redrawStatic(); });
+      bind('sTheme', function (v) { setS('theme', v); FJ.hud.redrawStatic(); FJ.syncCouleur && FJ.syncCouleur(v); });
       bind('sForme', function (v) { S.forme = v; FJ.save(); makeOrb(FJ.orbCount || 1100); FJ.apply(); });
       ['clock', 'wx', 'agenda', 'sys', 'news', 'music'].forEach(function (k) { bind('sP_' + k, function (v) { S.panels[k] = v; FJ.save(); FJ.apply(); if (k === 'news') newsRender(); }); });
     } else if (tab === 'affichage') {

@@ -179,11 +179,11 @@
   function ctx() { var c = { now: now(), names: names(), routines: routinesMj().map(function (r) { return { id: r.id, name: r.name, phrase: r.phrase }; }) }; if (wait) c.expect = { slot: wait.slot }; return c; }
 
   /* ---------------- Commandes propres au fond (avant l'analyseur) ---------------- */
-  var THEME_W = { cyan: 'cyan', bleu: 'bleu', vert: 'vert', ambre: 'ambre', orange: 'ambre', rouge: 'rouge' };
+  var THEME_W = { nova: 'nova', cyan: 'cyan', bleu: 'bleu', vert: 'vert', ambre: 'ambre', orange: 'ambre', rouge: 'rouge' };
   function local(t) {
     var m;
     if (/^(?:ouvre|lance|affiche)(?: moi)? (?:les |tes )?(?:reglages|parametres|options) (?:du fond|du fond d ecran|de l ecran d accueil)$/.test(t) || /^reglages du fond$/.test(t)) { FJ.settings(); return answer(ack()).done; }
-    if ((m = /\b(?:theme|couleur)(?: en)? (cyan|bleu|vert|ambre|orange|rouge)\b/.exec(t)) || (m = /^(?:passe|mets)(?: toi| le fond)? en (cyan|bleu|vert|ambre|orange|rouge)$/.exec(t))) { S.theme = THEME_W[m[1]]; FJ.save(); FJ.apply(); FJ.hud.redrawStatic(); return answer(ack('Thème ' + m[1] + '.')).done; }
+    if ((m = /\b(?:theme|couleur|mode|tenue|style)(?: en)? (nova|cyan|bleu|vert|ambre|orange|rouge)\b/.exec(t)) || (m = /^(?:passe|mets|met|habille|change)(?: toi| le fond)?(?: en| au)?(?: mode)? (nova|cyan|bleu|vert|ambre|orange|rouge)$/.exec(t)) || (m = /^en (nova)$/.exec(t))) { S.theme = THEME_W[m[1]]; FJ.save(); FJ.apply(); FJ.hud.redrawStatic(); FJ.syncCouleur && FJ.syncCouleur(S.theme); return answer(ack('Thème ' + m[1] + '.')).done; }
     if (/\b(disposition|mode|affichage) (?:complete?|complet)\b/.test(t)) { S.layout = 'complet'; FJ.save(); FJ.apply(); return answer(ack('Disposition complète.')).done; }
     if (/\b(?:chiffres|nombres|flux)\b.*\b(?:cotes|bords|ecran)\b|^(?:cache|enleve|retire|masque|affiche|remets|montre)(?: moi)? les (?:chiffres|nombres|flux)/.test(t) && /\b(cache|caches|enleve|retire|masque|supprime|affiche|remets|montre|remet)\b/.test(t)) { var fo = !/\b(cache|caches|enleve|retire|masque|supprime)\b/.test(t); S.flux = fo; FJ.save(); FJ.apply(); return answer(ack(fo ? 'Chiffres affichés sur les côtés.' : 'Chiffres cachés.')).done; }
     if (/\b(disposition|mode|affichage) epuree?\b/.test(t)) { S.layout = 'epure'; FJ.save(); FJ.apply(); return answer(ack('Disposition épurée.')).done; }
