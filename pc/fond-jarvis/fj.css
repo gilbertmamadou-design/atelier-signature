@@ -17,6 +17,7 @@
   --fx: 0.7;                  /* intensité des effets */
   color-scheme: dark;
 }
+:root[data-theme="nova"]  { --c: 94 230 255;  --c2: 155 140 255; --bg0: #070b18; --bg1: #0b1020; }
 :root[data-theme="bleu"]  { --c: 77 141 255;  --c2: 140 110 255; }
 :root[data-theme="vert"]  { --c: 61 255 154;  --c2: 63 224 255; }
 :root[data-theme="ambre"] { --c: 255 176 59;  --c2: 255 120 60;  --warn: 255 77 94; --ink: 255 240 220; }
