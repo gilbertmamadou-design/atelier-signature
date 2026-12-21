@@ -318,11 +318,16 @@ body[data-th="supernova"] .t-majordome .hd svg{display:none}
 /* Nova et Super Nova : le panneau Majordome montre la sphère bleue lisse (comme Majordome en Nova) au lieu des particules */
 body:is([data-th="supernova"],[data-th="nova"]) .t-mjpanel .mjo{background:radial-gradient(circle,rgba(94,230,255,.30) 0,rgba(94,230,255,.08) 48%,transparent 70%)}
 body:is([data-th="supernova"],[data-th="nova"]) .t-mjpanel .mjo canvas{display:none}
-body:is([data-th="supernova"],[data-th="nova"]) .t-mjpanel .mjo::after{content:'';position:absolute;inset:16%;border-radius:50%;background:radial-gradient(circle at 35% 32%,#f4fdff 0,#b9f3ff 14%,#5ee6ff 42%,#1b5c8a 80%,#0a1a33 100%);box-shadow:0 0 22px rgba(94,230,255,.45);animation:anRespire 4s ease-in-out infinite}
+body:is([data-th="supernova"],[data-th="nova"]) .t-mjpanel .mjo::after{content:'';position:absolute;inset:16%;border-radius:50%;background:radial-gradient(circle at 35% 32%,var(--sph-hi,#f4fdff) 0,var(--sph-mid,#5ee6ff) 42%,var(--sph-lo,#1b5c8a) 80%,#0a1a33 100%);box-shadow:0 0 22px var(--sph-glow,rgba(94,230,255,.45));animation:anRespire 4s ease-in-out infinite;transition:filter .3s}
+/* sphères vivantes : elles s'illuminent quand Majordome écoute et battent au rythme de sa voix quand il parle */
+@keyframes novaParle{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+body[data-mj="listen"] .t-mjpanel .mjo::after,body[data-mj="listen"] .t-majordome .hd::before,body[data-mj="listen"] #chevet .cvs{filter:brightness(1.3) saturate(1.2)}
+body[data-mj="listen"] #sfond .nsph{filter:brightness(1.35);transform:scale(1.06);transition:transform .4s,filter .4s}
+body[data-mj="speak"] .t-mjpanel .mjo::after,body[data-mj="speak"] .t-majordome .hd::before,body[data-mj="speak"] #sfond .nsph{animation:novaParle .42s ease-in-out infinite;filter:brightness(1.2)}
 body:is([data-th="supernova"],[data-th="nova"]) :is(.mjp .ht,.mjl svg){color:var(--acc)}
 body[data-th="supernova"] .t-mjpanel{background:#182039!important;border:1px solid #263055!important;box-shadow:none!important}
 @media (prefers-reduced-motion: reduce){body .t-mjpanel .mjo::after{animation:none}}
-body[data-th="supernova"] .t-majordome .hd::before{content:'';width:30px;height:30px;flex:none;border-radius:50%;margin-right:4px;background:radial-gradient(circle at 35% 32%,#f4fdff 0,#b9f3ff 14%,#5ee6ff 42%,#1b5c8a 80%,#0a1a33 100%);box-shadow:0 0 14px rgba(94,230,255,.45)}
+body[data-th="supernova"] .t-majordome .hd::before{content:'';width:30px;height:30px;flex:none;border-radius:50%;margin-right:4px;background:radial-gradient(circle at 35% 32%,var(--sph-hi,#f4fdff) 0,var(--sph-mid,#5ee6ff) 42%,var(--sph-lo,#1b5c8a) 80%,#0a1a33 100%);box-shadow:0 0 14px var(--sph-glow,rgba(94,230,255,.45))}
 .tile.fx-nova{background:linear-gradient(160deg,rgba(24,34,70,.62),rgba(10,15,32,.55));border:1px solid rgba(94,230,255,.55);box-shadow:0 0 16px rgba(94,230,255,.28),inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 22px rgba(155,140,255,.10)}
 .tile.fx-nova .hd{color:#bfefff}
 .tile.fx-neon{background:rgba(6,8,14,.72);border:2px solid var(--acc);box-shadow:0 0 14px var(--acc),inset 0 0 12px rgba(255,255,255,.04)}
@@ -685,6 +690,11 @@ body.modenuit #masc{filter:brightness(.8)}
 #chevet .cvp{animation:lClign 2s steps(1) infinite}
 #chevet .cvd{margin-top:10px;font-size:20px;opacity:.75;text-transform:capitalize}
 #chevet .cvm{margin-top:14px;font-size:17px;opacity:.8;display:flex;align-items:center;justify-content:center;gap:6px}#chevet .cvm svg{width:20px;height:20px}
+ /* chevet Nova : bleu nuit, sphère très douce qui respire lentement, texte cyan atténué (pas d'éblouissement la nuit) */
+#chevet.nova{background:radial-gradient(circle at 50% 38%,#0b1430 0,#05080f 60%,#000 100%);color:#8fd8ec}
+#chevet.nova .cvh{text-shadow:0 0 22px rgba(94,230,255,.25);font-weight:200}
+#chevet .cvs{width:120px;height:120px;margin:0 auto 26px;border-radius:50%;opacity:.55;background:radial-gradient(circle at 35% 32%,var(--sph-hi,#f4fdff) 0,var(--sph-mid,#5ee6ff) 42%,var(--sph-lo,#1b5c8a) 80%,#0a1a33 100%);box-shadow:0 0 40px var(--sph-glow,rgba(94,230,255,.45));animation:anRespire 7s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){#chevet .cvs{animation:none}}
 #chevet .cvb{margin-top:18px;font-size:14px;opacity:.5}#chevet .cvx{margin-top:34px;font-size:12px;opacity:.3}
 /* Mascotte : soins */
 #masc .mact{position:absolute;bottom:78px;left:50%;transform:translateX(-50%) scale(.5);opacity:0;display:flex;gap:6px;pointer-events:none;transition:all .2s}
@@ -718,6 +728,16 @@ body.modenuit #masc{filter:brightness(.8)}
 .surprise.part{opacity:0;transition:opacity .5s}
 @keyframes spIn{from{opacity:0}}@keyframes spPop{from{transform:scale(.3) rotate(-10deg)}}
 /* Raccourcis, pas, formation, photo du jour */
+.nic{display:flex!important;align-items:center;justify-content:center;background:#1e2744!important;border:1px solid #2e3961;box-sizing:border-box;color:var(--acc);border-radius:28%;box-shadow:none;filter:none!important}
+.nic svg{width:50%;height:50%;stroke:currentColor;fill:none;stroke-width:1.8}
+.nic b{font-weight:700;font-size:calc(1em + 4px);color:var(--acc);letter-spacing:-.5px}
+.app .nic b{font-size:19px}.t-app .nic b,.lgrand.nic b{font-size:22px}
+.t-formation .fq{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc);font-size:11.5px;font-weight:700;letter-spacing:.3px}
+.t-formation .fdep{display:flex;align-items:center;gap:7px;margin-top:7px;font-size:12.5px;color:var(--tx2)}.t-formation .fdep svg{width:15px;height:15px;color:var(--acc);flex:none}.t-formation .fdep b{color:var(--tx)}
+.fmat{margin-top:10px;display:flex;flex-direction:column;gap:5px}.fml{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--tx2);text-transform:uppercase;letter-spacing:.6px}.fml span{color:var(--acc)}
+.fmi{display:flex;align-items:center;gap:9px;min-height:36px;padding:4px 8px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--tile-b);color:inherit;text-align:left;font-size:13px}
+.fmi i{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--acc);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;color:#04222b;flex:none}.fmi.on i{background:var(--acc)}.fmi.on{opacity:.6}
+.fmedit{align-self:flex-start;font-size:12px;color:var(--acc);background:none;border:0;padding:4px 2px;min-height:32px}
 .ngrid{display:grid;grid-template-columns:repeat(var(--gc,4),minmax(0,1fr));gap:6px 4px}
 .ngrid .app{padding:2px 0;gap:4px}
 .ngrid.g5 .app :is(img,.ph,.lic,.aic){width:44px!important;height:44px!important;border-radius:13px}.ngrid.g5 .app span{font-size:10.5px}
@@ -1054,7 +1074,7 @@ var TYPES = {
   meteoapp:{n:'Météo : aujourd\'hui',i:'sun',w:2}, reseau:{n:'Réseau : connexion, débit et VPN',i:'web',w:1}, lecteur:{n:'Lecteur PDF : documents récents',i:'pdf',w:2}, solaire:{n:'Solaire : dernier projet',i:'solar',w:1}, presentation:{n:'Présentation : dernière présentation',i:'easel',w:1}, voyage:{n:'Carnet de voyage : dernier carnet',i:'stamp',w:1}, majordome:{n:'Majordome : commande vocale',i:'orb',w:1}, mjpanel:{n:'Majordome : panneau d\'accueil (sphère et résumé)',i:'orb',w:2,tall:1,h:2}, texte:{n:'Texte : dernier document',i:'doc',w:1}, tableur:{n:'Tableur : dernier classeur',i:'sheet',w:1}, actu:{n:'Actualités : l\'essentiel',i:'news',w:2}, power:{n:'Éteindre le téléphone',i:'power',w:1}, mag:{n:'Mes applis MAG',i:'mag',w:2}, note:{n:'Note rapide',i:'note',w:1},
   ciel:{n:'Ciel du moment (animé)',i:'sun',w:2}, lune:{n:'Phase de la lune',i:'moon',w:1}, journee:{n:'Ma journée : jour, semaine, mois, année',i:'clock',w:2},
   aquarium:{n:'Aquarium (animé)',i:'sun',w:2}, feu:{n:'Feu de cheminée (animé)',i:'sun',w:2}, plante:{n:'Ma plante qui pousse',i:'sun',w:1}, fetes:{n:'Prochaine fête : compte à rebours',i:'cal',w:1},
-  dossier:{n:'Dossier d\'applis',i:'grid',w:1}, novagrille:{n:'Grille d\'applis (4, 5 ou 6 par rangée)',i:'grid',w:2}, novapanel:{n:'Panneau Nova',i:'bolt',w:2,tall:1}, raccourcis:{n:'Raccourcis : lampe, Wi-Fi, son…',i:'bolt',w:2}, pas:{n:'Mes pas',i:'star',w:2}, formation:{n:'Ma formation (agenda)',i:'cal',w:2}, photojour:{n:'Ma photo du jour',i:'photo',w:1}, lejour:{n:'Le jour : soleil et proverbe',i:'sun',w:2}, moment:{n:'Applis du moment',i:'star',w:2}, tempsecran:{n:'Temps d\'écran',i:'clock',w:2},
+  dossier:{n:'Dossier d\'applis',i:'grid',w:1}, novagrille:{n:'Grille d\'applis (4, 5 ou 6 par rangée)',i:'grid',w:2}, novapanel:{n:'Panneau Nova',i:'bolt',w:2,tall:1}, raccourcis:{n:'Raccourcis : lampe, Wi-Fi, son…',i:'bolt',w:2}, pas:{n:'Mes pas',i:'star',w:2}, formation:{n:'Ma journée de formation (stage, trajet, matériel)',i:'cal',w:2}, photojour:{n:'Ma photo du jour',i:'photo',w:1}, lejour:{n:'Le jour : soleil et proverbe',i:'sun',w:2}, moment:{n:'Applis du moment',i:'star',w:2}, tempsecran:{n:'Temps d\'écran',i:'clock',w:2},
   morpion:{n:'Morpion (jeu)',i:'grid',w:1}, memoire:{n:'Jeu de mémoire',i:'grid',w:1}, taches:{n:'Ma liste de tâches',i:'check',w:2,tall:1}, minuteur:{n:'Minuteur (sablier)',i:'clock',w:2},
   app:{n:'Une appli',i:'grid',w:1,pick:1}, contact:{n:'Un contact',i:'user',w:1,pick:1}, link:{n:'Un site web',i:'link',w:1,pick:1},
   lumieres:{n:'Lumières : pièces et scènes',i:'bulb',w:2,tall:1}, volets:{n:'Volets roulants',i:'blind',w:2,tall:1},
@@ -1104,7 +1124,7 @@ var STY={
   ifi:{aucun:'Normales', vif:'Vives', pastel:'Pastel', nb:'Noir et blanc', sepia:'Sépia', nuit:'Sombres', teinte:'D\'une seule couleur'},
   ita:{p:'Petites', n:'Normales', g:'Grandes', tg:'Très grandes'},
   ivi:{oui:'Animées', non:'Normales'},
-  ivs:{classique:'Classique', cartoon:'Cartoon', autocollant:'Autocollant', neon:'Néon', bonbon:'Bonbon', mignonne:'Mignonnes (avec un visage)'},
+  ivs:{classique:'Classique', nova:'Nova (au trait, comme la maquette)', cartoon:'Cartoon', autocollant:'Autocollant', neon:'Néon', bonbon:'Bonbon', mignonne:'Mignonnes (avec un visage)'},
   inm:{normal:'Normal', gras:'Gras', majuscules:'Majuscules', autocollant:'Autocollant', cartoon:'Cartoon', neon:'Néon', cache:'Caché'}
 };
 /* Style des icônes : classes sur la page, valables partout où une icône d'appli apparaît */
@@ -1329,7 +1349,22 @@ function defaultFavs(){
   picks.forEach(function(p){ var a=null; for(var j=0;j<p.length && !a;j++) a=findApp(function(x){ return f.indexOf(x.key)<0 && kw(x,[p[j]]); }); if(a) f.push(a.key); });
   C.favs=f.slice(0,8); APPS.forEach(function(a){ if(a.pkg.indexOf('fr.magformation13.')===0 && C.magSeen.indexOf(a.pkg)<0) C.magSeen.push(a.pkg); }); save();
 }
+/* Icônes Nova : un pictogramme cyan au trait sur une tuile bleu nuit, choisi selon l'appli ; à défaut, son initiale (comme la maquette) */
+var NOVA_IC=[[/dialer|\.phone|telephon|téléphone|appel/i,'phone'],[/whatsapp|telegram|signal|messenger|discord|chat/i,'chat'],[/sms|mms|messag/i,'sms'],[/mail|courrier|outlook/i,'mail'],[/camera|appareil photo|cam(é|e)ra/i,'camera'],
+  [/galler|galerie|photos|images|\.photo/i,'photo'],[/music|musique|spotify|deezer|radio|ondes|podcast/i,'music'],[/youtube|video|vidéo|netflix|film|\.ecran|écran/i,'film'],[/maps|carte|waze|navig|gps|sentiers|voyage/i,'pin'],
+  [/agenda|calend/i,'cal'],[/clock|horloge|r(é|e)veil|alarm/i,'alarm'],[/m(é|e)t(é|e)o|weather/i,'cloud'],[/settings|r(é|e)glages|param/i,'gear'],[/majordome|jarvis/i,'orb'],[/socle|launcher/i,'grid'],
+  [/chrome|browser|navigateur|firefox|internet|\.web|opera|brave/i,'web'],[/calcul/i,'calc'],[/\bnote|keep|carnet/i,'note'],[/files|fichier|document|drive/i,'folder'],[/vending|store|shop|amazon|boutique/i,'bag'],
+  [/bank|banque|cr(é|e)dit|bourse|budget|wallet|paypal|lydia/i,'wallet'],[/contact/i,'people'],[/scan/i,'scan'],[/pdf|lecteur/i,'pdf'],[/liseuse|book|livre|kindle/i,'book'],[/\bqr/i,'qr'],
+  [/dicta|recorder|enregistr|micro|voice|voix/i,'mic'],[/lampe|torch|flashlight/i,'torch'],[/solaire|solar/i,'solar'],[/mesure|ruler/i,'ruler'],[/sauvegarde|backup/i,'save'],[/tableur|sheet|excel/i,'sheet'],
+  [/texte|word|docs/i,'doc'],[/pr(é|e)sentation|slides|powerpoint/i,'easel'],[/coffre|password|mot de passe|secur/i,'lock'],[/urgence|sos/i,'sos'],[/wifi|r(é|e)seau|bluetooth/i,'bolt'],[/formation|mag/i,'mag'],[/news|actu/i,'news']];
+function novaIcon(a){
+  var s=(a.pkg||'')+' '+(a.label||''), n=null;
+  for(var i=0;i<NOVA_IC.length;i++) if(NOVA_IC[i][0].test(s)){ n=NOVA_IC[i][1]; break; }
+  var lb=String(a.label||'?').trim(), ini=lb.charAt(0).toUpperCase()+(/^mu/i.test(lb)?'u':'');
+  return '<div class="aic lic nic">'+(n && IC[n] ? '<svg class="i" viewBox="0 0 24 24">'+IC[n]+'</svg>' : '<b>'+esc(ini)+'</b>')+'</div>';
+}
 function iconHtml(a){
+  if(C.ico && C.ico.vs==='nova') return novaIcon(a);
   var lv=liveIcon(a); if(lv) return lv;
   var src=iconCache[a.key];
   if(src) return '<img class="aic" alt="" src="'+src+'">';
@@ -1440,7 +1475,7 @@ function tileBody(cfg){
     case 'novapanel': body = novaPanelHtml(cfg); break;
     case 'novagrille': body = grilleHtml(cfg); break;
     case 'pas': body = pasHtml(cfg); break;
-    case 'formation': body = formationHtml(); break;
+    case 'formation': body = formationHtml(cfg); break;
     case 'photojour': body = photoJourHtml(cfg); break;
     case 'lejour': body = leJourHtml(); break;
     case 'moment': body = momentHtml(cfg); break;
@@ -2425,6 +2460,7 @@ function mjReducedSound(){
 window.accueilVoice=safe(function(st, v){
   st=st==='listen'||st==='speak' ? st : 'idle';
   var was=MJV.st; MJV.st=st; MJV.v=Math.max(0,Math.min(1,+v||0)); MJV.at=performance.now();
+  document.body.dataset.mj=st;   // sphères Nova vivantes (CSS)
   if(st!=='idle'){ MJO.st=st; MJO.act=MJV.at; } else if(was!=='idle') MJO.st='idle';
   if(st!==was) roomSync();
   mjOrbKick(); mjReducedSound();
@@ -2821,6 +2857,9 @@ function clicAccueil(e){
     if(k2==='pas-obj' && o0){ var ob=prompt('Objectif de pas par jour', o0.obj||6000); if(ob && +ob>=500){ o0.obj=Math.min(50000, Math.round(+ob)); save(); refresh('pas'); } return; }
     if(k2==='form-route'){ A.homeOpen('url', 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(act.dataset.l)); return; }
     if(k2==='form-ev'){ A.homeOpen('event', act.dataset.id); return; }
+    if(k2==='form-dep'){ mjAct({cmd:'à quelle heure dois-je partir pour mon rendez-vous', back:1}); return; }
+    if(k2==='form-mat' && o0){ var ev=act.dataset.ev, j=+act.dataset.j; if(!o0.matOk || o0.matOk.ev!==ev) o0.matOk={ev:ev, l:[]}; var ix=o0.matOk.l.indexOf(j); if(ix>=0) o0.matOk.l.splice(ix,1); else { o0.matOk.l.push(j); sfx('ding'); } save(); refresh('formation'); return; }
+    if(k2==='form-matedit' && o0){ var cur=(Array.isArray(o0.mat)&&o0.mat.length?o0.mat:FORM_MAT).join(', '); var tx=prompt('Matériel à prévoir (séparé par des virgules)', cur); if(tx!==null){ var l=tx.split(',').map(function(x){ return x.trim().slice(0,40); }).filter(Boolean).slice(0,10); if(l.length) o0.mat=l; else delete o0.mat; delete o0.matOk; save(); refresh('formation'); } return; }
     if(k2==='pj-autre' && o0){ o0.dec=(o0.dec||0)+1; save(); refresh('photojour'); return; }
     if(k2==='pj-cadre' && o0){ var ks=Object.keys(CADRES); o0.cadre=ks[(ks.indexOf(o0.cadre||'polaroid')+1)%ks.length]; save(); refresh('photojour'); return; }
     if(k2==='morp' && o0){ morpJoue(o0, p0, i0, +act.dataset.k); return; }
@@ -3178,7 +3217,7 @@ var FONDS={
     var circ=[[0,330,60,330,80,300,'#5ee6ff'],[400,420,350,420,330,450,'#9b8cff'],[0,520,40,520,58,545,'#5ee6ff'],[400,250,372,250,360,232,'#5ee6ff']].map(function(c){ return '<path d="M'+c[0]+' '+c[1]+' H'+c[2]+' L'+c[4]+' '+c[5]+'" fill="none" stroke="'+c[6]+'" stroke-width="1.4" opacity=".45"/><circle class="fclign" style="animation-duration:5s" cx="'+c[4]+'" cy="'+c[5]+'" r="3.2" fill="none" stroke="'+c[6]+'" stroke-width="1.4"/>'; }).join('');
     return '<defs><linearGradient id="fnn1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141d3d"/><stop offset=".5" stop-color="#0b1020"/><stop offset="1" stop-color="#060914"/></linearGradient>'+
       '<radialGradient id="fnn2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5ee6ff" stop-opacity=".55"/><stop offset=".45" stop-color="#2b7fd0" stop-opacity=".22"/><stop offset="1" stop-color="#2b7fd0" stop-opacity="0"/></radialGradient>'+
-      '<radialGradient id="fnn3" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="#f4fdff"/><stop offset=".16" stop-color="#b9f3ff"/><stop offset=".42" stop-color="#5ee6ff"/><stop offset=".78" stop-color="#1b5c8a"/><stop offset="1" stop-color="#0a1a33"/></radialGradient>'+
+      '<radialGradient id="fnn3" cx=".36" cy=".32" r=".75"><stop offset="0" style="stop-color:var(--sph-hi,#f4fdff)"/><stop offset=".42" style="stop-color:var(--sph-mid,#5ee6ff)"/><stop offset=".78" style="stop-color:var(--sph-lo,#1b5c8a)"/><stop offset="1" stop-color="#0a1a33"/></radialGradient>'+
       '<filter id="fnn4" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="16"/></filter></defs>'+
       '<rect width="400" height="860" fill="url(#fnn1)"/>'+et+
       // aurore cyan et violette en bas de l'écran
@@ -3188,8 +3227,8 @@ var FONDS={
       '<circle class="fclign" style="animation-duration:6s" cx="200" cy="450" r="210" fill="url(#fnn2)"/>'+
       '<g style="transform-origin:200px 450px;animation:lRot 70s linear infinite"><ellipse cx="200" cy="450" rx="158" ry="158" fill="none" stroke="#5ee6ff" stroke-width="1.2" stroke-dasharray="3 9" opacity=".5"/><circle cx="350" cy="450" r="4" fill="#b9f3ff"/><circle cx="94" cy="556" r="3" fill="#9b8cff"/></g>'+
       '<g style="transform-origin:200px 450px;animation:lRot 110s linear infinite reverse"><ellipse cx="200" cy="450" rx="128" ry="128" fill="none" stroke="#9b8cff" stroke-width="1" opacity=".35"/><circle cx="200" cy="328" r="3.5" fill="#5ee6ff"/></g>'+
-      '<circle cx="200" cy="450" r="96" fill="url(#fnn3)"/>'+
-      '<circle cx="200" cy="450" r="96" fill="none" stroke="#5ee6ff" stroke-width="1.5" opacity=".6"/>'; }},
+      '<g class="nsph" style="transform-origin:200px 450px"><circle cx="200" cy="450" r="96" fill="url(#fnn3)"/>'+
+      '<circle cx="200" cy="450" r="96" fill="none" style="stroke:var(--sph-mid,#5ee6ff)" stroke-width="1.5" opacity=".6"/></g>'; }},
   novasobre:{n:'Super Nova (uni, épuré)', f:function(){
     return '<defs><linearGradient id="fns1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121a36"/><stop offset=".6" stop-color="#0b1020"/><stop offset="1" stop-color="#080c19"/></linearGradient>'+
       '<radialGradient id="fns2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5ee6ff" stop-opacity=".10"/><stop offset="1" stop-color="#5ee6ff" stop-opacity="0"/></radialGradient></defs>'+
@@ -3262,7 +3301,18 @@ function fondSvg(k, mini){
   var F=FONDS[k]; if(!F) return '';
   return '<svg viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+F.f()+'</svg>';
 }
+/* Couleurs de la sphère Nova selon le ciel : dorée au lever, cyan le jour, rose orangé le soir, bleu profond la nuit, pâle sous la pluie */
+function novaCiel(){
+  var S=meteoScene(), h=new Date().getHours(), c;
+  if(S.gris && !S.nuit) c=['#f2f7fa','#a9cfe0','#3a5a70','rgba(169,207,224,.4)'];
+  else if(S.nuit) c=['#e4f2ff','#4aa8ff','#10306a','rgba(74,168,255,.45)'];
+  else if(h<9) c=['#fff6e6','#ffcf8a','#2b6cb0','rgba(255,207,138,.45)'];
+  else if(h>=17) c=['#fff0ea','#ff9f8a','#3b3f8f','rgba(255,159,138,.42)'];
+  else c=['#f4fdff','#5ee6ff','#1b5c8a','rgba(94,230,255,.45)'];
+  var r=document.documentElement.style; r.setProperty('--sph-hi',c[0]); r.setProperty('--sph-mid',c[1]); r.setProperty('--sph-lo',c[2]); r.setProperty('--sph-glow',c[3]);
+}
 function fondApply(){
+  try{ novaCiel(); }catch(e){}
   var el=$('sfond'), fk = C.fond==='saison' ? fondSaison() : C.fond;
   if(!fk || !FONDS[fk]){ if(el) el.remove(); document.body.classList.remove('afond'); return; }
   if(!el){ el=document.createElement('div'); el.id='sfond'; document.body.insertBefore(el, document.body.firstChild); }
@@ -3331,7 +3381,7 @@ function disposSheet(){
 
 /* ---------- Thèmes tout-en-un : fond, icônes, widgets et horloge assortis en un seul choix ---------- */
 var THEMES={
-  supernova:{n:'Super Nova (épuré)', fond:'novasobre', ico:{fo:'origine', ca:'aucun', vs:'classique', nm:'normal', fi:'teinte'}, tuile:{forme:'arrondi', fx:'sobre'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#5ee6ff', accent:'#5ee6ff', opacity:90},
+  supernova:{n:'Super Nova (épuré)', fond:'novasobre', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'sobre'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#5ee6ff', accent:'#5ee6ff', opacity:90},
   nova:{n:'Nova', fond:'novanuit', ico:{fo:'origine', ca:'neon', vs:'classique', nm:'normal'}, tuile:{forme:'arrondi', fx:'nova'}, hs:'neon', bs:'neon', ls:'realiste', sans:['an'], acc:'#5ee6ff', accent:'#5ee6ff', opacity:62},
   cartoon:{n:'Cartoon', fond:'ville', ico:{vs:'cartoon', ca:'cartoon', nm:'cartoon'}, tuile:{forme:'bulle', fx:'plein', te:'cartoon'}, hs:'cartoon', bs:'cartoon', ls:'cartoon', acc:'#ffd740'},
   autocollants:{n:'Autocollants', fond:'autocollants', ico:{vs:'autocollant', ca:'autocollant', nm:'autocollant'}, tuile:{forme:'goutte', fx:'plein', te:'autocollant'}, hs:'autocollant', bs:'autocollant', ls:'autocollant', acc:'#64ffda'},
@@ -3663,7 +3713,8 @@ function chevetCheck(){
   var d=new Date(), al=alarmInfo(), demain='', dd=W&&W.daily;
   if(dd && dd.time && dd.time.length>1){ var w=wmo(dd.weather_code[1],1); demain='<div class="cvm">Demain : '+ic(w[1])+' '+esc(w[0])+' · '+Math.round(dd.temperature_2m_min[1])+'° / '+Math.round(dd.temperature_2m_max[1])+'°</div>'; }
   var dx=(d.getMinutes()%10)*3-15, dy=(Math.floor(d.getMinutes()/10)%3)*12-12;  // l'horloge bouge un peu chaque minute (écran ménagé)
-  el.innerHTML='<div class="cvbox" style="transform:translate('+dx+'px,'+dy+'px)"><div class="cvh">'+String(d.getHours()).padStart(2,'0')+'<span class="cvp">:</span>'+String(d.getMinutes()).padStart(2,'0')+'</div>'+
+  var nv=C.theme==='nova'||C.theme==='supernova'; el.classList.toggle('nova', nv);
+  el.innerHTML='<div class="cvbox" style="transform:translate('+dx+'px,'+dy+'px)">'+(nv?'<div class="cvs"></div>':'')+'<div class="cvh">'+String(d.getHours()).padStart(2,'0')+'<span class="cvp">:</span>'+String(d.getMinutes()).padStart(2,'0')+'</div>'+
     '<div class="cvd">'+esc(d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))+'</div>'+demain+
     (al.at?'<div class="cvm">'+ic('alarm')+' Réveil '+hm(al.at)+' '+esc(dayLabel(al.at))+'</div>':'')+'<div class="cvb">⚡ '+(b.level!=null?b.level+' %':'en charge')+'</div><div class="cvx">Touche l\'écran pour revenir à l\'accueil</div></div>';
 }
@@ -3833,15 +3884,45 @@ function pasHtml(cfg){
 
 /* ---------- Ma formation du jour : la prochaine formation de l'agenda (MAG Formation 13) ---------- */
 var FORM_RE=/formation|stage|session|caces|habilitation|échafaud|echafaud|cfm|sst|recyclage|cours|examen|mag/i;
-function formationHtml(){
-  var hd='<div class="hd">'+ic('cal')+'Ma formation</div>';
+/* Trajet estimé jusqu'au lieu du stage : la ville trouvée par le géocodage d'Open-Meteo (déjà utilisé pour la météo),
+   distance à vol d'oiseau × 1,3 à 70 km/h de moyenne. C'est une estimation : Majordome donne l'heure exacte avec la circulation. */
+var FROUTE=J(lsGet('socle-froute'),{})||{};
+function formVille(place){ var l=String(place).split(',').map(function(x){ return x.replace(/\b\d{5}\b/g,'').replace(/\d+/g,'').trim(); }).filter(function(x){ return x.length>2; }); return l.length ? l[l.length-1] : ''; }
+function formTrajet(place){
+  var v=formVille(place); if(!v || !C.city || C.city.lat==null) return null;
+  var c=FROUTE[v];
+  if(c && c.at>Date.now()-30*864e5) return c.min!=null ? c : null;
+  if(c && c.wait) return null;
+  FROUTE[v]={wait:1, at:Date.now()};
+  fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=fr&name='+encodeURIComponent(v)).then(function(r){ return r.json(); }).then(function(j){
+    var g=j && j.results && j.results[0], o={at:Date.now(), min:null};
+    if(g){ var R=6371, rad=Math.PI/180, dLa=(g.latitude-C.city.lat)*rad, dLo=(g.longitude-C.city.lon)*rad, a=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(C.city.lat*rad)*Math.cos(g.latitude*rad)*Math.sin(dLo/2)*Math.sin(dLo/2);
+      var km=2*R*Math.asin(Math.sqrt(a))*1.3; o.km=Math.round(km); o.min=Math.max(5, Math.round(km/70*60/5)*5); o.ville=g.name; }
+    FROUTE[v]=o; lsSet('socle-froute', JSON.stringify(FROUTE)); refresh('formation');
+  }).catch(function(){ FROUTE[v]={at:Date.now(), min:null}; });
+  return null;
+}
+var FORM_MAT=['Harnais et longes','Casques','Documents des stagiaires','Feuille d\'émargement','Clé USB et ordinateur'];
+function formationHtml(cfg){
+  cfg=cfg||{};
+  var hd='<div class="hd">'+ic('cal')+'Ma journée de formation</div>';
   if(!A) return hd+'<div class="sub">Disponible dans l\'application</div>';
   var l=null; try{ l=J(A.homeAgenda(14),null); }catch(e){}
   if(l===null) return hd+'<button class="tajout" data-act="perm-cal">Autoriser l\'agenda</button>';
   var f=(l||[]).filter(function(e){ return FORM_RE.test((e.title||'')+' '+(e.place||'')); })[0];
   if(!f) return hd+'<div class="sub" style="margin-top:6px">Aucune formation dans les 14 prochains jours. Les rendez-vous dont le titre contient « formation », « stage », « CACES », « habilitation »… apparaissent ici.</div>';
-  return hd+'<div class="ftit">'+esc(f.title)+'</div><div class="sub">'+esc(evWhen(f))+'</div>'+(f.place?'<div class="sub">📍 '+esc(f.place)+'</div>':'')+
-    '<div class="actsx">'+(f.place?'<button class="tajout" data-act="form-route" data-l="'+esc(f.place)+'">Itinéraire</button>':'')+'<button class="tajout" data-act="form-ev" data-id="'+f.id+'">Voir dans l\'agenda</button></div>';
+  // compte à rebours, trajet estimé et heure de départ conseillée (10 min de marge)
+  var db=new Date(f.begin); if(f.all) db=new Date(db.getUTCFullYear(), db.getUTCMonth(), db.getUTCDate()); var dj=Math.round((new Date(db).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);
+  var quand=dj<=0?'Aujourd\'hui':dj===1?'Demain':'Dans '+dj+' jours';
+  var tr=f.place?formTrajet(f.place):null, dep='';
+  if(tr && tr.min && !f.all){ var d0=new Date(f.begin-(tr.min+10)*60000); dep='<div class="fdep">'+ic('clock')+'<span>Partir vers <b>'+hm(d0.getTime())+'</b> · environ '+tr.min+' min de route ('+tr.km+' km, estimation)</span></div>'; }
+  else if(tr && tr.min) dep='<div class="fdep">'+ic('pin')+'<span>Environ '+tr.min+' min de route ('+tr.km+' km, estimation)</span></div>';
+  // matériel à prévoir : une liste à cocher, remise à zéro pour chaque stage
+  var mat=Array.isArray(cfg.mat)&&cfg.mat.length?cfg.mat:FORM_MAT, ok=(cfg.matOk&&cfg.matOk.ev===String(f.id))?cfg.matOk.l:[];
+  var nOk=mat.filter(function(x,i){ return ok.indexOf(i)>=0; }).length;
+  var ml='<div class="fmat"><div class="fml">Matériel <span>'+nOk+' / '+mat.length+'</span></div>'+mat.map(function(m,i){ var on=ok.indexOf(i)>=0; return '<button class="fmi'+(on?' on':'')+'" data-act="form-mat" data-j="'+i+'" data-ev="'+esc(String(f.id))+'"><i>'+(on?'✓':'')+'</i>'+esc(m)+'</button>'; }).join('')+'<button class="fmedit" data-act="form-matedit">Modifier la liste</button></div>';
+  return hd+'<div class="fq">'+quand+'</div><div class="ftit">'+esc(f.title)+'</div><div class="sub">'+esc(evWhen(f))+'</div>'+(f.place?'<div class="sub">📍 '+esc(f.place)+'</div>':'')+dep+
+    '<div class="actsx">'+(f.place?'<button class="tajout" data-act="form-route" data-l="'+esc(f.place)+'">Itinéraire</button>':'')+(app(MJ)?'<button class="tajout" data-act="form-dep">Heure de départ (Majordome)</button>':'')+'<button class="tajout" data-act="form-ev" data-id="'+f.id+'">Agenda</button></div>'+ml;
 }
 
 /* ---------- Ma photo du jour : une de tes photos qui change chaque jour, dans un cadre ---------- */
@@ -4011,6 +4092,7 @@ var LIVE={
 };
 function liveIcon(a){
   if(!C.ico || C.ico.vi==='non') return '';
+  if(C.ico.vs==='nova' && liveKind(a)) return novaIcon(a);
   var k=liveKind(a); if(!k) return '';
   var face = C.ico.vs==='mignonne' ? '<svg class="lface" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff3c4" stroke="#1d2433" stroke-width="2.5"/><g class="lcligne" style="transform-origin:20px 17px"><ellipse cx="14" cy="17" rx="2.6" ry="3.4" fill="#1d2433"/><ellipse cx="26" cy="17" rx="2.6" ry="3.4" fill="#1d2433"/></g><path d="M14 25 q6 5 12 0" stroke="#1d2433" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="9" cy="23" r="2.4" fill="rgba(255,120,140,.55)"/><circle cx="31" cy="23" r="2.4" fill="rgba(255,120,140,.55)"/></svg>' : '';
   try{ return '<span class="aic lic lic-'+k+'">'+LIVE[k](a)+face+'</span>'; }catch(e){ return ''; }
