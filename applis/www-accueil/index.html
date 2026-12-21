@@ -3261,7 +3261,7 @@ function disposSheet(){
 
 /* ---------- Thèmes tout-en-un : fond, icônes, widgets et horloge assortis en un seul choix ---------- */
 var THEMES={
-  nova:{n:'Nova', fond:'novanuit', ico:{fo:'origine', ca:'neon', vs:'classique', nm:'normal'}, tuile:{forme:'arrondi', fx:'nova'}, hs:'neon', bs:'neon', ls:'realiste', acc:'#5ee6ff', accent:'#5ee6ff', opacity:62},
+  nova:{n:'Nova', fond:'novanuit', ico:{fo:'origine', ca:'neon', vs:'classique', nm:'normal'}, tuile:{forme:'arrondi', fx:'nova'}, hs:'neon', bs:'neon', ls:'realiste', sans:['an'], acc:'#5ee6ff', accent:'#5ee6ff', opacity:62},
   cartoon:{n:'Cartoon', fond:'ville', ico:{vs:'cartoon', ca:'cartoon', nm:'cartoon'}, tuile:{forme:'bulle', fx:'plein', te:'cartoon'}, hs:'cartoon', bs:'cartoon', ls:'cartoon', acc:'#ffd740'},
   autocollants:{n:'Autocollants', fond:'autocollants', ico:{vs:'autocollant', ca:'autocollant', nm:'autocollant'}, tuile:{forme:'goutte', fx:'plein', te:'autocollant'}, hs:'autocollant', bs:'autocollant', ls:'autocollant', acc:'#64ffda'},
   neon:{n:'Néon', fond:'neon', ico:{vs:'neon', ca:'neon', nm:'neon'}, tuile:{forme:'carre', fx:'neon', te:'neon'}, hs:'neon', bs:'neon', ls:'neon', acc:'#ff2fb0'},
@@ -3280,7 +3280,7 @@ function themeAppliquer(k){
   C.fond=T.fond; C.fondAnim=true; C.ico=JSON.parse(JSON.stringify(T.ico)); C.theme=k;
   if(T.accent) C.accent=T.accent; if(T.opacity!=null) C.opacity=T.opacity;
   C.pages.forEach(function(pg, p){ if(isJvPage(p)) return; pg.forEach(function(t){
-    TUILE_K.forEach(function(x){ delete t[x]; });
+    TUILE_K.forEach(function(x){ delete t[x]; }); (T.sans||[]).forEach(function(x){ delete t[x]; });   // ex. Nova retire le bord arc-en-ciel, qui cacherait sa lueur cyan
     Object.keys(T.tuile).forEach(function(x){ t[x]=T.tuile[x]; }); t.teinte=T.acc;
     if(t.t==='clock') t.hs=T.hs; if(t.t==='battery') t.bs=T.bs; if(t.t==='lune') t.ls=T.ls;
   }); });
