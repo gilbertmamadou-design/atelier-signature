@@ -310,6 +310,12 @@ body.libre.edit .page:not(.jvpage) .tile .poignee{display:flex}
 .tile.fx-plein{background:var(--sheet);-webkit-backdrop-filter:none;backdrop-filter:none}
 .tile.fx-transparent{background:transparent;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:0 1px 4px rgba(0,0,0,.8)}
 .tile.fx-contour{background:transparent;border:2px solid rgba(255,255,255,.75);-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.tile.fx-sobre{background:#182039!important;border:1px solid #263055;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.tile.fx-sobre .hd{color:#a9b2cc;font-weight:600}
+.t-clock .time.hs-nova{font-weight:500;letter-spacing:-.05em;font-family:'Space Grotesk','Google Sans','Product Sans',system-ui,sans-serif}
+/* Super Nova : la tuile Majordome montre la sphère bleue, comme la maquette */
+body[data-th="supernova"] .t-majordome .hd svg{display:none}
+body[data-th="supernova"] .t-majordome .hd::before{content:'';width:30px;height:30px;flex:none;border-radius:50%;margin-right:4px;background:radial-gradient(circle at 35% 32%,#f4fdff 0,#b9f3ff 14%,#5ee6ff 42%,#1b5c8a 80%,#0a1a33 100%);box-shadow:0 0 14px rgba(94,230,255,.45)}
 .tile.fx-nova{background:linear-gradient(160deg,rgba(24,34,70,.62),rgba(10,15,32,.55));border:1px solid rgba(94,230,255,.55);box-shadow:0 0 16px rgba(94,230,255,.28),inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 22px rgba(155,140,255,.10)}
 .tile.fx-nova .hd{color:#bfefff}
 .tile.fx-neon{background:rgba(6,8,14,.72);border:2px solid var(--acc);box-shadow:0 0 14px var(--acc),inset 0 0 12px rgba(255,255,255,.04)}
@@ -1054,9 +1060,9 @@ function clone(o){ return JSON.parse(JSON.stringify(o)); }
 var CADRES_OK={polaroid:1, cartoon:1, autocollant:1, simple:1};
 var STY={
   forme:{arrondi:'Arrondie', carre:'Carrée', bulle:'Bulle', pilule:'Pilule', goutte:'Goutte', ticket:'Ticket'},
-  fx:{verre:'Verre', nova:'Nova (verre lumineux)', plein:'Pleine', transparent:'Transparente', contour:'Contour', neon:'Néon', degrade:'Dégradé', relief:'Relief', pastel:'Pastel'},
+  fx:{verre:'Verre', nova:'Nova (verre lumineux)', sobre:'Super Nova (mat, épuré)', plein:'Pleine', transparent:'Transparente', contour:'Contour', neon:'Néon', degrade:'Dégradé', relief:'Relief', pastel:'Pastel'},
   teintes:['#8fb4ff','#4fc3f7','#64ffda','#69f0ae','#ffd740','#ff9f43','#ff5c8a','#c792ea','#ffffff'],
-  hs:{classique:'Classique', grasse:'Grasse', fine:'Fine', neon:'Néon', degrade:'Dégradé', cartoon:'Cartoon', autocollant:'Autocollant', bonbon:'Bonbon', bloc3d:'Bloc 3D', decale:'Décalé pop', retro:'Rétro', lcd:'Écran LCD', volets:'Volets', empile:'Empilée', bulles:'Bulles', mots:'En toutes lettres', analogique:'Aiguilles'},
+  hs:{classique:'Classique', nova:'Super Nova (moderne)', grasse:'Grasse', fine:'Fine', neon:'Néon', degrade:'Dégradé', cartoon:'Cartoon', autocollant:'Autocollant', bonbon:'Bonbon', bloc3d:'Bloc 3D', decale:'Décalé pop', retro:'Rétro', lcd:'Écran LCD', volets:'Volets', empile:'Empilée', bulles:'Bulles', mots:'En toutes lettres', analogique:'Aiguilles'},
   ht:{p:'Petite', n:'Normale', g:'Grande', tg:'Très grande'},
   te:{aucun:'Aucun', autocollant:'Autocollant', cartoon:'Cartoon', bonbon:'Bonbon', neon:'Néon', bloc3d:'Bloc 3D', decale:'Décalé pop', ombre:'Ombre longue', contour:'Contour', degrade:'Arc-en-ciel', relief:'Gravé', or:'Doré', glace:'Glacé'},
   tt:{p:'Petit', n:'Normal', g:'Grand', tg:'Très grand'},
@@ -1234,6 +1240,7 @@ function theme(){
     }
   }
   var st=document.documentElement.style;
+  if(document.body) document.body.dataset.th = C.theme || '';
   st.setProperty('--acc', acc);
   st.setProperty('--tile', 'rgba(14,16,24,'+(C.opacity/100)+')');
 }
@@ -3167,6 +3174,10 @@ var FONDS={
       '<g style="transform-origin:200px 450px;animation:lRot 110s linear infinite reverse"><ellipse cx="200" cy="450" rx="128" ry="128" fill="none" stroke="#9b8cff" stroke-width="1" opacity=".35"/><circle cx="200" cy="328" r="3.5" fill="#5ee6ff"/></g>'+
       '<circle cx="200" cy="450" r="96" fill="url(#fnn3)"/>'+
       '<circle cx="200" cy="450" r="96" fill="none" stroke="#5ee6ff" stroke-width="1.5" opacity=".6"/>'; }},
+  novasobre:{n:'Super Nova (uni, épuré)', f:function(){
+    return '<defs><linearGradient id="fns1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121a36"/><stop offset=".6" stop-color="#0b1020"/><stop offset="1" stop-color="#080c19"/></linearGradient>'+
+      '<radialGradient id="fns2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5ee6ff" stop-opacity=".10"/><stop offset="1" stop-color="#5ee6ff" stop-opacity="0"/></radialGradient></defs>'+
+      '<rect width="400" height="860" fill="url(#fns1)"/><circle cx="340" cy="80" r="260" fill="url(#fns2)"/>'; }},
   novaespace:{n:'Nova dans l\'espace', f:function(){
     var et=''; for(var k=0;k<70;k++) et+='<circle class="fclign" style="animation-delay:-'+(k%9*.37)+'s" cx="'+((k*67)%400)+'" cy="'+((k*131)%860)+'" r="'+(k%5?1.1:2.1)+'" fill="#fff"/>';
     return '<defs><radialGradient id="fne1" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#2b2f7a"/><stop offset="1" stop-color="#0a0b24"/></radialGradient><linearGradient id="fne2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ff6ff"/><stop offset="1" stop-color="#2f6fe0"/></linearGradient></defs>'+
@@ -3304,6 +3315,7 @@ function disposSheet(){
 
 /* ---------- Thèmes tout-en-un : fond, icônes, widgets et horloge assortis en un seul choix ---------- */
 var THEMES={
+  supernova:{n:'Super Nova (épuré)', fond:'novasobre', ico:{fo:'origine', ca:'aucun', vs:'classique', nm:'normal'}, tuile:{forme:'arrondi', fx:'sobre'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#5ee6ff', accent:'#5ee6ff', opacity:90},
   nova:{n:'Nova', fond:'novanuit', ico:{fo:'origine', ca:'neon', vs:'classique', nm:'normal'}, tuile:{forme:'arrondi', fx:'nova'}, hs:'neon', bs:'neon', ls:'realiste', sans:['an'], acc:'#5ee6ff', accent:'#5ee6ff', opacity:62},
   cartoon:{n:'Cartoon', fond:'ville', ico:{vs:'cartoon', ca:'cartoon', nm:'cartoon'}, tuile:{forme:'bulle', fx:'plein', te:'cartoon'}, hs:'cartoon', bs:'cartoon', ls:'cartoon', acc:'#ffd740'},
   autocollants:{n:'Autocollants', fond:'autocollants', ico:{vs:'autocollant', ca:'autocollant', nm:'autocollant'}, tuile:{forme:'goutte', fx:'plein', te:'autocollant'}, hs:'autocollant', bs:'autocollant', ls:'autocollant', acc:'#64ffda'},
