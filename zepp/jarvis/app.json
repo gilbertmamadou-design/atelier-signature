@@ -4,7 +4,7 @@
     "appId": 1093117,
     "appName": "Jarvis",
     "appType": "app",
-    "version": { "code": 1, "name": "1.0.0" },
+    "version": { "code": 2, "name": "1.1.0" },
     "icon": "icon.png",
     "vender": "magformation13",
     "description": "Jarvis : commandes de Majordome depuis la montre (lumières, routines, clim, voix)"
