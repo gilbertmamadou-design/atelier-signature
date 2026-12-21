@@ -4,7 +4,8 @@
  */
 import { back } from '@zos/router'
 import { BasePage } from '@zeppos/zml/base-page'
-import { reponse } from '../shared/vue'
+import { reponse, apparence } from '../shared/vue'
+import { LocalStorage } from '@zos/storage'
 import { dessiner, effacer, vibrer } from '../utils/montre'
 
 Page(
@@ -13,7 +14,12 @@ Page(
     onInit(params) {
       try { this.state.r = typeof params === 'string' ? JSON.parse(params || '{}') : (params || {}) } catch (e) { this.state.r = { ok: false, texte: 'Réponse illisible.' } }
     },
-    build() { vibrer(); this.dessiner() },
+    build() {
+      const st = new LocalStorage(); let e = null
+      try { e = JSON.parse(st.getItem('etat') || 'null') } catch (er) { e = null }
+      apparence(st.getItem('apparence') || 'auto', e && e.couleur)
+      vibrer(); this.dessiner()
+    },
     dessiner() {
       effacer(this.state.w)
       this.state.w = dessiner(reponse(this.state.r), (s) => this.agir(s.action))
