@@ -1156,7 +1156,7 @@ function loadConf(){
   if(typeof o.fond!=='string' || !/^[a-z]{2,20}$/.test(o.fond)) o.fond=null; o.fondAnim = o.fondAnim!==false;
   if(typeof o.theme!=='string') delete o.theme;
   o.nuit = {auto:1, toujours:1}[o.nuit] ? o.nuit : 'non'; o.parallaxe=!!o.parallaxe;
-  o.chevet = {nuit:1, toujours:1}[o.chevet] ? o.chevet : 'non'; o.sons=!!o.sons; o.code = typeof o.code==='string' ? o.code : null; o.verrou = Array.isArray(o.verrou) ? o.verrou.filter(function(k){ return typeof k==='string'; }) : [];
+  o.chevet = {nuit:1, toujours:1}[o.chevet] ? o.chevet : 'non'; o.sons=!!o.sons; o.sonsStyle = {cartoon:1, nova:1}[o.sonsStyle] ? o.sonsStyle : 'auto'; o.code = typeof o.code==='string' ? o.code : null; o.verrou = Array.isArray(o.verrou) ? o.verrou.filter(function(k){ return typeof k==='string'; }) : [];
   o.bonjour=!!o.bonjour;
   o.anniv = /^\d\d-\d\d$/.test(o.anniv) ? o.anniv : null; o.prenom = typeof o.prenom==='string' ? o.prenom.slice(0,30) : '';
   var M=(o.masc && typeof o.masc==='object') ? o.masc : {}; o.masc={k: /^(nova|blob|chat|robot|fantome)$/.test(M.k) ? M.k : null, c: /^#[0-9a-f]{6}$/i.test(M.c) ? M.c : null, noel: !!M.noel, zone: M.zone==='partout' ? 'partout' : 'bas', tenue: /^(lunettes|echarpe|chapeau|couronne|casquette)$/.test(M.tenue) ? M.tenue : null, niv: +M.niv||1, soin: M.soin && typeof M.soin==='object' ? {faim:+M.soin.faim||0, joie:+M.soin.joie||0, xp:+M.soin.xp||0, at:+M.soin.at||Date.now()} : null};
@@ -3304,7 +3304,8 @@ function themeAppliquer(k){
     if(t.t==='clock') t.hs=T.hs; if(t.t==='battery') t.bs=T.bs; if(t.t==='lune') t.ls=T.ls;
   }); });
   if(k==='noel' && C.masc && C.masc.k) C.masc.noel=true;
-  save(); theme(); render(); toast('Thème « '+T.n+' » appliqué. L\'écran d\'avant est gardé dans Mes dispositions.');
+  save(); theme(); render(); if(k==='nova'||k==='supernova') sfx('nova');
+  toast('Thème « '+T.n+' » appliqué. L\'écran d\'avant est gardé dans Mes dispositions.');
 }
 function themeApercu(k){
   var T=THEMES[k], F=FONDS[T.fond];
@@ -3535,10 +3536,35 @@ function fondSaison(){
 function batNow(){ try{ return A&&A.homeBattery ? (J(A.homeBattery(),{})||{}) : {}; }catch(e){ return {}; } }
 /* ---------- Sons d'interface (petits bruits cartoon, désactivables) ---------- */
 var SFX_AC=null;
+/* Sons Nova : notes douces et cristallines, avec un léger écho spatial (style choisi, ou automatique avec les thèmes Nova) */
+function sonsNova(){ var s=C.sonsStyle||'auto'; return s==='nova' || (s==='auto' && (C.theme==='nova' || C.theme==='supernova')); }
+var SFX_ECHO=null;
+function sfxNova(ac, k){
+  var t=ac.currentTime;
+  if(!SFX_ECHO){ var dl=ac.createDelay(1), fb=ac.createGain(), wet=ac.createGain(), lp=ac.createBiquadFilter(); dl.delayTime.value=.19; fb.gain.value=.32; wet.gain.value=.28; lp.type='lowpass'; lp.frequency.value=3200;
+    dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(wet); wet.connect(ac.destination); SFX_ECHO=dl; }
+  // une note : sinus + sinus légèrement désaccordé (miroitement) + harmonique douce, attaque courte et longue traîne
+  var note=function(f, del, d, vol, glide){
+    [[1,0],[1.003,0],[2,.18]].forEach(function(h, i){
+      var o=ac.createOscillator(), g=ac.createGain(), a=t+del, v=(vol||.12)*(i===2?.25:i===1?.6:1);
+      o.type=i===2?'triangle':'sine'; o.frequency.setValueAtTime(f*h[0], a); if(glide) o.frequency.exponentialRampToValueAtTime(glide*h[0], a+d*.8);
+      g.gain.setValueAtTime(0.0001, a); g.gain.exponentialRampToValueAtTime(v, a+.018); g.gain.exponentialRampToValueAtTime(0.0001, a+d);
+      o.connect(g); g.connect(ac.destination); g.connect(SFX_ECHO); o.start(a); o.stop(a+d+.05);
+    });
+  };
+  if(k==='pop') note(1046.5, 0, .16, .09, 1568);                                   // toucher une appli : petit éclat qui monte
+  else if(k==='ding'){ note(1318.5, 0, .5, .1); note(1975.5, .09, .7, .08); }      // tâche, réglage : deux notes cristallines
+  else if(k==='boing') note(784, 0, .35, .1, 392);                                 // retour, fermeture : glissé qui descend
+  else if(k==='miam'){ note(659.3, 0, .18, .1); note(880, .1, .25, .09); }
+  else if(k==='tada') [523.3,659.3,784,987.8,1318.5].forEach(function(f,i){ note(f, i*.085, .9, .09); });
+  else if(k==='nova') [440,659.3,880,1108.7,1318.5].forEach(function(f,i){ note(f, i*.11, 1.4, .08); });   // signature Nova (thème appliqué)
+  else note(1046.5, 0, .16, .09);
+}
 function sfx(k){
   if(!C.sons) return;
   try{
     SFX_AC=SFX_AC||new (window.AudioContext||window.webkitAudioContext)(); var ac=SFX_AC, t=ac.currentTime;
+    if(sonsNova()){ sfxNova(ac, k); return; }
     var bip=function(f1,f2,d,del,type,vol){ var o=ac.createOscillator(), g=ac.createGain(); o.type=type||'sine'; o.frequency.setValueAtTime(f1,t+del); o.frequency.exponentialRampToValueAtTime(f2,t+del+d); g.gain.setValueAtTime(vol||.18,t+del); g.gain.exponentialRampToValueAtTime(.001,t+del+d); o.connect(g); g.connect(ac.destination); o.start(t+del); o.stop(t+del+d+.02); };
     if(k==='pop') bip(500,900,.09,0); else if(k==='ding'){ bip(1320,1320,.25,0,'triangle'); bip(1760,1760,.3,.08,'triangle',.12); }
     else if(k==='boing') bip(180,520,.28,0,'square',.08); else if(k==='miam'){ bip(300,200,.1,0,'triangle'); bip(320,220,.1,.14,'triangle'); }
@@ -4476,6 +4502,7 @@ function settingsSheet(){
    '<div class="row"><div class="t"><div>Mascotte</div><div>Un petit personnage qui se promène et réagit à la météo, l\'heure et la batterie</div></div><button class="sbtn" id="bMasc">Choisir</button></div>'+
    '<div class="row"><div class="t"><div>Mode chevet</div><div>En charge : grande horloge douce, météo de demain et réveil ('+({non:'désactivé', nuit:'la nuit', toujours:'toujours en charge'}[C.chevet])+')</div></div><button class="sbtn" id="bChev">Choisir</button></div>'+
    '<div class="row"><div class="t"><div>Sons</div><div>Petits bruits cartoon : applis, tâches, mascotte</div></div><button class="sbtn" id="bSons">'+(C.sons?'Activés':'Désactivés')+'</button></div>'+
+   '<div class="row"><div class="t"><div>Style des sons</div><div>Cartoon, Nova (notes cristallines avec écho) ou automatique : Nova avec les thèmes Nova et Super Nova</div></div><button class="sbtn" id="bSonsStyle">'+({auto:'Automatique', cartoon:'Cartoon', nova:'Nova'}[C.sonsStyle||'auto'])+'</button></div>'+
    '<div class="row"><div class="t"><div>Applis verrouillées</div><div>Un code pour ouvrir certaines applis'+(C.code?' ('+C.verrou.length+' verrouillée'+(C.verrou.length>1?'s':'')+')':'')+'</div></div><button class="sbtn" id="bVerrou">Choisir</button></div>'+
    '<div class="row"><div class="t"><div>Mon anniversaire</div><div>Une surprise ce jour-là'+(C.anniv?' (le '+C.anniv.split('-').reverse().join('/')+')':'')+'</div></div><button class="sbtn" id="bAnniv">'+(C.anniv?'Changer':'Indiquer')+'</button></div>'+
    '<div class="row"><div class="t"><div>Le bonjour du matin</div><div>Au premier réveil du téléphone (5 h – 11 h), Majordome te dit sa routine « Bonjour » puis revient à l\'accueil</div></div><button class="sbtn" id="bBonj">'+(C.bonjour?'Activé':'Désactivé')+'</button></div>'+
@@ -4504,6 +4531,7 @@ function settingsSheet(){
     $('sbody').querySelectorAll('[data-cv]').forEach(function(b){ b.onclick=safe(function(){ C.chevet=b.dataset.cv; CHEV.pause=0; save(); closeSheet(); chevetCheck(); },'Chevet'); }); },'Chevet');
   $('bBonj').onclick=safe(function(){ if(!app(MJ)){ toast('Il faut l\'appli Majordome'); return; } C.bonjour=!C.bonjour; save(); this.textContent=C.bonjour?'Activé':'Désactivé'; toast(C.bonjour?'Demain matin, Majordome te dira bonjour':'Bonjour du matin désactivé'); },'Bonjour');
   $('bSons').onclick=safe(function(){ C.sons=!C.sons; save(); this.textContent=C.sons?'Activés':'Désactivés'; sfx('ding'); },'Sons');
+  $('bSonsStyle').onclick=safe(function(){ var o=['auto','cartoon','nova'], i=(o.indexOf(C.sonsStyle||'auto')+1)%3; C.sonsStyle=o[i]; save(); this.textContent={auto:'Automatique', cartoon:'Cartoon', nova:'Nova'}[C.sonsStyle]; if(!C.sons) toast('Les sons sont désactivés : active-les juste au-dessus'); else sfx(sonsNova()?'nova':'tada'); },'Style des sons');
   $('bVerrou').onclick=safe(function(){ codeDemande(verrouSheet); },'Verrou');
   $('bAnniv').onclick=safe(function(){ var t=prompt('Ton anniversaire (jour/mois, par exemple 14/07)', C.anniv?C.anniv.split('-').reverse().join('/'):''); if(t==null) return; var m=/^(\d{1,2})\/(\d{1,2})$/.exec(t.trim()); if(!m){ C.anniv=null; save(); settingsSheet(); return; }
     C.anniv=String(+m[2]).padStart(2,'0')+'-'+String(+m[1]).padStart(2,'0'); var pr=prompt('Ton prénom (facultatif)', C.prenom||''); if(pr!=null) C.prenom=pr.trim().slice(0,30); save(); settingsSheet(); toast('Anniversaire noté 🎂'); },'Anniversaire');
