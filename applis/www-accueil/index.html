@@ -310,6 +310,8 @@ body.libre.edit .page:not(.jvpage) .tile .poignee{display:flex}
 .tile.fx-plein{background:var(--sheet);-webkit-backdrop-filter:none;backdrop-filter:none}
 .tile.fx-transparent{background:transparent;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:0 1px 4px rgba(0,0,0,.8)}
 .tile.fx-contour{background:transparent;border:2px solid rgba(255,255,255,.75);-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.tile.fx-nova{background:linear-gradient(160deg,rgba(24,34,70,.62),rgba(10,15,32,.55));border:1px solid rgba(94,230,255,.55);box-shadow:0 0 16px rgba(94,230,255,.28),inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 22px rgba(155,140,255,.10)}
+.tile.fx-nova .hd{color:#bfefff}
 .tile.fx-neon{background:rgba(6,8,14,.72);border:2px solid var(--acc);box-shadow:0 0 14px var(--acc),inset 0 0 12px rgba(255,255,255,.04)}
 .tile.fx-degrade{background:linear-gradient(140deg,var(--acc),rgba(10,12,20,.55) 75%);border-color:rgba(255,255,255,.2)}
 .tile.fx-relief{box-shadow:0 14px 28px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.18);transform:translateY(-2px)}
@@ -1041,7 +1043,7 @@ function clone(o){ return JSON.parse(JSON.stringify(o)); }
 var CADRES_OK={polaroid:1, cartoon:1, autocollant:1, simple:1};
 var STY={
   forme:{arrondi:'Arrondie', carre:'Carrée', bulle:'Bulle', pilule:'Pilule', goutte:'Goutte', ticket:'Ticket'},
-  fx:{verre:'Verre', plein:'Pleine', transparent:'Transparente', contour:'Contour', neon:'Néon', degrade:'Dégradé', relief:'Relief', pastel:'Pastel'},
+  fx:{verre:'Verre', nova:'Nova (verre lumineux)', plein:'Pleine', transparent:'Transparente', contour:'Contour', neon:'Néon', degrade:'Dégradé', relief:'Relief', pastel:'Pastel'},
   teintes:['#8fb4ff','#4fc3f7','#64ffda','#69f0ae','#ffd740','#ff9f43','#ff5c8a','#c792ea','#ffffff'],
   hs:{classique:'Classique', grasse:'Grasse', fine:'Fine', neon:'Néon', degrade:'Dégradé', cartoon:'Cartoon', autocollant:'Autocollant', bonbon:'Bonbon', bloc3d:'Bloc 3D', decale:'Décalé pop', retro:'Rétro', lcd:'Écran LCD', volets:'Volets', empile:'Empilée', bulles:'Bulles', mots:'En toutes lettres', analogique:'Aiguilles'},
   ht:{p:'Petite', n:'Normale', g:'Grande', tg:'Très grande'},
@@ -3107,16 +3109,23 @@ var FONDS={
       '<path d="M226 640 v-30 a14 14 0 0 1 28 0 v30z" fill="#2f6fe0" stroke="#111" stroke-width="4"/>'+
       '<path d="M120 700 h40M190 690 h30M250 694 h40" stroke="'+fen+'" stroke-width="5" stroke-linecap="round" class="fclign"/>'+
       novaFond(70, 420, 120, novaHumeur(S))+precipMeteo(S); }},
-  novanuit:{n:'Nova nuit (bleu et cyan)', f:function(){
-    var et=''; for(var k=0;k<34;k++) et+='<circle class="fclign" style="animation-delay:-'+(k%8*.41)+'s;animation-duration:'+(4+k%3)+'s" cx="'+((k*97)%400)+'" cy="'+((k*149)%860)+'" r="'+(k%6?.9:1.6)+'" fill="#cfefff" opacity="'+(k%3?.5:.85)+'"/>';
-    return '<defs><linearGradient id="fnn1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121a36"/><stop offset=".55" stop-color="#0b1020"/><stop offset="1" stop-color="#070b18"/></linearGradient>'+
-      '<radialGradient id="fnn2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5ee6ff" stop-opacity=".34"/><stop offset=".6" stop-color="#2b7fd0" stop-opacity=".12"/><stop offset="1" stop-color="#2b7fd0" stop-opacity="0"/></radialGradient>'+
-      '<radialGradient id="fnn3" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#9b8cff" stop-opacity=".22"/><stop offset="1" stop-color="#9b8cff" stop-opacity="0"/></radialGradient></defs>'+
-      '<rect width="400" height="860" fill="url(#fnn1)"/>'+
-      '<circle class="fclign" style="animation-duration:9s" cx="330" cy="120" r="230" fill="url(#fnn2)"/>'+
-      '<circle cx="40" cy="760" r="220" fill="url(#fnn3)"/>'+et+
-      '<g fill="none" stroke="#5ee6ff" stroke-width="1.2" opacity=".18"><ellipse cx="330" cy="120" rx="150" ry="150"/><ellipse cx="330" cy="120" rx="200" ry="200" stroke-dasharray="2 10"/></g>'+
-      '<path d="M0 640 Q200 590 400 650" fill="none" stroke="#5ee6ff" stroke-width="1.2" opacity=".14"/><path d="M0 690 Q220 640 400 700" fill="none" stroke="#9b8cff" stroke-width="1.2" opacity=".12"/>'; }},
+  novanuit:{n:'Nova nuit (sphère et aurore)', f:function(){
+    var et=''; for(var k=0;k<46;k++) et+='<circle class="fclign" style="animation-delay:-'+(k%8*.41)+'s;animation-duration:'+(3+k%4)+'s" cx="'+((k*97)%400)+'" cy="'+((k*149)%860)+'" r="'+(k%6?.9:1.7)+'" fill="#d8f6ff" opacity="'+(k%3?.55:.9)+'"/>';
+    var circ=[[0,330,60,330,80,300,'#5ee6ff'],[400,420,350,420,330,450,'#9b8cff'],[0,520,40,520,58,545,'#5ee6ff'],[400,250,372,250,360,232,'#5ee6ff']].map(function(c){ return '<path d="M'+c[0]+' '+c[1]+' H'+c[2]+' L'+c[4]+' '+c[5]+'" fill="none" stroke="'+c[6]+'" stroke-width="1.4" opacity=".45"/><circle class="fclign" style="animation-duration:5s" cx="'+c[4]+'" cy="'+c[5]+'" r="3.2" fill="none" stroke="'+c[6]+'" stroke-width="1.4"/>'; }).join('');
+    return '<defs><linearGradient id="fnn1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141d3d"/><stop offset=".5" stop-color="#0b1020"/><stop offset="1" stop-color="#060914"/></linearGradient>'+
+      '<radialGradient id="fnn2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5ee6ff" stop-opacity=".55"/><stop offset=".45" stop-color="#2b7fd0" stop-opacity=".22"/><stop offset="1" stop-color="#2b7fd0" stop-opacity="0"/></radialGradient>'+
+      '<radialGradient id="fnn3" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="#f4fdff"/><stop offset=".16" stop-color="#b9f3ff"/><stop offset=".42" stop-color="#5ee6ff"/><stop offset=".78" stop-color="#1b5c8a"/><stop offset="1" stop-color="#0a1a33"/></radialGradient>'+
+      '<filter id="fnn4" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="16"/></filter></defs>'+
+      '<rect width="400" height="860" fill="url(#fnn1)"/>'+et+
+      // aurore cyan et violette en bas de l'écran
+      '<g filter="url(#fnn4)" opacity=".55"><path class="fclign" style="animation-duration:11s" d="M-40 700 C60 620 140 690 220 640 S360 600 440 660 L440 760 L-40 760Z" fill="#5ee6ff" opacity=".45"/><path class="fclign" style="animation-duration:14s;animation-delay:-5s" d="M-40 760 C80 700 180 760 260 720 S380 690 440 730 L440 830 L-40 830Z" fill="#9b8cff" opacity=".5"/></g>'+
+      circ+
+      // la sphère Nova, son halo qui respire et ses anneaux en orbite
+      '<circle class="fclign" style="animation-duration:6s" cx="200" cy="450" r="210" fill="url(#fnn2)"/>'+
+      '<g style="transform-origin:200px 450px;animation:lRot 70s linear infinite"><ellipse cx="200" cy="450" rx="158" ry="158" fill="none" stroke="#5ee6ff" stroke-width="1.2" stroke-dasharray="3 9" opacity=".5"/><circle cx="350" cy="450" r="4" fill="#b9f3ff"/><circle cx="94" cy="556" r="3" fill="#9b8cff"/></g>'+
+      '<g style="transform-origin:200px 450px;animation:lRot 110s linear infinite reverse"><ellipse cx="200" cy="450" rx="128" ry="128" fill="none" stroke="#9b8cff" stroke-width="1" opacity=".35"/><circle cx="200" cy="328" r="3.5" fill="#5ee6ff"/></g>'+
+      '<circle cx="200" cy="450" r="96" fill="url(#fnn3)"/>'+
+      '<circle cx="200" cy="450" r="96" fill="none" stroke="#5ee6ff" stroke-width="1.5" opacity=".6"/>'; }},
   novaespace:{n:'Nova dans l\'espace', f:function(){
     var et=''; for(var k=0;k<70;k++) et+='<circle class="fclign" style="animation-delay:-'+(k%9*.37)+'s" cx="'+((k*67)%400)+'" cy="'+((k*131)%860)+'" r="'+(k%5?1.1:2.1)+'" fill="#fff"/>';
     return '<defs><radialGradient id="fne1" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#2b2f7a"/><stop offset="1" stop-color="#0a0b24"/></radialGradient><linearGradient id="fne2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ff6ff"/><stop offset="1" stop-color="#2f6fe0"/></linearGradient></defs>'+
@@ -3252,7 +3261,7 @@ function disposSheet(){
 
 /* ---------- Thèmes tout-en-un : fond, icônes, widgets et horloge assortis en un seul choix ---------- */
 var THEMES={
-  nova:{n:'Nova', fond:'novanuit', ico:{fo:'origine', ca:'aucun', vs:'classique', nm:'normal'}, tuile:{forme:'arrondi', fx:'verre'}, hs:'fine', bs:'classique', ls:'realiste', acc:'#5ee6ff', accent:'#5ee6ff', opacity:62},
+  nova:{n:'Nova', fond:'novanuit', ico:{fo:'origine', ca:'neon', vs:'classique', nm:'normal'}, tuile:{forme:'arrondi', fx:'nova'}, hs:'neon', bs:'neon', ls:'realiste', acc:'#5ee6ff', accent:'#5ee6ff', opacity:62},
   cartoon:{n:'Cartoon', fond:'ville', ico:{vs:'cartoon', ca:'cartoon', nm:'cartoon'}, tuile:{forme:'bulle', fx:'plein', te:'cartoon'}, hs:'cartoon', bs:'cartoon', ls:'cartoon', acc:'#ffd740'},
   autocollants:{n:'Autocollants', fond:'autocollants', ico:{vs:'autocollant', ca:'autocollant', nm:'autocollant'}, tuile:{forme:'goutte', fx:'plein', te:'autocollant'}, hs:'autocollant', bs:'autocollant', ls:'autocollant', acc:'#64ffda'},
   neon:{n:'Néon', fond:'neon', ico:{vs:'neon', ca:'neon', nm:'neon'}, tuile:{forme:'carre', fx:'neon', te:'neon'}, hs:'neon', bs:'neon', ls:'neon', acc:'#ff2fb0'},
