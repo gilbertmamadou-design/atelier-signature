@@ -343,7 +343,7 @@ body.libre.edit .page:not(.jvpage) .tile .poignee{display:flex}
 .t-clock .time.hs-mots span+span{color:var(--acc)}
 .t-clock .time.hs-mots.ht-p{font-size:22px}.t-clock .time.hs-mots.ht-g{font-size:40px}.t-clock .time.hs-mots.ht-tg{font-size:52px}
 /* Effets du texte (heure, températures, valeurs des tuiles) */
-.tile[class*=" te-"] :is(.time,.big,.cwx .tp,.cdeg){font-weight:900}
+.tile[class*=" te-"]:not(.te-aucun) :is(.time,.big,.cwx .tp,.cdeg){font-weight:900}
 .tile.te-autocollant :is(.time,.big,.cwx .tp){color:var(--acc);-webkit-text-stroke:.14em #fff;paint-order:stroke fill;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}
 .tile.te-cartoon :is(.time,.big,.cwx .tp){color:var(--acc);-webkit-text-stroke:.09em #0a0a0a;paint-order:stroke fill;text-shadow:.06em .06em 0 #0a0a0a}
 .tile.te-bonbon :is(.time,.big,.cwx .tp){background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 35%,#fff) 0 36%,var(--acc) 50%,color-mix(in srgb,var(--acc) 82%,#000));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
@@ -719,6 +719,11 @@ body.modenuit #masc{filter:brightness(.8)}
 .t-clock .ana{display:block}
 .t-clock .ana svg{display:block}
 .t-clock .time.ht-p{font-size:42px}.t-clock .time.ht-g{font-size:78px}.t-clock .time.ht-tg{font-size:100px}
+/* L'heure ne dépasse jamais de sa tuile : sa taille est plafonnée selon la largeur de la tuile (placement libre compris) */
+.t-clock{container-type:inline-size}
+.t-clock .time:not(.hs-mots){font-size:min(58px,27cqw)}
+.t-clock .time.ht-p:not(.hs-mots){font-size:min(42px,27cqw)}.t-clock .time.ht-g:not(.hs-mots){font-size:min(78px,27cqw)}.t-clock .time.ht-tg:not(.hs-mots){font-size:min(100px,27cqw)}
+.t-clock .time.hs-fine{font-weight:200}
 .t-clock .time.hs-empile.ht-n{font-size:52px}
 /* Fenêtre « Style » */
 .stl .row{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 14px}
@@ -3234,7 +3239,7 @@ function disposSheet(){
 
 /* ---------- Thèmes tout-en-un : fond, icônes, widgets et horloge assortis en un seul choix ---------- */
 var THEMES={
-  nova:{n:'Nova', fond:'novanuit', ico:{fo:'origine', ca:'contour', vs:'classique', nm:'normal'}, tuile:{forme:'arrondi', fx:'verre', te:'aucun'}, hs:'fine', bs:'classique', ls:'realiste', acc:'#5ee6ff', accent:'#5ee6ff', opacity:62},
+  nova:{n:'Nova', fond:'novanuit', ico:{fo:'origine', ca:'aucun', vs:'classique', nm:'normal'}, tuile:{forme:'arrondi', fx:'verre'}, hs:'fine', bs:'classique', ls:'realiste', acc:'#5ee6ff', accent:'#5ee6ff', opacity:62},
   cartoon:{n:'Cartoon', fond:'ville', ico:{vs:'cartoon', ca:'cartoon', nm:'cartoon'}, tuile:{forme:'bulle', fx:'plein', te:'cartoon'}, hs:'cartoon', bs:'cartoon', ls:'cartoon', acc:'#ffd740'},
   autocollants:{n:'Autocollants', fond:'autocollants', ico:{vs:'autocollant', ca:'autocollant', nm:'autocollant'}, tuile:{forme:'goutte', fx:'plein', te:'autocollant'}, hs:'autocollant', bs:'autocollant', ls:'autocollant', acc:'#64ffda'},
   neon:{n:'Néon', fond:'neon', ico:{vs:'neon', ca:'neon', nm:'neon'}, tuile:{forme:'carre', fx:'neon', te:'neon'}, hs:'neon', bs:'neon', ls:'neon', acc:'#ff2fb0'},
