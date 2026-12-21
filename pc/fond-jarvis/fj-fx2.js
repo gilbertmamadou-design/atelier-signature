@@ -15,7 +15,8 @@
   var S = FJ.S;
   function on() { return S.fx2 !== false && !S.reduce && S.fx > 0; }
   var GAD = FJ.GADGETS = { planetes: 'Planètes en orbite', atome: 'Atome (électrons autour de la sphère)', eclairs: 'Éclairs quand il parle', hyper: 'Saut en hyperespace au réveil', cometes: 'Comètes', constellations: 'Constellations', globe: 'Globe holographique' };
-  function gad(k) { var o = S.gadgets || {}; return o[k] !== false; }
+  // thème Nova : la sphère lisse reste seule (ni planètes, ni atome, ni globe autour)
+  function gad(k) { if (S.theme === 'nova' && k !== 'eclairs' && k !== 'hyper') return false; var o = S.gadgets || {}; return o[k] !== false; }
   function K() { return Math.max(0, Math.min(1, (S.fx || 0) / 100)); }
   function col(a) { var c = getComputedStyle(doc.documentElement).getPropertyValue('--c').trim().split(/\s+/).map(Number); if (c.length < 3 || isNaN(c[0])) c = [63, 224, 255]; return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a.toFixed(3) + ')'; }
   var C1 = col(1), cT = 0;
