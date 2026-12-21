@@ -315,6 +315,13 @@ body.libre.edit .page:not(.jvpage) .tile .poignee{display:flex}
 .t-clock .time.hs-nova{font-weight:500;letter-spacing:-.05em;font-family:'Space Grotesk','Google Sans','Product Sans',system-ui,sans-serif}
 /* Super Nova : la tuile Majordome montre la sphère bleue, comme la maquette */
 body[data-th="supernova"] .t-majordome .hd svg{display:none}
+/* Nova et Super Nova : le panneau Majordome montre la sphère bleue lisse (comme Majordome en Nova) au lieu des particules */
+body:is([data-th="supernova"],[data-th="nova"]) .t-mjpanel .mjo{background:radial-gradient(circle,rgba(94,230,255,.30) 0,rgba(94,230,255,.08) 48%,transparent 70%)}
+body:is([data-th="supernova"],[data-th="nova"]) .t-mjpanel .mjo canvas{display:none}
+body:is([data-th="supernova"],[data-th="nova"]) .t-mjpanel .mjo::after{content:'';position:absolute;inset:16%;border-radius:50%;background:radial-gradient(circle at 35% 32%,#f4fdff 0,#b9f3ff 14%,#5ee6ff 42%,#1b5c8a 80%,#0a1a33 100%);box-shadow:0 0 22px rgba(94,230,255,.45);animation:anRespire 4s ease-in-out infinite}
+body:is([data-th="supernova"],[data-th="nova"]) :is(.mjp .ht,.mjl svg){color:var(--acc)}
+body[data-th="supernova"] .t-mjpanel{background:#182039!important;border:1px solid #263055!important;box-shadow:none!important}
+@media (prefers-reduced-motion: reduce){body .t-mjpanel .mjo::after{animation:none}}
 body[data-th="supernova"] .t-majordome .hd::before{content:'';width:30px;height:30px;flex:none;border-radius:50%;margin-right:4px;background:radial-gradient(circle at 35% 32%,#f4fdff 0,#b9f3ff 14%,#5ee6ff 42%,#1b5c8a 80%,#0a1a33 100%);box-shadow:0 0 14px rgba(94,230,255,.45)}
 .tile.fx-nova{background:linear-gradient(160deg,rgba(24,34,70,.62),rgba(10,15,32,.55));border:1px solid rgba(94,230,255,.55);box-shadow:0 0 16px rgba(94,230,255,.28),inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 22px rgba(155,140,255,.10)}
 .tile.fx-nova .hd{color:#bfefff}
@@ -3272,7 +3279,7 @@ function disposSheet(){
 
 /* ---------- Thèmes tout-en-un : fond, icônes, widgets et horloge assortis en un seul choix ---------- */
 var THEMES={
-  supernova:{n:'Super Nova (épuré)', fond:'novasobre', ico:{fo:'origine', ca:'aucun', vs:'classique', nm:'normal'}, tuile:{forme:'arrondi', fx:'sobre'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#5ee6ff', accent:'#5ee6ff', opacity:90},
+  supernova:{n:'Super Nova (épuré)', fond:'novasobre', ico:{fo:'origine', ca:'aucun', vs:'classique', nm:'normal', fi:'teinte'}, tuile:{forme:'arrondi', fx:'sobre'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#5ee6ff', accent:'#5ee6ff', opacity:90},
   nova:{n:'Nova', fond:'novanuit', ico:{fo:'origine', ca:'neon', vs:'classique', nm:'normal'}, tuile:{forme:'arrondi', fx:'nova'}, hs:'neon', bs:'neon', ls:'realiste', sans:['an'], acc:'#5ee6ff', accent:'#5ee6ff', opacity:62},
   cartoon:{n:'Cartoon', fond:'ville', ico:{vs:'cartoon', ca:'cartoon', nm:'cartoon'}, tuile:{forme:'bulle', fx:'plein', te:'cartoon'}, hs:'cartoon', bs:'cartoon', ls:'cartoon', acc:'#ffd740'},
   autocollants:{n:'Autocollants', fond:'autocollants', ico:{vs:'autocollant', ca:'autocollant', nm:'autocollant'}, tuile:{forme:'goutte', fx:'plein', te:'autocollant'}, hs:'autocollant', bs:'autocollant', ls:'autocollant', acc:'#64ffda'},
@@ -3306,10 +3313,25 @@ function themeApercu(k){
     '<text x="200" y="165" text-anchor="middle" font-size="84" font-weight="900" font-family="sans-serif" fill="'+(T.tuile.fx==='pastel'?'#1d2433':T.acc)+'" stroke="'+(/cartoon|bd/.test(k)?'#111':'none')+'" stroke-width="5" paint-order="stroke">12:34</text>'+
     [0,1,2,3].map(function(i){ return '<rect x="'+(40+i*86)+'" y="250" width="64" height="64" rx="'+(T.ico.fo==='ronde'?32:16)+'" fill="'+['#5b8cff','#3ddc84','#ff6b5b','#b45cff'][i]+'" stroke="'+(T.ico.ca==='autocollant'?'#fff':T.ico.ca==='neon'?T.acc:'#111')+'" stroke-width="'+(T.ico.ca?6:0)+'"/>'; }).join('')+'</svg>';
 }
+/* Écran Super Nova complet : le thème et la disposition de la maquette (heure, Majordome, rendez-vous, puis 8 applis), sur la page principale */
+function superNovaEcran(){
+  var mp=-1; for(var p=0;p<C.pages.length;p++) if(!isJvPage(p)){ mp=p; break; }
+  if(mp<0){ toast('Pas de page à transformer'); return; }
+  themeAppliquer('supernova');   // garde d'abord l'écran actuel dans « Mes dispositions »
+  var st={forme:'arrondi', fx:'sobre', teinte:'#5ee6ff'};
+  function T(o, c, r, cw, rh){ o.c=c; o.r=r; o.cw=cw; o.rh=rh; Object.keys(st).forEach(function(k){ o[k]=st[k]; }); return o; }
+  var apps=C.pages[mp].filter(function(o){ return o.t==='app' && o.k; }).slice(0,8);
+  var l=[T({t:'clock', w:2, hs:'nova', ht:'g', op:'0'},1,1,4,4), T({t:'majordome', w:2},1,5,4,3), T({t:'nextev', w:2},1,8,4,3)];
+  apps.forEach(function(a, i){ var o=JSON.parse(JSON.stringify(a)); ['an','te','pf','ti','h','full'].forEach(function(k){ delete o[k]; }); o.w=1; l.push(T(o, 1+i%4, 12+Math.floor(i/4)*3, 1, 3)); });
+  C.pages[mp]=l; C.libre=true;
+  save(); theme(); render(); toast('Écran Super Nova appliqué. L\'écran d\'avant est dans Mes dispositions.');
+}
 function themesSheet(){
   var h='<h2>Thèmes tout-en-un</h2><p class="note" style="font-size:13px;color:var(--tx2)">Un seul choix change le fond, les icônes, les widgets et l\'horloge. Ton écran d\'avant est gardé dans « Mes dispositions » pour revenir en arrière.</p><div class="fgrid">'+
     Object.keys(THEMES).map(function(k){ return '<button class="fch'+(C.theme===k?' on':'')+'" data-th="'+k+'">'+themeApercu(k)+'<b>'+esc(THEMES[k].n)+'</b></button>'; }).join('')+'</div>';
+  h+='<div class="stl" style="margin-top:14px"><div class="lbl">Comme la maquette Nova</div><div class="row"><button id="bSuperNova">Écran Super Nova complet (thème et disposition)</button></div><p class="note" style="font-size:12.5px;color:var(--tx2);margin:6px 0 0">Remplace les tuiles de la page principale par l\'heure, Majordome, le prochain rendez-vous et 8 de tes applis. L\'écran d\'avant reste dans « Mes dispositions ».</p></div>';
   openSheet(h, 'themes');
+  $('bSuperNova').onclick=safe(function(){ superNovaEcran(); closeSheet(); },'Super Nova');
   $('sbody').querySelectorAll('[data-th]').forEach(function(b){ b.onclick=safe(function(){ themeAppliquer(b.dataset.th); closeSheet(); },'Thème'); });
 }
 
