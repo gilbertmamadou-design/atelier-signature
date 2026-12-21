@@ -37,7 +37,8 @@
     vert: { idle: [80, 230, 120], listen: [160, 255, 150], speak: [120, 230, 200] },
     ambre: { idle: [255, 180, 70], listen: [255, 215, 110], speak: [255, 200, 140] },
     rouge: { idle: [255, 95, 95], listen: [255, 150, 120], speak: [255, 130, 150], error: [255, 225, 120] },
-    blanc: { idle: [215, 228, 245], listen: [255, 255, 255], speak: [195, 215, 255] }
+    blanc: { idle: [215, 228, 245], listen: [255, 255, 255], speak: [195, 215, 255] },
+    nova: { idle: [94, 230, 255], listen: [150, 245, 255], speak: [155, 140, 255] }
   };
   function theme(name) {
     var p = PALETTES[name] || null;

@@ -322,7 +322,7 @@
 
   /* =========================== 7. Couleur =========================== */
   var COULEURS = { cyan: ['Cyan', '#46d9c2', '#2bb8a3'], bleu: ['Bleu', '#4a9bff', '#2f7be0'], violet: ['Violet', '#a084ff', '#7f62e6'], vert: ['Vert', '#55e07f', '#35b85f'],
-    ambre: ['Ambre', '#ffb547', '#e0952a'], rouge: ['Rouge', '#ff6464', '#e04646'], blanc: ['Blanc', '#dfe9f5', '#b8c8db'] };
+    ambre: ['Ambre', '#ffb547', '#e0952a'], rouge: ['Rouge', '#ff6464', '#e04646'], blanc: ['Blanc', '#dfe9f5', '#b8c8db'], nova: ['Nova', '#5ee6ff', '#2bb8d9'] };
   S.couleur = COULEURS[S.couleur] ? S.couleur : 'cyan';
   function couleur(c) {
     if (!COULEURS[c]) c = 'cyan';
@@ -331,11 +331,15 @@
     var r = document.documentElement.style, k = COULEURS[c];
     if (c === 'cyan') ['--acc', '--acc2', '--line', '--line2'].forEach(function (v) { r.removeProperty(v); });
     else { r.setProperty('--acc', k[1]); r.setProperty('--acc2', k[2]); r.setProperty('--line', k[1] + '1f'); r.setProperty('--line2', k[1] + '3d'); }
+    // Nova : la tenue assortie au thème Nova de Socle (fond bleu nuit, halo cyan et violet)
+    var nova = c === 'nova', NB = { '--bg': '#0b1020', '--bg2': '#121a36', '--bg3': '#182039', '--bg4': '#222b4a', '--onacc': '#04222b' };
+    Object.keys(NB).forEach(function (v) { if (nova) r.setProperty(v, NB[v]); else r.removeProperty(v); });
+    document.documentElement.classList.toggle('mj-nova', nova);
     try { if (MJ.fx && MJ.fx.couleur) MJ.fx.couleur(); } catch (e) { }
   }
   couleur(S.couleur);
   H.couleur = function (p) {
-    if (!COULEURS[p.c]) return X.answer('Couleurs possibles : cyan, bleu, violet, vert, ambre, rouge ou blanc.').done;
+    if (!COULEURS[p.c]) return X.answer('Couleurs possibles : Nova, cyan, bleu, violet, vert, ambre, rouge ou blanc.').done;
     couleur(p.c); X.saveS();
     return X.answer({ say: 'Voilà, je suis en ' + COULEURS[p.c][0].toLowerCase() + '.', k: 'Apparence' }).done;
   };
@@ -560,8 +564,8 @@
     if (/^(?:fin du mode nuit|arrete (?:le )?mode nuit|desactive (?:le )?mode nuit|quitte (?:le )?mode nuit|sors du mode nuit|mode jour)$/.test(t)) return { intent: 'nuit', p: { on: false } };
     if ((m = /^(?:passe|passer|bascule|mets toi|mets|active|activer|lance)?(?: en| le)? ?(?:mode|profil) (maison|domicile|perso|personnel|formation|stage|cours|travail|bureau|boulot|chantier|terrain|atelier)$/.exec(t)) || (m = /^(?:je suis|je suis au|je suis en|je suis sur|je suis a|je suis sur le|je pars au|je pars sur le) (?:la |le |en )?(formation|stage|travail|bureau|chantier|boulot|maison)$/.exec(t)))
       if (PRO[m[1]]) return { intent: 'profil', p: { id: PRO[m[1]] } };
-    if ((m = /^(?:(?:mets|passe|change|changer|habille)(?: toi)?(?: de couleur)?(?: en| au)?|couleur|deviens|sois|prends la couleur|en couleur|change ta couleur(?: en| pour)?|ta couleur(?: en)?) ?(cyan|turquoise|bleu|bleue|violet|violette|mauve|vert|verte|ambre|orange|jaune|dore|rouge|blanc|blanche)$/.exec(t)))
-      return { intent: 'couleur', p: { c: { turquoise: 'cyan', bleue: 'bleu', violette: 'violet', mauve: 'violet', verte: 'vert', orange: 'ambre', jaune: 'ambre', dore: 'ambre', blanche: 'blanc' }[m[1]] || m[1] } };
+    if ((m = /^(?:(?:mets|passe|change|changer|habille)(?: toi)?(?: de couleur)?(?: en| au)?|couleur|deviens|sois|prends la couleur|en couleur|change ta couleur(?: en| pour)?|ta couleur(?: en)?) ?(cyan|turquoise|bleu|bleue|violet|violette|mauve|vert|verte|ambre|orange|jaune|dore|rouge|blanc|blanche|nova|en nova)$/.exec(t)))
+      return { intent: 'couleur', p: { c: { turquoise: 'cyan', bleue: 'bleu', violette: 'violet', mauve: 'violet', verte: 'vert', orange: 'ambre', jaune: 'ambre', dore: 'ambre', blanche: 'blanc', 'en nova': 'nova' }[m[1]] || m[1] } };
     if (/^(?:enregistre|sauvegarde|garde|retiens|memorise)(?: cette| ta| la)? personnalite$/.test(t)) return { intent: 'persona', p: { act: 'save' } };
     var traw = norm(r.raw || t);   // le nom d'une personnalité peut être un mot de réveil, retiré de r.t
     if ((m = /^(?:passe a|passe en|bascule (?:sur|vers|a)|je veux parler a|appelle|reveille|active (?:la )?personnalite|personnalite|mets la personnalite|change de personnalite pour) (.+)$/.exec(traw)) && S.personas.some(function (x) { return norm(x.name) === m[1]; }))
