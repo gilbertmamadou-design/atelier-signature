@@ -819,6 +819,14 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .level.flat .bub{background:#6fd6a4}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(var(--nb) + 84px);background:#262b3a;border:1px solid rgba(255,255,255,.14);padding:12px 14px;border-radius:14px;font-size:14px;z-index:40;transform:translateY(30px);opacity:0;transition:.22s;pointer-events:none}
 #toast.on{transform:none;opacity:1}
+/* Placement libre : le contenu des bulles d'applis (icône, nombre) se règle sur la taille de la bulle, avec de l'air autour */
+body.libre .page:not(.jvpage) .tile:is(.t-app,:has(.gapp)){container-type:size}
+body.libre .page:not(.jvpage) .tile .gapp .lgrand{width:min(58px,70cqh);height:min(58px,70cqh);border-radius:28%}
+body.libre .page:not(.jvpage) .tile:is(.w2,.h2) .gapp .lgrand{width:min(88px,70cqh);height:min(88px,70cqh)}
+body.libre .page:not(.jvpage) .tile .gapp .lgrand .lbadge{transform:scale(.85);transform-origin:top right}
+body.libre .page:not(.jvpage) .tile .gapp .gnb{font-size:min(26px,30cqh)}
+body.libre .page:not(.jvpage) .tile .gapp .gnb small{font-size:min(13px,16cqh)}
+body.libre .page:not(.jvpage) .tile.t-app:not(:has(.gapp)) :is(img,.aic,.lic,.ph){width:min(54px,60cqh,62cqw)!important;height:min(54px,60cqh,62cqw)!important}
 </style>
 </head>
 <body>
