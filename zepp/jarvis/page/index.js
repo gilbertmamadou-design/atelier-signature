@@ -11,7 +11,7 @@ import { LocalStorage } from '@zos/storage'
 import { codec } from '@zos/media'
 import { setPageBrightTime } from '@zos/display'
 import { BasePage } from '@zeppos/zml/base-page'
-import { resume, disposition, bref, heure } from '../shared/vue'
+import { resume, disposition, bref, heure, apparence } from '../shared/vue'
 import { dessiner, effacer, texte, vibrer, micro, enregistreur, oublier, lireFichier, paquetAudio } from '../utils/montre'
 
 const FICHIER = 'jarvis.opus'
@@ -25,6 +25,8 @@ Page(
 
     onInit() {
       try { this.state.etat = JSON.parse(stock.getItem('etat') || 'null') } catch (e) { this.state.etat = null }
+      this.state.choix = stock.getItem('apparence') || 'auto'
+      apparence(this.state.choix, this.state.etat && this.state.etat.couleur)
       try { setPageBrightTime({ brightTime: 30000 }) } catch (e) {}
     },
 
@@ -50,7 +52,8 @@ Page(
     dessiner() {
       effacer(this.state.w)
       const v = resume(this.state.etat || { ok: false, texte: 'Connexion à Majordome…' }, Date.now())
-      this.state.w = dessiner(disposition(v, { ecoute: !!this.state.ecoute, voix: this.state.voix }), (s) => this.agir(s.action), { down: () => this.debutEcoute(), up: () => this.finEcoute() })
+      apparence(this.state.choix, this.state.etat && this.state.etat.couleur)
+      this.state.w = dessiner(disposition(v, { ecoute: !!this.state.ecoute, voix: this.state.voix, choix: this.state.choix }), (s) => this.agir(s.action), { down: () => this.debutEcoute(), up: () => this.finEcoute() })
     },
     // redessiner hors du rappel du bouton touché (on ne supprime pas un widget pendant son propre rappel)
     plusTard() { setTimeout(() => this.dessiner(), 0) },
@@ -63,6 +66,11 @@ Page(
 
     agir(a) {
       if (!a || this.state.occupe) return
+      if (a.a === 'apparence') {   // comme Majordome → Nova → Jarvis → comme Majordome
+        const suite = { auto: 'nova', nova: 'jarvis', jarvis: 'auto' }
+        this.state.choix = suite[this.state.choix] || 'auto'
+        stock.setItem('apparence', this.state.choix); vibrer(); this.plusTard(); return
+      }
       this.state.occupe = true
       const fin = () => { this.state.occupe = false }
       const req = a.a === 'lumieres' ? { method: 'lumieres', params: { action: a.action, id: a.id, nom: a.nom } }

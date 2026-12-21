@@ -80,6 +80,7 @@ public class MajordomeWidget extends AppWidgetProvider {
         long timerAt = 0; String timerLabel = "";
         boolean huePaired = false; int hueOn = -1, hueTotal = 0; String hueErr = null;
         String lastA = null; long lastAt = 0;
+        String couleur = "cyan";   // couleur de Majordome (« nova » : la montre passe en Nova)
         long now = System.currentTimeMillis();
     }
     static String greet(Model m, int hour) { return (hour >= 18 || hour < 5 ? "Bonsoir" : "Bonjour") + (m.sir == null || m.sir.isEmpty() ? "" : " " + m.sir); }
@@ -116,6 +117,7 @@ public class MajordomeWidget extends AppWidgetProvider {
             JSONObject d = new JSONObject(WidgetProvider.prefs(c).getString("data", "{}"));
             m.name = d.optString("name", "Majordome"); if (m.name.isEmpty()) m.name = "Majordome";
             m.sir = d.has("sir") ? d.optString("sir", "") : "Monsieur"; m.wake = d.optBoolean("wake", false);
+            m.couleur = d.optString("couleur", "cyan");
             m.windLimit = d.optInt("windLimit", 45);
             JSONObject wx = d.optJSONObject("wx");
             if (wx != null && m.now - wx.optLong("at") < 3 * 3600000L) { m.temp = wx.optInt("t"); m.wind = wx.optInt("wind"); m.gust = wx.optInt("gust"); m.where = wx.optString("where", ""); m.sky = sky(wx.optInt("code", -1)); }

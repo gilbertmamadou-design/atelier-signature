@@ -7,11 +7,27 @@
 export const W = 480
 export const R = 240
 
-export const C = {
+const JARVIS = {
+  nova: false, nom: 'Jarvis',
   fond: 0x000000, texte: 0xffffff, doux: 0x9aa4b2, sphere: 0x3fe0c5, sphereFond: 0x0b2e2b,
   ok: 0x34d399, prudence: 0xf5a524, danger: 0xef4444, bouton: 0x1d2633, boutonAppui: 0x2b3a4d,
   allume: 0x7a5410, allumeAppui: 0x9a6a14, parler: 0x0f766e, parlerAppui: 0x14a394, ecoute: 0xb91c1c,
 }
+// Nova : bleu nuit, boutons mats, accent cyan et sphère bleue lisse (comme Socle et Majordome en Nova)
+const NOVA = {
+  nova: true, nom: 'Nova',
+  fond: 0x0b1020, texte: 0xe8ecf8, doux: 0xa9b2cc, sphere: 0x5ee6ff, sphereFond: 0x10203c,
+  ok: 0x7cf2a8, prudence: 0xffb86b, danger: 0xff6b8a, bouton: 0x182039, boutonAppui: 0x263055,
+  allume: 0x5a4a1a, allumeAppui: 0x7a6424, parler: 0x1d6f8f, parlerAppui: 0x2b8fb0, ecoute: 0x7b6cff,
+}
+export const C = Object.assign({}, JARVIS)
+/** Apparence : 'nova' ou 'jarvis' (choix de la montre), sinon celle de Majordome (couleur « nova ») */
+export function apparence(choix, couleurMajordome) {
+  const nova = choix === 'nova' || (choix !== 'jarvis' && couleurMajordome === 'nova')
+  Object.assign(C, nova ? NOVA : JARVIS)
+  return nova
+}
+export function libelleApparence(choix) { return choix === 'nova' ? 'Apparence : Nova' : choix === 'jarvis' ? 'Apparence : Jarvis' : 'Apparence : comme Majordome' }
 
 const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']
@@ -73,8 +89,14 @@ export function corde(y, marge) {
 export function disposition(v, opts) {
   const o = opts || {}
   const L = []
-  // sphère : halo et points d'une sphère de Fibonacci (même idée que le fond animé du téléphone)
   const cx = 240, cy = 86, rs = 44
+  if (C.nova) {
+    // Nova : fond bleu nuit sur toute la page, sphère lisse (image), halo violet quand la montre écoute
+    L.push({ id: 'fondNova', type: 'RECT', x: 0, y: 0, w: 480, h: 1400, radius: 0, color: C.fond })
+    L.push({ id: 'halo', type: 'CIRCLE', center_x: cx, center_y: cy, radius: rs + 14, color: o.ecoute ? C.ecoute : C.sphereFond, alpha: 255 })
+    L.push({ id: 'sphere', type: 'IMG', x: cx - 56, y: cy - 56, w: 112, h: 112, src: 'nova-sphere.png' })
+  } else {
+  // sphère : halo et points d'une sphère de Fibonacci (même idée que le fond animé du téléphone)
   L.push({ id: 'halo', type: 'CIRCLE', center_x: cx, center_y: cy, radius: rs + 16, color: C.sphereFond, alpha: 255 })
   const n = 34, ang = Math.PI * (3 - Math.sqrt(5)), rotY = 0.6, rotX = 0.35
   for (let i = 0; i < n; i++) {
@@ -86,6 +108,7 @@ export function disposition(v, opts) {
     L.push({ id: 'p' + i, type: 'CIRCLE', center_x: Math.round(cx + x1 * rs), center_y: Math.round(cy + y2 * rs), radius: depth > 0.5 ? 4 : 3, color: C.sphere, alpha: Math.round(70 + 185 * depth) })
   }
   L.push({ id: 'coeur', type: 'CIRCLE', center_x: cx, center_y: cy, radius: 9, color: o.ecoute ? C.ecoute : C.sphere, alpha: 255 })
+  }
   L.push({ id: 'heure', type: 'TEXT', x: 90, y: 138, w: 300, h: 72, text: v.heure, text_size: 64, color: C.texte })
   L.push({ id: 'date', type: 'TEXT', x: 70, y: 208, w: 340, h: 32, text: v.date, text_size: 26, color: C.doux })
   if (v.erreur) {
@@ -106,8 +129,9 @@ export function disposition(v, opts) {
   btn('bonjour', 'Bonjour', { a: 'routine', id: 'matin' })
   btn('nuit', 'Bonne nuit', { a: 'routine', id: 'nuit' })
   btn('clim', 'Ouvrir la clim (téléphone)', { a: 'clim' }, { text_size: 28 })
+  btn('apparence', libelleApparence(o.choix), { a: 'apparence' }, { text_size: 26 })
   if (v.derniere) { L.push({ id: 'derniere', type: 'TEXT', x: 50, y, w: 380, h: 120, text: '« ' + v.derniere + ' »', text_size: 24, color: C.doux, wrap: true }); y += 130 }
-  L.push({ id: 'fin', type: 'TEXT', x: 140, y: y + 10, w: 200, h: 30, text: 'Jarvis · Majordome', text_size: 20, color: C.doux })
+  L.push({ id: 'fin', type: 'TEXT', x: 140, y: y + 10, w: 200, h: 30, text: C.nom + ' · Majordome', text_size: 20, color: C.doux })
   return L
 }
 
@@ -116,6 +140,7 @@ export function reponse(r) {
   const x = r || {}
   const t = String(x.texte || (x.ok === false ? 'Erreur.' : 'C\'est fait.'))
   const L = []
+  if (C.nova) L.push({ id: 'fondNova', type: 'RECT', x: 0, y: 0, w: 480, h: 1400, radius: 0, color: C.fond })
   if (x.entendu) L.push({ id: 'entendu', type: 'TEXT', x: 70, y: 40, w: 340, h: 60, text: '« ' + couper(x.entendu, 60) + ' »', text_size: 24, color: C.doux, wrap: true })
   const y0 = x.entendu ? 104 : 60
   const lignes = Math.max(2, Math.ceil(t.length / 22))

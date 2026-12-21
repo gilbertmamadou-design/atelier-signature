@@ -3623,6 +3623,7 @@ public class MajordomeBridge {
             }
             o.put("lumieres", l.put("pieces", rooms));
             if (m.lastA != null && now - m.lastAt < 12 * 3600000L) o.put("derniere", clip(m.lastA, 120));
+            o.put("couleur", m.couleur);
             return o.toString();
         }
         static org.json.JSONObject room(org.json.JSONObject r) throws org.json.JSONException { return new org.json.JSONObject().put("id", r.optString("id")).put("nom", clip(r.optString("name", "Pièce"), 18)).put("on", r.optBoolean("on")); }
