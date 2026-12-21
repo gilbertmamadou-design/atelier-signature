@@ -165,8 +165,26 @@
     o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime((vol || 0.12) * (S.volume || 1), t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
     o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + 0.02);
   }
+  // Nova : notes douces et cristallines (sinus doublé d'un sinus désaccordé), assorties au thème Nova
+  function novaTone(f, d, when, vol, f2) {
+    var a = audio(); if (!a) return;
+    [[1, 1], [1.004, .55], [2, .18]].forEach(function (h, i) {
+      var o = a.createOscillator(), g = a.createGain(), t = a.currentTime + (when || 0), v = (vol || 0.11) * h[1] * (S.volume || 1);
+      o.type = i === 2 ? 'triangle' : 'sine'; o.frequency.setValueAtTime(f * h[0], t); if (f2) o.frequency.exponentialRampToValueAtTime(f2 * h[0], t + d * 0.8);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + 0.05);
+    });
+  }
   function beep(k) {
     if (!S.beeps && k !== 'alarm') return;
+    if (S.couleur === 'nova') {
+      if (k === 'start') { novaTone(880, 0.22); novaTone(1318.5, 0.32, 0.07); }               // j'écoute : deux notes qui montent
+      else if (k === 'end') { novaTone(1318.5, 0.2); novaTone(987.8, 0.3, 0.07); }           // fin d'écoute : elles redescendent
+      else if (k === 'error') novaTone(523.3, 0.4, 0, 0.12, 392);
+      else if (k === 'ok') novaTone(1568, 0.25, 0, 0.09);
+      else if (k === 'alarm') { [880, 1108.7, 1318.5, 1760].forEach(function (f, i) { novaTone(f, 0.35, i * 0.14, 0.22); }); novaTone(1760, 0.5, 0.7, 0.22); }
+      return;
+    }
     if (k === 'start') { tone(660, 0.09); tone(990, 0.12, 0.08); }
     else if (k === 'end') { tone(880, 0.08); tone(587, 0.12, 0.07); }
     else if (k === 'error') { tone(300, 0.18, 0, 0.1, 'triangle'); }
