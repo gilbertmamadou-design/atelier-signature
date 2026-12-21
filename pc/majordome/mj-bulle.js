@@ -13,6 +13,8 @@
   if (!X.ANDROID || !B || !B.bulle) return;
   function J(s) { try { return JSON.parse(s) || {}; } catch (e) { return {}; } }
   function etat() { return J(B.bulle('etat')); }
+  var NCOUL = ['#ffb84d', '#8fd3ff', '#ff7aa8', '#9dff9d', '#c3a6ff', '#ffe066', '#ff6b4a', '#e8eef7'];
+  function nova(on) { B.bulle('look:' + (on ? 'nova' : 'sphere')); }
   function afficher(on, dire) {
     var r = J(B.bulle(on ? 'on' : 'off'));
     S.bulle = on; X.saveS();
@@ -40,6 +42,13 @@
   var prevPre = MJ.preHandle;
   MJ.preHandle = function (text, via) {
     var t = norm(text);
+    // « affiche Nova partout », « mets Nova en bulle », « cache Nova »
+    if (/\bnova\b/.test(t) && /\b(bulle|partout|par dessus|ecran|ecrans|affiche|montre|mets|cache|enleve|retire)\b/.test(t)) {
+      if (/\b(cache|enleve|retire|masque|ferme|arrete|desactive|plus de)\b/.test(t)) { afficher(false, false); X.answer('Nova se repose. Dites « affiche Nova partout » pour la faire revenir.'); return true; }
+      nova(true); if (afficher(true, false)) X.answer('Voici Nova ! Elle flotte par-dessus vos applis : touchez-la pour me parler, glissez-la sur la croix pour la fermer.');
+      else X.answer('Pour afficher Nova par-dessus vos applis, autorisez Majordome à s\'afficher par-dessus les autres applis, puis redemandez.');
+      return true;
+    }
     if (/\b(bulle|bulle flottante)\b/.test(t) && !/\b(pc|ordinateur)\b/.test(t)) {
       if (/\b(cache|caches|enleve|retire|masque|ferme|supprime|arrete|desactive|plus de)\b/.test(t)) { afficher(false); return true; }
       if (/\b(affiche|montre|mets|active|ouvre|remets|lance|veux)\b/.test(t)) { afficher(true); return true; }
@@ -51,13 +60,18 @@
   MJ.settingsExtra = function () {
     var e = etat();
     return (prevExtra ? prevExtra() : '') + '<div class="sect" id="f-bulle">Bulle flottante</div>' +
-      '<div class="set"><div class="t">Bulle par-dessus les autres applis<small>' + (e.autorise === false ? 'Il faut d\'abord autoriser l\'affichage par-dessus les autres applis' : 'Touchez-la pour me parler de n\'importe où ; glissez-la sur la croix pour la fermer') + '</small></div><label class="sw"><input type="checkbox" id="bulleOn"' + (e.on ? ' checked' : '') + '><span></span></label></div>';
+      '<div class="set"><div class="t">Bulle par-dessus les autres applis<small>' + (e.autorise === false ? 'Il faut d\'abord autoriser l\'affichage par-dessus les autres applis' : 'Touchez-la pour me parler de n\'importe où ; glissez-la sur la croix pour la fermer') + '</small></div><label class="sw"><input type="checkbox" id="bulleOn"' + (e.on ? ' checked' : '') + '><span></span></label></div>' +
+      '<div class="set"><div class="t">Apparence de la bulle<small>Nova, la mascotte de Socle, flotte, cligne des yeux et vous fait coucou</small></div><select class="in" id="bulleLook"><option value="sphere"' + (e.look !== 'nova' ? ' selected' : '') + '>Sphère</option><option value="nova"' + (e.look === 'nova' ? ' selected' : '') + '>Nova</option></select></div>' +
+      '<div class="set" id="bulleCols"' + (e.look === 'nova' ? '' : ' style="display:none"') + '><div class="t">Couleur de Nova</div><div style="display:flex;flex-wrap:wrap;gap:8px">' + NCOUL.map(function (c) { return '<button class="ncol" data-col="' + c + '" aria-label="Couleur ' + c + '" style="width:30px;height:30px;border-radius:50%;background:' + c + ';border:3px solid ' + (String(e.col).toLowerCase() === c ? '#fff' : 'transparent') + '"></button>'; }).join('') + '</div></div>';
   };
   MJ.settingsBind = function (b) {
     if (prevBind) prevBind(b);
     var c = document.getElementById('bulleOn');
     if (c) c.onchange = function () { if (!afficher(this.checked, false) && this.checked) { this.checked = false; X.toast('Autorisez l\'affichage par-dessus les autres applis, puis réactivez la bulle.'); } };
+    var lk = document.getElementById('bulleLook'), cols = document.getElementById('bulleCols');
+    if (lk) lk.onchange = function () { nova(this.value === 'nova'); if (cols) cols.style.display = this.value === 'nova' ? '' : 'none'; X.toast(this.value === 'nova' ? 'Nova flottera par-dessus vos applis' : 'Bulle en sphère'); };
+    if (cols) cols.onclick = function (ev) { var b = ev.target.closest('[data-col]'); if (!b) return; B.bulle('col:' + b.dataset.col); [].forEach.call(cols.querySelectorAll('[data-col]'), function (x) { x.style.borderColor = x === b ? '#fff' : 'transparent'; }); };
   };
-  if (Array.isArray(X.HELP)) X.HELP.push(['Bulle flottante', ['affiche la bulle', 'cache la bulle']]);
-  MJ.bulle = { afficher: afficher };
+  if (Array.isArray(X.HELP)) X.HELP.push(['Bulle flottante', ['affiche la bulle', 'cache la bulle', 'affiche Nova partout', 'cache Nova']]);
+  MJ.bulle = { afficher: afficher, nova: nova };
 })();

@@ -436,7 +436,9 @@ public class MajordomeBridge {
         try {
             if ("on".equals(what) || "off".equals(what)) { boolean ok = MajordomeBulle.regler(c, "on".equals(what)); return new JSONObject().put("ok", ok).put("on", MajordomeBulle.active(c)).put("autorise", MajordomeBulle.autorise(c)).toString(); }
             if ("listen".equals(what) || "think".equals(what) || "speak".equals(what) || "idle".equals(what)) { MajordomeBulle.etat = what; return "{}"; }
-            return new JSONObject().put("on", MajordomeBulle.active(c)).put("autorise", MajordomeBulle.autorise(c)).toString();
+            if (what.startsWith("look:")) { MajordomeBulle.apparence(c, what.substring(5), null); return "{}"; }
+            if (what.startsWith("col:")) { MajordomeBulle.apparence(c, null, what.substring(4)); return "{}"; }
+            return new JSONObject().put("on", MajordomeBulle.active(c)).put("autorise", MajordomeBulle.autorise(c)).put("look", MajordomeBulle.look(c)).put("col", c.getSharedPreferences(MajordomeBulle.PREFS, Context.MODE_PRIVATE).getString("col", "#ffb84d")).toString();
         } catch (Throwable t) { return "{}"; }
     }
     /** La dernière demande d'écoute vient-elle de la bulle ? (la page rend alors la main à l'appli d'avant après la réponse) */
