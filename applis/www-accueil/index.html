@@ -703,6 +703,7 @@ body.modenuit #masc{filter:brightness(.8)}
 .surprise.part{opacity:0;transition:opacity .5s}
 @keyframes spIn{from{opacity:0}}@keyframes spPop{from{transform:scale(.3) rotate(-10deg)}}
 /* Raccourcis, pas, formation, photo du jour */
+.nvp{display:flex;flex-direction:column;gap:7px;margin-top:8px}.nvp button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--tile-b);color:inherit;text-align:left}.nvp .nt{display:flex;flex-direction:column;gap:2px;min-width:0;background:none!important;padding:0!important;border:0!important;box-shadow:none!important;width:auto!important;height:auto!important}.nvp b{font-size:13.5px;font-weight:600}.nvp small{font-size:11.5px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nvp i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--acc);border:1px solid var(--tile-b);font-size:14px}.nvp i.on{background:var(--acc);color:#04222b;border-color:transparent}
 .rac{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px}.rac.large{grid-template-columns:repeat(4,1fr)}
 .rac button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid var(--tile-b);color:inherit}
 .rac button span{font-size:22px}.rac button small{font-size:11.5px;color:var(--tx2)}
@@ -1033,7 +1034,7 @@ var TYPES = {
   meteoapp:{n:'Météo : aujourd\'hui',i:'sun',w:2}, reseau:{n:'Réseau : connexion, débit et VPN',i:'web',w:1}, lecteur:{n:'Lecteur PDF : documents récents',i:'pdf',w:2}, solaire:{n:'Solaire : dernier projet',i:'solar',w:1}, presentation:{n:'Présentation : dernière présentation',i:'easel',w:1}, voyage:{n:'Carnet de voyage : dernier carnet',i:'stamp',w:1}, majordome:{n:'Majordome : commande vocale',i:'orb',w:1}, mjpanel:{n:'Majordome : panneau d\'accueil (sphère et résumé)',i:'orb',w:2,tall:1,h:2}, texte:{n:'Texte : dernier document',i:'doc',w:1}, tableur:{n:'Tableur : dernier classeur',i:'sheet',w:1}, actu:{n:'Actualités : l\'essentiel',i:'news',w:2}, power:{n:'Éteindre le téléphone',i:'power',w:1}, mag:{n:'Mes applis MAG',i:'mag',w:2}, note:{n:'Note rapide',i:'note',w:1},
   ciel:{n:'Ciel du moment (animé)',i:'sun',w:2}, lune:{n:'Phase de la lune',i:'moon',w:1}, journee:{n:'Ma journée : jour, semaine, mois, année',i:'clock',w:2},
   aquarium:{n:'Aquarium (animé)',i:'sun',w:2}, feu:{n:'Feu de cheminée (animé)',i:'sun',w:2}, plante:{n:'Ma plante qui pousse',i:'sun',w:1}, fetes:{n:'Prochaine fête : compte à rebours',i:'cal',w:1},
-  dossier:{n:'Dossier d\'applis',i:'grid',w:1}, raccourcis:{n:'Raccourcis : lampe, Wi-Fi, son…',i:'bolt',w:2}, pas:{n:'Mes pas',i:'star',w:2}, formation:{n:'Ma formation (agenda)',i:'cal',w:2}, photojour:{n:'Ma photo du jour',i:'photo',w:1}, lejour:{n:'Le jour : soleil et proverbe',i:'sun',w:2}, moment:{n:'Applis du moment',i:'star',w:2}, tempsecran:{n:'Temps d\'écran',i:'clock',w:2},
+  dossier:{n:'Dossier d\'applis',i:'grid',w:1}, novapanel:{n:'Panneau Nova',i:'bolt',w:2,tall:1}, raccourcis:{n:'Raccourcis : lampe, Wi-Fi, son…',i:'bolt',w:2}, pas:{n:'Mes pas',i:'star',w:2}, formation:{n:'Ma formation (agenda)',i:'cal',w:2}, photojour:{n:'Ma photo du jour',i:'photo',w:1}, lejour:{n:'Le jour : soleil et proverbe',i:'sun',w:2}, moment:{n:'Applis du moment',i:'star',w:2}, tempsecran:{n:'Temps d\'écran',i:'clock',w:2},
   morpion:{n:'Morpion (jeu)',i:'grid',w:1}, memoire:{n:'Jeu de mémoire',i:'grid',w:1}, taches:{n:'Ma liste de tâches',i:'check',w:2,tall:1}, minuteur:{n:'Minuteur (sablier)',i:'clock',w:2},
   app:{n:'Une appli',i:'grid',w:1,pick:1}, contact:{n:'Un contact',i:'user',w:1,pick:1}, link:{n:'Un site web',i:'link',w:1,pick:1},
   lumieres:{n:'Lumières : pièces et scènes',i:'bulb',w:2,tall:1}, volets:{n:'Volets roulants',i:'blind',w:2,tall:1},
@@ -1412,6 +1413,7 @@ function tileBody(cfg){
     case 'fetes': body = fetesHtml(); break;
     case 'dossier': body = dossierHtml(cfg); break;
     case 'raccourcis': body = raccourcisHtml(cfg); break;
+    case 'novapanel': body = novaPanelHtml(cfg); break;
     case 'pas': body = pasHtml(cfg); break;
     case 'formation': body = formationHtml(); break;
     case 'photojour': body = photoJourHtml(cfg); break;
@@ -2789,6 +2791,7 @@ function clicAccueil(e){
     if(k2==='tache-add' && o0){ var tx=prompt('Nouvelle tâche'); if(tx&&tx.trim()){ o0.items=o0.items||[]; o0.items.push({t:tx.trim().slice(0,80), ok:false}); if(o0.items.length>15) o0.items.shift(); save(); refresh('taches'); } return; }
     if(k2==='tache-clean' && o0){ o0.items=(o0.items||[]).filter(function(x){ return !x.ok; }); save(); refresh('taches'); return; }
     if(k2==='rac'){ raccourci(act.dataset.w); return; }
+    if(k2==='nvp'){ novaPanel(act.dataset.w); return; }
     if(k2==='pas-ok'){ A && A.homeAsk && A.homeAsk('pas'); return; }
     if(k2==='pas-obj' && o0){ var ob=prompt('Objectif de pas par jour', o0.obj||6000); if(ob && +ob>=500){ o0.obj=Math.min(50000, Math.round(+ob)); save(); refresh('pas'); } return; }
     if(k2==='form-route'){ A.homeOpen('url', 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(act.dataset.l)); return; }
@@ -3687,6 +3690,21 @@ function surprisesJour(){
   if(C.anniv && C.anniv===md) surprise('🎂 Joyeux anniversaire'+(C.prenom?' '+C.prenom:'')+' !', 'anniv-'+cle);
   else if(md==='01-01') surprise('🎆 Bonne année '+d.getFullYear()+' !', 'an-'+cle);
   else if(md==='12-25') surprise('🎄 Joyeux Noël !', 'noel-'+cle);
+}
+/* ---------- Panneau Nova : le thème et les réglages du téléphone que Socle a le droit de toucher, en une tuile ---------- */
+var NVP=[['theme','Thème Nova','Fond, tuiles et horloge assortis'],['mj','Majordome en Nova','La sphère bleue et l\'écran épuré'],['bulle','Bulle Nova','Majordome par-dessus toutes les applis'],['dnd','Ne pas déranger','Ouvre le réglage d\'Android'],['display','Écran et luminosité','Ouvre le réglage d\'Android']];
+function novaPanelHtml(cfg){
+  return '<div class="hd">'+ic('bolt')+'Panneau Nova</div><div class="nvp">'+NVP.map(function(r){
+    var on = r[0]==='theme' && C.theme==='nova';
+    return '<button data-act="nvp" data-w="'+r[0]+'"><span class="nt"><b>'+esc(r[1])+'</b><small>'+esc(on?'Actif':r[2])+'</small></span><i class="'+(on?'on':'')+'">'+(on?'✓':'›')+'</i></button>';
+  }).join('')+'</div>';
+}
+function novaPanel(w){
+  sfx('pop');
+  if(w==='theme'){ if(C.theme==='nova'){ toast('Le thème Nova est déjà appliqué'); return; } themeAppliquer('nova'); return; }
+  if(w==='mj' || w==='bulle'){ if(!A || !app(MJ)){ toast('Il faut l\'appli Majordome'); return; } mjAct({cmd: w==='mj' ? 'passe en Nova' : 'affiche Nova partout', back:1}); return; }
+  if(!A) return toast('Disponible dans l\'application');
+  A.homeOpen(w, '');
 }
 /* ---------- Raccourcis rapides : lampe, Wi-Fi, Bluetooth, son, ne pas déranger… ---------- */
 var RAC=[['lampe','🔦','Lampe'],['wifi','📶','Wi-Fi'],['bluetooth','🔵','Bluetooth'],['volume','🔊','Son'],['dnd','🌙','Ne pas déranger'],['display','☀️','Écran'],['location','📍','Position'],['hotspot','📡','Partage']];
