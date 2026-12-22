@@ -1,0 +1,100 @@
+{
+ "id": "mag-formation-13",
+ "appId": 1093252,
+ "nom": "MAG Formation 13",
+ "fond": "radial",
+ "c1": "#0b1116",
+ "c2": "#17212A",
+ "accent": "#F28A2E",
+ "texte": "#E7EDF2",
+ "doux": "#9fb0bd",
+ "anneau": "aucun",
+ "aod": "heure_date",
+ "blocs": [
+  {
+   "t": "panneau",
+   "x": 240,
+   "y": 118,
+   "l": 132,
+   "h": 132,
+   "r": 10,
+   "style": "plein",
+   "couleur": "#FFFEF9"
+  },
+  {
+   "t": "image",
+   "motif": "perso",
+   "img": "data:image/png;base64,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",
+   "x": 240,
+   "y": 118,
+   "taille": 120,
+   "rot": 0,
+   "couleur": "auto"
+  },
+  {
+   "t": "info",
+   "d": "coeur",
+   "x": 108,
+   "y": 150,
+   "style": "simple",
+   "taille": "s",
+   "couleur": "#F28A2E"
+  },
+  {
+   "t": "meteo",
+   "x": 372,
+   "y": 150,
+   "taille": "s",
+   "icone": "couleur",
+   "minmax": false
+  },
+  {
+   "t": "heure",
+   "x": 240,
+   "y": 262,
+   "taille": 90,
+   "police": "moderne",
+   "effet": "aucun",
+   "couleur": "texte"
+  },
+  {
+   "t": "date",
+   "format": "court",
+   "x": 240,
+   "y": 326,
+   "taille": 20,
+   "police": "nette",
+   "effet": "aucun",
+   "couleur": "doux",
+   "jour": "#F28A2E"
+  },
+  {
+   "t": "panneau",
+   "x": 240,
+   "y": 392,
+   "l": 290,
+   "h": 58,
+   "r": 8,
+   "style": "sombre",
+   "couleur": "#2a3642"
+  },
+  {
+   "t": "info",
+   "d": "pas",
+   "x": 178,
+   "y": 392,
+   "style": "ligne",
+   "taille": "s",
+   "couleur": "#F28A2E"
+  },
+  {
+   "t": "info",
+   "d": "batterie",
+   "x": 304,
+   "y": 392,
+   "style": "ligne",
+   "taille": "s",
+   "couleur": "#5AB4E6"
+  }
+ ]
+}
