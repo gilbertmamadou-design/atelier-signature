@@ -3257,6 +3257,48 @@ var FONDS={
       '<g style="transform-origin:200px 450px;animation:lRot 110s linear infinite reverse"><ellipse cx="200" cy="450" rx="128" ry="128" fill="none" stroke="#9b8cff" stroke-width="1" opacity=".35"/><circle cx="200" cy="328" r="3.5" fill="#5ee6ff"/></g>'+
       '<g class="nsph" style="transform-origin:200px 450px"><circle cx="200" cy="450" r="96" fill="url(#fnn3)"/>'+
       '<circle cx="200" cy="450" r="96" fill="none" style="stroke:var(--sph-mid,#5ee6ff)" stroke-width="1.5" opacity=".6"/></g>'; }},
+  hyper:{n:'Hyperespace (étoiles filantes)', f:function(){
+    // traînées d'étoiles qui partent du centre, comme un saut dans l'hyperespace
+    var tr=''; for(var k=0;k<60;k++){ var a=k*137.5*Math.PI/180, l=40+(k*53)%140, c=k%3?'#bff9ff':(k%2?'#b38cff':'#7df9ff');
+      tr+='<line x1="0" y1="0" x2="0" y2="'+(-l)+'" stroke="'+c+'" stroke-width="'+(k%5?1.3:2.2)+'" stroke-linecap="round" opacity=".8" transform="rotate('+(a*180/Math.PI).toFixed(1)+')" style="animation:fhy '+(1.6+(k%7)*.25).toFixed(2)+'s linear infinite;animation-delay:-'+((k*0.37)%2).toFixed(2)+'s"/>'; }
+    var hud='<g fill="none" stroke="#7df9ff" stroke-width="2" opacity=".5"><path d="M16 60 V16 H60"/><path d="M340 16 H384 V60"/><path d="M16 800 V844 H60"/><path d="M340 844 H384 V800"/></g>';
+    return '<style>@keyframes fhy{0%{transform:var(--r) translateY(-20px) scaleY(.2);opacity:0}15%{opacity:.9}100%{transform:var(--r) translateY(-420px) scaleY(1.6);opacity:0}}</style>'+
+      '<defs><radialGradient id="fhy1" cx=".5" cy=".46" r=".7"><stop offset="0" stop-color="#2a1a5e"/><stop offset=".45" stop-color="#0c0b2a"/><stop offset="1" stop-color="#03040f"/></radialGradient>'+
+      '<radialGradient id="fhy2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e8fdff" stop-opacity=".9"/><stop offset=".3" stop-color="#7df9ff" stop-opacity=".35"/><stop offset="1" stop-color="#7df9ff" stop-opacity="0"/></radialGradient></defs>'+
+      '<rect width="400" height="860" fill="url(#fhy1)"/><g transform="translate(200 400)">'+tr.replace(/transform="rotate\(([-\d.]+)\)" style="/g,'style="--r:rotate($1deg);transform:rotate($1deg);')+'</g>'+
+      '<circle class="fclign" style="animation-duration:3s" cx="200" cy="400" r="70" fill="url(#fhy2)"/>'+hud; }},
+  cyberpunk:{n:'Cyberpunk (ville néon sous la pluie)', f:function(){
+    var bat='', fen=''; [[0,520,70],[60,430,60],[115,560,50],[160,380,80],[235,470,55],[285,350,70],[350,500,60]].forEach(function(b,i){ bat+='<rect x="'+b[0]+'" y="'+b[1]+'" width="'+b[2]+'" height="'+(860-b[1])+'" fill="'+(i%2?'#140a24':'#0e0719')+'"/>';
+      for(var y=b[1]+14;y<820;y+=22) for(var x=b[0]+8;x<b[0]+b[2]-8;x+=14) if(((x*7+y*3+i)%5)<2) fen+='<rect x="'+x+'" y="'+y+'" width="6" height="9" fill="'+(((x+y)%3)?'#ff2bd6':'#2bf6ff')+'" opacity="'+(.35+((x+y)%4)*.15).toFixed(2)+'"/>'; });
+    var pl=''; for(var k=0;k<40;k++) pl+='<line x1="'+((k*41)%400)+'" y1="0" x2="'+((k*41)%400-14)+'" y2="38" stroke="#9fd8ff" stroke-width="1" opacity=".35" style="animation:fcyP '+(0.9+(k%5)*.18).toFixed(2)+'s linear infinite;animation-delay:-'+((k*.23)%1.5).toFixed(2)+'s"/>';
+    return '<style>@keyframes fcyP{from{transform:translate(0,-60px)}to{transform:translate(-40px,900px)}}</style>'+
+      '<defs><linearGradient id="fcy1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0630"/><stop offset=".6" stop-color="#2d0b45"/><stop offset="1" stop-color="#ff2bd6" stop-opacity=".35"/></linearGradient></defs>'+
+      '<rect width="400" height="860" fill="url(#fcy1)"/><circle cx="300" cy="200" r="60" fill="#ff2bd6" opacity=".18"/>'+
+      '<g opacity=".95">'+bat+fen+'</g>'+
+      '<rect class="fclign" style="animation-duration:2.2s" x="172" y="400" width="56" height="14" rx="3" fill="none" stroke="#2bf6ff" stroke-width="2"/><rect class="fclign" style="animation-duration:3.1s" x="296" y="370" width="48" height="10" rx="3" fill="none" stroke="#ff2bd6" stroke-width="2"/>'+pl; }},
+  psyche:{n:'Psychédélique (spirale arc-en-ciel)', f:function(){
+    var c=['#ff3d7f','#ff9f1c','#ffe14d','#3dffa1','#3dc8ff','#9b5cff']; var an='';
+    for(var k=16;k>0;k--) an+='<circle r="'+(k*30)+'" fill="'+c[k%6]+'"/>';
+    var sp=''; for(var k=0;k<12;k++) sp+='<path d="M0 0 Q120 -60 260 -10 T520 40" fill="none" stroke="'+c[k%6]+'" stroke-width="14" opacity=".55" transform="rotate('+(k*30)+')"/>';
+    return '<style>@keyframes fpsR{to{transform:rotate(360deg)}}@keyframes fpsP{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}</style>'+
+      '<rect width="400" height="860" fill="#1a0a2a"/>'+
+      '<g transform="translate(200 430)"><g style="animation:fpsP 6s ease-in-out infinite">'+an+'</g>'+
+      '<g style="animation:fpsR 40s linear infinite">'+sp+'</g>'+
+      '<g style="animation:fpsR 25s linear infinite reverse;opacity:.5">'+sp.replace(/stroke-width="14"/g,'stroke-width="6"')+'</g>'+
+      '<circle r="38" fill="#1a0a2a"/><circle r="26" fill="none" stroke="#ffe14d" stroke-width="4"/><circle r="12" fill="#ff3d7f"/></g>'+
+      '<rect width="400" height="860" fill="#12061e" opacity=".42"/>'; }},
+  synthwave:{n:'Synthwave (soleil rétro des années 80)', f:function(){
+    var gr=''; for(var k=0;k<14;k++){ var y=560+Math.pow(k,1.7)*6; gr+='<line x1="0" y1="'+y.toFixed(1)+'" x2="400" y2="'+y.toFixed(1)+'" stroke="#ff4fd8" stroke-width="'+(1+k*.12).toFixed(2)+'" opacity=".8" class="fswL"/>'; }
+    for(var k=-10;k<=10;k++) gr+='<line x1="'+(200+k*14)+'" y1="560" x2="'+(200+k*80)+'" y2="860" stroke="#ff4fd8" stroke-width="1.4" opacity=".7"/>';
+    var bd=''; [0,1,2,3,4,5].forEach(function(i){ bd+='<rect x="90" y="'+(470+i*15)+'" width="220" height="'+(3+i*1.5)+'" fill="#2a0d3e"/>'; });
+    return '<style>@keyframes fswG{from{transform:translateY(0)}to{transform:translateY(24px)}}.fswL{animation:fswG 1.4s linear infinite}</style>'+
+      '<defs><linearGradient id="fsw1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140628"/><stop offset=".5" stop-color="#3a0d5c"/><stop offset=".65" stop-color="#2a0d3e"/><stop offset="1" stop-color="#0d0418"/></linearGradient>'+
+      '<linearGradient id="fsw2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe14d"/><stop offset=".55" stop-color="#ff7a3d"/><stop offset="1" stop-color="#ff3dbb"/></linearGradient>'+
+      '<clipPath id="fsw3"><rect x="0" y="0" width="400" height="560"/></clipPath><clipPath id="fsw4"><rect x="0" y="560" width="400" height="300"/></clipPath></defs>'+
+      '<rect width="400" height="860" fill="url(#fsw1)"/>'+
+      '<g clip-path="url(#fsw3)"><circle class="fclign" style="animation-duration:5s" cx="200" cy="470" r="120" fill="url(#fsw2)"/>'+bd+
+      '<path d="M0 560 L70 470 L120 520 L180 440 L240 525 L300 460 L360 520 L400 490 L400 560Z" fill="#1d0833" stroke="#ff4fd8" stroke-width="1.5"/></g>'+
+      '<g clip-path="url(#fsw4)"><rect y="560" width="400" height="300" fill="#12041f"/>'+gr+'</g>'; }},
   magf:{n:'MAG Formation 13 (échafaudage et logo)', f:function(){
     var lo=''; [[60,140,18,'#F28A2E'],[340,90,12,'#5AB4E6'],[320,300,9,'#F28A2E'],[70,380,8,'#5AB4E6']].forEach(function(d){ lo+='<rect x="'+(d[0]-d[2])+'" y="'+(d[1]-d[2])+'" width="'+(2*d[2])+'" height="'+(2*d[2])+'" fill="none" stroke="'+d[3]+'" stroke-width="2" opacity=".35" transform="rotate(45 '+d[0]+' '+d[1]+')"/>'; });
     // échafaudage dessiné (charte : montants gris acier, garde-corps orange, diagonales bleues), 3 travées et 3 niveaux
@@ -3474,6 +3516,10 @@ function disposSheet(){
 
 /* ---------- Thèmes tout-en-un : fond, icônes, widgets et horloge assortis en un seul choix ---------- */
 var THEMES={
+  hyper:{n:'Hyperespace', complet:1, fond:'hyper', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'neon', bs:'neon', ls:'realiste', sans:['an'], acc:'#7df9ff', accent:'#7df9ff', opacity:78, mat:['rgba(10,10,40,.72)','#3a3a8a'], nic:['#121040','#3a3a8a'], mj:'cyan', sons:'nova'},
+  cyberpunk:{n:'Cyberpunk', complet:1, fond:'cyberpunk', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'carre', fx:'mat'}, hs:'neon', bs:'neon', ls:'realiste', sans:['an'], acc:'#ff2bd6', accent:'#ff2bd6', opacity:82, mat:['rgba(20,6,34,.82)','#ff2bd6'], nic:['#1e0833','#7a1f6e'], mj:'violet', sons:'nova'},
+  psyche:{n:'Psychédélique', complet:1, fond:'psyche', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'bulle', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#ffe14d', accent:'#ffe14d', opacity:84, mat:['rgba(26,10,42,.84)','#9b5cff'], nic:['#2a1145','#9b5cff'], mj:'ambre', sons:'nova'},
+  synthwave:{n:'Synthwave', complet:1, fond:'synthwave', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'neon', bs:'neon', ls:'realiste', sans:['an'], acc:'#ff7edb', accent:'#ff7edb', opacity:82, mat:['rgba(30,8,50,.8)','#6a2a8a'], nic:['#2a0d3e','#7a2f9a'], mj:'violet', sons:'nova'},
   magf:{n:'MAG Formation 13', complet:1, fond:'magf', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'carre', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#F28A2E', accent:'#F28A2E', opacity:92, mat:['#17212A','#2a3642'], nic:['#1d2a35','#33424f'], mj:'ambre', sons:'nova'},
   ocean:{n:'Océan', complet:1, fond:'ocean', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'bulle', fx:'mat'}, hs:'fine', bs:'classique', ls:'realiste', sans:['an'], acc:'#5fe1f0', accent:'#5fe1f0', opacity:86, mat:['rgba(4,30,48,.82)','#0f4a66'], nic:['#063049','#145c7c'], mj:'bleu', sons:'nova'},
   lumiere:{n:'Lumière (clair)', complet:1, clair:1, fond:'lumiere', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#2C97D3', accent:'#2C97D3', opacity:96, mat:['#ffffff','#d6dde4'], nic:['#e9f4fc','#c4dcee'], mj:'bleu', sons:'nova'},
