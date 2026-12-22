@@ -739,10 +739,11 @@ body.modenuit #masc{filter:brightness(.8)}
 .surprise.part{opacity:0;transition:opacity .5s}
 @keyframes spIn{from{opacity:0}}@keyframes spPop{from{transform:scale(.3) rotate(-10deg)}}
 /* Raccourcis, pas, formation, photo du jour */
-.nic{display:flex!important;align-items:center;justify-content:center;background:var(--nic-bg,#1e2744)!important;border:1px solid var(--nic-b,#2e3961);box-sizing:border-box;color:var(--acc);border-radius:28%;box-shadow:none;filter:none!important}
+.nic{position:relative;overflow:visible!important;display:flex!important;align-items:center;justify-content:center;background:var(--nic-bg,#1e2744)!important;border:1px solid var(--nic-b,#2e3961);box-sizing:border-box;color:var(--acc);border-radius:28%;box-shadow:none;filter:none!important}
 .nic svg{width:50%;height:50%;stroke:currentColor;fill:none;stroke-width:1.8}
-.nic b{font-weight:700;font-size:calc(1em + 4px);color:var(--acc);letter-spacing:-.5px}
-.app .nic b{font-size:19px}.t-app .nic b,.lgrand.nic b{font-size:22px}
+.nic .lbadge{font-size:11px;color:#fff!important;font-weight:800;letter-spacing:0}
+.nic .nini{font-style:normal;font-weight:700;font-size:calc(1em + 4px);color:var(--acc);letter-spacing:-.5px}
+.app .nic .nini{font-size:19px}.t-app .nic .nini,.lgrand.nic .nini{font-size:22px}
 .t-formation .fq{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc);font-size:11.5px;font-weight:700;letter-spacing:.3px}
 .t-formation .fdep{display:flex;align-items:center;gap:7px;margin-top:7px;font-size:12.5px;color:var(--tx2)}.t-formation .fdep svg{width:15px;height:15px;color:var(--acc);flex:none}.t-formation .fdep b{color:var(--tx)}
 .fmat{margin-top:10px;display:flex;flex-direction:column;gap:5px}.fml{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--tx2);text-transform:uppercase;letter-spacing:.6px}.fml span{color:var(--acc)}
@@ -1383,7 +1384,9 @@ function novaIcon(a){
   var s=(a.pkg||'')+' '+(a.label||''), n=null;
   for(var i=0;i<NOVA_IC.length;i++) if(NOVA_IC[i][0].test(s)){ n=NOVA_IC[i][1]; break; }
   var lb=String(a.label||'?').trim(), ini=lb.charAt(0).toUpperCase()+(/^mu/i.test(lb)?'u':'');
-  return '<div class="aic lic nic">'+(n && IC[n] ? '<svg class="i" viewBox="0 0 24 24">'+IC[n]+'</svg>' : '<b>'+esc(ini)+'</b>')+'</div>';
+  // pastille rouge des notifications, comme sur les icônes vivantes (appels manqués : aussi le service téléphone d'Android)
+  var nb=0; try{ var pk=[a.pkg]; if(liveKind(a)==='phone') pk.push('com.android.server.telecom'); nb=nfOf(pk).n||0; }catch(e){}
+  return '<div class="aic lic nic">'+(n && IC[n] ? '<svg class="i" viewBox="0 0 24 24">'+IC[n]+'</svg>' : '<i class="nini">'+esc(ini)+'</i>')+liveBadge(nb)+'</div>';
 }
 function iconHtml(a){
   if(C.ico && C.ico.vs==='nova') return novaIcon(a);
