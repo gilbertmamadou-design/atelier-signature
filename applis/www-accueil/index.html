@@ -310,6 +310,8 @@ body.libre.edit .page:not(.jvpage) .tile .poignee{display:flex}
 .tile.fx-plein{background:var(--sheet);-webkit-backdrop-filter:none;backdrop-filter:none}
 .tile.fx-transparent{background:transparent;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:0 1px 4px rgba(0,0,0,.8)}
 .tile.fx-contour{background:transparent;border:2px solid rgba(255,255,255,.75);-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.tile.fx-mat{background:var(--mat-bg,#1b1e26)!important;border:1px solid var(--mat-b,#2c313c);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.tile.fx-mat .hd{color:var(--tx2);font-weight:600}
 .tile.fx-sobre{background:#182039!important;border:1px solid #263055;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .tile.fx-sobre .hd{color:#a9b2cc;font-weight:600}
 .t-clock .time.hs-nova{font-weight:500;letter-spacing:-.05em;font-family:'Space Grotesk','Google Sans','Product Sans',system-ui,sans-serif}
@@ -728,7 +730,7 @@ body.modenuit #masc{filter:brightness(.8)}
 .surprise.part{opacity:0;transition:opacity .5s}
 @keyframes spIn{from{opacity:0}}@keyframes spPop{from{transform:scale(.3) rotate(-10deg)}}
 /* Raccourcis, pas, formation, photo du jour */
-.nic{display:flex!important;align-items:center;justify-content:center;background:#1e2744!important;border:1px solid #2e3961;box-sizing:border-box;color:var(--acc);border-radius:28%;box-shadow:none;filter:none!important}
+.nic{display:flex!important;align-items:center;justify-content:center;background:var(--nic-bg,#1e2744)!important;border:1px solid var(--nic-b,#2e3961);box-sizing:border-box;color:var(--acc);border-radius:28%;box-shadow:none;filter:none!important}
 .nic svg{width:50%;height:50%;stroke:currentColor;fill:none;stroke-width:1.8}
 .nic b{font-weight:700;font-size:calc(1em + 4px);color:var(--acc);letter-spacing:-.5px}
 .app .nic b{font-size:19px}.t-app .nic b,.lgrand.nic b{font-size:22px}
@@ -1092,7 +1094,7 @@ function clone(o){ return JSON.parse(JSON.stringify(o)); }
 var CADRES_OK={polaroid:1, cartoon:1, autocollant:1, simple:1};
 var STY={
   forme:{arrondi:'Arrondie', carre:'Carrée', bulle:'Bulle', pilule:'Pilule', goutte:'Goutte', ticket:'Ticket'},
-  fx:{verre:'Verre', nova:'Nova (verre lumineux)', sobre:'Super Nova (mat, épuré)', plein:'Pleine', transparent:'Transparente', contour:'Contour', neon:'Néon', degrade:'Dégradé', relief:'Relief', pastel:'Pastel'},
+  fx:{verre:'Verre', nova:'Nova (verre lumineux)', sobre:'Super Nova (mat, épuré)', mat:'Mat (couleurs du thème)', plein:'Pleine', transparent:'Transparente', contour:'Contour', neon:'Néon', degrade:'Dégradé', relief:'Relief', pastel:'Pastel'},
   teintes:['#8fb4ff','#4fc3f7','#64ffda','#69f0ae','#ffd740','#ff9f43','#ff5c8a','#c792ea','#ffffff'],
   hs:{classique:'Classique', nova:'Super Nova (moderne)', grasse:'Grasse', fine:'Fine', neon:'Néon', degrade:'Dégradé', cartoon:'Cartoon', autocollant:'Autocollant', bonbon:'Bonbon', bloc3d:'Bloc 3D', decale:'Décalé pop', retro:'Rétro', lcd:'Écran LCD', volets:'Volets', empile:'Empilée', bulles:'Bulles', mots:'En toutes lettres', analogique:'Aiguilles'},
   ht:{p:'Petite', n:'Normale', g:'Grande', tg:'Très grande'},
@@ -1276,6 +1278,8 @@ function theme(){
   }
   var st=document.documentElement.style;
   if(document.body) document.body.dataset.th = C.theme || '';
+  var TT=THEMES[C.theme]||{}, rs=document.documentElement.style;
+  [['--mat-bg',TT.mat&&TT.mat[0]],['--mat-b',TT.mat&&TT.mat[1]],['--nic-bg',TT.nic&&TT.nic[0]],['--nic-b',TT.nic&&TT.nic[1]]].forEach(function(v){ if(v[1]) rs.setProperty(v[0],v[1]); else rs.removeProperty(v[0]); });
   st.setProperty('--acc', acc);
   st.setProperty('--tile', 'rgba(14,16,24,'+(C.opacity/100)+')');
 }
@@ -3229,6 +3233,33 @@ var FONDS={
       '<g style="transform-origin:200px 450px;animation:lRot 110s linear infinite reverse"><ellipse cx="200" cy="450" rx="128" ry="128" fill="none" stroke="#9b8cff" stroke-width="1" opacity=".35"/><circle cx="200" cy="328" r="3.5" fill="#5ee6ff"/></g>'+
       '<g class="nsph" style="transform-origin:200px 450px"><circle cx="200" cy="450" r="96" fill="url(#fnn3)"/>'+
       '<circle cx="200" cy="450" r="96" fill="none" style="stroke:var(--sph-mid,#5ee6ff)" stroke-width="1.5" opacity=".6"/></g>'; }},
+  chantier:{n:'Chantier (anthracite et jaune)', f:function(){
+    var st=''; for(var k=-6;k<14;k++) st+='<path d="M'+(k*36)+' 860 l36 0 l60 -60 l-36 0Z" fill="#f5c400"/>';
+    var tub=''; [40,120].forEach(function(x){ tub+='<rect x="'+x+'" y="0" width="5" height="860" fill="#c9ced6"/>'; }); [180,380,580].forEach(function(y){ tub+='<rect x="0" y="'+y+'" width="170" height="5" fill="#c9ced6"/><path d="M42 '+(y+5)+' L122 '+(y+195)+'" stroke="#c9ced6" stroke-width="4"/>'; });
+    return '<defs><linearGradient id="fch1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22252b"/><stop offset="1" stop-color="#0e0f12"/></linearGradient>'+
+      '<radialGradient id="fch2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f5c400" stop-opacity=".16"/><stop offset="1" stop-color="#f5c400" stop-opacity="0"/></radialGradient></defs>'+
+      '<rect width="400" height="860" fill="url(#fch1)"/><circle cx="330" cy="90" r="240" fill="url(#fch2)"/>'+
+      '<g opacity=".10">'+tub+'</g><g opacity=".5"><rect y="800" width="400" height="60" fill="#111"/>'+st+'</g>'; }},
+  provence:{n:'Provence (lavande au crépuscule)', f:function(){
+    var rg=''; for(var k=0;k<9;k++){ var y=600+k*30, c=k%2?'#8e6cc9':'#b79cff'; rg+='<path d="M-20 '+(y+14)+' Q200 '+(y-26-k*2)+' 420 '+(y+14)+' L420 '+(y+30)+' Q200 '+(y-8-k*2)+' -20 '+(y+30)+'Z" fill="'+c+'" opacity="'+(.18+k*.06).toFixed(2)+'"/>'; }
+    return '<defs><linearGradient id="fpv1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1430"/><stop offset=".55" stop-color="#3a2650"/><stop offset=".72" stop-color="#7a4a6a"/><stop offset="1" stop-color="#1c1228"/></linearGradient>'+
+      '<radialGradient id="fpv2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf8a" stop-opacity=".9"/><stop offset=".3" stop-color="#ff9f8a" stop-opacity=".35"/><stop offset="1" stop-color="#ff9f8a" stop-opacity="0"/></radialGradient></defs>'+
+      '<rect width="400" height="860" fill="url(#fpv1)"/><circle class="fclign" style="animation-duration:9s" cx="200" cy="600" r="150" fill="url(#fpv2)"/><circle cx="200" cy="600" r="34" fill="#ffd9a0" opacity=".85"/>'+
+      '<path d="M0 600 Q100 575 200 590 T400 580 L400 640 L0 640Z" fill="#2a1d3a"/>'+rg; }},
+  armure:{n:'Armure (rouge et or)', f:function(){
+    var hx=''; for(var y=0;y<9;y++) for(var x=0;x<7;x++){ var cx=x*62+(y%2?31:0), cy=y*54; hx+='<path d="M'+cx+' '+(cy-30)+' l26 15 v30 l-26 15 l-26 -15 v-30Z" fill="none" stroke="#ff4d4d" stroke-width="1"/>'; }
+    return '<defs><linearGradient id="far1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c0707"/><stop offset=".6" stop-color="#0d0404"/><stop offset="1" stop-color="#050202"/></linearGradient>'+
+      '<radialGradient id="far2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e8fbff"/><stop offset=".25" stop-color="#9fe8ff"/><stop offset=".55" stop-color="#3fb6ff" stop-opacity=".5"/><stop offset="1" stop-color="#3fb6ff" stop-opacity="0"/></radialGradient></defs>'+
+      '<rect width="400" height="860" fill="url(#far1)"/><g opacity=".08">'+hx+'</g>'+
+      '<g transform="translate(200 690)"><circle class="fclign" style="animation-duration:4s" r="130" fill="url(#far2)" opacity=".55"/><circle r="70" fill="none" stroke="#ffc857" stroke-width="3" opacity=".7"/>'+
+      '<g style="transform-origin:0 0;animation:lRot 30s linear infinite">'+[0,1,2,3,4,5,6,7,8,9].map(function(i){ return '<rect x="-6" y="-66" width="12" height="18" rx="2" fill="#ff4d4d" opacity=".75" transform="rotate('+(i*36)+')"/>'; }).join('')+'</g>'+
+      '<circle r="40" fill="none" stroke="#ff4d4d" stroke-width="2" opacity=".8"/><circle r="22" fill="#cfefff" opacity=".9"/></g>'; }},
+  emeraude:{n:'Émeraude (vert profond)', f:function(){
+    return '<defs><linearGradient id="fem1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1f19"/><stop offset=".55" stop-color="#05120e"/><stop offset="1" stop-color="#020806"/></linearGradient>'+
+      '<filter id="fem2" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="14"/></filter></defs>'+
+      '<rect width="400" height="860" fill="url(#fem1)"/>'+
+      '<g filter="url(#fem2)" opacity=".6"><path class="fclign" style="animation-duration:12s" d="M-40 300 C80 220 180 320 260 260 S380 210 440 250 L440 330 L-40 360Z" fill="#34d399" opacity=".45"/><path class="fclign" style="animation-duration:15s;animation-delay:-6s" d="M-40 640 C80 580 200 650 280 600 S380 570 440 610 L440 700 L-40 720Z" fill="#0ea5a0" opacity=".45"/></g>'+
+      '<g fill="none" stroke="#34d399" stroke-width="1.2" opacity=".22"><circle cx="320" cy="140" r="90"/><circle cx="320" cy="140" r="130" stroke-dasharray="2 10"/></g>'; }},
   novasobre:{n:'Super Nova (uni, épuré)', f:function(){
     return '<defs><linearGradient id="fns1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121a36"/><stop offset=".6" stop-color="#0b1020"/><stop offset="1" stop-color="#080c19"/></linearGradient>'+
       '<radialGradient id="fns2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5ee6ff" stop-opacity=".10"/><stop offset="1" stop-color="#5ee6ff" stop-opacity="0"/></radialGradient></defs>'+
@@ -3381,8 +3412,12 @@ function disposSheet(){
 
 /* ---------- Thèmes tout-en-un : fond, icônes, widgets et horloge assortis en un seul choix ---------- */
 var THEMES={
-  supernova:{n:'Super Nova (épuré)', fond:'novasobre', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'sobre'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#5ee6ff', accent:'#5ee6ff', opacity:90},
-  nova:{n:'Nova', fond:'novanuit', ico:{fo:'origine', ca:'neon', vs:'classique', nm:'normal'}, tuile:{forme:'arrondi', fx:'nova'}, hs:'neon', bs:'neon', ls:'realiste', sans:['an'], acc:'#5ee6ff', accent:'#5ee6ff', opacity:62},
+  chantier:{n:'Chantier', complet:1, fond:'chantier', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#f5c400', accent:'#f5c400', opacity:92, mat:['#1d2026','#33373f'], nic:['#24272e','#3a3e47'], mj:'ambre', sons:'nova'},
+  provence:{n:'Provence', complet:1, fond:'provence', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'fine', bs:'classique', ls:'realiste', sans:['an'], acc:'#c9b2ff', accent:'#c9b2ff', opacity:88, mat:['rgba(36,26,54,.9)','#4a3866'], nic:['#2c2142','#4a3866'], mj:'violet', sons:'nova'},
+  armure:{n:'Armure', complet:1, fond:'armure', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'neon', bs:'neon', ls:'realiste', sans:['an'], acc:'#ff5a4d', accent:'#ff5a4d', opacity:90, mat:['rgba(30,10,10,.92)','#5a2020'], nic:['#2a0e0e','#6a2626'], mj:'rouge', sons:'nova'},
+  emeraude:{n:'Émeraude', complet:1, fond:'emeraude', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#34d399', accent:'#34d399', opacity:90, mat:['rgba(10,32,26,.92)','#1f4a3d'], nic:['#0f2a22','#22574a'], mj:'vert', sons:'nova'},
+  supernova:{n:'Super Nova (épuré)', complet:1, mj:'nova', sons:'nova', fond:'novasobre', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'sobre'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#5ee6ff', accent:'#5ee6ff', opacity:90},
+  nova:{n:'Nova', complet:1, mj:'nova', sons:'nova', fond:'novanuit', ico:{fo:'origine', ca:'neon', vs:'classique', nm:'normal'}, tuile:{forme:'arrondi', fx:'nova'}, hs:'neon', bs:'neon', ls:'realiste', sans:['an'], acc:'#5ee6ff', accent:'#5ee6ff', opacity:62},
   cartoon:{n:'Cartoon', fond:'ville', ico:{vs:'cartoon', ca:'cartoon', nm:'cartoon'}, tuile:{forme:'bulle', fx:'plein', te:'cartoon'}, hs:'cartoon', bs:'cartoon', ls:'cartoon', acc:'#ffd740'},
   autocollants:{n:'Autocollants', fond:'autocollants', ico:{vs:'autocollant', ca:'autocollant', nm:'autocollant'}, tuile:{forme:'goutte', fx:'plein', te:'autocollant'}, hs:'autocollant', bs:'autocollant', ls:'autocollant', acc:'#64ffda'},
   neon:{n:'Néon', fond:'neon', ico:{vs:'neon', ca:'neon', nm:'neon'}, tuile:{forme:'carre', fx:'neon', te:'neon'}, hs:'neon', bs:'neon', ls:'neon', acc:'#ff2fb0'},
@@ -3406,7 +3441,9 @@ function themeAppliquer(k){
     if(t.t==='clock') t.hs=T.hs; if(t.t==='battery') t.bs=T.bs; if(t.t==='lune') t.ls=T.ls;
   }); });
   if(k==='noel' && C.masc && C.masc.k) C.masc.noel=true;
-  save(); theme(); render(); if(k==='nova'||k==='supernova') sfx('nova');
+  save(); theme(); render(); if(T.sons==='nova') sfx('nova');
+  // thème complet : Majordome prend la couleur assortie (réglable dans la feuille des thèmes)
+  if(T.mj && C.mjAssorti!==false && app(MJ)) setTimeout(function(){ try{ mjAct({cmd:'passe en '+T.mj, back:1}); }catch(e){} }, 900);
   toast('Thème « '+T.n+' » appliqué. L\'écran d\'avant est gardé dans Mes dispositions.');
 }
 function themeApercu(k){
@@ -3420,22 +3457,25 @@ function themeApercu(k){
 function superNovaEcran(gc, gr){
   var mp=-1; for(var p=0;p<C.pages.length;p++) if(!isJvPage(p)){ mp=p; break; }
   if(mp<0){ toast('Pas de page à transformer'); return; }
-  themeAppliquer('supernova');   // garde d'abord l'écran actuel dans « Mes dispositions »
-  var st={forme:'arrondi', fx:'sobre', teinte:'#5ee6ff'};
+  var k=(THEMES[C.theme] && THEMES[C.theme].complet) ? C.theme : 'supernova';
+  themeAppliquer(k);   // garde d'abord l'écran actuel dans « Mes dispositions »
+  var st={forme:'arrondi', fx:THEMES[k].tuile.fx, teinte:THEMES[k].acc};
   function T(o, c, r, cw, rh){ o.c=c; o.r=r; o.cw=cw; o.rh=rh; Object.keys(st).forEach(function(k){ o[k]=st[k]; }); return o; }
   gc=String(gc||4); gr=+(gr||2);
   var keys=[]; C.pages.forEach(function(pg){ pg.forEach(function(o){ if(o.t==='app' && o.k && keys.indexOf(o.k)<0) keys.push(o.k); if(o.t==='novagrille' && o.apps) o.apps.forEach(function(k){ if(keys.indexOf(k)<0) keys.push(k); }); }); });
   (C.favs||[]).forEach(function(k){ if(keys.indexOf(k)<0) keys.push(k); });
-  var l=[T({t:'clock', w:2, hs:'nova', ht:'g', op:'0'},1,1,4,4), T({t:'majordome', w:2},1,5,4,3), T({t:'nextev', w:2},1,8,4,3)];
+  var l=[T({t:'clock', w:2, hs:THEMES[k].hs, ht:'g', op:'0'},1,1,4,4), T({t:'majordome', w:2},1,5,4,3), T({t:'nextev', w:2},1,8,4,3)];
   l.push(T({t:'novagrille', w:2, gc:+gc, gr:gr, apps:keys.slice(0,36), op:'0'}, 1, 11, 4, grilleRh(gc, gr)));
   C.pages[mp]=l; C.libre=true;
-  save(); theme(); render(); toast('Écran Super Nova appliqué. L\'écran d\'avant est dans Mes dispositions.');
+  save(); theme(); render(); toast('Écran complet « '+THEMES[k].n+' » appliqué. L\'écran d\'avant est dans Mes dispositions.');
 }
 function themesSheet(){
   var h='<h2>Thèmes tout-en-un</h2><p class="note" style="font-size:13px;color:var(--tx2)">Un seul choix change le fond, les icônes, les widgets et l\'horloge. Ton écran d\'avant est gardé dans « Mes dispositions » pour revenir en arrière.</p><div class="fgrid">'+
     Object.keys(THEMES).map(function(k){ return '<button class="fch'+(C.theme===k?' on':'')+'" data-th="'+k+'">'+themeApercu(k)+'<b>'+esc(THEMES[k].n)+'</b></button>'; }).join('')+'</div>';
-  h+='<div class="stl" style="margin-top:14px"><div class="lbl">Comme la maquette Nova</div><div class="row"><button id="bSuperNova">Écran Super Nova complet (thème et disposition)</button></div><div class="lbl">Applis par rangée</div><div class="row" id="snGc">'+['4','5','6'].map(function(x){ return '<button data-v="'+x+'"'+(x==='4'?' class="on"':'')+'>'+x+'</button>'; }).join('')+'</div><div class="lbl">Nombre de rangées</div><div class="row" id="snGr">'+['1','2','3','4','5','6'].map(function(x){ return '<button data-v="'+x+'"'+(x==='2'?' class="on"':'')+'>'+x+'</button>'; }).join('')+'</div><p class="note" style="font-size:12.5px;color:var(--tx2);margin:6px 0 0">Remplace les tuiles de la page principale par l\'heure, Majordome, le prochain rendez-vous et 8 de tes applis. L\'écran d\'avant reste dans « Mes dispositions ».</p></div>';
+  h+='<div class="stl" style="margin-top:14px"><div class="lbl">Écran complet (thème et disposition de la maquette)</div><p class="note" style="font-size:12.5px;color:var(--tx2);margin:0 0 6px">Avec le thème complet en cours (Nova, Super Nova, Chantier, Provence, Armure, Émeraude), sinon Super Nova.</p><div class="row"><button id="bSuperNova">Créer l\'écran complet</button></div><div class="lbl">Applis par rangée</div><div class="row" id="snGc">'+['4','5','6'].map(function(x){ return '<button data-v="'+x+'"'+(x==='4'?' class="on"':'')+'>'+x+'</button>'; }).join('')+'</div><div class="lbl">Nombre de rangées</div><div class="row" id="snGr">'+['1','2','3','4','5','6'].map(function(x){ return '<button data-v="'+x+'"'+(x==='2'?' class="on"':'')+'>'+x+'</button>'; }).join('')+'</div><p class="note" style="font-size:12.5px;color:var(--tx2);margin:6px 0 0">Remplace les tuiles de la page principale par l\'heure, Majordome, le prochain rendez-vous et 8 de tes applis. L\'écran d\'avant reste dans « Mes dispositions ».</p></div>';
+  h+='<div class="row" style="margin-top:12px"><div class="t"><div>Majordome assorti</div><div>Avec un thème complet, Majordome prend la même couleur</div></div><button class="sbtn" id="bMjAss">'+(C.mjAssorti===false?'Non':'Oui')+'</button></div>';
   openSheet(h, 'themes');
+  $('bMjAss').onclick=function(){ C.mjAssorti=C.mjAssorti===false; save(); this.textContent=C.mjAssorti===false?'Non':'Oui'; };
   ['snGc','snGr'].forEach(function(id){ $(id).onclick=function(e){ var b=e.target.closest('[data-v]'); if(!b) return; this.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x===b); }); }; });
   $('bSuperNova').onclick=safe(function(){ superNovaEcran($('snGc').querySelector('.on').dataset.v, $('snGr').querySelector('.on').dataset.v); closeSheet(); },'Super Nova');
   $('sbody').querySelectorAll('[data-th]').forEach(function(b){ b.onclick=safe(function(){ themeAppliquer(b.dataset.th); closeSheet(); },'Thème'); });
@@ -3642,7 +3682,7 @@ function batNow(){ try{ return A&&A.homeBattery ? (J(A.homeBattery(),{})||{}) : 
 /* ---------- Sons d'interface (petits bruits cartoon, désactivables) ---------- */
 var SFX_AC=null;
 /* Sons Nova : notes douces et cristallines, avec un léger écho spatial (style choisi, ou automatique avec les thèmes Nova) */
-function sonsNova(){ var s=C.sonsStyle||'auto'; return s==='nova' || (s==='auto' && (C.theme==='nova' || C.theme==='supernova')); }
+function sonsNova(){ var s=C.sonsStyle||'auto'; return s==='nova' || (s==='auto' && !!(THEMES[C.theme] && THEMES[C.theme].sons==='nova')); }
 var SFX_ECHO=null;
 function sfxNova(ac, k){
   var t=ac.currentTime;
