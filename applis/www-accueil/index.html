@@ -3259,7 +3259,10 @@ var FONDS={
       '<radialGradient id="fmg2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F28A2E" stop-opacity=".14"/><stop offset="1" stop-color="#F28A2E" stop-opacity="0"/></radialGradient></defs>'+
       '<rect width="400" height="860" fill="url(#fmg1)"/><circle cx="340" cy="100" r="230" fill="url(#fmg2)"/>'+lo+
       // deux losanges entrecroisés (motif de la charte) et deux vagues, orange et bleue
-      '<g transform="translate(200 640)" opacity=".5"><rect x="-46" y="-46" width="92" height="92" fill="none" stroke="#F28A2E" stroke-width="6" transform="rotate(45) translate(-22 0)"/><rect x="-46" y="-46" width="92" height="92" fill="none" stroke="#5AB4E6" stroke-width="6" transform="rotate(45) translate(22 0)"/></g>'+
+      // le logo MAG Formation 13 sur sa tuile blanc cassé (charte : logo jamais posé directement sur fond sombre), halo orange et bleu qui respire
+      '<defs><radialGradient id="fmg3" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F28A2E" stop-opacity=".35"/><stop offset=".55" stop-color="#5AB4E6" stop-opacity=".14"/><stop offset="1" stop-color="#5AB4E6" stop-opacity="0"/></radialGradient></defs>'+
+      '<circle class="fclign" style="animation-duration:7s" cx="200" cy="640" r="125" fill="url(#fmg3)"/>'+
+      '<g transform="translate(200 640)"><rect x="-66" y="-66" width="132" height="132" rx="8" fill="#FFFEF9" stroke="#C9D1D9" stroke-width="1.5" opacity=".96"/><image href="'+LOGO_MAG+'" x="-60" y="-60" width="120" height="120"/></g>'+
       '<path class="fclign" style="animation-duration:10s" d="M0 760 Q100 720 200 760 T400 750 L400 860 L0 860Z" fill="#F28A2E" opacity=".55"/><path class="fclign" style="animation-duration:13s;animation-delay:-4s" d="M0 790 Q110 755 210 790 T400 785 L400 860 L0 860Z" fill="#5AB4E6" opacity=".55"/>'; }},
   ocean:{n:'Océan (profondeurs et bulles)', f:function(){
     var bu=''; for(var k=0;k<22;k++){ var x=(k*67)%400, r=2+k%4; bu+='<circle cx="'+x+'" cy="'+(880+(k%5)*20)+'" r="'+r+'" fill="none" stroke="#9ff3ff" stroke-width="1.2" opacity=".55" style="animation:fOcBulle '+(9+k%6*2)+'s linear infinite;animation-delay:-'+(k*1.3).toFixed(1)+'s"/>'; }
@@ -3510,7 +3513,7 @@ function superNovaEcran(gc, gr){
   var keys=[]; C.pages.forEach(function(pg){ pg.forEach(function(o){ if(o.t==='app' && o.k && keys.indexOf(o.k)<0) keys.push(o.k); if(o.t==='novagrille' && o.apps) o.apps.forEach(function(k){ if(keys.indexOf(k)<0) keys.push(k); }); }); });
   (C.favs||[]).forEach(function(k){ if(keys.indexOf(k)<0) keys.push(k); });
   var l=[T({t:'clock', w:2, hs:THEMES[k].hs, ht:'g', op:'0'},1,1,4,4), T({t:'majordome', w:2},1,5,4,3), T({t:'nextev', w:2},1,8,4,3)];
-  if(k==='magf') l=[T({t:'clock', w:2, hs:'nova', ht:'g', op:'0'},1,1,4,4), T({t:'logomag', w:2},1,5,4,3), T({t:'majordome', w:2},1,8,2,3), T({t:'nextev', w:2},3,8,2,3)];
+  // MAG Formation 13 : le logo est déjà dans le fond du thème, en bas de l'écran (pas de tuile en double)
   l.push(T({t:'novagrille', w:2, gc:+gc, gr:gr, apps:keys.slice(0,36), op:'0'}, 1, 11, 4, grilleRh(gc, gr)));
   C.pages[mp]=l; C.libre=true;
   save(); theme(); render(); toast('Écran complet « '+THEMES[k].n+' » appliqué. L\'écran d\'avant est dans Mes dispositions.');
