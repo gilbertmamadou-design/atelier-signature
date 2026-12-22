@@ -310,9 +310,18 @@ body.libre.edit .page:not(.jvpage) .tile .poignee{display:flex}
 .tile.fx-plein{background:var(--sheet);-webkit-backdrop-filter:none;backdrop-filter:none}
 .tile.fx-transparent{background:transparent;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:0 1px 4px rgba(0,0,0,.8)}
 .tile.fx-contour{background:transparent;border:2px solid rgba(255,255,255,.75);-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:0 1px 3px rgba(0,0,0,.7)}
-.tile.fx-mat{background:var(--mat-bg,#1b1e26)!important;border:1px solid var(--mat-b,#2c313c);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+ /* thème clair (Lumière) : textes sombres, ombres légères, barre de recherche claire */
+body.clair{color:#16212B}
+body.clair .tile,body.clair .tile *:not(svg):not(path):not(.lbadge):not(.lbadge *){color:inherit;text-shadow:none!important}
+body.clair .tile{color:#16212B}body.clair .tile:not(.op-0){box-shadow:0 2px 10px rgba(20,40,60,.08)!important}
+body.clair .tile .sub,body.clair .tile small,body.clair .tile .hd{color:rgba(22,33,43,.7)!important}
+body.clair .t-clock .time,body.clair .t-clock .date{color:#16212B!important;text-shadow:none!important}
+body.clair #searchBar{color:#16212B!important;background:rgba(255,255,255,.95)!important;border-color:#d6dde4!important;box-shadow:0 2px 10px rgba(20,40,60,.08)}
+body.clair .nic,body.clair .nic *{color:var(--acc)!important}
+body.clair .app span,body.clair .hint,body.clair #dock{color:#16212B!important;text-shadow:none!important}
+.tile.fx-mat:not(.op-0){background:var(--mat-bg,#1b1e26)!important;border:1px solid var(--mat-b,#2c313c);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .tile.fx-mat .hd{color:var(--tx2);font-weight:600}
-.tile.fx-sobre{background:#182039!important;border:1px solid #263055;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.tile.fx-sobre:not(.op-0){background:#182039!important;border:1px solid #263055;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .tile.fx-sobre .hd{color:#a9b2cc;font-weight:600}
 .t-clock .time.hs-nova{font-weight:500;letter-spacing:-.05em;font-family:'Space Grotesk','Google Sans','Product Sans',system-ui,sans-serif}
 /* Super Nova : la tuile Majordome montre la sphère bleue, comme la maquette */
@@ -1268,6 +1277,8 @@ function theme(){
   var st=document.documentElement.style;
   if(document.body) document.body.dataset.th = C.theme || '';
   var TT=THEMES[C.theme]||{}, rs=document.documentElement.style;
+  document.body.classList.toggle('clair', !!TT.clair);
+  [['--tx','#16212B'],['--tx2','rgba(22,33,43,.74)'],['--tx3','rgba(22,33,43,.56)'],['--tile-b','#d6dde4'],['--tile','rgba(255,255,255,.92)']].forEach(function(v){ if(TT.clair) rs.setProperty(v[0],v[1]); else rs.removeProperty(v[0]); });
   [['--mat-bg',TT.mat&&TT.mat[0]],['--mat-b',TT.mat&&TT.mat[1]],['--nic-bg',TT.nic&&TT.nic[0]],['--nic-b',TT.nic&&TT.nic[1]]].forEach(function(v){ if(v[1]) rs.setProperty(v[0],v[1]); else rs.removeProperty(v[0]); });
   st.setProperty('--acc', acc);
   st.setProperty('--tile', 'rgba(14,16,24,'+(C.opacity/100)+')');
@@ -3192,6 +3203,28 @@ var FONDS={
       '<g style="transform-origin:200px 450px;animation:lRot 110s linear infinite reverse"><ellipse cx="200" cy="450" rx="128" ry="128" fill="none" stroke="#9b8cff" stroke-width="1" opacity=".35"/><circle cx="200" cy="328" r="3.5" fill="#5ee6ff"/></g>'+
       '<g class="nsph" style="transform-origin:200px 450px"><circle cx="200" cy="450" r="96" fill="url(#fnn3)"/>'+
       '<circle cx="200" cy="450" r="96" fill="none" style="stroke:var(--sph-mid,#5ee6ff)" stroke-width="1.5" opacity=".6"/></g>'; }},
+  magf:{n:'MAG Formation 13 (losanges et vagues)', f:function(){
+    var lo=''; [[60,140,18,'#F28A2E'],[340,90,12,'#5AB4E6'],[320,300,9,'#F28A2E'],[70,420,8,'#5AB4E6'],[350,520,14,'#F28A2E']].forEach(function(d){ lo+='<rect x="'+(d[0]-d[2])+'" y="'+(d[1]-d[2])+'" width="'+(2*d[2])+'" height="'+(2*d[2])+'" fill="none" stroke="'+d[3]+'" stroke-width="2" opacity=".35" transform="rotate(45 '+d[0]+' '+d[1]+')"/>'; });
+    return '<defs><linearGradient id="fmg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17212A"/><stop offset=".6" stop-color="#0F161C"/><stop offset="1" stop-color="#0b1116"/></linearGradient>'+
+      '<radialGradient id="fmg2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F28A2E" stop-opacity=".14"/><stop offset="1" stop-color="#F28A2E" stop-opacity="0"/></radialGradient></defs>'+
+      '<rect width="400" height="860" fill="url(#fmg1)"/><circle cx="340" cy="100" r="230" fill="url(#fmg2)"/>'+lo+
+      // deux losanges entrecroisés (motif de la charte) et deux vagues, orange et bleue
+      '<g transform="translate(200 640)" opacity=".5"><rect x="-46" y="-46" width="92" height="92" fill="none" stroke="#F28A2E" stroke-width="6" transform="rotate(45) translate(-22 0)"/><rect x="-46" y="-46" width="92" height="92" fill="none" stroke="#5AB4E6" stroke-width="6" transform="rotate(45) translate(22 0)"/></g>'+
+      '<path class="fclign" style="animation-duration:10s" d="M0 760 Q100 720 200 760 T400 750 L400 860 L0 860Z" fill="#F28A2E" opacity=".55"/><path class="fclign" style="animation-duration:13s;animation-delay:-4s" d="M0 790 Q110 755 210 790 T400 785 L400 860 L0 860Z" fill="#5AB4E6" opacity=".55"/>'; }},
+  ocean:{n:'Océan (profondeurs et bulles)', f:function(){
+    var bu=''; for(var k=0;k<22;k++){ var x=(k*67)%400, r=2+k%4; bu+='<circle cx="'+x+'" cy="'+(880+(k%5)*20)+'" r="'+r+'" fill="none" stroke="#9ff3ff" stroke-width="1.2" opacity=".55" style="animation:fOcBulle '+(9+k%6*2)+'s linear infinite;animation-delay:-'+(k*1.3).toFixed(1)+'s"/>'; }
+    return '<defs><linearGradient id="foc1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b4a6b"/><stop offset=".45" stop-color="#062c45"/><stop offset="1" stop-color="#020f1c"/></linearGradient>'+
+      '<linearGradient id="foc2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bff6ff" stop-opacity=".22"/><stop offset="1" stop-color="#bff6ff" stop-opacity="0"/></linearGradient></defs>'+
+      '<style>@keyframes fOcBulle{to{transform:translateY(-960px)}}</style>'+
+      '<rect width="400" height="860" fill="url(#foc1)"/>'+
+      // rayons de lumière depuis la surface
+      '<g class="fclign" style="animation-duration:8s"><path d="M60 0 L120 0 L40 520 L0 520Z" fill="url(#foc2)"/><path d="M200 0 L240 0 L210 600 L150 600Z" fill="url(#foc2)"/><path d="M320 0 L370 0 L400 380 L330 420Z" fill="url(#foc2)"/></g>'+
+      '<path d="M0 30 Q50 18 100 30 T200 30 T300 30 T400 30 L400 0 L0 0Z" fill="#5fd4e8" opacity=".25"/>'+bu+
+      '<path d="M0 760 Q60 730 120 760 Q200 800 260 770 Q330 740 400 770 L400 860 L0 860Z" fill="#031522"/>'; }},
+  lumiere:{n:'Lumière (clair, pour la journée)', f:function(){
+    return '<defs><linearGradient id="flu1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f9fb"/><stop offset="1" stop-color="#e6ecf1"/></linearGradient>'+
+      '<radialGradient id="flu2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#4BB3EF" stop-opacity=".18"/><stop offset="1" stop-color="#4BB3EF" stop-opacity="0"/></radialGradient></defs>'+
+      '<rect width="400" height="860" fill="url(#flu1)"/><circle cx="340" cy="90" r="250" fill="url(#flu2)"/><circle cx="40" cy="800" r="220" fill="url(#flu2)" opacity=".7"/>'; }},
   chantier:{n:'Chantier (anthracite et jaune)', f:function(){
     var st=''; for(var k=-6;k<14;k++) st+='<path d="M'+(k*36)+' 860 l36 0 l60 -60 l-36 0Z" fill="#f5c400"/>';
     var tub=''; [40,120].forEach(function(x){ tub+='<rect x="'+x+'" y="0" width="5" height="860" fill="#c9ced6"/>'; }); [180,380,580].forEach(function(y){ tub+='<rect x="0" y="'+y+'" width="170" height="5" fill="#c9ced6"/><path d="M42 '+(y+5)+' L122 '+(y+195)+'" stroke="#c9ced6" stroke-width="4"/>'; });
@@ -3369,6 +3402,9 @@ function disposSheet(){
 
 /* ---------- Thèmes tout-en-un : fond, icônes, widgets et horloge assortis en un seul choix ---------- */
 var THEMES={
+  magf:{n:'MAG Formation 13', complet:1, fond:'magf', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'carre', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#F28A2E', accent:'#F28A2E', opacity:92, mat:['#17212A','#2a3642'], nic:['#1d2a35','#33424f'], mj:'ambre', sons:'nova'},
+  ocean:{n:'Océan', complet:1, fond:'ocean', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'bulle', fx:'mat'}, hs:'fine', bs:'classique', ls:'realiste', sans:['an'], acc:'#5fe1f0', accent:'#5fe1f0', opacity:86, mat:['rgba(4,30,48,.82)','#0f4a66'], nic:['#063049','#145c7c'], mj:'bleu', sons:'nova'},
+  lumiere:{n:'Lumière (clair)', complet:1, clair:1, fond:'lumiere', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#2C97D3', accent:'#2C97D3', opacity:96, mat:['#ffffff','#d6dde4'], nic:['#e9f4fc','#c4dcee'], mj:'bleu', sons:'nova'},
   chantier:{n:'Chantier', complet:1, fond:'chantier', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#f5c400', accent:'#f5c400', opacity:92, mat:['#1d2026','#33373f'], nic:['#24272e','#3a3e47'], mj:'ambre', sons:'nova'},
   provence:{n:'Provence', complet:1, fond:'provence', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'fine', bs:'classique', ls:'realiste', sans:['an'], acc:'#c9b2ff', accent:'#c9b2ff', opacity:88, mat:['rgba(36,26,54,.9)','#4a3866'], nic:['#2c2142','#4a3866'], mj:'violet', sons:'nova'},
   armure:{n:'Armure', complet:1, fond:'armure', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'neon', bs:'neon', ls:'realiste', sans:['an'], acc:'#ff5a4d', accent:'#ff5a4d', opacity:90, mat:['rgba(30,10,10,.92)','#5a2020'], nic:['#2a0e0e','#6a2626'], mj:'rouge', sons:'nova'},
