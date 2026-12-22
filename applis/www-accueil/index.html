@@ -311,14 +311,15 @@ body.libre.edit .page:not(.jvpage) .tile .poignee{display:flex}
 .tile.fx-transparent{background:transparent;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:0 1px 4px rgba(0,0,0,.8)}
 .tile.fx-contour{background:transparent;border:2px solid rgba(255,255,255,.75);-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:0 1px 3px rgba(0,0,0,.7)}
  /* thème clair (Lumière) : textes sombres, ombres légères, barre de recherche claire */
-body.clair{color:#16212B}
+/* seulement l'écran d'accueil et la barre du bas : le tiroir d'applis et les réglages gardent leur fond sombre et leurs textes clairs */
+body.clair :is(#home,#dock,#dots){--tx:#16212B;--tx2:rgba(22,33,43,.74);--tx3:rgba(22,33,43,.56);--tile-b:#d6dde4;--tile:rgba(255,255,255,.92);color:#16212B}
 body.clair .tile,body.clair .tile *:not(svg):not(path):not(.lbadge):not(.lbadge *){color:inherit;text-shadow:none!important}
 body.clair .tile{color:#16212B}body.clair .tile:not(.op-0){box-shadow:0 2px 10px rgba(20,40,60,.08)!important}
 body.clair .tile .sub,body.clair .tile small,body.clair .tile .hd{color:rgba(22,33,43,.7)!important}
 body.clair .t-clock .time,body.clair .t-clock .date{color:#16212B!important;text-shadow:none!important}
 body.clair #searchBar{color:#16212B!important;background:rgba(255,255,255,.95)!important;border-color:#d6dde4!important;box-shadow:0 2px 10px rgba(20,40,60,.08)}
 body.clair .nic,body.clair .nic *{color:var(--acc)!important}
-body.clair .app span,body.clair .hint,body.clair #dock{color:#16212B!important;text-shadow:none!important}
+body.clair #home .app span,body.clair #dock .hint,body.clair #dock{color:#16212B!important;text-shadow:none!important}
 .tile.fx-mat:not(.op-0){background:var(--mat-bg,#1b1e26)!important;border:1px solid var(--mat-b,#2c313c);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .tile.fx-mat .hd{color:var(--tx2);font-weight:600}
 .tile.fx-sobre:not(.op-0){background:#182039!important;border:1px solid #263055;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -1286,7 +1287,7 @@ function theme(){
   if(document.body) document.body.dataset.th = C.theme || '';
   var TT=THEMES[C.theme]||{}, rs=document.documentElement.style;
   document.body.classList.toggle('clair', !!TT.clair);
-  [['--tx','#16212B'],['--tx2','rgba(22,33,43,.74)'],['--tx3','rgba(22,33,43,.56)'],['--tile-b','#d6dde4'],['--tile','rgba(255,255,255,.92)']].forEach(function(v){ if(TT.clair) rs.setProperty(v[0],v[1]); else rs.removeProperty(v[0]); });
+  ['--tx','--tx2','--tx3','--tile-b','--tile'].forEach(function(v){ rs.removeProperty(v); });   // thème clair : couleurs posées en CSS sur l'écran d'accueil seulement
   [['--mat-bg',TT.mat&&TT.mat[0]],['--mat-b',TT.mat&&TT.mat[1]],['--nic-bg',TT.nic&&TT.nic[0]],['--nic-b',TT.nic&&TT.nic[1]]].forEach(function(v){ if(v[1]) rs.setProperty(v[0],v[1]); else rs.removeProperty(v[0]); });
   st.setProperty('--acc', acc);
   st.setProperty('--tile', 'rgba(14,16,24,'+(C.opacity/100)+')');
