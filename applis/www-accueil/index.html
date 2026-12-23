@@ -1208,7 +1208,7 @@ function loadConf(){
   o.chevet = {nuit:1, toujours:1}[o.chevet] ? o.chevet : 'non'; o.sons=!!o.sons; o.sonsStyle = /^(koto|harpe|pirate|western|viking|cartoon|nova|laser|synthe|chip|bulles|bois|metal|psyche|theremine)$/.test(o.sonsStyle) ? o.sonsStyle : 'auto'; o.code = typeof o.code==='string' ? o.code : null; o.verrou = Array.isArray(o.verrou) ? o.verrou.filter(function(k){ return typeof k==='string'; }) : [];
   o.bonjour=!!o.bonjour;
   o.anniv = /^\d\d-\d\d$/.test(o.anniv) ? o.anniv : null; o.prenom = typeof o.prenom==='string' ? o.prenom.slice(0,30) : '';
-  var M=(o.masc && typeof o.masc==='object') ? o.masc : {}; o.masc={k: /^(nova|plongeur|viking|ninja|pharaon|pirate|cowboy|blob|chat|robot|fantome)$/.test(M.k) ? M.k : null, c: (/^#[0-9a-f]{6}$/i.test(M.c) || M.c==='theme') ? M.c : null, noel: !!M.noel, zone: M.zone==='partout' ? 'partout' : 'bas', tenue: /^(lunettes|echarpe|chapeau|couronne|casquette)$/.test(M.tenue) ? M.tenue : null, niv: +M.niv||1, soin: M.soin && typeof M.soin==='object' ? {faim:+M.soin.faim||0, joie:+M.soin.joie||0, xp:+M.soin.xp||0, at:+M.soin.at||Date.now()} : null};
+  var M=(o.masc && typeof o.masc==='object') ? o.masc : {}; o.masc={k: /^(nova|cosmo|plongeur|viking|ninja|pharaon|pirate|cowboy|blob|chat|robot|fantome)$/.test(M.k) ? M.k : null, c: (/^#[0-9a-f]{6}$/i.test(M.c) || M.c==='theme') ? M.c : null, noel: !!M.noel, zone: M.zone==='partout' ? 'partout' : 'bas', tenue: /^(lunettes|echarpe|chapeau|couronne|casquette)$/.test(M.tenue) ? M.tenue : null, niv: +M.niv||1, soin: M.soin && typeof M.soin==='object' ? {faim:+M.soin.faim||0, joie:+M.soin.joie||0, xp:+M.soin.xp||0, at:+M.soin.at||Date.now()} : null};
   var I=(o.ico && typeof o.ico==='object') ? o.ico : {}; o.ico={};
   [['fo','ifo'],['ca','ica'],['fi','ifi'],['ta','ita'],['nm','inm'],['vi','ivi'],['vs','ivs']].forEach(function(x){ if(STY[x[1]][I[x[0]]] && ['origine','aucun','n','normal','oui','classique'].indexOf(I[x[0]])<0) o.ico[x[0]]=I[x[0]]; });
   return o;
@@ -3216,6 +3216,30 @@ var FONDS={
       '<g style="transform-origin:200px 450px;animation:lRot 110s linear infinite reverse"><ellipse cx="200" cy="450" rx="128" ry="128" fill="none" stroke="#9b8cff" stroke-width="1" opacity=".35"/><circle cx="200" cy="328" r="3.5" fill="#5ee6ff"/></g>'+
       '<g class="nsph" style="transform-origin:200px 450px"><circle cx="200" cy="450" r="96" fill="url(#fnn3)"/>'+
       '<circle cx="200" cy="450" r="96" fill="none" style="stroke:var(--sph-mid,#5ee6ff)" stroke-width="1.5" opacity=".6"/></g>'; }},
+  gyro:{n:'Gyroscope cosmique (bouge avec le téléphone)', gyro:1, f:function(){
+    var et1='', et2=''; for(var i=0;i<60;i++) et1+='<circle cx="'+((i*73)%440-20)+'" cy="'+((i*131)%900-20)+'" r="'+(i%9?.8:1.5)+'" fill="#fff" opacity="'+(.4+i%3*.2)+'"/>';
+    for(var j=0;j<18;j++) et2+='<circle class="fclign" style="animation-duration:'+(2+j%4)+'s;animation-delay:-'+(j*.5)+'s" cx="'+((j*97)%440-20)+'" cy="'+((j*61)%900-20)+'" r="2" fill="#bfe6ff"/>';
+    var anneau=function(r, rot, d, c, w, sens){ return '<g transform="rotate('+rot+')"><ellipse rx="'+r+'" ry="'+r+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" style="animation:fgyS '+d+'s linear infinite'+(sens?' reverse':'')+'"/></g>'; };
+    return '<style>@keyframes fgyS{0%{transform:scaleY(1)}25%{transform:scaleY(.12)}50%{transform:scaleY(-1)}75%{transform:scaleY(-.12)}100%{transform:scaleY(1)}}@keyframes fgyR{to{transform:rotate(360deg)}}'+
+      '#sfond .gz1{transform:translate(calc(var(--gx,0)*-6px),calc(var(--gy,0)*-6px))}#sfond .gz2{transform:translate(calc(var(--gx,0)*-16px),calc(var(--gy,0)*-16px))}#sfond .gz3{transform:translate(calc(var(--gx,0)*-34px),calc(var(--gy,0)*-34px))}'+
+      '#sfond .gzh{transform:rotate(calc(var(--gr,0)*1deg));transition:transform .25s ease-out}#sfond .gz1,#sfond .gz2,#sfond .gz3{transition:transform .25s ease-out}</style>'+
+      '<defs><radialGradient id="fgy1" cx=".5" cy=".38" r=".8"><stop offset="0" stop-color="#1a1050"/><stop offset=".6" stop-color="#070a24"/><stop offset="1" stop-color="#020310"/></radialGradient>'+
+      '<radialGradient id="fgy2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#b06bff" stop-opacity=".45"/><stop offset="1" stop-color="#b06bff" stop-opacity="0"/></radialGradient>'+
+      '<radialGradient id="fgy3" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3fd0ff" stop-opacity=".35"/><stop offset="1" stop-color="#3fd0ff" stop-opacity="0"/></radialGradient>'+
+      '<radialGradient id="fgy4" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffd59a"/><stop offset=".6" stop-color="#e0703a"/><stop offset="1" stop-color="#5a1a20"/></radialGradient>'+
+      '<radialGradient id="fgy5" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#bff3ff"/><stop offset=".6" stop-color="#3a8fd0"/><stop offset="1" stop-color="#0d2050"/></radialGradient>'+
+      '<clipPath id="fgy6"><circle r="44"/></clipPath></defs>'+
+      '<rect x="-40" y="-40" width="480" height="940" fill="url(#fgy1)"/>'+
+      '<g class="gz1">'+et1+'</g>'+
+      '<g class="gz2"><ellipse cx="90" cy="200" rx="170" ry="110" fill="url(#fgy2)"/><ellipse cx="330" cy="620" rx="160" ry="120" fill="url(#fgy3)"/>'+et2+'</g>'+
+      '<g transform="translate(200 330)"><circle r="150" fill="none" stroke="#3fd0ff" stroke-width="1" opacity=".25" stroke-dasharray="2 8" style="animation:fgyR 60s linear infinite"/>'+
+        anneau(128,0,7,'#3fd0ff',3)+anneau(112,60,9,'#b06bff',3,1)+anneau(96,-60,6,'#ffd27a',2.5)+
+        '<g class="gzh"><g clip-path="url(#fgy6)"><rect x="-50" y="-50" width="100" height="50" fill="#2a6fd0"/><rect x="-50" y="0" width="100" height="50" fill="#8a4a24"/><line x1="-50" y1="0" x2="50" y2="0" stroke="#fff" stroke-width="2.5"/>'+
+          '<g stroke="#fff" stroke-width="1.5" opacity=".8"><line x1="-12" y1="-14" x2="12" y2="-14"/><line x1="-8" y1="-28" x2="8" y2="-28"/><line x1="-12" y1="14" x2="12" y2="14"/><line x1="-8" y1="28" x2="8" y2="28"/></g></g>'+
+          '<circle r="44" fill="none" stroke="#e8f4ff" stroke-width="3"/></g>'+
+        '<path d="M-26 0 h16 l6 8 l6 -8 h16" fill="none" stroke="#ffd27a" stroke-width="3.5" stroke-linejoin="round"/><circle r="3" fill="#ffd27a"/></g>'+
+      '<g class="gz3"><circle cx="70" cy="640" r="54" fill="url(#fgy4)"/><ellipse cx="70" cy="640" rx="92" ry="16" fill="none" stroke="#ffd59a" stroke-width="4" opacity=".7" transform="rotate(-18 70 640)"/>'+
+        '<circle cx="340" cy="120" r="26" fill="url(#fgy5)"/><circle cx="300" cy="790" r="14" fill="url(#fgy5)" opacity=".8"/></g>'; }},
   japon:{n:'Japon zen (cerisiers et torii)', f:function(){
     var pet=''; for(var i=0;i<22;i++) pet+='<path d="M0 -4 Q4 0 0 4 Q-4 0 0 -4z" fill="#ffb7cf" opacity=".85" style="animation:fjpP '+(8+i%5*2)+'s linear infinite;animation-delay:-'+(i*1.1).toFixed(1)+'s;--x:'+((i*71)%400)+'px"/>';
     var fl=''; [[60,180],[90,150],[120,200],[40,240],[150,170],[180,215],[20,190],[110,250],[70,270],[200,190]].forEach(function(p,i){ fl+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(16+i%3*6)+'" fill="'+(i%2?'#ffc2d6':'#ff9ec0')+'" opacity=".9"/>'; });
@@ -3604,6 +3628,7 @@ function disposSheet(){
 
 /* ---------- Thèmes tout-en-un : fond, icônes, widgets et horloge assortis en un seul choix ---------- */
 var THEMES={
+  gyro:{n:'Gyroscope cosmique', complet:1, fond:'gyro', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'neon', bs:'neon', ls:'realiste', sans:['an'], acc:'#3fd0ff', accent:'#3fd0ff', opacity:80, mat:['rgba(8,10,34,.82)','#2a3a7a'], nic:['#0d1236','#2f4a9a'], mj:'cyan', sons:'laser', masc:'cosmo'},
   japon:{n:'Japon zen', complet:1, fond:'japon', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#ff8fb3', accent:'#ff8fb3', opacity:86, mat:['rgba(34,18,44,.84)','#7a3a5e'], nic:['#2a1636','#8a4a6e'], mj:'rouge', sons:'koto', masc:'ninja'},
   egypte:{n:'Égypte ancienne', complet:1, fond:'egypte', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'carre', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#f2c15a', accent:'#f2c15a', opacity:86, mat:['rgba(18,20,52,.86)','#8a6a24'], nic:['#1a1c44','#a8843a'], mj:'ambre', sons:'harpe', masc:'pharaon'},
   pirates:{n:'Pirates', complet:1, fond:'pirates', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#ffd27a', accent:'#ffd27a', opacity:86, mat:['rgba(16,30,52,.86)','#7a5a2a'], nic:['#142640','#8a6a34'], mj:'bleu', sons:'pirate', masc:'pirate'},
@@ -3692,7 +3717,7 @@ function themesSheet(){
 }
 
 /* ---------- Mascotte : un petit personnage qui se promène en bas de l'écran et réagit (nuit, pluie, batterie, charge) ---------- */
-var MASC={nova:'Nova', plongeur:'Plouf', viking:'Bjørn', ninja:'Kage', pharaon:'Ramsès', pirate:'Barbe-Rousse', cowboy:'Tex', blob:'Pépite', chat:'Minou', robot:'Bip', fantome:'Boo'};
+var MASC={nova:'Nova', cosmo:'Astro', plongeur:'Plouf', viking:'Bjørn', ninja:'Kage', pharaon:'Ramsès', pirate:'Barbe-Rousse', cowboy:'Tex', blob:'Pépite', chat:'Minou', robot:'Bip', fantome:'Boo'};
 var MASC_COUL=['#ffb84d','#ff8ac8','#7cd8ff','#9cf28a','#c792ea','#ffffff'];
 /* Couleur de la mascotte : « Thème » (par défaut) prend la couleur du thème choisi, et les lumières de Nova suivent */
 function mascAcc(){ var T=THEMES[C.theme]||{}, a=T.acc||T.accent||C.accent; if(!a||a==='auto'){ try{ a=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim(); }catch(e){} } return a||MASC_COUL[0]; }
@@ -3726,6 +3751,9 @@ function mascSvg(k, col, hum, noel, tenue){
         '<circle cx="40" cy="44" r="32" fill="#f2c9a0" stroke="#111" stroke-width="4"/>'+
         '<path d="M8 36 Q8 6 40 6 Q72 6 72 36 Z" fill="#9aa5ad" stroke="#111" stroke-width="4" stroke-linejoin="round"/><rect x="8" y="30" width="64" height="8" rx="3" fill="'+col+'" stroke="#111" stroke-width="3"/><line x1="40" y1="8" x2="40" y2="30" stroke="#111" stroke-width="3"/><path d="M36 38 h8 v10 h-8z" fill="#9aa5ad" stroke="#111" stroke-width="2.5"/>'+
         '<path d="M12 58 Q14 86 40 88 Q66 86 68 58 Q58 68 50 64 Q40 70 30 64 Q22 68 12 58z" fill="color-mix(in srgb,'+col+' 55%,#a5532a)" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/><path d="M26 76 l-4 10 M54 76 l4 10" stroke="#111" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="88" r="3" fill="'+col+'" stroke="#111" stroke-width="1.5"/><circle cx="58" cy="88" r="3" fill="'+col+'" stroke="#111" stroke-width="1.5"/>'
+    : k==='cosmo' ? '<rect x="8" y="40" width="64" height="38" rx="14" fill="#e9eef5" stroke="#111" stroke-width="3.5"/><rect x="28" y="56" width="24" height="14" rx="3" fill="#cfd8e2" stroke="#111" stroke-width="2"/><circle cx="34" cy="63" r="2.5" fill="'+col+'"/><circle cx="42" cy="63" r="2.5" fill="#ff5a5a"/><rect x="47" y="60" width="3" height="6" fill="#2f6fe0"/>'+
+        '<circle cx="40" cy="38" r="32" fill="#f4f7fb" stroke="#111" stroke-width="4"/><line x1="64" y1="16" x2="72" y2="0" stroke="#111" stroke-width="3"/><circle class="mclign" cx="72" cy="0" r="4" fill="'+col+'" stroke="#111" stroke-width="2"/>'+
+        '<ellipse cx="40" cy="40" rx="24" ry="22" fill="#1a2238" stroke="'+col+'" stroke-width="3.5"/><ellipse cx="40" cy="42" rx="19" ry="17" fill="#f2c9a0"/><path d="M24 30 q8 -10 18 -6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>'
     : k==='plongeur' ? '<rect x="52" y="18" width="20" height="56" rx="10" fill="'+col+'" stroke="#111" stroke-width="3.5"/><rect x="58" y="10" width="8" height="10" rx="2" fill="#9aa5ad" stroke="#111" stroke-width="2.5"/><rect x="52" y="34" width="20" height="5" fill="#111" opacity=".35"/>'+
         '<circle cx="38" cy="44" r="32" fill="#1f2a3a" stroke="#111" stroke-width="4"/><ellipse cx="38" cy="48" rx="23" ry="25" fill="#f2c9a0" stroke="#111" stroke-width="2.5"/><path d="M14 30 Q38 18 62 30" fill="none" stroke="'+col+'" stroke-width="3" opacity=".8"/>'
     : k==='ninja' ? '<path d="M64 30 Q84 24 88 34 Q78 34 70 38z M64 34 Q82 40 82 52 Q74 44 66 42z" fill="color-mix(in srgb,'+col+' 70%,#000)" stroke="#111" stroke-width="2.5"/><circle cx="40" cy="44" r="32" fill="color-mix(in srgb,'+col+' 45%,#1a1a24)" stroke="#111" stroke-width="4"/>'+
@@ -3741,12 +3769,12 @@ function mascSvg(k, col, hum, noel, tenue){
     : k==='robot' ? '<line x1="40" y1="4" x2="40" y2="16" stroke="#111" stroke-width="4"/><circle class="mclign" cx="40" cy="6" r="5" fill="#ff5252" stroke="#111" stroke-width="3"/><rect x="10" y="16" width="60" height="56" rx="14" fill="'+col+'" stroke="#111" stroke-width="4"/><rect x="18" y="26" width="44" height="28" rx="8" fill="#1d2433"/>'
     : k==='fantome' ? '<path d="M10 74 V38 A30 30 0 0 1 70 38 V74 L60 66 L50 74 L40 66 L30 74 L20 66z" fill="'+col+'" stroke="#111" stroke-width="4" stroke-linejoin="round"/>'
     : '<path d="M40 8 C64 8 74 30 72 52 C70 70 58 76 40 76 C22 76 10 70 8 52 C6 30 16 8 40 8z" fill="'+col+'" stroke="#111" stroke-width="4"/>';
-  var oc = k==='robot' ? '#7cffb2' : k==='nova' ? '#6ff6ff' : '#111', ey=k==='robot'?40:k==='nova'?33:k==='plongeur'?44:k==='viking'?46:k==='ninja'?44:k==='pharaon'?42:k==='pirate'||k==='cowboy'?44:38;
+  var oc = k==='robot' ? '#7cffb2' : k==='nova' ? '#6ff6ff' : '#111', ey=k==='robot'?40:k==='nova'?33:k==='cosmo'?40:k==='plongeur'?44:k==='viking'?46:k==='ninja'?44:k==='pharaon'?42:k==='pirate'||k==='cowboy'?44:38;
   var yeux = hum==='dort' || hum==='charge' ? '<path d="M24 '+ey+' q5 -5 10 0M46 '+ey+' q5 -5 10 0" stroke="'+oc+'" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
     : hum==='fatigue' ? '<path d="M23 '+(ey-2)+' h11M46 '+(ey-2)+' h11" stroke="'+oc+'" stroke-width="3.5" stroke-linecap="round"/><circle cx="29" cy="'+(ey+2)+'" r="3" fill="'+oc+'"/><circle cx="51" cy="'+(ey+2)+'" r="3" fill="'+oc+'"/>'
     : k==='nova' ? '<g class="mcligne" style="transform-origin:40px '+ey+'px;filter:drop-shadow(0 0 3px #6ff6ff)"><rect x="25" y="'+(ey-6)+'" width="8" height="12" rx="4" fill="#6ff6ff"/><rect x="47" y="'+(ey-6)+'" width="8" height="12" rx="4" fill="#6ff6ff"/></g>'
     : '<g class="mcligne" style="transform-origin:40px '+ey+'px"><ellipse cx="29" cy="'+ey+'" rx="4.5" ry="6" fill="'+oc+'"/><ellipse cx="51" cy="'+ey+'" rx="4.5" ry="6" fill="'+oc+'"/><circle cx="30.5" cy="'+(ey-2)+'" r="1.6" fill="#fff"/><circle cx="52.5" cy="'+(ey-2)+'" r="1.6" fill="#fff"/></g>';
-  var by=k==='robot'?50:k==='nova'?43:k==='plongeur'?60:k==='viking'?57:k==='pharaon'?54:k==='ninja'?60:k==='pirate'||k==='cowboy'?56:54;
+  var by=k==='robot'?50:k==='nova'?43:k==='cosmo'?49:k==='plongeur'?60:k==='viking'?57:k==='pharaon'?54:k==='ninja'?60:k==='pirate'||k==='cowboy'?56:54;
   var bouche = hum==='fatigue' || hum==='faim' || hum==='triste' ? '<path d="M32 '+(by+4)+' q8 -6 16 0" stroke="'+oc+'" stroke-width="3.5" fill="none" stroke-linecap="round"/>' : hum==='dort' ? '<ellipse cx="40" cy="'+(by+2)+'" rx="3" ry="4" fill="'+oc+'"/>' : '<path d="M31 '+by+' q9 9 18 0" stroke="'+oc+'" stroke-width="3.5" fill="'+(hum==='charge'?'#ff6b8a':'none')+'" stroke-linecap="round"/>';
   if(k==='plongeur') bouche='';
   var joues = k==='robot' || k==='nova' ? '' : '<circle cx="19" cy="'+(ey+10)+'" r="4.5" fill="rgba(255,100,130,.45)"/><circle cx="61" cy="'+(ey+10)+'" r="4.5" fill="rgba(255,100,130,.45)"/>';
@@ -3900,7 +3928,12 @@ function nuitApply(){
 /* ---------- Fond qui bouge quand on penche le téléphone ---------- */
 var PAR={x:0, y:0, raf:0};
 window.addEventListener('deviceorientation', function(e){
-  if(!C.parallaxe || !C.fond || e.gamma==null) return;
+  if(e.gamma==null) return;
+  var fk=C.fond==='saison'?null:C.fond, gy=$('sfond');
+  if(gy && fk && FONDS[fk] && FONDS[fk].gyro){ var gx=Math.max(-1,Math.min(1,e.gamma/35)), gyy=Math.max(-1,Math.min(1,(e.beta-50)/35));
+    if(!PAR.rg) PAR.rg=requestAnimationFrame(function(){ PAR.rg=0; gy.style.setProperty('--gx',gx.toFixed(3)); gy.style.setProperty('--gy',gyy.toFixed(3)); gy.style.setProperty('--gr',(-Math.max(-60,Math.min(60,e.gamma))).toFixed(1)); });
+    return; }
+  if(!C.parallaxe || !C.fond) return;
   PAR.x=Math.max(-1,Math.min(1,e.gamma/30)); PAR.y=Math.max(-1,Math.min(1,(e.beta-45)/30));
   if(!PAR.raf) PAR.raf=requestAnimationFrame(function(){ PAR.raf=0; var el=$('sfond'); if(el) el.style.transform='translate('+(-PAR.x*14).toFixed(1)+'px,'+(-PAR.y*14).toFixed(1)+'px) scale(1.08)'; });
 }, {passive:true});
