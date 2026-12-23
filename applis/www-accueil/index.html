@@ -320,6 +320,7 @@ body.clair .t-clock .time,body.clair .t-clock .date{color:#16212B!important;text
 body.clair #searchBar{color:#16212B!important;background:rgba(255,255,255,.95)!important;border-color:#d6dde4!important;box-shadow:0 2px 10px rgba(20,40,60,.08)}
 body.clair .nic,body.clair .nic *{color:var(--acc)!important}
 body.clair #home .app span,body.clair #dock .hint,body.clair #dock{color:#16212B!important;text-shadow:none!important}
+body[data-th="bdpop"] .tile.fx-mat:not(.op-0){border-width:3px!important;box-shadow:4px 4px 0 #111!important}
 .tile.fx-mat:not(.op-0){background:var(--mat-bg,#1b1e26)!important;border:1px solid var(--mat-b,#2c313c);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .tile.fx-mat .hd{color:var(--tx2);font-weight:600}
 .tile.fx-sobre:not(.op-0){background:#182039!important;border:1px solid #263055;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -3257,6 +3258,58 @@ var FONDS={
       '<g style="transform-origin:200px 450px;animation:lRot 110s linear infinite reverse"><ellipse cx="200" cy="450" rx="128" ry="128" fill="none" stroke="#9b8cff" stroke-width="1" opacity=".35"/><circle cx="200" cy="328" r="3.5" fill="#5ee6ff"/></g>'+
       '<g class="nsph" style="transform-origin:200px 450px"><circle cx="200" cy="450" r="96" fill="url(#fnn3)"/>'+
       '<circle cx="200" cy="450" r="96" fill="none" style="stroke:var(--sph-mid,#5ee6ff)" stroke-width="1.5" opacity=".6"/></g>'; }},
+  mars:{n:'Désert martien (dunes et deux lunes)', f:function(){
+    var po=''; for(var k=0;k<26;k++) po+='<circle cx="'+((k*61)%400)+'" cy="'+(420+(k*37)%360)+'" r="'+(1+k%3*.6)+'" fill="#ffd2a8" opacity=".5" style="animation:fmaP '+(7+k%5*2)+'s linear infinite;animation-delay:-'+(k*.7).toFixed(1)+'s"/>';
+    return '<style>@keyframes fmaP{from{transform:translateX(-60px)}to{transform:translateX(460px)}}</style>'+
+      '<defs><linearGradient id="fma1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1a2a"/><stop offset=".35" stop-color="#a8492e"/><stop offset=".6" stop-color="#e3874a"/><stop offset="1" stop-color="#5a1f12"/></linearGradient>'+
+      '<radialGradient id="fma2" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#e8d6c4"/><stop offset="1" stop-color="#8a7464"/></radialGradient></defs>'+
+      '<rect width="400" height="860" fill="url(#fma1)"/>'+
+      '<circle cx="300" cy="140" r="34" fill="url(#fma2)"/><circle cx="96" cy="230" r="14" fill="url(#fma2)" opacity=".9"/>'+
+      '<path d="M0 520 Q90 470 180 515 T400 500 L400 860 L0 860Z" fill="#b5482a"/>'+
+      '<path d="M0 610 Q120 560 230 610 T400 590 L400 860 L0 860Z" fill="#8f3520"/>'+
+      // petite base martienne : dôme et antenne
+      '<g transform="translate(290 588)"><path d="M-36 0 A36 30 0 0 1 36 0Z" fill="#d9c7b5" opacity=".85"/><rect x="-44" y="0" width="88" height="6" fill="#6a2616"/><line x1="30" y1="-22" x2="44" y2="-52" stroke="#d9c7b5" stroke-width="2.5"/><circle class="fclign" style="animation-duration:1.6s" cx="44" cy="-54" r="3.5" fill="#ff5a3d"/></g>'+
+      '<path d="M0 700 Q140 650 260 700 T400 690 L400 860 L0 860Z" fill="#6a2616"/>'+po; }},
+  abysses:{n:'Abysses lumineux (méduses)', f:function(){
+    var pt=''; for(var k=0;k<40;k++) pt+='<circle class="fclign" style="animation-duration:'+(3+k%5)+'s;animation-delay:-'+(k*.4).toFixed(1)+'s" cx="'+((k*89)%400)+'" cy="'+((k*157)%860)+'" r="'+(k%7?1.2:2.4)+'" fill="'+(k%3?'#4dffd2':'#b06bff')+'" opacity=".7"/>';
+    function med(x,y,s,c,d){ var t=''; for(var i=0;i<6;i++) t+='<path d="M'+(-22+i*9)+' 0 q6 26 -2 52 q-6 22 4 46" fill="none" stroke="'+c+'" stroke-width="2" opacity=".6"/>';
+      return '<g transform="translate('+x+' '+y+') scale('+s+')"><g style="animation:fabM '+d+'s ease-in-out infinite"><path d="M-30 0 A30 26 0 0 1 30 0 Q15 8 0 4 Q-15 8 -30 0Z" fill="'+c+'" opacity=".55"/><path d="M-20 -6 A20 16 0 0 1 20 -6" fill="none" stroke="#fff" stroke-width="2" opacity=".5"/>'+t+'</g></g>'; }
+    return '<style>@keyframes fabM{0%,100%{transform:translateY(0)}50%{transform:translateY(-30px)}}</style>'+
+      '<defs><radialGradient id="fab1" cx=".5" cy=".1" r=".9"><stop offset="0" stop-color="#0b2e3e"/><stop offset=".5" stop-color="#03111c"/><stop offset="1" stop-color="#000306"/></radialGradient></defs>'+
+      '<rect width="400" height="860" fill="url(#fab1)"/>'+pt+
+      med(90,360,1.2,'#4dffd2',7)+med(300,520,.9,'#b06bff',9)+med(170,700,.7,'#4dd8ff',6)+
+      '<path d="M0 800 Q60 770 110 800 T220 790 T400 800 L400 860 L0 860Z" fill="#02080c"/>'; }},
+  bdpop:{n:'BD pop (trame et onomatopée)', f:function(){
+    var dots=''; for(var y=0;y<44;y++) for(var x=0;x<21;x++) dots+='<circle cx="'+(x*20+(y%2?10:0))+'" cy="'+(y*20)+'" r="'+(2+ (y/44)*3.5).toFixed(1)+'" fill="#f0a500"/>';
+    var ray=''; for(var k=0;k<24;k++) ray+='<path d="M0 0 L'+(Math.cos(k*15*Math.PI/180)*600).toFixed(0)+' '+(Math.sin(k*15*Math.PI/180)*600).toFixed(0)+' L'+(Math.cos((k*15+5)*Math.PI/180)*600).toFixed(0)+' '+(Math.sin((k*15+5)*Math.PI/180)*600).toFixed(0)+'Z" fill="#ffffff" opacity=".45"/>';
+    return '<rect width="400" height="860" fill="#ffd84d"/><g opacity=".5">'+dots+'</g><g transform="translate(200 640)">'+ray+'</g>'+
+      // bulle d'onomatopée
+      '<g transform="translate(200 660) rotate(-8)"><path d="M0 -90 L28 -52 L78 -68 L62 -24 L108 -2 L62 18 L80 62 L30 46 L6 92 L-18 48 L-70 66 L-56 22 L-106 4 L-60 -20 L-80 -64 L-30 -50Z" fill="#ff3b3b" stroke="#111" stroke-width="5" stroke-linejoin="round"/>'+
+      '<text x="0" y="14" text-anchor="middle" font-family="Impact,Arial Black,sans-serif" font-weight="900" font-size="46" fill="#fff" stroke="#111" stroke-width="3" paint-order="stroke">BOUM !</text></g>'; }},
+  pixel:{n:'Pixel art (vieux jeu vidéo)', f:function(){
+    var P=function(x,y,w,h,c){ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>'; }, o='';
+    for(var k=0;k<30;k++) o+='<rect class="fclign" style="animation-duration:'+(2+k%4)+'s;animation-delay:-'+(k*.3).toFixed(1)+'s" x="'+((k*67)%400-(k*67)%8)+'" y="'+((k*41)%420-(k*41)%8)+'" width="'+(k%4?4:8)+'" height="'+(k%4?4:8)+'" fill="#fff6c2"/>';
+    [[40,120],[250,200]].forEach(function(c){ o+=P(c[0]+16,c[1],48,8,'#ffffff')+P(c[0],c[1]+8,96,16,'#ffffff')+P(c[0]+8,c[1]+24,72,8,'#dfe8ff'); });
+    o+='<path d="M0 600 L48 552 L64 568 L120 512 L176 568 L200 544 L264 608 L304 568 L352 616 L400 584 L400 640 L0 640Z" fill="#3b2a6b"/>';
+    for(var x=0;x<400;x+=32){ o+=P(x,640,32,12,'#3ec64a')+P(x,652,32,4,'#2a9a3a')+P(x,656,32,204,'#a0572d')+P(x+2,690,12,10,'#7a3f1f')+P(x+18,740,10,8,'#7a3f1f')+P(x+6,800,14,10,'#7a3f1f'); }
+    // pièce qui tourne et bloc mystère
+    o+='<g transform="translate(184 520)">'+P(0,0,32,32,'#f5a623')+P(2,2,28,28,'#ffd23f')+P(12,8,8,4,'#a0572d')+P(16,12,4,8,'#a0572d')+P(12,24,8,4,'#a0572d')+'</g>';
+    o+='<g transform="translate(290 560)" style="animation:fpxC 1s steps(4) infinite">'+P(4,0,8,16,'#ffd23f')+P(0,4,16,8,'#ffd23f')+P(6,4,4,8,'#f5a623')+'</g>';
+    return '<style>@keyframes fpxC{0%,100%{transform:translate(290px,560px) scaleX(1)}50%{transform:translate(296px,560px) scaleX(.25)}}</style>'+
+      '<rect width="400" height="860" fill="#1b1550"/><rect width="400" height="420" y="180" fill="#2a2275" opacity=".6"/><g shape-rendering="crispEdges">'+o+'</g>'; }},
+  retro50:{n:'Rétro-futuriste années 50 (atome et soucoupe)', f:function(){
+    function etoile(x,y,r,c){ var p=''; for(var i=0;i<8;i++){ var a=i*Math.PI/4, b=a+Math.PI/8; p+=(i?'L':'M')+(x+Math.cos(a)*r).toFixed(1)+' '+(y+Math.sin(a)*r).toFixed(1)+' L'+(x+Math.cos(b)*r*.28).toFixed(1)+' '+(y+Math.sin(b)*r*.28).toFixed(1); } return '<path d="'+p+'Z" fill="'+c+'"/>'; }
+    var e=etoile(70,110,26,'#f4e3b2')+etoile(330,300,18,'#ffb36b')+etoile(60,470,14,'#f4e3b2')+etoile(350,90,10,'#f4e3b2');
+    var boom=[[260,170,-20,'#ff7a45'],[90,330,25,'#3fb8af'],[300,420,10,'#f4e3b2']].map(function(b){ return '<path d="M0 0 Q30 -26 64 -6 Q40 -2 30 22 Q18 4 0 0Z" fill="'+b[3]+'" opacity=".75" transform="translate('+b[0]+' '+b[1]+') rotate('+b[2]+')"/>'; }).join('');
+    return '<style>@keyframes frtS{0%,100%{transform:translate(200px,610px) rotate(-6deg)}50%{transform:translate(214px,596px) rotate(4deg)}}</style>'+
+      '<defs><linearGradient id="frt1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f3b3a"/><stop offset="1" stop-color="#082322"/></linearGradient></defs>'+
+      '<rect width="400" height="860" fill="url(#frt1)"/>'+e+boom+
+      // planète à anneau
+      '<g transform="translate(110 700)"><circle r="46" fill="#ff7a45"/><path d="M-46 -6 A46 46 0 0 1 46 -6" fill="#ff9a6b"/><ellipse rx="84" ry="18" fill="none" stroke="#f4e3b2" stroke-width="6" transform="rotate(-14)"/></g>'+
+      // soucoupe volante qui flotte
+      '<g style="animation:frtS 5s ease-in-out infinite"><ellipse cy="10" rx="62" ry="16" fill="#cfd8d6"/><ellipse cy="6" rx="62" ry="8" fill="#a9b6b3"/><path d="M-28 4 A28 26 0 0 1 28 4Z" fill="#9ff3e6" opacity=".85"/>'+[-40,-14,14,40].map(function(x){ return '<circle class="fclign" style="animation-duration:1.2s" cx="'+x+'" cy="16" r="4" fill="#ffb36b"/>'; }).join('')+'</g>'+
+      // atome
+      '<g transform="translate(300 560)" fill="none" stroke="#f4e3b2" stroke-width="3" opacity=".7"><ellipse rx="44" ry="15"/><ellipse rx="44" ry="15" transform="rotate(60)"/><ellipse rx="44" ry="15" transform="rotate(-60)"/><circle r="7" fill="#ff7a45" stroke="none"/></g>'; }},
   hyper:{n:'Hyperespace (étoiles filantes)', f:function(){
     // traînées d'étoiles qui partent du centre, comme un saut dans l'hyperespace
     var tr=''; for(var k=0;k<60;k++){ var a=k*137.5*Math.PI/180, l=40+(k*53)%140, c=k%3?'#bff9ff':(k%2?'#b38cff':'#7df9ff');
@@ -3516,6 +3569,11 @@ function disposSheet(){
 
 /* ---------- Thèmes tout-en-un : fond, icônes, widgets et horloge assortis en un seul choix ---------- */
 var THEMES={
+  mars:{n:'Désert martien', complet:1, fond:'mars', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#ff9a5c', accent:'#ff9a5c', opacity:84, mat:['rgba(48,16,10,.82)','#8a3a22'], nic:['#3a140c','#8a3a22'], mj:'ambre', sons:'nova'},
+  abysses:{n:'Abysses lumineux', complet:1, fond:'abysses', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'bulle', fx:'mat'}, hs:'neon', bs:'neon', ls:'realiste', sans:['an'], acc:'#4dffd2', accent:'#4dffd2', opacity:80, mat:['rgba(2,16,24,.78)','#0f5a5a'], nic:['#031a22','#147070'], mj:'cyan', sons:'nova'},
+  bdpop:{n:'BD pop', complet:1, clair:1, fond:'bdpop', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'carre', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#e53935', accent:'#e53935', opacity:96, mat:['#ffffff','#111111'], nic:['#fff3c4','#111111'], mj:'rouge', sons:'cartoon'},
+  pixel:{n:'Pixel art', complet:1, fond:'pixel', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'carre', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#ffd23f', accent:'#ffd23f', opacity:88, mat:['rgba(20,16,60,.88)','#5a4fd0'], nic:['#241d6b','#5a4fd0'], mj:'vert', sons:'cartoon'},
+  retro50:{n:'Rétro-futuriste 50', complet:1, fond:'retro50', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'bulle', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#ffb36b', accent:'#ffb36b', opacity:88, mat:['rgba(8,40,38,.86)','#3fb8af'], nic:['#0d3634','#3fb8af'], mj:'ambre', sons:'nova'},
   hyper:{n:'Hyperespace', complet:1, fond:'hyper', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'neon', bs:'neon', ls:'realiste', sans:['an'], acc:'#7df9ff', accent:'#7df9ff', opacity:78, mat:['rgba(10,10,40,.72)','#3a3a8a'], nic:['#121040','#3a3a8a'], mj:'cyan', sons:'nova'},
   cyberpunk:{n:'Cyberpunk', complet:1, fond:'cyberpunk', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'carre', fx:'mat'}, hs:'neon', bs:'neon', ls:'realiste', sans:['an'], acc:'#ff2bd6', accent:'#ff2bd6', opacity:82, mat:['rgba(20,6,34,.82)','#ff2bd6'], nic:['#1e0833','#7a1f6e'], mj:'violet', sons:'nova'},
   psyche:{n:'Psychédélique', complet:1, fond:'psyche', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'bulle', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#ffe14d', accent:'#ffe14d', opacity:84, mat:['rgba(26,10,42,.84)','#9b5cff'], nic:['#2a1145','#9b5cff'], mj:'ambre', sons:'nova'},
