@@ -1205,10 +1205,10 @@ function loadConf(){
   if(typeof o.fond!=='string' || !/^[a-z]{2,20}$/.test(o.fond)) o.fond=null; o.fondAnim = o.fondAnim!==false;
   if(typeof o.theme!=='string') delete o.theme;
   o.nuit = {auto:1, toujours:1}[o.nuit] ? o.nuit : 'non'; o.parallaxe=!!o.parallaxe;
-  o.chevet = {nuit:1, toujours:1}[o.chevet] ? o.chevet : 'non'; o.sons=!!o.sons; o.sonsStyle = /^(viking|cartoon|nova|laser|synthe|chip|bulles|bois|metal|psyche|theremine)$/.test(o.sonsStyle) ? o.sonsStyle : 'auto'; o.code = typeof o.code==='string' ? o.code : null; o.verrou = Array.isArray(o.verrou) ? o.verrou.filter(function(k){ return typeof k==='string'; }) : [];
+  o.chevet = {nuit:1, toujours:1}[o.chevet] ? o.chevet : 'non'; o.sons=!!o.sons; o.sonsStyle = /^(koto|harpe|pirate|western|viking|cartoon|nova|laser|synthe|chip|bulles|bois|metal|psyche|theremine)$/.test(o.sonsStyle) ? o.sonsStyle : 'auto'; o.code = typeof o.code==='string' ? o.code : null; o.verrou = Array.isArray(o.verrou) ? o.verrou.filter(function(k){ return typeof k==='string'; }) : [];
   o.bonjour=!!o.bonjour;
   o.anniv = /^\d\d-\d\d$/.test(o.anniv) ? o.anniv : null; o.prenom = typeof o.prenom==='string' ? o.prenom.slice(0,30) : '';
-  var M=(o.masc && typeof o.masc==='object') ? o.masc : {}; o.masc={k: /^(nova|viking|blob|chat|robot|fantome)$/.test(M.k) ? M.k : null, c: (/^#[0-9a-f]{6}$/i.test(M.c) || M.c==='theme') ? M.c : null, noel: !!M.noel, zone: M.zone==='partout' ? 'partout' : 'bas', tenue: /^(lunettes|echarpe|chapeau|couronne|casquette)$/.test(M.tenue) ? M.tenue : null, niv: +M.niv||1, soin: M.soin && typeof M.soin==='object' ? {faim:+M.soin.faim||0, joie:+M.soin.joie||0, xp:+M.soin.xp||0, at:+M.soin.at||Date.now()} : null};
+  var M=(o.masc && typeof o.masc==='object') ? o.masc : {}; o.masc={k: /^(nova|viking|ninja|pharaon|pirate|cowboy|blob|chat|robot|fantome)$/.test(M.k) ? M.k : null, c: (/^#[0-9a-f]{6}$/i.test(M.c) || M.c==='theme') ? M.c : null, noel: !!M.noel, zone: M.zone==='partout' ? 'partout' : 'bas', tenue: /^(lunettes|echarpe|chapeau|couronne|casquette)$/.test(M.tenue) ? M.tenue : null, niv: +M.niv||1, soin: M.soin && typeof M.soin==='object' ? {faim:+M.soin.faim||0, joie:+M.soin.joie||0, xp:+M.soin.xp||0, at:+M.soin.at||Date.now()} : null};
   var I=(o.ico && typeof o.ico==='object') ? o.ico : {}; o.ico={};
   [['fo','ifo'],['ca','ica'],['fi','ifi'],['ta','ita'],['nm','inm'],['vi','ivi'],['vs','ivs']].forEach(function(x){ if(STY[x[1]][I[x[0]]] && ['origine','aucun','n','normal','oui','classique'].indexOf(I[x[0]])<0) o.ico[x[0]]=I[x[0]]; });
   return o;
@@ -3216,6 +3216,60 @@ var FONDS={
       '<g style="transform-origin:200px 450px;animation:lRot 110s linear infinite reverse"><ellipse cx="200" cy="450" rx="128" ry="128" fill="none" stroke="#9b8cff" stroke-width="1" opacity=".35"/><circle cx="200" cy="328" r="3.5" fill="#5ee6ff"/></g>'+
       '<g class="nsph" style="transform-origin:200px 450px"><circle cx="200" cy="450" r="96" fill="url(#fnn3)"/>'+
       '<circle cx="200" cy="450" r="96" fill="none" style="stroke:var(--sph-mid,#5ee6ff)" stroke-width="1.5" opacity=".6"/></g>'; }},
+  japon:{n:'Japon zen (cerisiers et torii)', f:function(){
+    var pet=''; for(var i=0;i<22;i++) pet+='<path d="M0 -4 Q4 0 0 4 Q-4 0 0 -4z" fill="#ffb7cf" opacity=".85" style="animation:fjpP '+(8+i%5*2)+'s linear infinite;animation-delay:-'+(i*1.1).toFixed(1)+'s;--x:'+((i*71)%400)+'px"/>';
+    var fl=''; [[60,180],[90,150],[120,200],[40,240],[150,170],[180,215],[20,190],[110,250],[70,270],[200,190]].forEach(function(p,i){ fl+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(16+i%3*6)+'" fill="'+(i%2?'#ffc2d6':'#ff9ec0')+'" opacity=".9"/>'; });
+    return '<style>@keyframes fjpP{from{transform:translate(var(--x),-20px) rotate(0)}to{transform:translate(calc(var(--x) + 120px),880px) rotate(720deg)}}</style>'+
+      '<defs><linearGradient id="fjp1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1740"/><stop offset=".5" stop-color="#8a3a6b"/><stop offset="1" stop-color="#f08a6a"/></linearGradient></defs>'+
+      '<rect width="400" height="860" fill="url(#fjp1)"/><circle cx="270" cy="330" r="90" fill="#ff5a4a" opacity=".9"/>'+
+      '<path d="M40 620 L200 400 Q210 392 220 400 L380 620Z" fill="#4a2f5e"/><path d="M200 400 Q210 392 220 400 L250 442 L232 436 L218 452 L204 434 L184 446Z" fill="#fff" opacity=".9"/>'+
+      '<rect y="610" width="400" height="250" fill="#2a1a38"/><path d="M0 640 Q100 625 200 640 T400 640 V660 H0Z" fill="#ff8a7a" opacity=".25"/>'+
+      // torii rouge
+      '<g transform="translate(250 560)"><path d="M-80 -120 Q0 -134 80 -120 L84 -108 Q0 -120 -84 -108Z" fill="#d7263d" stroke="#2a0d14" stroke-width="2"/><rect x="-66" y="-100" width="132" height="10" fill="#d7263d" stroke="#2a0d14" stroke-width="2"/><rect x="-6" y="-100" width="12" height="18" fill="#d7263d"/>'+
+        '<rect x="-56" y="-110" width="12" height="160" fill="#d7263d" stroke="#2a0d14" stroke-width="2"/><rect x="44" y="-110" width="12" height="160" fill="#d7263d" stroke="#2a0d14" stroke-width="2"/></g>'+
+      // branche de cerisier
+      '<path d="M-10 120 Q80 150 140 200 Q170 225 220 210" fill="none" stroke="#3a1e22" stroke-width="10" stroke-linecap="round"/><path d="M70 150 Q60 200 90 250" fill="none" stroke="#3a1e22" stroke-width="6" stroke-linecap="round"/>'+fl+pet; }},
+  egypte:{n:'Égypte ancienne (pyramides et hiéroglyphes)', f:function(){
+    var et=''; for(var j=0;j<30;j++) et+='<circle class="fclign" style="animation-duration:'+(3+j%4)+'s;animation-delay:-'+(j*.4).toFixed(1)+'s" cx="'+((j*89)%400)+'" cy="'+((j*47)%300)+'" r="1.2" fill="#fff"/>';
+    // hiéroglyphes simples : œil, ankh, oiseau, eau, roseau, soleil
+    var G=['<path d="M-10 0 Q0 -8 10 0 Q0 8 -10 0z M0 0 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M-4 5 l-3 8"/>','<path d="M0 -12 a5 6 0 1 1 0.1 0 M0 -1 V14 M-8 2 H8"/>','<path d="M-8 10 Q-8 -2 2 -4 L8 -10 L8 -6 L4 -4 Q8 4 0 10z M-2 10 v4 M2 10 v4"/>','<path d="M-10 -2 l4 4 l4 -4 l4 4 l4 -4 l4 4 M-10 6 l4 4 l4 -4 l4 4 l4 -4 l4 4"/>','<path d="M0 14 V-12 Q6 -8 4 -2 M0 -4 Q-6 -2 -4 4"/>','<path d="M0 0 m-8 0 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 M0 0 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0"/>'];
+    var col=''; for(var r=0;r<8;r++) col+='<g transform="translate(36 '+(380+r*34)+')" fill="none" stroke="#3a2608" stroke-width="2.4" stroke-linecap="round">'+G[r%G.length]+'</g>';
+    return '<defs><linearGradient id="feg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e1640"/><stop offset=".45" stop-color="#3b2a63"/><stop offset=".7" stop-color="#e0864a"/><stop offset="1" stop-color="#f6c86a"/></linearGradient>'+
+      '<linearGradient id="feg2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f2c15a"/><stop offset=".5" stop-color="#d99a3a"/><stop offset=".5" stop-color="#a86a24"/><stop offset="1" stop-color="#8a5418"/></linearGradient></defs>'+
+      '<rect width="400" height="860" fill="url(#feg1)"/>'+et+'<circle cx="300" cy="470" r="44" fill="#ffe08a" opacity=".9"/>'+
+      '<path d="M120 640 L230 470 L340 640Z" fill="url(#feg2)"/><path d="M250 640 L330 520 L410 640Z" fill="url(#feg2)" opacity=".85"/><path d="M60 640 L120 560 L180 640Z" fill="url(#feg2)" opacity=".75"/>'+
+      '<path d="M0 620 Q120 600 260 630 T400 620 V860 H0Z" fill="#e9b35c"/><path d="M0 700 Q150 680 260 705 T400 690 V720 Q260 730 150 712 T0 730Z" fill="#2f7fa6" opacity=".8"/>'+
+      // palmier
+      '<g transform="translate(360 640)"><path d="M0 0 Q-6 -60 4 -120" fill="none" stroke="#5a3a1a" stroke-width="8"/><g fill="#2f6b3a"><path d="M4 -120 Q-30 -130 -50 -100 Q-24 -116 4 -116z"/><path d="M4 -120 Q30 -140 50 -110 Q26 -122 4 -116z"/><path d="M4 -120 Q-10 -150 -34 -150 Q-10 -138 2 -118z"/></g></g>'+
+      // colonne de hiéroglyphes
+      '<rect x="14" y="360" width="44" height="290" rx="4" fill="#e9c27a" stroke="#8a5418" stroke-width="3"/>'+col; }},
+  pirates:{n:'Pirates (galion et île au trésor)', f:function(){
+    var vg=function(y,c,d,op){ return '<path style="animation:fprV '+d+'s ease-in-out infinite" d="M-60 '+y+' q25 -12 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V860 H-60Z" fill="'+c+'" opacity="'+op+'"/>'; };
+    return '<style>@keyframes fprV{0%,100%{transform:translateX(0)}50%{transform:translateX(30px)}}@keyframes fprG{0%,100%{transform:translate(70px,560px) rotate(-3deg)}50%{transform:translate(70px,566px) rotate(3deg)}}</style>'+
+      '<defs><linearGradient id="fpr1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2a5a"/><stop offset=".45" stop-color="#b04a5a"/><stop offset=".7" stop-color="#ffb060"/></linearGradient></defs>'+
+      '<rect width="400" height="860" fill="url(#fpr1)"/><circle cx="200" cy="560" r="70" fill="#ffd27a" opacity=".85"/>'+
+      // île au trésor
+      '<g transform="translate(320 600)"><ellipse cx="0" cy="6" rx="90" ry="22" fill="#e8c27a"/><path d="M0 0 Q-8 -50 10 -100" fill="none" stroke="#4a2e14" stroke-width="7"/><g fill="#1f5a3a"><path d="M10 -100 Q-24 -112 -44 -84 Q-18 -98 10 -96z"/><path d="M10 -100 Q40 -118 56 -88 Q32 -102 10 -96z"/></g><rect x="-50" y="-12" width="30" height="20" rx="3" fill="#7a4a1e" stroke="#2a1608" stroke-width="2"/><rect x="-50" y="-6" width="30" height="3" fill="#e8b04b"/><path d="M20 -2 l10 8 M30 -2 l-10 8" stroke="#b3322c" stroke-width="3"/></g>'+
+      // galion
+      '<g style="animation:fprG 7s ease-in-out infinite"><path d="M0 0 L170 0 L150 34 L20 34Z" fill="#4a2a14" stroke="#1d1007" stroke-width="2"/><rect x="130" y="-20" width="40" height="22" fill="#4a2a14" stroke="#1d1007" stroke-width="2"/>'+
+        '<g stroke="#1d1007" stroke-width="3"><line x1="50" y1="0" x2="50" y2="-130"/><line x1="105" y1="0" x2="105" y2="-150"/></g>'+
+        '<path d="M28 -120 Q50 -100 72 -120 L74 -64 Q50 -50 26 -64Z M80 -140 Q105 -118 130 -140 L132 -74 Q105 -58 78 -74Z M84 -60 Q105 -46 126 -60 L128 -12 Q105 -2 82 -12Z M32 -56 Q50 -44 68 -56 L70 -10 Q50 0 30 -10Z" fill="#efe2c4" stroke="#1d1007" stroke-width="2"/>'+
+        '<path d="M105 -150 L130 -160 L105 -168Z" fill="#111"/><circle cx="114" cy="-159" r="2" fill="#fff"/></g>'+
+      vg(620,'#24486e',9,1)+vg(660,'#1c3a5c',7,1)+vg(720,'#142c48',11,1)+
+      '<g stroke="#ffd27a" stroke-width="2" opacity=".5"><line x1="160" y1="640" x2="240" y2="640"/><line x1="180" y1="680" x2="220" y2="680"/></g>'; }},
+  western:{n:'Western (désert, cactus et saloon)', f:function(){
+    return '<style>@keyframes fwsT{0%{transform:translate(-60px,690px) rotate(0)}100%{transform:translate(460px,690px) rotate(1080deg)}}</style>'+
+      '<defs><linearGradient id="fws1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1f4a"/><stop offset=".45" stop-color="#d0563a"/><stop offset=".7" stop-color="#ffb35a"/></linearGradient></defs>'+
+      '<rect width="400" height="860" fill="url(#fws1)"/><circle cx="120" cy="520" r="60" fill="#ffd36b" opacity=".9"/>'+
+      '<path d="M0 560 L0 470 L40 470 L50 440 L120 440 L130 470 L150 560Z" fill="#8a3a22"/><path d="M230 560 L250 400 L340 400 L360 450 L400 450 L400 560Z" fill="#7a301c"/>'+
+      '<rect y="555" width="400" height="305" fill="#d88a4a"/><path d="M0 600 Q200 590 400 605 V860 H0Z" fill="#c4743a"/>'+
+      // saloon
+      '<g transform="translate(220 520)"><rect x="0" y="0" width="150" height="110" fill="#7a4a24" stroke="#2a1608" stroke-width="3"/><path d="M0 0 V-30 H40 V-40 H110 V-30 H150 V0Z" fill="#8a5a2e" stroke="#2a1608" stroke-width="3"/><text x="75" y="-14" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="17" fill="#f2dfb0">SALOON</text>'+
+        '<rect x="-4" y="40" width="158" height="6" fill="#5a3418"/><rect x="58" y="62" width="34" height="48" fill="#3a1e0c"/><path d="M58 70 h16 v26 h-16z M76 70 h16 v26 h-16z" fill="#a8743e" stroke="#2a1608" stroke-width="2"/><rect x="14" y="58" width="28" height="22" fill="#ffd36b" opacity=".85"/><rect x="108" y="58" width="28" height="22" fill="#ffd36b" opacity=".85"/></g>'+
+      // cactus
+      '<g transform="translate(70 690)" fill="#3f7a3a" stroke="#1f3d1c" stroke-width="3" stroke-linejoin="round"><path d="M-12 0 V-120 Q0 -134 12 -120 V0Z"/><path d="M-12 -50 H-32 Q-40 -52 -40 -62 V-92 Q-34 -100 -28 -92 V-66 H-12Z"/><path d="M12 -70 H30 V-104 Q36 -112 42 -104 V-62 Q40 -56 32 -56 H12Z"/></g>'+
+      // virevoltant qui roule
+      '<g style="animation:fwsT 9s linear infinite"><circle r="16" fill="none" stroke="#a8743e" stroke-width="2.5"/><path d="M-12 -8 Q0 10 12 -8 M-14 6 Q0 -12 14 6 M-4 -15 Q6 0 -4 15" fill="none" stroke="#a8743e" stroke-width="2"/></g>'; }},
   viking:{n:'Viking (fjord, drakkar et runes)', f:function(){
     // runes dessinées au trait (alphabet futhark), pour ne pas dépendre des polices du téléphone
     var R={f:'M0 -12 V12 M0 -12 L8 -16 M0 -4 L8 -8', r:'M0 -12 V12 M0 -12 L7 -6 L0 0 L7 12', o:'M0 -12 L7 -4 L-7 8 M0 -12 L-7 -4 L7 8 M-7 8 L-9 12 M7 8 L9 12', z:'M0 -12 V12 M0 -2 L-8 -12 M0 -2 L8 -12', t:'M0 -12 V12 M0 -12 L-7 -4 M0 -12 L7 -4', th:'M0 -12 V12 M0 -6 L7 0 L0 6', a:'M0 -12 V12 M0 -10 L8 -4 M0 -2 L8 4', s:'M-6 -12 L4 -3 L-4 3 L6 12'};
@@ -3550,6 +3604,10 @@ function disposSheet(){
 
 /* ---------- Thèmes tout-en-un : fond, icônes, widgets et horloge assortis en un seul choix ---------- */
 var THEMES={
+  japon:{n:'Japon zen', complet:1, fond:'japon', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#ff8fb3', accent:'#ff8fb3', opacity:86, mat:['rgba(34,18,44,.84)','#7a3a5e'], nic:['#2a1636','#8a4a6e'], mj:'rouge', sons:'koto', masc:'ninja'},
+  egypte:{n:'Égypte ancienne', complet:1, fond:'egypte', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'carre', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#f2c15a', accent:'#f2c15a', opacity:86, mat:['rgba(18,20,52,.86)','#8a6a24'], nic:['#1a1c44','#a8843a'], mj:'ambre', sons:'harpe', masc:'pharaon'},
+  pirates:{n:'Pirates', complet:1, fond:'pirates', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#ffd27a', accent:'#ffd27a', opacity:86, mat:['rgba(16,30,52,.86)','#7a5a2a'], nic:['#142640','#8a6a34'], mj:'bleu', sons:'pirate', masc:'pirate'},
+  western:{n:'Western', complet:1, fond:'western', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#ffb35a', accent:'#ffb35a', opacity:86, mat:['rgba(44,22,14,.86)','#8a5a2e'], nic:['#3a1e10','#a8743e'], mj:'ambre', sons:'western', masc:'cowboy'},
   viking:{n:'Viking', complet:1, fond:'viking', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#e8b04b', accent:'#e8b04b', opacity:86, mat:['rgba(12,22,34,.86)','#6b5426'], nic:['#13202e','#8a6a2c'], mj:'ambre', sons:'viking', masc:'viking'},
   mars:{n:'Désert martien', complet:1, fond:'mars', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#ff9a5c', accent:'#ff9a5c', opacity:84, mat:['rgba(48,16,10,.82)','#8a3a22'], nic:['#3a140c','#8a3a22'], mj:'ambre', sons:'laser'},
   abysses:{n:'Abysses lumineux', complet:1, fond:'abysses', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'bulle', fx:'mat'}, hs:'neon', bs:'neon', ls:'realiste', sans:['an'], acc:'#4dffd2', accent:'#4dffd2', opacity:80, mat:['rgba(2,16,24,.78)','#0f5a5a'], nic:['#031a22','#147070'], mj:'cyan', sons:'bulles'},
@@ -3634,7 +3692,7 @@ function themesSheet(){
 }
 
 /* ---------- Mascotte : un petit personnage qui se promène en bas de l'écran et réagit (nuit, pluie, batterie, charge) ---------- */
-var MASC={nova:'Nova', viking:'Bjørn', blob:'Pépite', chat:'Minou', robot:'Bip', fantome:'Boo'};
+var MASC={nova:'Nova', viking:'Bjørn', ninja:'Kage', pharaon:'Ramsès', pirate:'Barbe-Rousse', cowboy:'Tex', blob:'Pépite', chat:'Minou', robot:'Bip', fantome:'Boo'};
 var MASC_COUL=['#ffb84d','#ff8ac8','#7cd8ff','#9cf28a','#c792ea','#ffffff'];
 /* Couleur de la mascotte : « Thème » (par défaut) prend la couleur du thème choisi, et les lumières de Nova suivent */
 function mascAcc(){ var T=THEMES[C.theme]||{}, a=T.acc||T.accent||C.accent; if(!a||a==='auto'){ try{ a=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim(); }catch(e){} } return a||MASC_COUL[0]; }
@@ -3668,16 +3726,25 @@ function mascSvg(k, col, hum, noel, tenue){
         '<circle cx="40" cy="44" r="32" fill="#f2c9a0" stroke="#111" stroke-width="4"/>'+
         '<path d="M8 36 Q8 6 40 6 Q72 6 72 36 Z" fill="#9aa5ad" stroke="#111" stroke-width="4" stroke-linejoin="round"/><rect x="8" y="30" width="64" height="8" rx="3" fill="'+col+'" stroke="#111" stroke-width="3"/><line x1="40" y1="8" x2="40" y2="30" stroke="#111" stroke-width="3"/><path d="M36 38 h8 v10 h-8z" fill="#9aa5ad" stroke="#111" stroke-width="2.5"/>'+
         '<path d="M12 58 Q14 86 40 88 Q66 86 68 58 Q58 68 50 64 Q40 70 30 64 Q22 68 12 58z" fill="color-mix(in srgb,'+col+' 55%,#a5532a)" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/><path d="M26 76 l-4 10 M54 76 l4 10" stroke="#111" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="88" r="3" fill="'+col+'" stroke="#111" stroke-width="1.5"/><circle cx="58" cy="88" r="3" fill="'+col+'" stroke="#111" stroke-width="1.5"/>'
+    : k==='ninja' ? '<path d="M64 30 Q84 24 88 34 Q78 34 70 38z M64 34 Q82 40 82 52 Q74 44 66 42z" fill="color-mix(in srgb,'+col+' 70%,#000)" stroke="#111" stroke-width="2.5"/><circle cx="40" cy="44" r="32" fill="color-mix(in srgb,'+col+' 45%,#1a1a24)" stroke="#111" stroke-width="4"/>'+
+        '<rect x="12" y="34" width="56" height="20" rx="10" fill="#f2c9a0" stroke="#111" stroke-width="3"/><rect x="10" y="22" width="60" height="8" rx="3" fill="'+col+'" stroke="#111" stroke-width="2.5"/>'
+    : k==='pharaon' ? '<path d="M6 82 L12 30 Q40 -6 68 30 L74 82 Q56 70 52 56 L28 56 Q24 70 6 82z" fill="#f2c15a" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/>'+
+        [0,1,2,3].map(function(i){ return '<path d="M'+(12+i*2)+' '+(44+i*10)+' L'+(20)+' '+(42+i*10)+' M'+(68-i*2)+' '+(44+i*10)+' L60 '+(42+i*10)+'" stroke="'+col+'" stroke-width="5"/>'; }).join('')+
+        '<circle cx="40" cy="44" r="24" fill="#d9a074" stroke="#111" stroke-width="3.5"/><path d="M14 26 Q40 4 66 26 L60 30 Q40 16 20 30z" fill="'+col+'" stroke="#111" stroke-width="2.5"/><path d="M40 6 q6 4 0 12 q-6 -4 0 -12z" fill="#2c97d3" stroke="#111" stroke-width="2"/><path d="M36 66 h8 l-1 14 h-6z" fill="#3a2608" stroke="#111" stroke-width="2"/>'
+    : k==='pirate' ? '<circle cx="40" cy="44" r="32" fill="#f2c9a0" stroke="#111" stroke-width="4"/><path d="M8 34 Q8 10 40 10 Q72 10 72 34z" fill="'+col+'" stroke="#111" stroke-width="3.5"/><path d="M70 26 q12 4 10 16 q-6 -6 -12 -8z" fill="'+col+'" stroke="#111" stroke-width="2.5"/>'+
+        '<g fill="#f4f4f4" stroke="#111" stroke-width="1.5"><circle cx="28" cy="22" r="2.2"/><circle cx="50" cy="20" r="2.2"/><circle cx="40" cy="26" r="2.2"/></g><path d="M18 60 Q40 74 62 60 Q60 72 40 76 Q20 72 18 60z" fill="#3a2414" opacity=".75"/>'
+    : k==='cowboy' ? '<circle cx="40" cy="44" r="30" fill="#f2c9a0" stroke="#111" stroke-width="4"/><path d="M-4 24 Q4 34 40 30 Q76 34 84 24 Q78 36 40 38 Q2 36 -4 24z" fill="#8a5a2e" stroke="#111" stroke-width="3"/><path d="M18 28 Q16 2 30 4 Q40 10 50 4 Q64 2 62 28z" fill="#a8743e" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/><rect x="18" y="20" width="44" height="6" fill="#5a3418"/>'+
+        '<path d="M14 66 Q40 80 66 66 L58 82 L40 74 L22 82z" fill="'+col+'" stroke="#111" stroke-width="3" stroke-linejoin="round"/><g fill="#fff"><circle cx="30" cy="74" r="1.6"/><circle cx="50" cy="74" r="1.6"/><circle cx="40" cy="78" r="1.6"/></g>'
     : k==='chat' ? '<path d="M14 30 L10 8 L28 20 Q40 14 52 20 L70 8 L66 30 Q74 44 68 60 Q60 76 40 76 Q20 76 12 60 Q6 44 14 30z" fill="'+col+'" stroke="#111" stroke-width="4" stroke-linejoin="round"/>'
     : k==='robot' ? '<line x1="40" y1="4" x2="40" y2="16" stroke="#111" stroke-width="4"/><circle class="mclign" cx="40" cy="6" r="5" fill="#ff5252" stroke="#111" stroke-width="3"/><rect x="10" y="16" width="60" height="56" rx="14" fill="'+col+'" stroke="#111" stroke-width="4"/><rect x="18" y="26" width="44" height="28" rx="8" fill="#1d2433"/>'
     : k==='fantome' ? '<path d="M10 74 V38 A30 30 0 0 1 70 38 V74 L60 66 L50 74 L40 66 L30 74 L20 66z" fill="'+col+'" stroke="#111" stroke-width="4" stroke-linejoin="round"/>'
     : '<path d="M40 8 C64 8 74 30 72 52 C70 70 58 76 40 76 C22 76 10 70 8 52 C6 30 16 8 40 8z" fill="'+col+'" stroke="#111" stroke-width="4"/>';
-  var oc = k==='robot' ? '#7cffb2' : k==='nova' ? '#6ff6ff' : '#111', ey=k==='robot'?40:k==='nova'?33:k==='viking'?46:38;
+  var oc = k==='robot' ? '#7cffb2' : k==='nova' ? '#6ff6ff' : '#111', ey=k==='robot'?40:k==='nova'?33:k==='viking'?46:k==='ninja'?44:k==='pharaon'?42:k==='pirate'||k==='cowboy'?44:38;
   var yeux = hum==='dort' || hum==='charge' ? '<path d="M24 '+ey+' q5 -5 10 0M46 '+ey+' q5 -5 10 0" stroke="'+oc+'" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
     : hum==='fatigue' ? '<path d="M23 '+(ey-2)+' h11M46 '+(ey-2)+' h11" stroke="'+oc+'" stroke-width="3.5" stroke-linecap="round"/><circle cx="29" cy="'+(ey+2)+'" r="3" fill="'+oc+'"/><circle cx="51" cy="'+(ey+2)+'" r="3" fill="'+oc+'"/>'
     : k==='nova' ? '<g class="mcligne" style="transform-origin:40px '+ey+'px;filter:drop-shadow(0 0 3px #6ff6ff)"><rect x="25" y="'+(ey-6)+'" width="8" height="12" rx="4" fill="#6ff6ff"/><rect x="47" y="'+(ey-6)+'" width="8" height="12" rx="4" fill="#6ff6ff"/></g>'
     : '<g class="mcligne" style="transform-origin:40px '+ey+'px"><ellipse cx="29" cy="'+ey+'" rx="4.5" ry="6" fill="'+oc+'"/><ellipse cx="51" cy="'+ey+'" rx="4.5" ry="6" fill="'+oc+'"/><circle cx="30.5" cy="'+(ey-2)+'" r="1.6" fill="#fff"/><circle cx="52.5" cy="'+(ey-2)+'" r="1.6" fill="#fff"/></g>';
-  var by=k==='robot'?50:k==='nova'?43:k==='viking'?57:54;
+  var by=k==='robot'?50:k==='nova'?43:k==='viking'?57:k==='pharaon'?54:k==='ninja'?60:k==='pirate'||k==='cowboy'?56:54;
   var bouche = hum==='fatigue' || hum==='faim' || hum==='triste' ? '<path d="M32 '+(by+4)+' q8 -6 16 0" stroke="'+oc+'" stroke-width="3.5" fill="none" stroke-linecap="round"/>' : hum==='dort' ? '<ellipse cx="40" cy="'+(by+2)+'" rx="3" ry="4" fill="'+oc+'"/>' : '<path d="M31 '+by+' q9 9 18 0" stroke="'+oc+'" stroke-width="3.5" fill="'+(hum==='charge'?'#ff6b8a':'none')+'" stroke-linecap="round"/>';
   var joues = k==='robot' || k==='nova' ? '' : '<circle cx="19" cy="'+(ey+10)+'" r="4.5" fill="rgba(255,100,130,.45)"/><circle cx="61" cy="'+(ey+10)+'" r="4.5" fill="rgba(255,100,130,.45)"/>';
   var pieds = k==='fantome' || k==='nova' ? '' : '<g class="mpieds"><ellipse cx="28" cy="78" rx="9" ry="5" fill="#111"/><ellipse cx="52" cy="78" rx="9" ry="5" fill="#111"/></g>';
@@ -3694,7 +3761,7 @@ function mascSvg(k, col, hum, noel, tenue){
     : tenue==='couronne' ? '<path d="M20 14 L22 -4 L31 6 L40 -8 L49 6 L58 -4 L60 14z" fill="#ffd740" stroke="#111" stroke-width="3" stroke-linejoin="round"/><circle cx="40" cy="6" r="3" fill="#e53935"/>'
     : tenue==='casquette' ? '<path d="M14 18 Q40 -6 66 18z" fill="#2f80ed" stroke="#111" stroke-width="3"/><path d="M50 16 q20 -2 26 6 q-14 2 -26 0z" fill="#2f80ed" stroke="#111" stroke-width="3"/>' : '';
   var bonnet = noel && hum!=='pluie' && hum!=='neige' ? '<path d="M16 18 Q40 -10 66 16 L60 22 Q40 10 22 22z" fill="#e53935" stroke="#111" stroke-width="3"/><path d="M66 16 q10 6 6 16" stroke="#111" stroke-width="3" fill="none"/><circle cx="72" cy="32" r="5" fill="#fff" stroke="#111" stroke-width="2.5"/><rect x="14" y="16" width="54" height="8" rx="4" fill="#fff" stroke="#111" stroke-width="2.5"/>' : '';
-  return '<svg viewBox="-6 -14 92 100" aria-hidden="true">'+pieds+corps+yeux+bouche+joues+tn+extra+(tenue==='chapeau'||tenue==='couronne'||tenue==='casquette'?'':bonnet)+'</svg>';
+  return '<svg viewBox="-6 -14 92 100" aria-hidden="true">'+pieds+corps+yeux+(k==='pirate'?'<path d="M14 30 L66 52" stroke="#111" stroke-width="2.5"/><ellipse cx="29" cy="44" rx="9" ry="8" fill="#111"/>':'')+bouche+joues+tn+extra+(tenue==='chapeau'||tenue==='couronne'||tenue==='casquette'?'':bonnet)+'</svg>';
 }
 var MASC_PH={faim:['J\'ai faim… 🍎','Tu me donnes à manger ?'], triste:['Tu joues avec moi ? ⚽','Je m\'ennuie un peu…'], content:['Coucou ! 👋','Il est {h}.','Belle journée !','{t}'], dort:['Zzz… il est {h}.','Chut, je dors…'], pluie:['Il pleut, prends un parapluie ! ☔','{t}'], neige:['Il neige ! ❄️','{t}'], fatigue:['Batterie à {b} %, je fatigue…','Recharge-moi vite !'], charge:['Ça recharge ! {b} % ⚡','Miam, de l\'énergie !']};
 function mascApply(){
@@ -3847,7 +3914,7 @@ function batNow(){ try{ return A&&A.homeBattery ? (J(A.homeBattery(),{})||{}) : 
 var SFX_AC=null;
 /* Sons Nova : notes douces et cristallines, avec un léger écho spatial (style choisi, ou automatique avec les thèmes Nova) */
 /* Un style de sons par thème : en automatique, chaque thème complet a ses propres sons */
-var SONS_PACKS={viking:'Viking (cor et tambour)', cartoon:'Cartoon', nova:'Nova (cristal)', laser:'Espace (lasers)', synthe:'Synthé néon', chip:'Jeu vidéo 8 bits', bulles:'Bulles marines', bois:'Bois et nature', metal:'Métal de chantier', psyche:'Psychédélique', theremine:'Thérémine années 50'};
+var SONS_PACKS={koto:'Japon (koto et gong)', harpe:'Égypte (harpe et sistre)', pirate:'Pirates (cloche et vagues)', western:'Western (guitare et harmonica)', viking:'Viking (cor et tambour)', cartoon:'Cartoon', nova:'Nova (cristal)', laser:'Espace (lasers)', synthe:'Synthé néon', chip:'Jeu vidéo 8 bits', bulles:'Bulles marines', bois:'Bois et nature', metal:'Métal de chantier', psyche:'Psychédélique', theremine:'Thérémine années 50'};
 function sonsPack(){ var s=C.sonsStyle||'auto'; if(s!=='auto' && SONS_PACKS[s]) return s; var t=THEMES[C.theme]; return (t && SONS_PACKS[t.sons]) ? t.sons : 'cartoon'; }
 function sonsNova(){ return sonsPack()==='nova'; }
 /* Moteur commun : une voix = oscillateur + enveloppe, avec glissé, vibrato, filtre et écho au choix */
@@ -3863,7 +3930,31 @@ function sfxPack(ac, pk, k){
     if(o.hold) g.gain.setValueAtTime(vol, a+d-.02), g.gain.linearRampToValueAtTime(0.0001, a+d); else g.gain.exponentialRampToValueAtTime(0.0001, a+d);
     out.connect(ac.destination); if(o.echo) out.connect(SFX_ECHO2); osc.start(a); osc.stop(a+d+.05); };
   var seq=function(fs, step, fn){ fs.forEach(function(f,i){ fn(f, i*step); }); };
-  if(pk==='viking'){
+  if(pk==='koto'||pk==='harpe'||pk==='pirate'||pk==='western'){
+    var nz=function(del,d,lp,lpTo,vol){ var a=t+del, n=Math.round(ac.sampleRate*d), bf=ac.createBuffer(1,n,ac.sampleRate), x=bf.getChannelData(0); for(var i=0;i<n;i++) x[i]=Math.random()*2-1;
+      var src=ac.createBufferSource(), fl=ac.createBiquadFilter(), g=ac.createGain(); src.buffer=bf; fl.type='lowpass'; fl.frequency.setValueAtTime(lp,a); fl.frequency.exponentialRampToValueAtTime(lpTo,a+d);
+      g.gain.setValueAtTime(0.0001,a); g.gain.linearRampToValueAtTime(vol,a+d*.4); g.gain.linearRampToValueAtTime(0.0001,a+d); src.connect(fl); fl.connect(g); g.connect(ac.destination); src.start(a); src.stop(a+d+.02); };
+    var pl=function(f,del,d,vol,tp,lp){ v(f,del,d,{type:tp||'triangle',vol:vol||.14,at:.003,lp:lp||0,echo:1}); v(f*2,del,d*.4,{type:'sine',vol:(vol||.14)*.3,at:.002}); };
+    if(pk==='koto'){ // koto (pentatonique japonaise) et gong
+      var gong=function(del){ [1,1.48,2.02,2.74].forEach(function(r,i){ v(98*r,del,2.2-i*.4,{vol:.12/(i+1),at:.01,echo:1,vib:[.8,1.5]}); }); };
+      if(k==='pop') pl(880,0,.4,.12); else if(k==='ding'){ pl(659.3,0,.6); pl(987.8,.12,.8,.1); } else if(k==='boing') pl(440,0,.5,.13,'triangle');
+      else if(k==='miam'){ pl(587.3,0,.35); pl(698.5,.12,.4); } else { [440,466.2,587.3,659.3,698.5,880].forEach(function(f,i){ pl(f,i*.1,.7,.1); }); gong(.7); } }
+    else if(pk==='harpe'){ // harpe égyptienne (gamme orientale) et sistre
+      var sis=function(del,d){ for(var i=0;i<8;i++) v(5200+i%3*700,del+i*(d/8),.05,{type:'triangle',vol:.03,at:.001}); };
+      var H=[293.7,311.1,370,392,440,466.2,554.4,587.3];
+      if(k==='pop') pl(587.3,0,.45,.12,'sine'); else if(k==='ding'){ pl(440,0,.6,.12,'sine'); pl(554.4,.1,.7,.1,'sine'); sis(.05,.25); } else if(k==='boing'){ pl(370,0,.5,.12,'sine'); pl(311.1,.12,.5,.1,'sine'); }
+      else if(k==='miam') sis(0,.3); else { H.forEach(function(f,i){ pl(f,i*.08,1,.09,'sine'); }); sis(.7,.5); } }
+    else if(pk==='pirate'){ // cloche de bord et vagues
+      var cl=function(del,vol){ [1,2.4,3.9].forEach(function(r,i){ v(880*r,del,1.2/(i+1),{vol:(vol||.1)/(i+1),at:.002,echo:i===0}); }); };
+      if(k==='pop') v(520,0,.12,{type:'sine',glide:260,vol:.14,at:.003}); else if(k==='ding'){ cl(0); cl(.28,.08); } else if(k==='boing') nz(0,.7,500,2400,.12);
+      else if(k==='miam'){ v(300,0,.1,{glide:700,vol:.12,gt:1}); v(340,.12,.1,{glide:800,vol:.1,gt:1}); } else { nz(0,1.2,400,2000,.14); cl(.5); cl(.8,.08); } }
+    else { // western : guitare et harmonica
+      var gt=function(f,del,vol){ v(f,del,.6,{type:'sawtooth',vol:vol||.08,at:.002,lp:2600,lpTo:400}); };
+      var hm=function(f,del,d,vol){ v(f,del,d,{type:'square',vol:vol||.045,at:.05,hold:1,lp:1800,vib:[5.5,f*.015],echo:1}); };
+      if(k==='pop') gt(329.6,0); else if(k==='ding'){ hm(784,0,.25); hm(987.8,.22,.35); } else if(k==='boing') v(700,0,.4,{type:'triangle',glide:300,vol:.1,vib:[18,30],gt:1});
+      else if(k==='miam'){ gt(392,0); gt(493.9,.1); } else { [164.8,196,246.9,329.6,392,493.9].forEach(function(f,i){ gt(f,i*.04,.07); }); hm(659.3,.5,.4); hm(784,.9,.6); } }
+  }
+  else if(pk==='viking'){
     var Tb=function(del,f,vol){ v(f||110,del,.45,{glide:(f||110)*.42,vol:vol||.32,at:.003,gt:.5}); v((f||110)*2.3,del,.07,{type:'triangle',vol:(vol||.32)*.25,at:.002}); };   // tambour de guerre
     var Cor=function(f,del,d,vol){ v(f,del,d,{type:'sawtooth',lp:300,lpTo:1400,q:2,vol:vol||.09,at:.12,hold:1,echo:1,vib:[4.5,f*.012]}); v(f*.5,del,d,{type:'triangle',vol:(vol||.09)*.8,at:.15,hold:1}); };  // cor en corne
     if(k==='pop') Tb(0,130,.26); else if(k==='ding'){ Cor(196,0,.5); } else if(k==='boing'){ Tb(0,90); Tb(.16,70,.22); }
