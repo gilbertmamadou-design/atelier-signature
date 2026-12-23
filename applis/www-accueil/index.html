@@ -1205,7 +1205,7 @@ function loadConf(){
   if(typeof o.fond!=='string' || !/^[a-z]{2,20}$/.test(o.fond)) o.fond=null; o.fondAnim = o.fondAnim!==false;
   if(typeof o.theme!=='string') delete o.theme;
   o.nuit = {auto:1, toujours:1}[o.nuit] ? o.nuit : 'non'; o.parallaxe=!!o.parallaxe;
-  o.chevet = {nuit:1, toujours:1}[o.chevet] ? o.chevet : 'non'; o.sons=!!o.sons; o.sonsStyle = {cartoon:1, nova:1}[o.sonsStyle] ? o.sonsStyle : 'auto'; o.code = typeof o.code==='string' ? o.code : null; o.verrou = Array.isArray(o.verrou) ? o.verrou.filter(function(k){ return typeof k==='string'; }) : [];
+  o.chevet = {nuit:1, toujours:1}[o.chevet] ? o.chevet : 'non'; o.sons=!!o.sons; o.sonsStyle = /^(cartoon|nova|laser|synthe|chip|bulles|bois|metal|psyche|theremine)$/.test(o.sonsStyle) ? o.sonsStyle : 'auto'; o.code = typeof o.code==='string' ? o.code : null; o.verrou = Array.isArray(o.verrou) ? o.verrou.filter(function(k){ return typeof k==='string'; }) : [];
   o.bonjour=!!o.bonjour;
   o.anniv = /^\d\d-\d\d$/.test(o.anniv) ? o.anniv : null; o.prenom = typeof o.prenom==='string' ? o.prenom.slice(0,30) : '';
   var M=(o.masc && typeof o.masc==='object') ? o.masc : {}; o.masc={k: /^(nova|blob|chat|robot|fantome)$/.test(M.k) ? M.k : null, c: (/^#[0-9a-f]{6}$/i.test(M.c) || M.c==='theme') ? M.c : null, noel: !!M.noel, zone: M.zone==='partout' ? 'partout' : 'bas', tenue: /^(lunettes|echarpe|chapeau|couronne|casquette)$/.test(M.tenue) ? M.tenue : null, niv: +M.niv||1, soin: M.soin && typeof M.soin==='object' ? {faim:+M.soin.faim||0, joie:+M.soin.joie||0, xp:+M.soin.xp||0, at:+M.soin.at||Date.now()} : null};
@@ -3525,22 +3525,22 @@ function disposSheet(){
 
 /* ---------- Thèmes tout-en-un : fond, icônes, widgets et horloge assortis en un seul choix ---------- */
 var THEMES={
-  mars:{n:'Désert martien', complet:1, fond:'mars', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#ff9a5c', accent:'#ff9a5c', opacity:84, mat:['rgba(48,16,10,.82)','#8a3a22'], nic:['#3a140c','#8a3a22'], mj:'ambre', sons:'nova'},
-  abysses:{n:'Abysses lumineux', complet:1, fond:'abysses', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'bulle', fx:'mat'}, hs:'neon', bs:'neon', ls:'realiste', sans:['an'], acc:'#4dffd2', accent:'#4dffd2', opacity:80, mat:['rgba(2,16,24,.78)','#0f5a5a'], nic:['#031a22','#147070'], mj:'cyan', sons:'nova'},
+  mars:{n:'Désert martien', complet:1, fond:'mars', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#ff9a5c', accent:'#ff9a5c', opacity:84, mat:['rgba(48,16,10,.82)','#8a3a22'], nic:['#3a140c','#8a3a22'], mj:'ambre', sons:'laser'},
+  abysses:{n:'Abysses lumineux', complet:1, fond:'abysses', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'bulle', fx:'mat'}, hs:'neon', bs:'neon', ls:'realiste', sans:['an'], acc:'#4dffd2', accent:'#4dffd2', opacity:80, mat:['rgba(2,16,24,.78)','#0f5a5a'], nic:['#031a22','#147070'], mj:'cyan', sons:'bulles'},
   bdpop:{n:'BD pop', complet:1, clair:1, fond:'bdpop', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'carre', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#e53935', accent:'#e53935', opacity:96, mat:['#ffffff','#111111'], nic:['#fff3c4','#111111'], mj:'rouge', sons:'cartoon'},
-  pixel:{n:'Pixel art', complet:1, fond:'pixel', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'carre', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#ffd23f', accent:'#ffd23f', opacity:88, mat:['rgba(20,16,60,.88)','#5a4fd0'], nic:['#241d6b','#5a4fd0'], mj:'vert', sons:'cartoon'},
-  retro50:{n:'Rétro-futuriste 50', complet:1, fond:'retro50', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'bulle', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#ffb36b', accent:'#ffb36b', opacity:88, mat:['rgba(8,40,38,.86)','#3fb8af'], nic:['#0d3634','#3fb8af'], mj:'ambre', sons:'nova'},
-  hyper:{n:'Hyperespace', complet:1, fond:'hyper', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'neon', bs:'neon', ls:'realiste', sans:['an'], acc:'#7df9ff', accent:'#7df9ff', opacity:78, mat:['rgba(10,10,40,.72)','#3a3a8a'], nic:['#121040','#3a3a8a'], mj:'cyan', sons:'nova'},
-  cyberpunk:{n:'Cyberpunk', complet:1, fond:'cyberpunk', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'carre', fx:'mat'}, hs:'neon', bs:'neon', ls:'realiste', sans:['an'], acc:'#ff2bd6', accent:'#ff2bd6', opacity:82, mat:['rgba(20,6,34,.82)','#ff2bd6'], nic:['#1e0833','#7a1f6e'], mj:'violet', sons:'nova'},
-  psyche:{n:'Psychédélique', complet:1, fond:'psyche', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'bulle', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#ffe14d', accent:'#ffe14d', opacity:84, mat:['rgba(26,10,42,.84)','#9b5cff'], nic:['#2a1145','#9b5cff'], mj:'ambre', sons:'nova'},
-  synthwave:{n:'Synthwave', complet:1, fond:'synthwave', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'neon', bs:'neon', ls:'realiste', sans:['an'], acc:'#ff7edb', accent:'#ff7edb', opacity:82, mat:['rgba(30,8,50,.8)','#6a2a8a'], nic:['#2a0d3e','#7a2f9a'], mj:'violet', sons:'nova'},
-  magf:{n:'MAG Formation 13', complet:1, fond:'magf', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'carre', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#F28A2E', accent:'#F28A2E', opacity:92, mat:['#17212A','#2a3642'], nic:['#1d2a35','#33424f'], mj:'ambre', sons:'nova'},
-  ocean:{n:'Océan', complet:1, fond:'ocean', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'bulle', fx:'mat'}, hs:'fine', bs:'classique', ls:'realiste', sans:['an'], acc:'#5fe1f0', accent:'#5fe1f0', opacity:86, mat:['rgba(4,30,48,.82)','#0f4a66'], nic:['#063049','#145c7c'], mj:'bleu', sons:'nova'},
+  pixel:{n:'Pixel art', complet:1, fond:'pixel', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'carre', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#ffd23f', accent:'#ffd23f', opacity:88, mat:['rgba(20,16,60,.88)','#5a4fd0'], nic:['#241d6b','#5a4fd0'], mj:'vert', sons:'chip'},
+  retro50:{n:'Rétro-futuriste 50', complet:1, fond:'retro50', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'bulle', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#ffb36b', accent:'#ffb36b', opacity:88, mat:['rgba(8,40,38,.86)','#3fb8af'], nic:['#0d3634','#3fb8af'], mj:'ambre', sons:'theremine'},
+  hyper:{n:'Hyperespace', complet:1, fond:'hyper', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'neon', bs:'neon', ls:'realiste', sans:['an'], acc:'#7df9ff', accent:'#7df9ff', opacity:78, mat:['rgba(10,10,40,.72)','#3a3a8a'], nic:['#121040','#3a3a8a'], mj:'cyan', sons:'laser'},
+  cyberpunk:{n:'Cyberpunk', complet:1, fond:'cyberpunk', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'carre', fx:'mat'}, hs:'neon', bs:'neon', ls:'realiste', sans:['an'], acc:'#ff2bd6', accent:'#ff2bd6', opacity:82, mat:['rgba(20,6,34,.82)','#ff2bd6'], nic:['#1e0833','#7a1f6e'], mj:'violet', sons:'synthe'},
+  psyche:{n:'Psychédélique', complet:1, fond:'psyche', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'bulle', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#ffe14d', accent:'#ffe14d', opacity:84, mat:['rgba(26,10,42,.84)','#9b5cff'], nic:['#2a1145','#9b5cff'], mj:'ambre', sons:'psyche'},
+  synthwave:{n:'Synthwave', complet:1, fond:'synthwave', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'neon', bs:'neon', ls:'realiste', sans:['an'], acc:'#ff7edb', accent:'#ff7edb', opacity:82, mat:['rgba(30,8,50,.8)','#6a2a8a'], nic:['#2a0d3e','#7a2f9a'], mj:'violet', sons:'synthe'},
+  magf:{n:'MAG Formation 13', complet:1, fond:'magf', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'carre', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#F28A2E', accent:'#F28A2E', opacity:92, mat:['#17212A','#2a3642'], nic:['#1d2a35','#33424f'], mj:'ambre', sons:'metal'},
+  ocean:{n:'Océan', complet:1, fond:'ocean', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'bulle', fx:'mat'}, hs:'fine', bs:'classique', ls:'realiste', sans:['an'], acc:'#5fe1f0', accent:'#5fe1f0', opacity:86, mat:['rgba(4,30,48,.82)','#0f4a66'], nic:['#063049','#145c7c'], mj:'bleu', sons:'bulles'},
   lumiere:{n:'Lumière (clair)', complet:1, clair:1, fond:'lumiere', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#2C97D3', accent:'#2C97D3', opacity:96, mat:['#ffffff','#d6dde4'], nic:['#e9f4fc','#c4dcee'], mj:'bleu', sons:'nova'},
-  chantier:{n:'Chantier', complet:1, fond:'chantier', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#f5c400', accent:'#f5c400', opacity:92, mat:['#1d2026','#33373f'], nic:['#24272e','#3a3e47'], mj:'ambre', sons:'nova'},
-  provence:{n:'Provence', complet:1, fond:'provence', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'fine', bs:'classique', ls:'realiste', sans:['an'], acc:'#c9b2ff', accent:'#c9b2ff', opacity:88, mat:['rgba(36,26,54,.9)','#4a3866'], nic:['#2c2142','#4a3866'], mj:'violet', sons:'nova'},
-  armure:{n:'Armure', complet:1, fond:'armure', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'neon', bs:'neon', ls:'realiste', sans:['an'], acc:'#ff5a4d', accent:'#ff5a4d', opacity:90, mat:['rgba(30,10,10,.92)','#5a2020'], nic:['#2a0e0e','#6a2626'], mj:'rouge', sons:'nova'},
-  emeraude:{n:'Émeraude', complet:1, fond:'emeraude', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#34d399', accent:'#34d399', opacity:90, mat:['rgba(10,32,26,.92)','#1f4a3d'], nic:['#0f2a22','#22574a'], mj:'vert', sons:'nova'},
+  chantier:{n:'Chantier', complet:1, fond:'chantier', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#f5c400', accent:'#f5c400', opacity:92, mat:['#1d2026','#33373f'], nic:['#24272e','#3a3e47'], mj:'ambre', sons:'metal'},
+  provence:{n:'Provence', complet:1, fond:'provence', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'fine', bs:'classique', ls:'realiste', sans:['an'], acc:'#c9b2ff', accent:'#c9b2ff', opacity:88, mat:['rgba(36,26,54,.9)','#4a3866'], nic:['#2c2142','#4a3866'], mj:'violet', sons:'bois'},
+  armure:{n:'Armure', complet:1, fond:'armure', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'neon', bs:'neon', ls:'realiste', sans:['an'], acc:'#ff5a4d', accent:'#ff5a4d', opacity:90, mat:['rgba(30,10,10,.92)','#5a2020'], nic:['#2a0e0e','#6a2626'], mj:'rouge', sons:'metal'},
+  emeraude:{n:'Émeraude', complet:1, fond:'emeraude', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'mat'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#34d399', accent:'#34d399', opacity:90, mat:['rgba(10,32,26,.92)','#1f4a3d'], nic:['#0f2a22','#22574a'], mj:'vert', sons:'bois'},
   supernova:{n:'Super Nova (épuré)', complet:1, mj:'nova', sons:'nova', fond:'novasobre', ico:{fo:'origine', ca:'aucun', vs:'nova', nm:'normal'}, tuile:{forme:'arrondi', fx:'sobre'}, hs:'nova', bs:'classique', ls:'realiste', sans:['an'], acc:'#5ee6ff', accent:'#5ee6ff', opacity:90},
   nova:{n:'Nova', complet:1, mj:'nova', sons:'nova', fond:'novanuit', ico:{fo:'origine', ca:'neon', vs:'classique', nm:'normal'}, tuile:{forme:'arrondi', fx:'nova'}, hs:'neon', bs:'neon', ls:'realiste', sans:['an'], acc:'#5ee6ff', accent:'#5ee6ff', opacity:62},
   cartoon:{n:'Cartoon', fond:'ville', ico:{vs:'cartoon', ca:'cartoon', nm:'cartoon'}, tuile:{forme:'bulle', fx:'plein', te:'cartoon'}, hs:'cartoon', bs:'cartoon', ls:'cartoon', acc:'#ffd740'},
@@ -3566,7 +3566,7 @@ function themeAppliquer(k){
     if(t.t==='clock') t.hs=T.hs; if(t.t==='battery') t.bs=T.bs; if(t.t==='lune') t.ls=T.ls;
   }); });
   if(k==='noel' && C.masc && C.masc.k) C.masc.noel=true;
-  save(); theme(); render(); if(T.sons==='nova') sfx('nova');
+  save(); theme(); render(); if(T.sons) sfx('nova');
   // thème complet : Majordome prend la couleur assortie (réglable dans la feuille des thèmes)
   if(T.mj && C.mjAssorti!==false && app(MJ)) setTimeout(function(){ try{ mjAct({cmd:'passe en '+T.mj, back:1}); }catch(e){} }, 900);
   toast('Thème « '+T.n+' » appliqué. L\'écran d\'avant est gardé dans Mes dispositions.');
@@ -3816,7 +3816,48 @@ function batNow(){ try{ return A&&A.homeBattery ? (J(A.homeBattery(),{})||{}) : 
 /* ---------- Sons d'interface (petits bruits cartoon, désactivables) ---------- */
 var SFX_AC=null;
 /* Sons Nova : notes douces et cristallines, avec un léger écho spatial (style choisi, ou automatique avec les thèmes Nova) */
-function sonsNova(){ var s=C.sonsStyle||'auto'; return s==='nova' || (s==='auto' && !!(THEMES[C.theme] && THEMES[C.theme].sons==='nova')); }
+/* Un style de sons par thème : en automatique, chaque thème complet a ses propres sons */
+var SONS_PACKS={cartoon:'Cartoon', nova:'Nova (cristal)', laser:'Espace (lasers)', synthe:'Synthé néon', chip:'Jeu vidéo 8 bits', bulles:'Bulles marines', bois:'Bois et nature', metal:'Métal de chantier', psyche:'Psychédélique', theremine:'Thérémine années 50'};
+function sonsPack(){ var s=C.sonsStyle||'auto'; if(s!=='auto' && SONS_PACKS[s]) return s; var t=THEMES[C.theme]; return (t && SONS_PACKS[t.sons]) ? t.sons : 'cartoon'; }
+function sonsNova(){ return sonsPack()==='nova'; }
+/* Moteur commun : une voix = oscillateur + enveloppe, avec glissé, vibrato, filtre et écho au choix */
+var SFX_ECHO2=null;
+function sfxPack(ac, pk, k){
+  var t=ac.currentTime;
+  if(!SFX_ECHO2){ var dl=ac.createDelay(1), fb=ac.createGain(), wet=ac.createGain(); dl.delayTime.value=.23; fb.gain.value=.35; wet.gain.value=.3; dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(ac.destination); SFX_ECHO2=dl; }
+  var v=function(f, del, d, o){ o=o||{}; var a=t+del, osc=ac.createOscillator(), g=ac.createGain(), out=g;
+    osc.type=o.type||'sine'; osc.frequency.setValueAtTime(f, a); if(o.glide) osc.frequency.exponentialRampToValueAtTime(o.glide, a+d*(o.gt||.8));
+    if(o.vib){ var lf=ac.createOscillator(), lg=ac.createGain(); lf.frequency.value=o.vib[0]; lg.gain.value=o.vib[1]; lf.connect(lg); lg.connect(osc.frequency); lf.start(a); lf.stop(a+d+.05); }
+    if(o.lp){ var fl=ac.createBiquadFilter(); fl.type='lowpass'; fl.frequency.setValueAtTime(o.lp, a); fl.Q.value=o.q||1; if(o.lpTo) fl.frequency.exponentialRampToValueAtTime(o.lpTo, a+d); osc.connect(fl); fl.connect(g); } else osc.connect(g);
+    var vol=o.vol||.12, at=o.at||.008; g.gain.setValueAtTime(0.0001, a); g.gain.exponentialRampToValueAtTime(vol, a+at);
+    if(o.hold) g.gain.setValueAtTime(vol, a+d-.02), g.gain.linearRampToValueAtTime(0.0001, a+d); else g.gain.exponentialRampToValueAtTime(0.0001, a+d);
+    out.connect(ac.destination); if(o.echo) out.connect(SFX_ECHO2); osc.start(a); osc.stop(a+d+.05); };
+  var seq=function(fs, step, fn){ fs.forEach(function(f,i){ fn(f, i*step); }); };
+  if(pk==='laser'){ var L=function(f1,f2,del,d){ v(f1,del,d,{type:'sawtooth',glide:f2,vol:.09,lp:3000,echo:1,gt:1}); v(f1*1.5,del,d,{type:'sine',glide:f2*1.5,vol:.08,gt:1}); };
+    if(k==='pop') L(1800,500,0,.12); else if(k==='ding'){ L(600,2400,0,.18); v(2400,.16,.4,{vol:.06,echo:1}); } else if(k==='boing') L(1200,120,0,.35);
+    else if(k==='miam'){ L(900,300,0,.08); L(900,300,.1,.08); } else seq([220,330,440,660,880], .09, function(f,d){ L(f*4,f,d,.25); }); }
+  else if(pk==='synthe'){ var S=function(f,del,d,vol){ v(f,del,d,{type:'sawtooth',lp:4000,lpTo:500,q:6,vol:vol||.07,echo:1}); v(f*1.005,del,d,{type:'sawtooth',lp:3000,lpTo:400,q:4,vol:(vol||.07)*.6}); };
+    if(k==='pop') S(880,0,.14); else if(k==='ding'){ S(659.3,0,.2); S(987.8,.1,.35); } else if(k==='boing') S(330,0,.3,.08);
+    else if(k==='miam'){ S(523.3,0,.12); S(659.3,.12,.15); } else seq([261.6,329.6,392,523.3,659.3,784,1046.5], .07, function(f,d){ S(f,d,.3,.06); }); }
+  else if(pk==='chip'){ var Q=function(f,del,d,o){ o=o||{}; o.type='square'; o.vol=o.vol||.05; o.hold=1; o.at=.002; v(f,del,d,o); };
+    if(k==='pop') Q(988,0,.05); else if(k==='ding'){ Q(988,0,.07); Q(1319,.07,.25); } else if(k==='boing') Q(200,0,.22,{glide:700,gt:1});
+    else if(k==='miam'){ Q(523,0,.06); Q(392,.08,.06); Q(659,.16,.08); } else seq([523,659,784,1046,784,1046,1318], .075, function(f,d){ Q(f,d,.07); }); }
+  else if(pk==='bulles'){ var B=function(f,del,vol){ v(f,del,.12,{glide:f*2.6,vol:vol||.12,at:.004,gt:1,echo:1}); };
+    if(k==='pop') B(500,0); else if(k==='ding'){ B(600,0); B(900,.08); B(1300,.16,.08); } else if(k==='boing'){ B(300,0,.14); B(220,.1,.1); }
+    else if(k==='miam'){ B(400,0); B(500,.12); } else seq([300,420,520,700,900,1200], .07, function(f,d){ B(f,d,.1); }); }
+  else if(pk==='bois'){ var K=function(f,del,vol){ v(f,del,.35,{type:'sine',vol:vol||.16,at:.003}); v(f*3.98,del,.06,{type:'sine',vol:(vol||.16)*.3,at:.002}); };
+    if(k==='pop') K(784,0); else if(k==='ding'){ K(659.3,0); K(987.8,.12); } else if(k==='boing'){ K(392,0); K(293.7,.12,.12); }
+    else if(k==='miam'){ K(523.3,0); K(587.3,.1); } else seq([392,440,523.3,587.3,659.3,784], .1, function(f,d){ K(f,d,.13); }); }
+  else if(pk==='metal'){ var Mt=function(f,del,vol){ [1,2.76,5.4,8.93].forEach(function(r,i){ v(f*r,del,(.6/(i+1))+.1,{type:'sine',vol:(vol||.08)/(i+1),at:.002,echo:i===0}); }); };
+    if(k==='pop') Mt(1200,0,.06); else if(k==='ding'){ Mt(880,0); Mt(1320,.12,.06); } else if(k==='boing') Mt(330,0,.1);
+    else if(k==='miam'){ Mt(660,0,.06); Mt(780,.12,.06); } else seq([440,554,659,880], .14, function(f,d){ Mt(f,d,.08); }); }
+  else if(pk==='psyche'){ var P=function(f,del,d,vol){ v(f,del,d,{type:'triangle',vib:[7,f*.06],vol:vol||.09,echo:1,at:.03}); v(f*1.5,del+.03,d,{type:'sine',vib:[5,f*.08],vol:(vol||.09)*.5}); };
+    if(k==='pop') P(880,0,.25); else if(k==='ding'){ P(659.3,0,.5); P(830.6,.12,.6); } else if(k==='boing') v(700,0,.5,{type:'sine',glide:200,vib:[12,40],vol:.1,echo:1});
+    else if(k==='miam'){ P(587.3,0,.2); P(740,.12,.25); } else seq([392,494,587.3,740,880,1174.7], .1, function(f,d){ P(f,d,.8,.07); }); }
+  else if(pk==='theremine'){ var Th=function(f,del,d,f2){ v(f,del,d,{type:'sine',glide:f2||f*1.02,vib:[6,f*.025],vol:.11,at:.06,echo:1}); };
+    if(k==='pop') Th(880,0,.22,1046); else if(k==='ding') Th(660,0,.7,990); else if(k==='boing') Th(900,0,.6,300);
+    else if(k==='miam'){ Th(523,0,.2,587); Th(587,.2,.25,659); } else Th(300,0,1.4,1200); }
+}
 var SFX_ECHO=null;
 function sfxNova(ac, k){
   var t=ac.currentTime;
@@ -3843,7 +3884,8 @@ function sfx(k){
   if(!C.sons) return;
   try{
     SFX_AC=SFX_AC||new (window.AudioContext||window.webkitAudioContext)(); var ac=SFX_AC, t=ac.currentTime;
-    if(sonsNova()){ sfxNova(ac, k); return; }
+    var pk=sonsPack(); if(pk==='nova'){ sfxNova(ac, k); return; } if(pk!=='cartoon'){ sfxPack(ac, pk, k); return; }
+    if(k==='nova') k='tada';
     var bip=function(f1,f2,d,del,type,vol){ var o=ac.createOscillator(), g=ac.createGain(); o.type=type||'sine'; o.frequency.setValueAtTime(f1,t+del); o.frequency.exponentialRampToValueAtTime(f2,t+del+d); g.gain.setValueAtTime(vol||.18,t+del); g.gain.exponentialRampToValueAtTime(.001,t+del+d); o.connect(g); g.connect(ac.destination); o.start(t+del); o.stop(t+del+d+.02); };
     if(k==='pop') bip(500,900,.09,0); else if(k==='ding'){ bip(1320,1320,.25,0,'triangle'); bip(1760,1760,.3,.08,'triangle',.12); }
     else if(k==='boing') bip(180,520,.28,0,'square',.08); else if(k==='miam'){ bip(300,200,.1,0,'triangle'); bip(320,220,.1,.14,'triangle'); }
@@ -4836,7 +4878,7 @@ function settingsSheet(){
    '<div class="row"><div class="t"><div>Mascotte</div><div>Un petit personnage qui se promène et réagit à la météo, l\'heure et la batterie</div></div><button class="sbtn" id="bMasc">Choisir</button></div>'+
    '<div class="row"><div class="t"><div>Mode chevet</div><div>En charge : grande horloge douce, météo de demain et réveil ('+({non:'désactivé', nuit:'la nuit', toujours:'toujours en charge'}[C.chevet])+')</div></div><button class="sbtn" id="bChev">Choisir</button></div>'+
    '<div class="row"><div class="t"><div>Sons</div><div>Petits bruits cartoon : applis, tâches, mascotte</div></div><button class="sbtn" id="bSons">'+(C.sons?'Activés':'Désactivés')+'</button></div>'+
-   '<div class="row"><div class="t"><div>Style des sons</div><div>Cartoon, Nova (notes cristallines avec écho) ou automatique : Nova avec les thèmes Nova et Super Nova</div></div><button class="sbtn" id="bSonsStyle">'+({auto:'Automatique', cartoon:'Cartoon', nova:'Nova'}[C.sonsStyle||'auto'])+'</button></div>'+
+   '<div class="row"><div class="t"><div>Style des sons</div><div>Automatique : chaque thème complet a ses propres sons. Ou un style fixe au choix</div></div><button class="sbtn" id="bSonsStyle">'+(C.sonsStyle&&C.sonsStyle!=='auto'?SONS_PACKS[C.sonsStyle]:'Automatique')+'</button></div>'+
    '<div class="row"><div class="t"><div>Applis verrouillées</div><div>Un code pour ouvrir certaines applis'+(C.code?' ('+C.verrou.length+' verrouillée'+(C.verrou.length>1?'s':'')+')':'')+'</div></div><button class="sbtn" id="bVerrou">Choisir</button></div>'+
    '<div class="row"><div class="t"><div>Mon anniversaire</div><div>Une surprise ce jour-là'+(C.anniv?' (le '+C.anniv.split('-').reverse().join('/')+')':'')+'</div></div><button class="sbtn" id="bAnniv">'+(C.anniv?'Changer':'Indiquer')+'</button></div>'+
    '<div class="row"><div class="t"><div>Le bonjour du matin</div><div>Au premier réveil du téléphone (5 h – 11 h), Majordome te dit sa routine « Bonjour » puis revient à l\'accueil</div></div><button class="sbtn" id="bBonj">'+(C.bonjour?'Activé':'Désactivé')+'</button></div>'+
@@ -4865,7 +4907,7 @@ function settingsSheet(){
     $('sbody').querySelectorAll('[data-cv]').forEach(function(b){ b.onclick=safe(function(){ C.chevet=b.dataset.cv; CHEV.pause=0; save(); closeSheet(); chevetCheck(); },'Chevet'); }); },'Chevet');
   $('bBonj').onclick=safe(function(){ if(!app(MJ)){ toast('Il faut l\'appli Majordome'); return; } C.bonjour=!C.bonjour; save(); this.textContent=C.bonjour?'Activé':'Désactivé'; toast(C.bonjour?'Demain matin, Majordome te dira bonjour':'Bonjour du matin désactivé'); },'Bonjour');
   $('bSons').onclick=safe(function(){ C.sons=!C.sons; save(); this.textContent=C.sons?'Activés':'Désactivés'; sfx('ding'); },'Sons');
-  $('bSonsStyle').onclick=safe(function(){ var o=['auto','cartoon','nova'], i=(o.indexOf(C.sonsStyle||'auto')+1)%3; C.sonsStyle=o[i]; save(); this.textContent={auto:'Automatique', cartoon:'Cartoon', nova:'Nova'}[C.sonsStyle]; if(!C.sons) toast('Les sons sont désactivés : active-les juste au-dessus'); else sfx(sonsNova()?'nova':'tada'); },'Style des sons');
+  $('bSonsStyle').onclick=safe(function(){ var o=['auto'].concat(Object.keys(SONS_PACKS)), i=(o.indexOf(C.sonsStyle||'auto')+1)%o.length; C.sonsStyle=o[i]; save(); this.textContent=C.sonsStyle==='auto'?'Automatique':SONS_PACKS[C.sonsStyle]; if(!C.sons) toast('Les sons sont désactivés : active-les juste au-dessus'); else sfx('nova'); },'Style des sons');
   $('bVerrou').onclick=safe(function(){ codeDemande(verrouSheet); },'Verrou');
   $('bAnniv').onclick=safe(function(){ var t=prompt('Ton anniversaire (jour/mois, par exemple 14/07)', C.anniv?C.anniv.split('-').reverse().join('/'):''); if(t==null) return; var m=/^(\d{1,2})\/(\d{1,2})$/.exec(t.trim()); if(!m){ C.anniv=null; save(); settingsSheet(); return; }
     C.anniv=String(+m[2]).padStart(2,'0')+'-'+String(+m[1]).padStart(2,'0'); var pr=prompt('Ton prénom (facultatif)', C.prenom||''); if(pr!=null) C.prenom=pr.trim().slice(0,30); save(); settingsSheet(); toast('Anniversaire noté 🎂'); },'Anniversaire');
