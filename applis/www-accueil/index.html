@@ -1208,7 +1208,7 @@ function loadConf(){
   o.chevet = {nuit:1, toujours:1}[o.chevet] ? o.chevet : 'non'; o.sons=!!o.sons; o.sonsStyle = {cartoon:1, nova:1}[o.sonsStyle] ? o.sonsStyle : 'auto'; o.code = typeof o.code==='string' ? o.code : null; o.verrou = Array.isArray(o.verrou) ? o.verrou.filter(function(k){ return typeof k==='string'; }) : [];
   o.bonjour=!!o.bonjour;
   o.anniv = /^\d\d-\d\d$/.test(o.anniv) ? o.anniv : null; o.prenom = typeof o.prenom==='string' ? o.prenom.slice(0,30) : '';
-  var M=(o.masc && typeof o.masc==='object') ? o.masc : {}; o.masc={k: /^(nova|blob|chat|robot|fantome)$/.test(M.k) ? M.k : null, c: /^#[0-9a-f]{6}$/i.test(M.c) ? M.c : null, noel: !!M.noel, zone: M.zone==='partout' ? 'partout' : 'bas', tenue: /^(lunettes|echarpe|chapeau|couronne|casquette)$/.test(M.tenue) ? M.tenue : null, niv: +M.niv||1, soin: M.soin && typeof M.soin==='object' ? {faim:+M.soin.faim||0, joie:+M.soin.joie||0, xp:+M.soin.xp||0, at:+M.soin.at||Date.now()} : null};
+  var M=(o.masc && typeof o.masc==='object') ? o.masc : {}; o.masc={k: /^(nova|blob|chat|robot|fantome)$/.test(M.k) ? M.k : null, c: (/^#[0-9a-f]{6}$/i.test(M.c) || M.c==='theme') ? M.c : null, noel: !!M.noel, zone: M.zone==='partout' ? 'partout' : 'bas', tenue: /^(lunettes|echarpe|chapeau|couronne|casquette)$/.test(M.tenue) ? M.tenue : null, niv: +M.niv||1, soin: M.soin && typeof M.soin==='object' ? {faim:+M.soin.faim||0, joie:+M.soin.joie||0, xp:+M.soin.xp||0, at:+M.soin.at||Date.now()} : null};
   var I=(o.ico && typeof o.ico==='object') ? o.ico : {}; o.ico={};
   [['fo','ifo'],['ca','ica'],['fi','ifi'],['ta','ita'],['nm','inm'],['vi','ivi'],['vs','ivs']].forEach(function(x){ if(STY[x[1]][I[x[0]]] && ['origine','aucun','n','normal','oui','classique'].indexOf(I[x[0]])<0) o.ico[x[0]]=I[x[0]]; });
   return o;
@@ -3109,8 +3109,7 @@ function precipMeteo(S){
 /* Nova dans les fonds : la mascotte, à sa couleur, qui change d'humeur avec le temps (parapluie, bonnet, endormie la nuit) */
 function novaHumeur(S){ return S.w==='rain'||S.w==='storm' ? 'pluie' : S.w==='snow' ? 'neige' : S.nuit ? 'dort' : 'content'; }
 function novaFond(x, y, w, hum){
-  var col=(C.masc && C.masc.c) || (typeof MASC_COUL!=='undefined' && MASC_COUL[0]) || '#ffb84d';
-  return '<g class="fflotte" style="animation-duration:4s">'+mascSvg('nova', col, hum, false, C.masc && C.masc.tenue).replace('<svg ','<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+(w*100/92).toFixed(0)+'" overflow="visible" ')+'</g>';
+  return '<g class="fflotte" style="animation-duration:4s">'+mascRendu('nova', hum, false, C.masc && C.masc.tenue).replace('<svg ','<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+(w*100/92).toFixed(0)+'" overflow="visible" ')+'</g>';
 }
 var FONDS={
   ville:{n:'Ville cartoon (météo)', meteo:1, f:function(){
@@ -3611,6 +3610,14 @@ function themesSheet(){
 /* ---------- Mascotte : un petit personnage qui se promène en bas de l'écran et réagit (nuit, pluie, batterie, charge) ---------- */
 var MASC={nova:'Nova', blob:'Pépite', chat:'Minou', robot:'Bip', fantome:'Boo'};
 var MASC_COUL=['#ffb84d','#ff8ac8','#7cd8ff','#9cf28a','#c792ea','#ffffff'];
+/* Couleur de la mascotte : « Thème » (par défaut) prend la couleur du thème choisi, et les lumières de Nova suivent */
+function mascAcc(){ var T=THEMES[C.theme]||{}, a=T.acc||T.accent||C.accent; if(!a||a==='auto'){ try{ a=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim(); }catch(e){} } return a||MASC_COUL[0]; }
+function mascCoul(){ var c=C.masc && C.masc.c; return (!c||c==='theme') ? mascAcc() : c; }
+function mascRendu(k, hum, noel, tenue){
+  var c=C.masc && C.masc.c, svg=mascSvg(k, mascCoul(), hum, noel, tenue);
+  if(!c||c==='theme'){ var a=mascAcc(); svg=svg.split('#6ff6ff').join('color-mix(in srgb,'+a+' 45%,#ffffff)').split('#2f6fe0').join('color-mix(in srgb,'+a+' 70%,#0b1430)'); }
+  return svg;
+}
 function mascHumeur(){
   var h=new Date().getHours(), b=batNow(), S=meteoScene(), so=soin();
   if(b.plugged) return 'charge'; if(b.level!=null && b.level<=20) return 'fatigue';
@@ -3666,8 +3673,8 @@ function mascApply(){
   if(!el){ el=document.createElement('div'); el.id='masc'; el.innerHTML='<div class="mmarche"><button class="mperso" aria-label="Mascotte"></button><div class="mbulle"></div><div class="mact"><button data-sg="manger" aria-label="Nourrir">🍎</button><button data-sg="jouer" aria-label="Jouer">⚽</button><button data-sg="calin" aria-label="Câlin">💖</button><button data-sg="parler" aria-label="Parler à Majordome">🎙️</button></div><div class="mfx"></div></div>'; document.body.appendChild(el);
     el.querySelector('.mperso').onclick=safe(function(){ mascParle(); sfx('boing'); el.classList.add('menu'); setTimeout(mascRecadre, 260); clearTimeout(mascApply.tm); mascApply.tm=setTimeout(function(){ el.classList.remove('menu'); }, 5000); },'Mascotte');
     el.querySelector('.mact').onclick=safe(function(e){ var b=e.target.closest('[data-sg]'); if(!b) return; soigner(b.dataset.sg); clearTimeout(mascApply.tm); mascApply.tm=setTimeout(function(){ el.classList.remove('menu'); }, 4000); },'Mascotte'); }
-  var hum=mascHumeur(), sig=M.k+M.c+hum+(M.noel?1:0)+(M.tenue||'');
-  if(el.dataset.s!==sig){ el.querySelector('.mperso').innerHTML=mascSvg(M.k, M.c||MASC_COUL[0], hum, M.noel, M.tenue); el.dataset.s=sig; }
+  var hum=mascHumeur(), sig=M.k+mascCoul()+hum+(M.noel?1:0)+(M.tenue||'');
+  if(el.dataset.s!==sig){ el.querySelector('.mperso').innerHTML=mascRendu(M.k, hum, M.noel, M.tenue); el.dataset.s=sig; }
   el.classList.toggle('repos', hum==='dort' || hum==='fatigue' || hum==='charge');
   el.classList.toggle('partout', M.zone==='partout'); if(M.zone==='partout') mascBalade(); else { var mm=el.querySelector('.mmarche'); mm.style.cssText=''; }
 }
@@ -3707,8 +3714,8 @@ function mascParle(t){
 function mascSheet(){
   var M=C.masc||{};
   var h='<h2>Mascotte</h2><p class="note" style="font-size:13px;color:var(--tx2)">Un petit personnage se promène en bas de l\'écran. Il dort la nuit, sort son parapluie quand il pleut, transpire quand la batterie est faible et sourit en charge. Touche-le : il te dit l\'heure, la météo ou la batterie.</p>'+
-    '<div class="mgrid"><button class="mch'+(!M.k?' on':'')+'" data-mk=""><span style="font-size:30px">∅</span><b>Aucune</b></button>'+Object.keys(MASC).map(function(k){ return '<button class="mch'+(M.k===k?' on':'')+'" data-mk="'+k+'">'+mascSvg(k, M.c||MASC_COUL[0], 'content', M.noel)+'<b>'+MASC[k]+'</b></button>'; }).join('')+'</div>'+
-    '<div class="stl"><div class="lbl">Couleur</div><div class="row">'+MASC_COUL.map(function(c){ return '<button class="tsw'+((M.c||MASC_COUL[0])===c?' on':'')+'" data-mc="'+c+'" style="background:'+c+'" aria-label="Couleur"></button>'; }).join('')+'</div>'+
+    '<div class="mgrid"><button class="mch'+(!M.k?' on':'')+'" data-mk=""><span style="font-size:30px">∅</span><b>Aucune</b></button>'+Object.keys(MASC).map(function(k){ return '<button class="mch'+(M.k===k?' on':'')+'" data-mk="'+k+'">'+mascRendu(k, 'content', M.noel)+'<b>'+MASC[k]+'</b></button>'; }).join('')+'</div>'+
+    '<div class="stl"><div class="lbl">Couleur</div><div class="row"><button class="'+(!M.c||M.c==='theme'?'on':'')+'" data-mc="theme"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;background:'+mascAcc()+'"></span>Assortie au thème</button></div><div class="row">'+MASC_COUL.map(function(c){ return '<button class="tsw'+(M.c===c?' on':'')+'" data-mc="'+c+'" style="background:'+c+'" aria-label="Couleur"></button>'; }).join('')+'</div>'+
     (M.k ? (function(){ var S=soin(), nv=niveau(S); return '<div class="lbl">Niveau '+nv+' · prends soin d\'elle</div><div class="sbars"><div><span>🍎 Faim</span><i><b style="width:'+Math.round(S.faim)+'%"></b></i></div><div><span>⚽ Joie</span><i><b style="width:'+Math.round(S.joie)+'%"></b></i></div></div><div class="row"><button data-sg2="manger">🍎 Nourrir</button><button data-sg2="jouer">⚽ Jouer</button><button data-sg2="calin">💖 Câlin</button></div>'+
       '<div class="lbl">Tenue (débloquée en montant de niveau)</div><div class="row">'+Object.keys(TENUES).map(function(t){ var ok=nv>=TENUES[t][1]; return '<button data-mt="'+t+'"'+((M.tenue||'aucune')===t?' class="on"':'')+(ok?'':' disabled style="opacity:.4"')+'>'+TENUES[t][0]+(ok?'':' 🔒 niv. '+TENUES[t][1])+'</button>'; }).join('')+'</div>'; })() : '')+
     '<div class="lbl">Où se promène-t-elle ?</div><div class="row"><button data-mz="bas"'+(M.zone!=='partout'?' class="on"':'')+'>En bas de l\'écran</button><button data-mz="partout"'+(M.zone==='partout'?' class="on"':'')+'>Partout, sur les widgets</button></div>'+
