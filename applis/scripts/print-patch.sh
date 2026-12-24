@@ -361,6 +361,8 @@ public class MainActivity extends BridgeActivity {
         public void homeLaunchWith(final String pkg, final String action) { runOnUiThread(new Runnable() { public void run() { if (!LauncherService.launchWith(MainActivity.this, pkg, action)) toast("Appli non installée"); } }); }
         @JavascriptInterface
         public String homePhotos(int n, int size) { return LauncherService.photos(getApplicationContext(), n, size); }
+        @JavascriptInterface
+        public String homePhotoBig(String uri, int size) { return LauncherService.photoBig(getApplicationContext(), uri, size); }
         // Tuile Réseau : VPN actif ? wifi connecté et sa sécurité (WifiInfo.SECURITY_TYPE_*, Android 12+), lus en direct
         @JavascriptInterface
         @SuppressWarnings("deprecation")

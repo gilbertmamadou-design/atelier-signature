@@ -543,6 +543,25 @@ public class LauncherService {
         return a.toString();
     }
 
+    /** Une photo de la galerie en grand (côté le plus long ≤ size), pour le fond d'écran en diaporama : data URI JPEG, ou "" */
+    static String photoBig(Context c, String uri, int size) {
+        try {
+            Uri u = Uri.parse(uri);
+            android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options(); o.inJustDecodeBounds = true;
+            try (java.io.InputStream in = c.getContentResolver().openInputStream(u)) { android.graphics.BitmapFactory.decodeStream(in, null, o); }
+            int s = 1; while (Math.max(o.outWidth, o.outHeight) / (s * 2) >= size) s *= 2;
+            android.graphics.BitmapFactory.Options o2 = new android.graphics.BitmapFactory.Options(); o2.inSampleSize = s;
+            Bitmap b;
+            try (java.io.InputStream in = c.getContentResolver().openInputStream(u)) { b = android.graphics.BitmapFactory.decodeStream(in, null, o2); }
+            if (b == null) return "";
+            int m = Math.max(b.getWidth(), b.getHeight());
+            if (m > size) { float k = size / (float) m; Bitmap r = Bitmap.createScaledBitmap(b, Math.round(b.getWidth() * k), Math.round(b.getHeight() * k), true); if (r != b) b.recycle(); b = r; }
+            ByteArrayOutputStream bo = new ByteArrayOutputStream();
+            b.compress(Bitmap.CompressFormat.JPEG, 86, bo); b.recycle();
+            return "data:image/jpeg;base64," + Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP);
+        } catch (Throwable t) { return ""; }
+    }
+
     /** Ouvre une photo dans Galerie (sinon dans l'appli par défaut) */
     static boolean openPhoto(Activity a, String uri, String pkg) {
         Intent i = new Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(uri), "image/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
