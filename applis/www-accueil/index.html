@@ -532,6 +532,11 @@ body.ic-vs-cartoon .lic svg :is(path,rect,circle,ellipse,polygon):not(svg>rect:f
 body.ic-vs-cartoon .lic{box-shadow:0 0 0 2.5px #0a0a0a,3px 3px 0 2.5px #0a0a0a}
 body.ic-vs-autocollant .lic svg :is(path,rect,circle,ellipse,polygon):not(svg>rect:first-of-type):not([fill="none"]){stroke:rgba(20,24,36,.55);stroke-width:3px;paint-order:stroke fill;stroke-linejoin:round}
 body.ic-vs-autocollant .lic{box-shadow:0 0 0 3px #fff,0 4px 8px 3px rgba(0,0,0,.45)}
+/* les vraies icônes des applis reçoivent le même cadre que les icônes dessinées : tout est harmonisé */
+body.ic-vs-autocollant :is(img.aic,.ph.aic){box-shadow:0 0 0 3px #fff,0 4px 8px 3px rgba(0,0,0,.45);background:#fff;object-fit:cover}
+body.ic-vs-cartoon :is(img.aic,.ph.aic){box-shadow:0 0 0 2.5px #0a0a0a,3px 3px 0 2.5px #0a0a0a;background:#fff;object-fit:cover}
+body.ic-vs-neon :is(img.aic,.ph.aic){box-shadow:0 0 0 1.5px var(--acc),0 0 10px var(--acc)}
+body.ic-vs-bonbon :is(img.aic,.ph.aic){box-shadow:0 4px 10px rgba(0,0,0,.35)}
 body.ic-vs-neon .lic svg>rect:first-of-type{fill:#0b0e1a}
 body.ic-vs-neon .lic svg text{fill:#fff}
 body.ic-vs-neon .lic svg>:not(defs):not(rect:first-of-type){filter:drop-shadow(0 0 2px var(--acc)) drop-shadow(0 0 5px var(--acc))}
