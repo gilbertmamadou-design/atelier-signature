@@ -280,6 +280,10 @@ body.jvcur:not(.edit) #dots{bottom:calc(var(--nb) + 10px)}
 
 /* Barre de recherche */
 #dock{position:fixed;left:12px;right:12px;bottom:calc(var(--nb) + 10px);z-index:5}
+/* couleur de l'heure : comme les icônes (couleur du thème ou de l'image, ombre décalée), ou chiffres évidés au contour coloré */
+body.hc-icones .t-clock .time,body.hc-icones .t-clock .date{color:var(--acc)!important;-webkit-text-fill-color:var(--acc)!important;background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;filter:none!important;text-shadow:4px 3px 0 var(--njc2,color-mix(in srgb,var(--acc) 45%,#000)),0 4px 14px rgba(0,0,0,.55)!important}
+body.hc-icones .t-clock .date{text-shadow:2px 2px 0 var(--njc2,rgba(0,0,0,.5))!important}
+body.hc-contour .t-clock .time{color:transparent!important;-webkit-text-fill-color:transparent!important;background:none!important;-webkit-background-clip:border-box!important;-webkit-text-stroke:2.5px var(--acc)!important;filter:drop-shadow(4px 3px 0 var(--njc2,color-mix(in srgb,var(--acc) 45%,transparent)))!important;text-shadow:none!important}
 /* style des widgets, réglable comme la barre de recherche (les grilles d'applis sans fond ne bougent pas) */
 body.tw-verre .tile:not(.t-novagrille):not(.t-app):not(.t-dossier):not(.t-logomag){background:rgba(255,255,255,calc(var(--two,.85)*.16))!important;border:1px solid rgba(255,255,255,.22)!important;-webkit-backdrop-filter:blur(18px) saturate(1.3)!important;backdrop-filter:blur(18px) saturate(1.3)!important;box-shadow:none!important}
 body.tw-transparent .tile:not(.t-novagrille):not(.t-app):not(.t-dossier):not(.t-logomag){background:rgba(0,0,0,calc(var(--two,.85)*.28))!important;border:1px solid rgba(255,255,255,.28)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;text-shadow:0 1px 3px rgba(0,0,0,.75)}
@@ -1176,11 +1180,13 @@ var STY={
   inm:{normal:'Normal', gras:'Gras', majuscules:'Majuscules', autocollant:'Autocollant', cartoon:'Cartoon', neon:'Néon', cache:'Caché'}
 };
 /* Style des icônes : classes sur la page, valables partout où une icône d'appli apparaît */
+var HC_STY={theme:'Selon le thème', icones:'Comme les icônes', contour:'Contour coloré'};
 var TW_STY={theme:'Selon le thème', verre:'Verre dépoli', transparent:'Transparents', icones:'Comme les icônes'};
 var SB_STY={normal:'Normale', verre:'Verre dépoli', transparente:'Transparente', icones:'Comme les icônes'};
 function icoStyle(){
   var I=C.ico||{}, b=document.body;
   b.className=b.className.replace(/\bsb-\S+/g,'').trim(); b.classList.add('sb-'+(SB_STY[C.barre]?C.barre:'normal'));
+  b.className=b.className.replace(/\bhc-\S+/g,'').trim(); b.classList.add('hc-'+(HC_STY[C.heure]?C.heure:'theme'));
   b.className=b.className.replace(/\btw-\S+/g,'').trim(); b.classList.add('tw-'+(TW_STY[C.widgets]?C.widgets:'theme'));
   document.documentElement.style.setProperty('--two', String((C.widgetsOp!=null?C.widgetsOp:85)/100));
   document.documentElement.style.setProperty('--sbo', String((C.barreOp!=null?C.barreOp:85)/100));
@@ -5270,6 +5276,7 @@ function settingsSheet(){
    '<div class="row"><div class="t"><div>Nova sur tous les écrans</div><div>Nova flotte par-dessus toutes tes applis (bulle de Majordome) : touche-la pour parler, glisse-la sur la croix pour la fermer</div></div><button class="sbtn" id="bNovaPartout">Afficher</button></div>'+
    '<div class="row"><div class="t"><div>Mode chevet</div><div>En charge : grande horloge douce, météo de demain et réveil ('+({non:'désactivé', nuit:'la nuit', toujours:'toujours en charge'}[C.chevet])+')</div></div><button class="sbtn" id="bChev">Choisir</button></div>'+
    '<div class="row"><div class="t"><div>Sons</div><div>Petits bruits cartoon : applis, tâches, mascotte</div></div><button class="sbtn" id="bSons">'+(C.sons?'Activés':'Désactivés')+'</button></div>'+
+   '<div class="row"><div class="t"><div>Couleur de l\'heure</div><div>Selon le thème, comme les icônes (suit aussi l\'image du fond), ou contour coloré</div></div><button class="sbtn" id="bHeure">'+HC_STY[HC_STY[C.heure]?C.heure:'theme']+'</button></div>'+
    '<div class="row"><div class="t"><div>Style des widgets</div><div>Heure, météo, agenda… : selon le thème, verre dépoli, transparents, ou dans le style des icônes</div></div><button class="sbtn" id="bWid">'+TW_STY[TW_STY[C.widgets]?C.widgets:'theme']+'</button></div>'+
    '<div class="row"><div class="t"><div>Opacité des widgets</div><div>Pour les styles verre, transparents et icônes</div></div><button class="sbtn" id="bWidOp">'+(C.widgetsOp!=null?C.widgetsOp:85)+' %</button></div>'+
    '<div class="row"><div class="t"><div>Barre de recherche</div><div>Normale, verre dépoli, transparente, ou dans le style des icônes</div></div><button class="sbtn" id="bBarre">'+SB_STY[SB_STY[C.barre]?C.barre:'normal']+'</button></div>'+
@@ -5304,6 +5311,7 @@ function settingsSheet(){
   $('bNovaPartout').onclick=safe(function(){ if(!A || !app(MJ)){ toast('Il faut l\'appli Majordome'); return; } closeSheet(); mjAct({cmd:'affiche Nova partout', back:1}); },'Nova partout');
   $('bBonj').onclick=safe(function(){ if(!app(MJ)){ toast('Il faut l\'appli Majordome'); return; } C.bonjour=!C.bonjour; save(); this.textContent=C.bonjour?'Activé':'Désactivé'; toast(C.bonjour?'Demain matin, Majordome te dira bonjour':'Bonjour du matin désactivé'); },'Bonjour');
   $('bSons').onclick=safe(function(){ C.sons=!C.sons; save(); this.textContent=C.sons?'Activés':'Désactivés'; sfx('ding'); },'Sons');
+  $('bHeure').onclick=safe(function(){ var o=Object.keys(HC_STY), i=(o.indexOf(HC_STY[C.heure]?C.heure:'theme')+1)%o.length; C.heure=o[i]; save(); icoStyle(); this.textContent=HC_STY[C.heure]; },'Heure');
   $('bWid').onclick=safe(function(){ var o=Object.keys(TW_STY), i=(o.indexOf(TW_STY[C.widgets]?C.widgets:'theme')+1)%o.length; C.widgets=o[i]; save(); icoStyle(); this.textContent=TW_STY[C.widgets]; },'Widgets');
   $('bWidOp').onclick=safe(function(){ var o=[0,25,50,70,85,100], v=C.widgetsOp!=null?C.widgetsOp:85, i=(o.indexOf(v)+1)%o.length; C.widgetsOp=o[i]; save(); icoStyle(); this.textContent=C.widgetsOp+' %'; },'Widgets');
   $('bBarre').onclick=safe(function(){ var o=Object.keys(SB_STY), i=(o.indexOf(SB_STY[C.barre]?C.barre:'normal')+1)%o.length; C.barre=o[i]; save(); icoStyle(); this.textContent=SB_STY[C.barre]; },'Barre');
