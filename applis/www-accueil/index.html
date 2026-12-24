@@ -4270,6 +4270,34 @@ function grilleApps(cfg){
   var l=(cfg.apps && cfg.apps.length ? cfg.apps : (C.favs||[])).map(byKey).filter(Boolean), vu={};
   return l.filter(function(a){ if(vu[a.key]) return false; vu[a.key]=1; return true; });
 }
+/* La grille s'agrandit toute seule d'une rangée quand on lui ajoute des applis (jusqu'à 6 rangées) */
+function grilleAjuste(p, i){
+  var o=C.pages[p][i], gc=+(o.gc||4), n=(o.apps||[]).length;
+  var gr=Math.min(6, Math.max(1, Math.ceil(n/gc)||1)); if(gr>(+o.gr||2) || n<=gc*((+o.gr||2)-1)) o.gr=gr;
+  if(o.c){ o.rh=grilleRh(String(gc), +o.gr); librePousse(p, i); }
+}
+function grilleChoix(p, i){
+  var o=C.pages[p] && C.pages[p][i]; if(!o) return;
+  if(!o.apps || !o.apps.length) o.apps=grilleApps(o).map(function(a){ return a.key; });
+  openSheet('<h2>Applis de la grille</h2><p class="note">Touche une appli pour l\'ajouter ou la retirer. Elles s\'ajoutent à la fin, et la grille prend une rangée de plus si besoin.</p><div class="sbox" style="margin:0"><input id="dq" placeholder="Rechercher une appli" autocomplete="off"></div><div class="picks" id="dl"></div><div class="stl"><div class="row"><button id="dOk" class="on">Terminé</button></div></div>','style');
+  var draw=function(){ var q=norm($('dq').value.trim());
+    $('dl').innerHTML='<div class="apps4">'+APPS.filter(function(a){ return !q || norm(a.label).indexOf(q)>=0; }).map(function(a){ return '<div class="dchk'+(o.apps.indexOf(a.key)>=0?' on':'')+'" data-dk="'+esc(a.key)+'">'+appBtn(a)+'</div>'; }).join('')+'</div>'; };
+  draw(); $('dq').oninput=draw;
+  $('dl').onclick=function(e){ var b=e.target.closest('[data-dk]'); if(!b) return; e.preventDefault(); e.stopPropagation(); var k=b.dataset.dk, j=o.apps.indexOf(k);
+    if(j>=0) o.apps.splice(j,1); else if(o.apps.length<36) o.apps.push(k); else { toast('La grille est pleine (36 applis)'); return; }
+    b.classList.toggle('on'); grilleAjuste(p, i); save(); };
+  $('dOk').onclick=safe(function(){ render(); styleSheet(p, i); },'Grille');
+}
+/* Les icônes posées seules sur la page rejoignent la grille, et leurs tuiles disparaissent */
+function grilleRanger(p, i){
+  var pg=C.pages[p], o=pg[i]; if(!o) return;
+  if(!o.apps || !o.apps.length) o.apps=grilleApps(o).map(function(a){ return a.key; });
+  var n=0;
+  for(var j=pg.length-1; j>=0; j--){ var x=pg[j]; if(x.t==='app' && x.k){ if(o.apps.indexOf(x.k)<0 && o.apps.length<36){ o.apps.push(x.k); } pg.splice(j,1); n++; if(j<i) i--; } }
+  grilleAjuste(p, i); save(); render(); sfx('ding');
+  toast(n ? n+' icône'+(n>1?'s':'')+' rangée'+(n>1?'s':'')+' dans la grille' : 'Aucune icône seule à ranger');
+  return i;
+}
 function grilleHtml(cfg){
   var gc=+(cfg.gc||4), gr=+(cfg.gr||2), l=grilleApps(cfg).slice(0, gc*gr);
   if(!l.length) return '<div class="hd">'+ic('grid')+'Grille d\'applis</div><div class="empty">Ajoute des applis en favoris (appui long dans la liste) : elles s\'affichent ici.</div>';
@@ -4641,7 +4669,8 @@ function styleSheet(p, i){
       '<div class="lbl">Pourcentage</div>'+row('lp', STY.lp, o.lp||'oui')+'<div class="lbl">Nom de la phase</div>'+row('ln', STY.ln, o.ln||'oui')+'<div class="lbl">Étoiles</div>'+row('le', STY.le, o.le||'oui')+'<p class="note" style="font-size:12.5px;color:var(--tx2)">Pourcentage et nom cachés : la lune grandit et remplit le widget.</p>' : '')+
     (o.t==='battery' ? '<div class="lbl">Pile animée</div>'+row('bp', STY.bp, o.bp||'oui')+'<div class="lbl">Style de la pile</div>'+row('bs', STY.bs, o.bs||'classique')+'<div class="lbl">Sens de la pile</div>'+row('bo', STY.bo, o.bo||'h')+'<div class="lbl">Pourcentage</div>'+row('bv', STY.bv, o.bv||'oui')+
       '<div class="lbl">Jauge du bas</div>'+row('bj', STY.bj, o.bj||'oui')+'<div class="lbl">Temps restant (« Estimation… »)</div>'+row('be', STY.be, o.be||'oui') : '')+
-    (o.t==='novagrille' ? '<div class="lbl">Applis par rangée</div>'+row('gc', STY.gc, String(o.gc||4))+'<div class="lbl">Nombre de rangées</div>'+row('gr', STY.gr, String(o.gr||2)) : '')+
+    (o.t==='novagrille' ? '<div class="lbl">Applis de la grille</div><div class="row"><button data-sk="gchoix" data-sv="1">Ajouter ou retirer des applis</button>'+(C.pages[p].some(function(x){ return x.t==='app' && x.k; })?'<button data-sk="granger" data-sv="1">Ranger les icônes seules dans la grille</button>':'')+'</div>'+
+      '<div class="lbl">Applis par rangée</div>'+row('gc', STY.gc, String(o.gc||4))+'<div class="lbl">Nombre de rangées</div>'+row('gr', STY.gr, String(o.gr||2)) : '')+
     (o.t==='app' && byKey(o.k) && liveKind(byKey(o.k)) ? '<div class="lbl">Icône de l\'appli</div>'+row('gi', STY.gi, o.gi||'oui') : '')+
     '<div class="lbl">Forme</div>'+row('forme', STY.forme, o.forme||'arrondi')+'<div class="lbl">Effet</div>'+row('fx', STY.fx, o.fx||'verre')+
     '<div class="lbl">Couleur (néon, dégradé, pastel, icônes)</div><div class="row"><button data-sk="teinte" data-sv=""'+(o.teinte?'':' class="on"')+'>Auto</button>'+STY.teintes.map(function(c){ return '<button class="tsw'+(o.teinte===c?' on':'')+'" data-sk="teinte" data-sv="'+c+'" style="background:'+c+'" aria-label="Couleur '+c+'"></button>'; }).join('')+'</div>';
@@ -4655,6 +4684,8 @@ function styleSheet(p, i){
   openSheet(h, 'style');
   $('sbody').querySelectorAll('[data-sk]').forEach(function(b){ b.onclick=safe(function(){
     var k=b.dataset.sk, v=b.dataset.sv;
+    if(k==='gchoix'){ grilleChoix(p, i); return; }
+    if(k==='granger'){ var ni=grilleRanger(p, i); styleSheet(p, ni); return; }
     if(k==='gc' || k==='gr'){ o[k]=+v; if(o.c){ o.rh=grilleRh(String(o.gc||4), +(o.gr||2)); librePousse(p, i); } save(); render(); styleSheet(p, i); return; }
     if(k==='reset'){ ['forme','fx','teinte','hs','ht','te','tt','pf','dt','mt','pn','an','al','op','ti','bj','be','bp','bv','gi','bs','bo','ls','lo','lp','ln','le','lg'].forEach(function(x){ delete o[x]; }); }
     else if(!v || { forme:'arrondi', fx:'verre', hs:'classique', ht:'n', te:'aucun', tt:'n', pf:'auto', dt:'normale', mt:'oui', pn:'0', an:'aucune', al:'auto', op:'100', ti:'oui', bj:'oui', be:'oui', bp:'oui', bv:'oui', gi:'oui', bs:'classique', bo:'h', ls:'realiste', lo:'0', lp:'oui', ln:'oui', le:'oui', lg:'n' }[k]===v) delete o[k]; else o[k]=v;
