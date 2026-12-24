@@ -2738,7 +2738,9 @@ function appTileStyled(cfg, a){
   var k=appKind(a), inf=appInfo(a,k);
   var icon=k ? ic(k.i) : '<span class="aico">'+iconHtml(a)+'</span>';
   var big=inf.big!=null&&inf.big!=='' ? '<div class="big'+(inf.warn?' aw':'')+'">'+(k&&k.k==='cal'?inf.big:esc(String(inf.big)))+(inf.unit?'<small>'+esc(inf.unit)+'</small>':'')+'</div>' : '';
-  var sub=inf.sub ? '<div class="sub">'+esc(inf.sub)+'</div>' : (big?'':'<div class="sub">Ouvrir</div>');
+  var sub=inf.sub ? '<div class="sub">'+esc(inf.sub)+'</div>' : '';
+  // rien à afficher en plus : icône seule avec le nom dessous, comme dans la grille d'applis
+  if(!big && !sub) return iconHtml(a)+'<div class="nm">'+esc(a.label)+'</div>';
   return '<div class="apps"><div class="hd">'+icon+'<span class="anm">'+esc(a.label)+'</span></div>'+big+sub+'</div>';
 }
 function appTileHtml(cfg){
