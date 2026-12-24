@@ -603,9 +603,9 @@ body.ic-vs-mignonne .lic{overflow:visible}
 .dsel{cursor:pointer}.dsel.on img{outline:3px solid var(--acc);outline-offset:-3px;filter:brightness(.8)}.dsel b{position:absolute;top:6px;left:6px;min-width:22px;height:22px;border-radius:11px;background:var(--acc);color:#000;font-size:13px;text-align:center;line-height:22px;display:none}.dsel.on b{display:block}
 .dth button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:17px;line-height:26px;padding:0}
 /* icônes « encre ninja » : tache d'encre irrégulière, contour rouge et ombre violette décalée */
-body[data-th="ninja"] .nic{border-radius:44% 56% 40% 60% / 58% 42% 58% 42%!important;border:2px solid #ff2a3a!important;box-shadow:4px 3px 0 0 rgba(140,92,255,.75),0 6px 14px rgba(0,0,0,.6)!important;background:radial-gradient(circle at 35% 30%,#2a121c,#0c060c)!important}
+body[data-th="ninja"] .nic{border-radius:44% 56% 40% 60% / 58% 42% 58% 42%!important;border:2px solid var(--acc,#ff2a3a)!important;box-shadow:4px 3px 0 0 var(--njc2,rgba(140,92,255,.75)),0 6px 14px rgba(0,0,0,.6)!important;background:radial-gradient(circle at 35% 30%,#2a121c,#0c060c)!important}
 body[data-th="ninja"] .nic:nth-child(odd){border-radius:58% 42% 55% 45% / 45% 58% 42% 55%!important}
-body[data-th="ninja"] .nic svg{stroke:#ff3b4a!important;filter:drop-shadow(1px 1px 0 rgba(140,92,255,.8))}
+body[data-th="ninja"] .nic svg{stroke:var(--acc,#ff3b4a)!important;filter:drop-shadow(1px 1px 0 var(--njc2,rgba(140,92,255,.8)))}
 .fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 14px}
 .fch{display:flex;flex-direction:column;gap:5px;align-items:stretch;padding:0;background:none;border:0;color:var(--tx);font-size:11.5px;text-align:center}
 .fch svg,.fch .fvide{width:100%;aspect-ratio:9/19;border-radius:12px;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(45deg,rgba(255,255,255,.06) 0 8px,transparent 8px 16px);border:2px solid var(--tile-b)}
@@ -1307,6 +1307,10 @@ function theme(){
   document.body.classList.toggle('clair', !!TT.clair);
   ['--tx','--tx2','--tx3','--tile-b','--tile'].forEach(function(v){ rs.removeProperty(v); });   // thème clair : couleurs posées en CSS sur l'écran d'accueil seulement
   [['--mat-bg',TT.mat&&TT.mat[0]],['--mat-b',TT.mat&&TT.mat[1]],['--nic-bg',TT.nic&&TT.nic[0]],['--nic-b',TT.nic&&TT.nic[1]]].forEach(function(v){ if(v[1]) rs.setProperty(v[0],v[1]); else rs.removeProperty(v[0]); });
+  // fond en diaporama : les couleurs (accent, icônes, bordures) suivent l'image affichée
+  if(diapoCoulActive()){
+    acc=DIAPO_COL[0]; rs.setProperty('--nic-b', DIAPO_COL[0]); rs.setProperty('--mat-b', DIAPO_COL[2]); rs.setProperty('--njc2', DIAPO_COL[1]);
+  } else rs.removeProperty('--njc2');
   st.setProperty('--acc', acc);
   st.setProperty('--tile', 'rgba(14,16,24,'+(C.opacity/100)+')');
 }
@@ -1530,7 +1534,7 @@ function tileHtml(cfg, p, idx){
   catch(e){ logErr('Tuile « '+(tp.n||cfg.t)+' » : '+(e&&e.message||e)); body='<div class="hd">'+ic(tp.i||'info')+esc(tp.n||'Tuile')+'</div><div class="terr">Indisponible pour le moment</div>'; }
   var ed = '<div class="ed"><button data-ed="left" aria-label="Avant">'+ic('left')+'</button><button data-ed="size" aria-label="Taille">'+ic('size')+'</button><button data-ed="style" aria-label="Style">'+ic('palette')+'</button><button data-ed="right" aria-label="Après">'+ic('right')+'</button><button class="x" data-ed="del" aria-label="Retirer">'+ic('x')+'</button></div>';
   var lib = C.libre && cfg.c && !isJvPage(p);
-  var sv = (lib ? '--c:'+cfg.c+';--cw:'+cfg.cw+';--row:'+cfg.r+';--rh:'+cfg.rh+';' : '')+(cfg.teinte ? '--acc:'+cfg.teinte+';' : '');
+  var sv = (lib ? '--c:'+cfg.c+';--cw:'+cfg.cw+';--row:'+cfg.r+';--rh:'+cfg.rh+';' : '')+(cfg.teinte && !diapoCoulActive() ? '--acc:'+cfg.teinte+';' : '');
   var st = sv ? ' style="'+sv+'"' : '';
   var po = lib ? '<div class="poignee" aria-label="Agrandir"><svg class="i" viewBox="0 0 24 24"><path d="M15 3h6v6M21 3l-8 8M3 15v6h6"/></svg></div>' : '';
   return '<div class="tile sh t-'+cfg.t+w+'" data-p="'+p+'" data-i="'+idx+'" data-t="'+cfg.t+'"'+st+'>'+body+ed+po+'</div>';
@@ -3618,13 +3622,32 @@ function diapoGalerie(){
       diapoEcrire(function(st){ out.forEach(function(u,i){ st.put({id:Date.now()+i, src:u}); }); }, function(){ toast(out.length+' image'+(out.length>1?'s':'')+' ajoutée'+(out.length>1?'s':'')); fondApply(true); fondSheet(); }); }, 60); },'Images');
 }
 function diapoRetirer(id, fin){ diapoEcrire(function(st){ if(id==null) st.clear(); else st.delete(id); }, function(){ fondApply(true); fin&&fin(); }); }
+/* Les deux couleurs vives dominantes d'une image (teintes éloignées d'au moins 50°), éclaircies pour rester lisibles sur fond sombre */
+var DIAPO_COL=null;
+function diapoCoulActive(){ return !!(typeof DIAPO_COL!=='undefined' && DIAPO_COL && C.diapoCoul!==false && C.fond && FONDS[C.fond] && FONDS[C.fond].photos && DIAPO.length); }
+function diapoCouleurs(im){
+  try{
+    var cv=document.createElement('canvas'); cv.width=48; cv.height=48; var g=cv.getContext('2d'); g.drawImage(im,0,0,48,48);
+    var d=g.getImageData(0,0,48,48).data, B=[]; for(var k=0;k<24;k++) B.push({w:0,r:0,g:0,b:0});
+    for(var i=0;i<d.length;i+=4){ var r=d[i]/255,gg=d[i+1]/255,b=d[i+2]/255, mx=Math.max(r,gg,b), mn=Math.min(r,gg,b), l=(mx+mn)/2, dd=mx-mn; if(!dd) continue;
+      var sa=l>.5?dd/(2-mx-mn):dd/(mx+mn); if(sa<.35||l<.18||l>.88) continue;
+      var h=(mx===r?(gg-b)/dd+(gg<b?6:0):mx===gg?(b-r)/dd+2:(r-gg)/dd+4)*60, bin=Math.floor(h/15)%24, w=sa*sa*(1-Math.abs(l-.5));
+      B[bin].w+=w; B[bin].r+=d[i]*w; B[bin].g+=d[i+1]*w; B[bin].b+=d[i+2]*w; }
+    var ord=B.map(function(x,i){ return [i,x.w]; }).sort(function(a,b){ return b[1]-a[1]; });
+    if(!ord[0][1]) return null;
+    var c1=ord[0][0], c2=null; for(var j=1;j<24;j++){ var df=Math.abs(ord[j][0]-c1); df=Math.min(df,24-df); if(ord[j][1]>0 && df>=4){ c2=ord[j][0]; break; } }
+    var vive=function(bin, L){ var x=B[bin], r=x.r/x.w/255, gg=x.g/x.w/255, b=x.b/x.w/255, mx=Math.max(r,gg,b), mn=Math.min(r,gg,b), dd=mx-mn, h=0;
+      if(dd) h=(mx===r?(gg-b)/dd+(gg<b?6:0):mx===gg?(b-r)/dd+2:(r-gg)/dd+4)*60; return 'hsl('+Math.round(h)+',88%,'+L+'%)'; };
+    return [vive(c1,60), c2!=null?vive(c2,62):vive(c1,72), vive(c1,34)];
+  }catch(e){ return null; }
+}
 function diapoIndex(){ var n=DIAPO.length; if(!n) return -1; var per=(+C.diapoMin||30)*60000; return Math.floor(Date.now()/per)%n; }
 /* Pose l'image du moment, avec un fondu quand elle change */
 function diapoPoser(el, force){
   var i=diapoIndex(); if(i<0) return false;
   var cur=el.querySelector('.dph'); if(!cur){ el.innerHTML='<div class="dph"></div>'; cur=el.firstChild; }
   if(!force && cur.dataset.i===String(i)) return true;
-  var im=document.createElement('img'); im.src=DIAPO[i].src; im.alt=''; cur.appendChild(im); cur.dataset.i=String(i);
+  var im=document.createElement('img'); im.alt=''; im.onload=function(){ var c=diapoCouleurs(im); if(c && C.diapoCoul!==false){ DIAPO_COL=c; theme(); try{ render(); }catch(e){} } }; im.src=DIAPO[i].src; cur.appendChild(im); cur.dataset.i=String(i);
   requestAnimationFrame(function(){ requestAnimationFrame(function(){ im.classList.add('on'); }); });
   setTimeout(function(){ var l=cur.querySelectorAll('img'); for(var j=0;j<l.length-1;j++) l[j].remove(); }, 1600);
   if(!DIAPO_T) DIAPO_T=setInterval(function(){ var e=$('sfond'), fk=C.fond; if(e && fk && FONDS[fk] && FONDS[fk].photos) diapoPoser(e); }, 60000);
@@ -3635,6 +3658,7 @@ function diapoSection(){
   return '<div class="stl"><div class="lbl">Mes images ('+DIAPO.length+')</div>'+
     (DIAPO.length ? '<div class="dthumbs">'+DIAPO.map(function(d){ return '<div class="dth"><img src="'+d.src+'" alt=""><button data-drm="'+d.id+'" aria-label="Retirer">×</button></div>'; }).join('')+'</div>' : '<p class="note">Ajoute tes images depuis la galerie du téléphone : elles s\'affichent en plein écran, cadrées automatiquement.</p>')+
     '<div class="row"><button data-dadd="1" class="on">Ajouter des images</button>'+(DIAPO.length?'<button data-drm="tout">Tout retirer</button>':'')+'</div>'+
+    '<div class="lbl">Les couleurs des icônes suivent l\'image</div><div class="row"><button data-dcol="1"'+(C.diapoCoul!==false?' class="on"':'')+'>Oui</button><button data-dcol="0"'+(C.diapoCoul===false?' class="on"':'')+'>Non</button></div>'+
     '<div class="lbl">Changer d\'image toutes les</div><div class="row">'+mins.map(function(m){ return '<button data-dmin="'+m+'"'+((+C.diapoMin||30)===m?' class="on"':'')+'>'+(m<60?m+' min':(m/60)+' h')+'</button>'; }).join('')+'</div></div>';
 }
 function fondSvg(k, mini){
@@ -3679,6 +3703,7 @@ function fondSheet(){
   $('sbody').querySelectorAll('[data-fd]').forEach(function(b){ b.onclick=safe(function(){ C.fond=b.dataset.fd||null; save(); fondApply(); fondSheet(); },'Fond'); });
   $('sbody').querySelectorAll('[data-dadd]').forEach(function(b){ b.onclick=safe(function(){ diapoGalerie(); },'Images'); });
   $('sbody').querySelectorAll('[data-drm]').forEach(function(b){ b.onclick=safe(function(){ var v=b.dataset.drm; diapoRetirer(v==='tout'?null:+v, fondSheet); },'Images'); });
+  $('sbody').querySelectorAll('[data-dcol]').forEach(function(b){ b.onclick=safe(function(){ C.diapoCoul=b.dataset.dcol==='1'; save(); if(!C.diapoCoul) DIAPO_COL=null; fondApply(true); theme(); render(); fondSheet(); },'Images'); });
   $('sbody').querySelectorAll('[data-dmin]').forEach(function(b){ b.onclick=safe(function(){ C.diapoMin=+b.dataset.dmin; save(); fondApply(true); fondSheet(); },'Images'); });
   $('sbody').querySelectorAll('[data-fa]').forEach(function(b){ b.onclick=safe(function(){ C.fondAnim=b.dataset.fa==='1'; save(); fondApply(); fondSheet(); },'Fond'); });
   $('sbody').querySelectorAll('[data-fp]').forEach(function(b){ b.onclick=safe(function(){ C.parallaxe=b.dataset.fp==='1'; save(); fondApply(); fondSheet(); if(C.parallaxe) toast('Penche le téléphone : le décor bouge doucement'); },'Fond'); });
