@@ -617,6 +617,9 @@ body.ic-vs-mignonne .lic{overflow:visible}
 .dsel{cursor:pointer}.dsel.on img{outline:3px solid var(--acc);outline-offset:-3px;filter:brightness(.8)}.dsel b{position:absolute;top:6px;left:6px;min-width:22px;height:22px;border-radius:11px;background:var(--acc);color:#000;font-size:13px;text-align:center;line-height:22px;display:none}.dsel.on b{display:block}
 .dth button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:17px;line-height:26px;padding:0}
 /* icônes « encre ninja » : tache d'encre irrégulière, contour rouge et ombre violette décalée */
+body.nico-on:not(#x) .nic{background-image:none!important;background:color-mix(in srgb,var(--nic-bg,#111) calc(var(--nico,1)*100%),transparent)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.nico-on .nic svg,body.nico-on .nic .nini{filter:drop-shadow(0 1px 2px rgba(0,0,0,.85)) drop-shadow(0 0 1px rgba(0,0,0,.9))!important}
+body.nico-on .nm{text-shadow:0 1px 3px rgba(0,0,0,.9)}
 body[data-th="matrix"] .nic{border-radius:8px!important;border:1.5px solid var(--acc)!important;background:#010a03!important;box-shadow:0 0 12px color-mix(in srgb,var(--acc) 45%,transparent),inset 0 0 10px color-mix(in srgb,var(--acc) 22%,transparent)!important}
 body[data-th="matrix"] .nic svg{stroke:var(--acc)!important;filter:drop-shadow(0 0 4px var(--acc))}
 body[data-th="matrix"] .t-clock .time{font-family:"Noto Sans Mono","Roboto Mono",monospace!important;color:#b8ffc8!important;-webkit-text-fill-color:#b8ffc8!important;background:none!important;text-shadow:0 0 10px var(--acc),0 0 22px color-mix(in srgb,var(--acc) 60%,transparent)!important}
@@ -1184,12 +1187,15 @@ var STY={
   inm:{normal:'Normal', gras:'Gras', majuscules:'Majuscules', autocollant:'Autocollant', cartoon:'Cartoon', neon:'Néon', cache:'Caché'}
 };
 /* Style des icônes : classes sur la page, valables partout où une icône d'appli apparaît */
+/* fond des icônes : plus ou moins transparent ; par défaut 30 % quand le fond est en images, sinon opaque */
+function icoFondVal(){ if(C.icoFond!=null) return +C.icoFond; return (C.fond && FONDS[C.fond] && FONDS[C.fond].photos) ? 30 : 100; }
 var HC_STY={theme:'Selon le thème', icones:'Comme les icônes', contour:'Contour coloré'};
 var TW_STY={theme:'Selon le thème', verre:'Verre dépoli', transparent:'Transparents', icones:'Comme les icônes'};
 var SB_STY={normal:'Normale', verre:'Verre dépoli', transparente:'Transparente', icones:'Comme les icônes'};
 function icoStyle(){
   var I=C.ico||{}, b=document.body;
   b.className=b.className.replace(/\bsb-\S+/g,'').trim(); b.classList.add('sb-'+(SB_STY[C.barre]?C.barre:'normal'));
+  var ivf=icoFondVal(); b.classList.toggle('nico-on', ivf<100); document.documentElement.style.setProperty('--nico', String(ivf/100));
   b.className=b.className.replace(/\bhc-\S+/g,'').trim(); b.classList.add('hc-'+(HC_STY[C.heure]?C.heure:'theme'));
   b.className=b.className.replace(/\btw-\S+/g,'').trim(); b.classList.add('tw-'+(TW_STY[C.widgets]?C.widgets:'theme'));
   document.documentElement.style.setProperty('--two', String((C.widgetsOp!=null?C.widgetsOp:85)/100));
@@ -3782,6 +3788,7 @@ function diapoSection(){
       (n>max && !diapoSection.tout ? '<div class="row"><button data-dtout="1">Voir les '+n+' images</button></div>' : '') : '<p class="note">Ajoute tes images depuis la galerie du téléphone, autant que tu veux : elles s\'affichent en plein écran, cadrées automatiquement.</p>')+
     '<div class="row"><button data-dadd="1" class="on">Ajouter des images</button>'+(n>1?'<button data-dnext="1">Image suivante</button>':'')+(n?'<button data-drm="tout">Tout retirer</button>':'')+'</div>'+
     '<div class="lbl">Ordre des images</div><div class="row"><button data-dord="ordre"'+(C.diapoOrdre!=='hasard'?' class="on"':'')+'>Dans l\'ordre</button><button data-dord="hasard"'+(C.diapoOrdre==='hasard'?' class="on"':'')+'>Au hasard</button></div>'+
+    '<div class="lbl">Fond des icônes (pour voir l\'image à travers)</div><div class="row">'+[0,15,30,50,75,100].map(function(v){ return '<button data-dicf="'+v+'"'+(icoFondVal()===v?' class="on"':'')+'>'+(v?v+' %':'Transparent')+'</button>'; }).join('')+'</div>'+
     '<div class="lbl">Les couleurs des icônes suivent l\'image</div><div class="row"><button data-dcol="1"'+(C.diapoCoul!==false?' class="on"':'')+'>Oui</button><button data-dcol="0"'+(C.diapoCoul===false?' class="on"':'')+'>Non</button></div>'+
     '<div class="lbl">Changer d\'image toutes les</div><div class="row">'+mins.map(function(m){ return '<button data-dmin="'+m+'"'+((+C.diapoMin||30)===m?' class="on"':'')+'>'+(m<60?m+' min':(m/60)+' h')+'</button>'; }).join('')+'</div></div>';
 }
@@ -3828,6 +3835,7 @@ function fondSheet(){
   $('sbody').querySelectorAll('[data-fd]').forEach(function(b){ b.onclick=safe(function(){ C.fond=b.dataset.fd||null; save(); fondApply(); fondSheet(); },'Fond'); });
   $('sbody').querySelectorAll('[data-dadd]').forEach(function(b){ b.onclick=safe(function(){ diapoGalerie(); },'Images'); });
   $('sbody').querySelectorAll('[data-drm]').forEach(function(b){ b.onclick=safe(function(){ var v=b.dataset.drm; diapoRetirer(v==='tout'?null:+v, fondSheet); },'Images'); });
+  $('sbody').querySelectorAll('[data-dicf]').forEach(function(b){ b.onclick=safe(function(){ C.icoFond=+b.dataset.dicf; save(); icoStyle(); fondSheet(); },'Icônes'); });
   $('sbody').querySelectorAll('[data-dord]').forEach(function(b){ b.onclick=safe(function(){ C.diapoOrdre=b.dataset.dord; save(); fondApply(true); fondSheet(); },'Images'); });
   $('sbody').querySelectorAll('[data-dnext]').forEach(function(b){ b.onclick=safe(function(){ diapoSuivante(); toast('Image suivante'); },'Images'); });
   $('sbody').querySelectorAll('[data-dtout]').forEach(function(b){ b.onclick=safe(function(){ diapoSection.tout=true; fondSheet(); },'Images'); });
@@ -5346,6 +5354,7 @@ function settingsSheet(){
    '<div class="row"><div class="t"><div>Nova sur tous les écrans</div><div>Nova flotte par-dessus toutes tes applis (bulle de Majordome) : touche-la pour parler, glisse-la sur la croix pour la fermer</div></div><button class="sbtn" id="bNovaPartout">Afficher</button></div>'+
    '<div class="row"><div class="t"><div>Mode chevet</div><div>En charge : grande horloge douce, météo de demain et réveil ('+({non:'désactivé', nuit:'la nuit', toujours:'toujours en charge'}[C.chevet])+')</div></div><button class="sbtn" id="bChev">Choisir</button></div>'+
    '<div class="row"><div class="t"><div>Sons</div><div>Petits bruits cartoon : applis, tâches, mascotte</div></div><button class="sbtn" id="bSons">'+(C.sons?'Activés':'Désactivés')+'</button></div>'+
+   '<div class="row"><div class="t"><div>Fond des icônes</div><div>Plus c\'est bas, plus on voit le fond d\'écran à travers les icônes</div></div><button class="sbtn" id="bIcoF">'+(icoFondVal()?icoFondVal()+' %':'Transparent')+'</button></div>'+
    '<div class="row"><div class="t"><div>Couleur de l\'heure</div><div>Selon le thème, comme les icônes (suit aussi l\'image du fond), ou contour coloré</div></div><button class="sbtn" id="bHeure">'+HC_STY[HC_STY[C.heure]?C.heure:'theme']+'</button></div>'+
    '<div class="row"><div class="t"><div>Style des widgets</div><div>Heure, météo, agenda… : selon le thème, verre dépoli, transparents, ou dans le style des icônes</div></div><button class="sbtn" id="bWid">'+TW_STY[TW_STY[C.widgets]?C.widgets:'theme']+'</button></div>'+
    '<div class="row"><div class="t"><div>Opacité des widgets</div><div>Pour les styles verre, transparents et icônes</div></div><button class="sbtn" id="bWidOp">'+(C.widgetsOp!=null?C.widgetsOp:85)+' %</button></div>'+
@@ -5381,6 +5390,7 @@ function settingsSheet(){
   $('bNovaPartout').onclick=safe(function(){ if(!A || !app(MJ)){ toast('Il faut l\'appli Majordome'); return; } closeSheet(); mjAct({cmd:'affiche Nova partout', back:1}); },'Nova partout');
   $('bBonj').onclick=safe(function(){ if(!app(MJ)){ toast('Il faut l\'appli Majordome'); return; } C.bonjour=!C.bonjour; save(); this.textContent=C.bonjour?'Activé':'Désactivé'; toast(C.bonjour?'Demain matin, Majordome te dira bonjour':'Bonjour du matin désactivé'); },'Bonjour');
   $('bSons').onclick=safe(function(){ C.sons=!C.sons; save(); this.textContent=C.sons?'Activés':'Désactivés'; sfx('ding'); },'Sons');
+  $('bIcoF').onclick=safe(function(){ var o=[0,15,30,50,75,100], i=(o.indexOf(icoFondVal())+1)%o.length; C.icoFond=o[i]; save(); icoStyle(); this.textContent=C.icoFond?C.icoFond+' %':'Transparent'; },'Icônes');
   $('bHeure').onclick=safe(function(){ var o=Object.keys(HC_STY), i=(o.indexOf(HC_STY[C.heure]?C.heure:'theme')+1)%o.length; C.heure=o[i]; save(); icoStyle(); this.textContent=HC_STY[C.heure]; },'Heure');
   $('bWid').onclick=safe(function(){ var o=Object.keys(TW_STY), i=(o.indexOf(TW_STY[C.widgets]?C.widgets:'theme')+1)%o.length; C.widgets=o[i]; save(); icoStyle(); this.textContent=TW_STY[C.widgets]; },'Widgets');
   $('bWidOp').onclick=safe(function(){ var o=[0,25,50,70,85,100], v=C.widgetsOp!=null?C.widgetsOp:85, i=(o.indexOf(v)+1)%o.length; C.widgetsOp=o[i]; save(); icoStyle(); this.textContent=C.widgetsOp+' %'; },'Widgets');
