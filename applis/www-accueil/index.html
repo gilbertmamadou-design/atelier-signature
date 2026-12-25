@@ -105,6 +105,18 @@ body:not(.edit) .pempty{display:none}
 .t-clock:not(.w2) .cwx .tp{font-size:24px}
 .t-clock:not(.w2) .cwx .tp svg{width:24px;height:24px}
 .t-clock:not(.w2) .cwx.ask{margin-top:0}
+/* taille de la météo dans le widget de l'heure */
+body.mt-g .t-clock.w2 .cwx{max-width:52%;gap:4px}
+body.mt-g .t-clock.w2 .cwx .tp{font-size:46px;gap:8px}body.mt-g .t-clock.w2 .cwx .tp svg{width:46px;height:46px}
+body.mt-g .t-clock.w2 .cwx .pl{font-size:15px}body.mt-g .t-clock.w2 .cwx .pl svg{width:14px;height:14px}body.mt-g .t-clock.w2 .cwx .ds{font-size:14.5px}
+body.mt-tg .t-clock.w2 .cwx{max-width:58%;gap:5px}
+body.mt-tg .t-clock.w2 .cwx .tp{font-size:60px;gap:10px}body.mt-tg .t-clock.w2 .cwx .tp svg{width:58px;height:58px}
+body.mt-tg .t-clock.w2 .cwx .pl{font-size:17px}body.mt-tg .t-clock.w2 .cwx .pl svg{width:16px;height:16px}body.mt-tg .t-clock.w2 .cwx .ds{font-size:16.5px}
+body:is(.mt-g,.mt-tg) .t-clock .cwx{text-shadow:0 1px 4px rgba(0,0,0,.75)}
+/* l'heure se resserre un peu pour laisser la place à la grande météo */
+body.mt-g .t-clock.w2 .time:not(.hs-mots):not(.ht-p){font-size:min(70px,21cqw)!important}
+body.mt-tg .t-clock.w2 .time:not(.hs-mots):not(.ht-p){font-size:min(60px,17.5cqw)!important}
+body.mt-tg .t-clock.w2 .cwx .tp{font-size:min(56px,15cqw)}body.mt-tg .t-clock.w2 .cwx .tp svg{width:min(54px,14cqw);height:min(54px,14cqw)}
 .bar{height:6px;border-radius:9px;background:rgba(255,255,255,.18);margin-top:9px;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:9px;background:var(--acc)}
 .ev{display:flex;gap:8px;margin-top:7px;font-size:13px;align-items:flex-start}
@@ -1178,12 +1190,14 @@ var STY={
 /* Style des icônes : classes sur la page, valables partout où une icône d'appli apparaît */
 /* fond des icônes : plus ou moins transparent ; par défaut 30 % quand le fond est en images, sinon opaque */
 function icoFondVal(){ if(C.icoFond!=null) return +C.icoFond; return (C.fond && FONDS[C.fond] && FONDS[C.fond].photos) ? 30 : 100; }
+var MT_STY={n:'Normale', g:'Grande', tg:'Très grande'};
 var HC_STY={theme:'Selon le thème', icones:'Comme les icônes', contour:'Contour coloré'};
 var TW_STY={theme:'Selon le thème', verre:'Verre dépoli', transparent:'Transparents', icones:'Comme les icônes'};
 var SB_STY={normal:'Normale', verre:'Verre dépoli', transparente:'Transparente', icones:'Comme les icônes'};
 function icoStyle(){
   var I=C.ico||{}, b=document.body;
   b.className=b.className.replace(/\bsb-\S+/g,'').trim(); b.classList.add('sb-'+(SB_STY[C.barre]?C.barre:'normal'));
+  b.className=b.className.replace(/\bmt-\S+/g,'').trim(); b.classList.add('mt-'+(MT_STY[C.meteoT]?C.meteoT:'g'));
   var ivf=icoFondVal(); b.classList.toggle('nico-on', ivf<100); document.documentElement.style.setProperty('--nico', String(ivf/100));
   b.className=b.className.replace(/\bhc-\S+/g,'').trim(); b.classList.add('hc-'+(HC_STY[C.heure]?C.heure:'theme'));
   b.className=b.className.replace(/\btw-\S+/g,'').trim(); b.classList.add('tw-'+(TW_STY[C.widgets]?C.widgets:'theme'));
@@ -5311,6 +5325,7 @@ function settingsSheet(){
    '<div class="row"><div class="t"><div>Mascotte</div><div>Un petit personnage qui se promène et réagit à la météo, l\'heure et la batterie</div></div><button class="sbtn" id="bMasc">Choisir</button></div>'+
    '<div class="row"><div class="t"><div>Mode chevet</div><div>En charge : grande horloge douce, météo de demain et réveil ('+({non:'désactivé', nuit:'la nuit', toujours:'toujours en charge'}[C.chevet])+')</div></div><button class="sbtn" id="bChev">Choisir</button></div>'+
    '<div class="row"><div class="t"><div>Sons</div><div>Petits bruits cartoon : applis, tâches, mascotte</div></div><button class="sbtn" id="bSons">'+(C.sons?'Activés':'Désactivés')+'</button></div>'+
+   '<div class="row"><div class="t"><div>Taille de la météo</div><div>Dans le widget de l\'heure : température, ville, mini et maxi</div></div><button class="sbtn" id="bMeteoT">'+MT_STY[MT_STY[C.meteoT]?C.meteoT:'g']+'</button></div>'+
    '<div class="row"><div class="t"><div>Fond des icônes</div><div>Plus c\'est bas, plus on voit le fond d\'écran à travers les icônes</div></div><button class="sbtn" id="bIcoF">'+(icoFondVal()?icoFondVal()+' %':'Transparent')+'</button></div>'+
    '<div class="row"><div class="t"><div>Couleur de l\'heure</div><div>Selon le thème, comme les icônes (suit aussi l\'image du fond), ou contour coloré</div></div><button class="sbtn" id="bHeure">'+HC_STY[HC_STY[C.heure]?C.heure:'theme']+'</button></div>'+
    '<div class="row"><div class="t"><div>Style des widgets</div><div>Heure, météo, agenda… : selon le thème, verre dépoli, transparents, ou dans le style des icônes</div></div><button class="sbtn" id="bWid">'+TW_STY[TW_STY[C.widgets]?C.widgets:'theme']+'</button></div>'+
@@ -5346,6 +5361,7 @@ function settingsSheet(){
     $('sbody').querySelectorAll('[data-cv]').forEach(function(b){ b.onclick=safe(function(){ C.chevet=b.dataset.cv; CHEV.pause=0; save(); closeSheet(); chevetCheck(); },'Chevet'); }); },'Chevet');
   $('bBonj').onclick=safe(function(){ if(!app(MJ)){ toast('Il faut l\'appli Majordome'); return; } C.bonjour=!C.bonjour; save(); this.textContent=C.bonjour?'Activé':'Désactivé'; toast(C.bonjour?'Demain matin, Majordome te dira bonjour':'Bonjour du matin désactivé'); },'Bonjour');
   $('bSons').onclick=safe(function(){ C.sons=!C.sons; save(); this.textContent=C.sons?'Activés':'Désactivés'; sfx('ding'); },'Sons');
+  $('bMeteoT').onclick=safe(function(){ var o=Object.keys(MT_STY), i=(o.indexOf(MT_STY[C.meteoT]?C.meteoT:'g')+1)%o.length; C.meteoT=o[i]; save(); icoStyle(); this.textContent=MT_STY[C.meteoT]; },'Météo');
   $('bIcoF').onclick=safe(function(){ var o=[0,15,30,50,75,100], i=(o.indexOf(icoFondVal())+1)%o.length; C.icoFond=o[i]; save(); icoStyle(); this.textContent=C.icoFond?C.icoFond+' %':'Transparent'; },'Icônes');
   $('bHeure').onclick=safe(function(){ var o=Object.keys(HC_STY), i=(o.indexOf(HC_STY[C.heure]?C.heure:'theme')+1)%o.length; C.heure=o[i]; save(); icoStyle(); this.textContent=HC_STY[C.heure]; },'Heure');
   $('bWid').onclick=safe(function(){ var o=Object.keys(TW_STY), i=(o.indexOf(TW_STY[C.widgets]?C.widgets:'theme')+1)%o.length; C.widgets=o[i]; save(); icoStyle(); this.textContent=TW_STY[C.widgets]; },'Widgets');
