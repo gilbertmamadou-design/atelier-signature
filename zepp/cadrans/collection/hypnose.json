@@ -1,0 +1,20 @@
+{
+ "id": "hypnose",
+ "appId": 1093253,
+ "nom": "Hypnose",
+ "fond": "uni",
+ "c1": "#000000",
+ "c2": "#000000",
+ "accent": "#ffffff",
+ "texte": "#ffffff",
+ "doux": "#bdbdbd",
+ "anneau": "aucun",
+ "aod": "heure_date",
+ "calques": [],
+ "blocs": [
+  { "t": "anim", "motif": "hypno", "x": 240, "y": 240, "taille": 480, "couleur": "#ffffff" },
+  { "t": "heure", "x": 240, "y": 228, "taille": 66, "police": "nette", "couleur": "texte" },
+  { "t": "date", "format": "court", "x": 240, "y": 280, "taille": 15, "couleur": "doux", "jour": "#ffffff" },
+  { "t": "info", "d": "batterie", "x": 240, "y": 316, "style": "simple", "taille": "s", "couleur": "#ffffff" }
+ ]
+}
