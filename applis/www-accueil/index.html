@@ -620,6 +620,13 @@ body.ic-vs-mignonne .lic{overflow:visible}
 /* Fonds de Socle */
 #sfond{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 #sfond svg{width:100%;height:100%;display:block}
+.t-enphase .enfl{width:100%;height:auto;display:block;margin:2px 0 0}
+.t-enphase .ene{margin-left:auto;font-size:11px;font-weight:600;opacity:.8;display:flex;align-items:center;gap:5px}
+.t-enphase .enl{width:7px;height:7px;border-radius:50%;background:#4cd964;box-shadow:0 0 6px #4cd964;animation:enPu 1.6s ease-in-out infinite}
+@keyframes enPu{50%{opacity:.35}}
+.t-enphase .enf{animation:enFl 1s linear infinite}.t-enphase .enf.inv{animation-direction:reverse}
+@keyframes enFl{to{stroke-dashoffset:-20}}
+.t-enphase .enj{display:flex;justify-content:space-between;font-size:11px;opacity:.85;margin-top:4px;gap:6px;border-top:1px solid rgba(255,255,255,.12);padding-top:6px}.t-enphase .enj b{display:block;font-size:13px;opacity:1}
 #sfond .dph{position:absolute;inset:0;background:#000}
 #sfond .dph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;opacity:0;transition:opacity 1.4s ease}
 #sfond .dph img.on{opacity:1}
@@ -1139,7 +1146,7 @@ var TYPES = {
   meteoapp:{n:'Météo : aujourd\'hui',i:'sun',w:2}, reseau:{n:'Réseau : connexion, débit et VPN',i:'web',w:1}, lecteur:{n:'Lecteur PDF : documents récents',i:'pdf',w:2}, solaire:{n:'Solaire : dernier projet',i:'solar',w:1}, presentation:{n:'Présentation : dernière présentation',i:'easel',w:1}, voyage:{n:'Carnet de voyage : dernier carnet',i:'stamp',w:1}, majordome:{n:'Majordome : commande vocale',i:'orb',w:1}, mjpanel:{n:'Majordome : panneau d\'accueil (sphère et résumé)',i:'orb',w:2,tall:1,h:2}, texte:{n:'Texte : dernier document',i:'doc',w:1}, tableur:{n:'Tableur : dernier classeur',i:'sheet',w:1}, actu:{n:'Actualités : l\'essentiel',i:'news',w:2}, power:{n:'Éteindre le téléphone',i:'power',w:1}, mag:{n:'Mes applis MAG',i:'mag',w:2}, note:{n:'Note rapide',i:'note',w:1},
   ciel:{n:'Ciel du moment (animé)',i:'sun',w:2}, lune:{n:'Phase de la lune',i:'moon',w:1}, journee:{n:'Ma journée : jour, semaine, mois, année',i:'clock',w:2},
   aquarium:{n:'Aquarium (animé)',i:'sun',w:2}, feu:{n:'Feu de cheminée (animé)',i:'sun',w:2}, plante:{n:'Ma plante qui pousse',i:'sun',w:1}, fetes:{n:'Prochaine fête : compte à rebours',i:'cal',w:1},
-  dossier:{n:'Dossier d\'applis',i:'grid',w:1}, logomag:{n:'Logo MAG Formation 13',i:'mag',w:2}, novagrille:{n:'Grille d\'applis (4, 5 ou 6 par rangée)',i:'grid',w:2}, novapanel:{n:'Panneau Nova',i:'bolt',w:2,tall:1}, raccourcis:{n:'Raccourcis : lampe, Wi-Fi, son…',i:'bolt',w:2}, pas:{n:'Mes pas',i:'star',w:2}, formation:{n:'Ma journée de formation (stage, trajet, matériel)',i:'cal',w:2}, photojour:{n:'Ma photo du jour',i:'photo',w:1}, lejour:{n:'Le jour : soleil et proverbe',i:'sun',w:2}, moment:{n:'Applis du moment',i:'star',w:2}, tempsecran:{n:'Temps d\'écran',i:'clock',w:2},
+  enphase:{n:'Solaire Enphase : production en direct',i:'sun',w:2,tall:1}, dossier:{n:'Dossier d\'applis',i:'grid',w:1}, logomag:{n:'Logo MAG Formation 13',i:'mag',w:2}, novagrille:{n:'Grille d\'applis (4, 5 ou 6 par rangée)',i:'grid',w:2}, novapanel:{n:'Panneau Nova',i:'bolt',w:2,tall:1}, raccourcis:{n:'Raccourcis : lampe, Wi-Fi, son…',i:'bolt',w:2}, pas:{n:'Mes pas',i:'star',w:2}, formation:{n:'Ma journée de formation (stage, trajet, matériel)',i:'cal',w:2}, photojour:{n:'Ma photo du jour',i:'photo',w:1}, lejour:{n:'Le jour : soleil et proverbe',i:'sun',w:2}, moment:{n:'Applis du moment',i:'star',w:2}, tempsecran:{n:'Temps d\'écran',i:'clock',w:2},
   morpion:{n:'Morpion (jeu)',i:'grid',w:1}, memoire:{n:'Jeu de mémoire',i:'grid',w:1}, taches:{n:'Ma liste de tâches',i:'check',w:2,tall:1}, minuteur:{n:'Minuteur (sablier)',i:'clock',w:2},
   app:{n:'Une appli',i:'grid',w:1,pick:1}, contact:{n:'Un contact',i:'user',w:1,pick:1}, link:{n:'Un site web',i:'link',w:1,pick:1},
   lumieres:{n:'Lumières : pièces et scènes',i:'bulb',w:2,tall:1}, volets:{n:'Volets roulants',i:'blind',w:2,tall:1},
@@ -1563,6 +1570,7 @@ function tileBody(cfg){
     case 'novapanel': body = novaPanelHtml(cfg); break;
     case 'novagrille': body = grilleHtml(cfg); break;
     case 'logomag': body = logoMagHtml(cfg); break;
+    case 'enphase': body = enphaseHtml(cfg); break;
     case 'pas': body = pasHtml(cfg); break;
     case 'formation': body = formationHtml(cfg); break;
     case 'photojour': body = photoJourHtml(cfg); break;
@@ -2915,6 +2923,7 @@ $('pages').addEventListener('click', safe(function(e){
     if(k2==='tache-add' && o0){ var tx=prompt('Nouvelle tâche'); if(tx&&tx.trim()){ o0.items=o0.items||[]; o0.items.push({t:tx.trim().slice(0,80), ok:false}); if(o0.items.length>15) o0.items.shift(); save(); refresh('taches'); } return; }
     if(k2==='tache-clean' && o0){ o0.items=(o0.items||[]).filter(function(x){ return !x.ok; }); save(); refresh('taches'); return; }
     if(k2==='rac'){ raccourci(act.dataset.w); return; }
+    if(k2==='enph-cfg'){ enphaseSetup(); return; }
     if(k2==='nvp'){ novaPanel(act.dataset.w); return; }
     if(k2==='pas-ok'){ A && A.homeAsk && A.homeAsk('pas'); return; }
     if(k2==='pas-obj' && o0){ var ob=prompt('Objectif de pas par jour', o0.obj||6000); if(ob && +ob>=500){ o0.obj=Math.min(50000, Math.round(+ob)); save(); refresh('pas'); } return; }
@@ -3014,6 +3023,7 @@ $('pages').addEventListener('click', safe(function(e){
   if(tp==='contact' && cfg && A){ if(cfg.uri) openRole('contacts','contact', cfg.uri); else A.homeOpen('dial', cfg.num); }
   if(tp==='link' && cfg && A) A.homeOpen('url', cfg.url);
   if(tp==='logomag' && A) A.homeOpen('url', 'https://magformation13.fr');
+  if(tp==='enphase'){ if(!enphOk()) enphaseSetup(); else { var en=findApp(function(x){ return /enphase|enlighten/i.test(x.label+' '+x.pkg); }); if(en) launch(en); else enphaseSetup(); } }
   if(tp==='nextev') openRole('calendar','calendar','');
   if(tp==='device' && A) A.homeOpen('storage','');
   if(tp==='wxdetail'){ if(C.city) weatherSheet(); else locateMe(); }
@@ -4555,6 +4565,68 @@ function grilleRanger(p, i){
   toast(n ? n+' icône'+(n>1?'s':'')+' rangée'+(n>1?'s':'')+' dans la grille' : 'Aucune icône seule à ranger');
   return i;
 }
+/* ---------- Tuile Solaire Enphase : production, maison, réseau et batterie en direct (passerelle IQ Gateway sur le Wi-Fi) ---------- */
+var ENPH={d:null, at:0};
+function enphOk(){ return !!(C.enph && C.enph.token && C.enph.token.length>20); }
+function enphLire(){ if(!A || !A.homeEnvoyLast) return null; var d=J(A.homeEnvoyLast(),null); if(d && d.ts) ENPH.d=d; return ENPH.d; }
+function enphKw(w){ w=Math.abs(w||0); return w>=1000 ? (w/1000).toFixed(w>=10000?1:2).replace('.',',')+' kW' : Math.round(w)+' W'; }
+function enphKwh(wh){ return wh==null ? '—' : (wh/1000).toFixed(1).replace('.',',')+' kWh'; }
+function enphValeurs(d){
+  var L=d && d.live && d.live.meters; if(!L) return null;
+  var mw=function(x){ return x && x.agg_p_mw!=null ? x.agg_p_mw/1000 : null; };
+  var pv=mw(L.pv)||0, grid=mw(L.grid), sto=mw(L.storage)||0, load=mw(L.load);
+  if(load==null) load=pv+(grid||0)+sto; if(grid==null) grid=load-pv-sto;
+  var soc=[L.enc_agg_soc, L.acb_agg_soc, L.soc].filter(function(x){ return x!=null && x>0; })[0];
+  var j=d.jour||{}, prod=null, cons=null, net=null;
+  (j.production||[]).forEach(function(x){ if(x.measurementType==='production' && x.whToday!=null) prod=x.whToday; });
+  if(prod==null) (j.production||[]).forEach(function(x){ if(x.whToday!=null && prod==null) prod=x.whToday; });
+  (j.consumption||[]).forEach(function(x){ if(x.measurementType==='total-consumption') cons=x.whToday; if(x.measurementType==='net-consumption') net=x.whToday; });
+  return {pv:Math.max(0,pv), grid:grid, sto:sto, load:Math.max(0,load), soc:soc, prod:prod, cons:cons, net:net};
+}
+function enphaseHtml(cfg){
+  var hd='<div class="hd">'+ic('sun')+'Solaire</div>';
+  if(!A || !A.homeEnvoyLast) return hd+'<div class="empty">Disponible dans l\'application</div>';
+  if(!enphOk()) return hd+'<div class="sub" style="margin:6px 0 10px">Affiche en direct ta production, ta maison, le réseau et ta batterie.</div><button class="mini" data-act="enph-cfg" style="width:100%;justify-content:center;padding:10px">Configurer ma passerelle Enphase</button>';
+  var d=enphLire(), v=enphValeurs(d);
+  if(!v){ var e=d && d.err; return hd+'<div class="sub" style="margin:8px 0">'+(e==='jeton'?'Le jeton est refusé : il a peut-être expiré.':e?'Passerelle injoignable : es-tu sur le Wi-Fi de la maison ?':'Connexion à la passerelle…')+'</div><button class="mini" data-act="enph-cfg" style="width:100%;justify-content:center">Réglages</button>'; }
+  var frais=d.ok && Date.now()-(d.liveTs||0)<60000, age=Math.round((Date.now()-(d.liveTs||d.ts||0))/60000);
+  var etat=frais ? '<span class="enl"></span>En direct' : (age<=1?'il y a 1 min':age<60?'il y a '+age+' min':age<1440?'il y a '+Math.round(age/60)+' h':'hors de la maison');
+  var imp=v.grid>15, exp=v.grid<-15, dech=v.sto>15, chg=v.sto<-15, sol=v.pv>15;
+  var fl=function(x1,y1,x2,y2,on,c,inv){ return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(on?c:'rgba(255,255,255,.18)')+'" stroke-width="2.5" stroke-linecap="round"'+(on?' stroke-dasharray="3 7" class="enf'+(inv?' inv':'')+'"':'')+'/>'; };
+  var nd=function(x,y,c,icone,val,lab){ return '<g transform="translate('+x+' '+y+')"><circle r="19" fill="rgba(0,0,0,.25)" stroke="'+c+'" stroke-width="2.5"/>'+icone+'<text y="34" text-anchor="middle" font-size="13" font-weight="700" fill="'+c+'">'+val+'</text><text y="48" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">'+lab+'</text></g>'; };
+  var iSol='<g stroke="#ffd23f" stroke-width="2" fill="none"><circle r="5.5"/><path d="M0 -11v3M0 8v3M-11 0h3M8 0h3M-8 -8l2 2M6 6l2 2M-8 8l2 -2M6 -6l2 -2"/></g>';
+  var iRes='<g stroke="#cfd6dc" stroke-width="2" fill="none" stroke-linejoin="round"><path d="M-6 10 L0 -11 L6 10 M-4 3 h8 M-7 -5 h14 M-3 -3 L3 3 M3 -3 L-3 3"/></g>';
+  var iMai='<g stroke="#ff8a3d" stroke-width="2" fill="none" stroke-linejoin="round"><path d="M-9 0 L0 -9 L9 0 M-6 -2 V9 H6 V-2"/><rect x="-2" y="3" width="4" height="6"/></g>';
+  var bc=v.soc==null?'#7fdc5a':v.soc<20?'#ff5a4a':v.soc<50?'#ffc93d':'#7fdc5a';
+  var iBat='<g stroke="'+bc+'" stroke-width="2" fill="none"><rect x="-9" y="-5.5" width="16" height="11" rx="2"/><path d="M9 -2 v4"/><rect x="-7" y="-3.5" width="'+(12*Math.min(1,(v.soc||0)/100)).toFixed(1)+'" height="7" fill="'+bc+'" stroke="none"/></g>';
+  var svg='<svg class="enfl" viewBox="0 0 300 160" aria-hidden="true">'+
+    fl(150,40,150,92,sol,'#ffd23f')+fl(60,112,128,112,imp||exp,'#cfd6dc',exp)+fl(240,112,172,112,dech||chg,bc,chg)+
+    nd(150,22,'#ffd23f',iSol,enphKw(v.pv),'Produit')+nd(150,112,'#ff8a3d',iMai,enphKw(v.load),'Maison')+
+    nd(42,112,'#cfd6dc',iRes,enphKw(v.grid),exp?'Exporté':'Réseau')+nd(258,112,bc,iBat,v.soc!=null?v.soc+' %':enphKw(v.sto),chg?'En charge':dech?'Décharge':'Batterie')+'</svg>';
+  var jour='<div class="enj"><span>Produit <b>'+enphKwh(v.prod)+'</b></span><span>Consommé <b>'+enphKwh(v.cons)+'</b></span><span>'+(v.net!=null&&v.net<0?'Exporté <b>'+enphKwh(-v.net):'Importé <b>'+enphKwh(v.net))+'</b></span></div>';
+  return '<div class="hd">'+ic('sun')+'Solaire<span class="ene">'+etat+'</span></div>'+svg+jour;
+}
+function enphaseSetup(){
+  var c=C.enph||{};
+  openSheet('<h2>Passerelle solaire Enphase</h2>'+
+    '<p class="note">Socle lit directement ta passerelle Enphase (IQ Gateway) sur le Wi-Fi de la maison : production, consommation, réseau et batterie, mis à jour toutes les 10 secondes. Hors de la maison, la tuile garde les derniers chiffres.</p>'+
+    '<div class="stl"><div class="lbl">1. Ton jeton d\'accès</div><p class="note">Sur <b>entrez.enphaseenergy.com</b>, connecte-toi avec ton compte Enlighten, choisis ton site et le numéro de série de ta passerelle, puis « Create access token ». Copie le jeton et colle-le ici (il est valable un an).</p>'+
+    '<div class="row"><button id="enOuvrir">Ouvrir entrez.enphaseenergy.com</button></div>'+
+    '<textarea id="enTok" rows="4" style="width:100%;box-sizing:border-box;border-radius:12px;padding:10px;background:rgba(255,255,255,.08);color:inherit;border:1px solid rgba(255,255,255,.2);font-size:12px" placeholder="Colle ton jeton ici">'+esc(c.token||'')+'</textarea></div>'+
+    '<div class="stl"><div class="lbl">2. Adresse de la passerelle</div><p class="note">Laisse vide pour « envoy.local », ou touche « Chercher » (sur le Wi-Fi de la maison).</p>'+
+    '<input id="enHost" value="'+esc(c.host||'')+'" placeholder="envoy.local ou 192.168.1.x" style="width:100%;box-sizing:border-box;border-radius:12px;padding:10px;background:rgba(255,255,255,.08);color:inherit;border:1px solid rgba(255,255,255,.2)">'+
+    '<div class="row"><button id="enCherche">Chercher la passerelle</button></div></div>'+
+    '<div class="stl"><div class="row"><button id="enOk" class="on">Enregistrer</button>'+(c.token?'<button id="enSuppr">Effacer</button>':'')+'</div></div>','style');
+  $('enOuvrir').onclick=function(){ A && A.homeOpen('url','https://entrez.enphaseenergy.com'); };
+  $('enCherche').onclick=function(){ if(!A || !A.homeEnvoyFind) return; A.homeEnvoyFind(); toast('Recherche sur le Wi-Fi…'); var n=0, t=setInterval(function(){ var f=A.homeEnvoyFound(); n++; if(f && f!=='…'){ clearInterval(t); $('enHost').value=f; toast('Passerelle trouvée : '+f); } else if(n>26 || (!f && n>2)){ clearInterval(t); toast('Pas trouvée : vérifie le Wi-Fi, ou tape son adresse'); } }, 500); };
+  if($('enSuppr')) $('enSuppr').onclick=function(){ delete C.enph; save(); closeSheet(); refresh('enphase'); };
+  $('enOk').onclick=safe(function(){ var tk=$('enTok').value.replace(/\s+/g,''), h=$('enHost').value.trim().replace(/^https?:\/\//,'').replace(/\/.*$/,'');
+    if(tk.length<20){ toast('Colle ton jeton d\'accès'); return; }
+    C.enph={token:tk, host:h}; save(); closeSheet(); A && A.homeEnvoyRefresh && A.homeEnvoyRefresh(h, tk); toast('Connexion à la passerelle…'); setTimeout(function(){ refresh('enphase'); }, 2500); },'Enphase');
+}
+/* mise à jour : lecture toutes les 10 s quand la tuile est à l'écran */
+setInterval(function(){ if(document.hidden || !enphOk() || !A || !A.homeEnvoyRefresh || !document.querySelector('.tile[data-t="enphase"]')) return;
+  A.homeEnvoyRefresh(C.enph.host||'', C.enph.token); setTimeout(function(){ refresh('enphase'); }, 2500); }, 10000);
 function grilleHtml(cfg){
   var gc=+(cfg.gc||4), gr=+(cfg.gr||2), l=grilleApps(cfg).slice(0, gc*gr);
   if(!l.length) return '<div class="hd">'+ic('grid')+'Grille d\'applis</div><div class="empty">Ajoute des applis en favoris (appui long dans la liste) : elles s\'affichent ici.</div>';

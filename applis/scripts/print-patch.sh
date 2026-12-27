@@ -362,6 +362,14 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public String homePhotos(int n, int size) { return LauncherService.photos(getApplicationContext(), n, size); }
         @JavascriptInterface
+        public void homeEnvoyRefresh(String host, String token) { LauncherService.envoyRefresh(host, token); }
+        @JavascriptInterface
+        public String homeEnvoyLast() { return LauncherService.envoyDernier; }
+        @JavascriptInterface
+        public void homeEnvoyFind() { LauncherService.envoyChercher(getApplicationContext()); }
+        @JavascriptInterface
+        public String homeEnvoyFound() { return LauncherService.envoyTrouve; }
+        @JavascriptInterface
         public String homePhotoBig(String uri, int size) { return LauncherService.photoBig(getApplicationContext(), uri, size); }
         // Tuile Réseau : VPN actif ? wifi connecté et sa sécurité (WifiInfo.SECURITY_TYPE_*, Android 12+), lus en direct
         @JavascriptInterface
