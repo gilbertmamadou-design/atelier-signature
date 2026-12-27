@@ -543,6 +543,90 @@ public class LauncherService {
         return a.toString();
     }
 
+    /* ---------- Passerelle solaire Enphase (IQ Gateway / Envoy) sur le Wi-Fi de la maison ----------
+       Lecture locale en HTTPS avec le jeton du propriétaire (entrez.enphaseenergy.com). Le certificat de la
+       passerelle est auto-signé : il n'est accepté que pour les adresses du réseau local. Tout se fait dans un
+       fil à part ; la page lit le dernier résultat avec envoyLast(). */
+    static volatile String envoyDernier = "{}";
+    static volatile long envoyStreamAt = 0, envoyJourAt = 0;
+    static volatile String envoyJour = null;
+    static volatile boolean envoyEnCours = false;
+    static boolean adresseLocale(String h) {
+        try {
+            java.net.InetAddress a = java.net.InetAddress.getByName(h);
+            return a.isSiteLocalAddress() || a.isLinkLocalAddress() || a.isLoopbackAddress();
+        } catch (Throwable t) { return false; }
+    }
+    static String envoyHttp(String host, String path, String token, String corps) throws Exception {
+        java.net.URL u = new java.net.URL("https://" + host + path);
+        javax.net.ssl.HttpsURLConnection c = (javax.net.ssl.HttpsURLConnection) u.openConnection();
+        javax.net.ssl.TrustManager[] tm = { new javax.net.ssl.X509TrustManager() {
+            public void checkClientTrusted(java.security.cert.X509Certificate[] x, String a) {}
+            public void checkServerTrusted(java.security.cert.X509Certificate[] x, String a) {}
+            public java.security.cert.X509Certificate[] getAcceptedIssuers() { return new java.security.cert.X509Certificate[0]; } } };
+        javax.net.ssl.SSLContext sc = javax.net.ssl.SSLContext.getInstance("TLS"); sc.init(null, tm, new java.security.SecureRandom());
+        c.setSSLSocketFactory(sc.getSocketFactory()); c.setHostnameVerifier((h, ss) -> true);
+        c.setConnectTimeout(4000); c.setReadTimeout(6000);
+        c.setRequestProperty("Authorization", "Bearer " + token); c.setRequestProperty("Accept", "application/json");
+        if (corps != null) { c.setRequestMethod("POST"); c.setDoOutput(true); c.setRequestProperty("Content-Type", "application/json"); c.getOutputStream().write(corps.getBytes("UTF-8")); }
+        int code = c.getResponseCode();
+        if (code == 401 || code == 403) throw new Exception("jeton");
+        if (code >= 400) throw new Exception("http " + code);
+        try (java.io.InputStream in = c.getInputStream()) { ByteArrayOutputStream bo = new ByteArrayOutputStream(); byte[] b = new byte[8192]; int n; while ((n = in.read(b)) > 0) bo.write(b, 0, n); return bo.toString("UTF-8"); }
+        finally { c.disconnect(); }
+    }
+    /** Lance une lecture (sans attendre) : en direct (puissances, batterie) et, toutes les 5 min, les totaux du jour */
+    static void envoyRefresh(final String host0, final String token) {
+        if (envoyEnCours || token == null || token.length() < 20) return;
+        envoyEnCours = true;
+        new Thread(() -> {
+            String host = host0 == null || host0.trim().isEmpty() ? "envoy.local" : host0.trim();
+            org.json.JSONObject o = new org.json.JSONObject();
+            try {
+                o.put("ts", System.currentTimeMillis()); o.put("host", host);
+                if (!adresseLocale(host)) throw new Exception("horsreseau");
+                long now = System.currentTimeMillis();
+                if (now - envoyStreamAt > 240000) { try { envoyHttp(host, "/ivp/livedata/stream", token, "{\"enable\":1}"); } catch (Throwable ignore) {} envoyStreamAt = now; }
+                String live = envoyHttp(host, "/ivp/livedata/status", token, null);
+                o.put("live", new org.json.JSONObject(live));
+                if (now - envoyJourAt > 300000 || envoyJour == null) {
+                    try { envoyJour = envoyHttp(host, "/production.json?details=1", token, null); envoyJourAt = now; } catch (Throwable ignore) {}
+                }
+                if (envoyJour != null) o.put("jour", new org.json.JSONObject(envoyJour));
+                o.put("ok", true);
+            } catch (Throwable t) {
+                try { o.put("ok", false); o.put("err", String.valueOf(t.getMessage())); } catch (Throwable ignore) {}
+                try { org.json.JSONObject prev = new org.json.JSONObject(envoyDernier); if (prev.has("live")) { o.put("live", prev.get("live")); o.put("liveTs", prev.optLong("liveTs", prev.optLong("ts"))); } if (prev.has("jour")) o.put("jour", prev.get("jour")); } catch (Throwable ignore) {}
+            }
+            try { if (o.optBoolean("ok")) o.put("liveTs", o.optLong("ts")); } catch (Throwable ignore) {}
+            envoyDernier = o.toString(); envoyEnCours = false;
+        }).start();
+    }
+    /** Cherche la passerelle sur le Wi-Fi (annonce _enphase-envoy._tcp) ; le résultat arrive dans envoyTrouve */
+    static volatile String envoyTrouve = "";
+    static void envoyChercher(Context ctx) {
+        try {
+            final android.net.nsd.NsdManager nm = (android.net.nsd.NsdManager) ctx.getSystemService(Context.NSD_SERVICE);
+            envoyTrouve = "…";
+            final android.net.nsd.NsdManager.DiscoveryListener[] dl = new android.net.nsd.NsdManager.DiscoveryListener[1];
+            dl[0] = new android.net.nsd.NsdManager.DiscoveryListener() {
+                public void onStartDiscoveryFailed(String t, int e) { envoyTrouve = ""; }
+                public void onStopDiscoveryFailed(String t, int e) {}
+                public void onDiscoveryStarted(String t) {}
+                public void onDiscoveryStopped(String t) {}
+                public void onServiceLost(android.net.nsd.NsdServiceInfo i) {}
+                public void onServiceFound(android.net.nsd.NsdServiceInfo i) {
+                    nm.resolveService(i, new android.net.nsd.NsdManager.ResolveListener() {
+                        public void onResolveFailed(android.net.nsd.NsdServiceInfo x, int e) {}
+                        public void onServiceResolved(android.net.nsd.NsdServiceInfo x) {
+                            try { envoyTrouve = x.getHost().getHostAddress(); nm.stopServiceDiscovery(dl[0]); } catch (Throwable ignore) {}
+                        } });
+                } };
+            nm.discoverServices("_enphase-envoy._tcp", android.net.nsd.NsdManager.PROTOCOL_DNS_SD, dl[0]);
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> { try { nm.stopServiceDiscovery(dl[0]); } catch (Throwable ignore) {} if ("…".equals(envoyTrouve)) envoyTrouve = ""; }, 12000);
+        } catch (Throwable t) { envoyTrouve = ""; }
+    }
+
     /** Une photo de la galerie en grand (côté le plus long ≤ size), pour le fond d'écran en diaporama : data URI JPEG, ou "" */
     static String photoBig(Context c, String uri, int size) {
         try {
