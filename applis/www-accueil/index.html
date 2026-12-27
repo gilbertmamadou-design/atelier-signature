@@ -1287,7 +1287,7 @@ function loadConf(){
   o.chevet = {nuit:1, toujours:1}[o.chevet] ? o.chevet : 'non'; o.sons=!!o.sons; o.sonsStyle = /^(hypno|matrix|ninja|koto|harpe|pirate|western|viking|cartoon|nova|laser|synthe|chip|bulles|bois|metal|psyche|theremine)$/.test(o.sonsStyle) ? o.sonsStyle : 'auto'; o.code = typeof o.code==='string' ? o.code : null; o.verrou = Array.isArray(o.verrou) ? o.verrou.filter(function(k){ return typeof k==='string'; }) : [];
   o.bonjour=!!o.bonjour;
   o.anniv = /^\d\d-\d\d$/.test(o.anniv) ? o.anniv : null; o.prenom = typeof o.prenom==='string' ? o.prenom.slice(0,30) : '';
-  var M=(o.masc && typeof o.masc==='object') ? o.masc : {}; o.masc={k: /^(nova|sorciere|ouvrier|cosmo|plongeur|viking|ninja|pharaon|pirate|cowboy|blob|chat|robot|fantome)$/.test(M.k) ? M.k : null, c: (/^#[0-9a-f]{6}$/i.test(M.c) || M.c==='theme') ? M.c : null, noel: !!M.noel, zone: M.zone==='partout' ? 'partout' : 'bas', tenue: /^(lunettes|echarpe|chapeau|couronne|casquette)$/.test(M.tenue) ? M.tenue : null, niv: +M.niv||1, soin: M.soin && typeof M.soin==='object' ? {faim:+M.soin.faim||0, joie:+M.soin.joie||0, xp:+M.soin.xp||0, at:+M.soin.at||Date.now()} : null};
+  var M=(o.masc && typeof o.masc==='object') ? o.masc : {}; o.masc={k: /^(nova|meteo|sorciere|ouvrier|cosmo|plongeur|viking|ninja|pharaon|pirate|cowboy|blob|chat|robot|fantome)$/.test(M.k) ? M.k : null, c: (/^#[0-9a-f]{6}$/i.test(M.c) || M.c==='theme') ? M.c : null, noel: !!M.noel, zone: M.zone==='partout' ? 'partout' : 'bas', tenue: /^(lunettes|echarpe|chapeau|couronne|casquette)$/.test(M.tenue) ? M.tenue : null, niv: +M.niv||1, soin: M.soin && typeof M.soin==='object' ? {faim:+M.soin.faim||0, joie:+M.soin.joie||0, xp:+M.soin.xp||0, at:+M.soin.at||Date.now()} : null};
   var I=(o.ico && typeof o.ico==='object') ? o.ico : {}; o.ico={};
   [['fo','ifo'],['ca','ica'],['fi','ifi'],['ta','ita'],['nm','inm'],['vi','ivi'],['vs','ivs']].forEach(function(x){ if(STY[x[1]][I[x[0]]] && ['origine','aucun','n','normal','oui','classique'].indexOf(I[x[0]])<0) o.ico[x[0]]=I[x[0]]; });
   return o;
@@ -4014,7 +4014,7 @@ function themesSheet(){
 }
 
 /* ---------- Mascotte : un petit personnage qui se promène en bas de l'écran et réagit (nuit, pluie, batterie, charge) ---------- */
-var MASC={nova:'Nova', sorciere:'Zélie', ouvrier:'Marcel', cosmo:'Astro', plongeur:'Plouf', viking:'Bjørn', ninja:'Kage', pharaon:'Ramsès', pirate:'Barbe-Rousse', cowboy:'Tex', blob:'Pépite', chat:'Minou', robot:'Bip', fantome:'Boo'};
+var MASC={nova:'Nova', meteo:'Nimbus (suit la météo)', sorciere:'Zélie', ouvrier:'Marcel', cosmo:'Astro', plongeur:'Plouf', viking:'Bjørn', ninja:'Kage', pharaon:'Ramsès', pirate:'Barbe-Rousse', cowboy:'Tex', blob:'Pépite', chat:'Minou', robot:'Bip', fantome:'Boo'};
 var MASC_COUL=['#ffb84d','#ff8ac8','#7cd8ff','#9cf28a','#c792ea','#ffffff'];
 /* Couleur de la mascotte : « Thème » (par défaut) prend la couleur du thème choisi, et les lumières de Nova suivent */
 function mascAcc(){ var T=THEMES[C.theme]||{}, a=T.acc||T.accent||C.accent; if(!a||a==='auto'){ try{ a=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim(); }catch(e){} } return a||MASC_COUL[0]; }
@@ -4023,6 +4023,25 @@ function mascRendu(k, hum, noel, tenue){
   var c=C.masc && C.masc.c, svg=mascSvg(k, mascCoul(), hum, noel, tenue);
   if(!c||c==='theme'){ var a=mascAcc(); svg=svg.split('#6ff6ff').join('color-mix(in srgb,'+a+' 45%,#ffffff)').split('#2f6fe0').join('color-mix(in srgb,'+a+' 70%,#0b1430)'); }
   return svg;
+}
+/* Nimbus, la mascotte météo : prend l'apparence du temps qu'il fait (soleil, lune, nuages, pluie, orage, neige, brouillard) */
+function mascMeteo(){ try{ return (W && W.current) ? wmo(W.current.weather_code, W.current.is_day)[1] : 'sun'; }catch(e){ return 'sun'; } }
+function mascMeteoCorps(col){
+  var wx=mascMeteo();
+  var nuage=function(f, x, y, sc){ return '<g transform="translate('+x+' '+y+') scale('+sc+')"><path d="M14 62 Q2 62 2 50 Q2 38 16 38 Q16 20 34 18 Q48 6 62 18 Q80 16 80 36 Q92 38 90 52 Q88 62 76 62Z" fill="'+f+'" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/></g>'; };
+  var st='<style>@keyframes mmR{to{transform:rotate(360deg)}}@keyframes mmP{0%{transform:translateY(-2px);opacity:0}15%{opacity:1}100%{transform:translateY(18px);opacity:0}}@keyframes mmN{0%{transform:translate(0,-4px) rotate(0);opacity:0}15%{opacity:1}100%{transform:translate(4px,24px) rotate(180deg);opacity:0}}@keyframes mmE{0%,84%,100%{opacity:.75;filter:none}86%,92%{opacity:1;filter:drop-shadow(0 0 6px #fff6a0)}}@keyframes mmF{0%,100%{transform:translateX(-3px)}50%{transform:translateX(3px)}}</style>';
+  if(wx==='sun'){ var r=''; for(var i=0;i<10;i++) r+='<path d="M0 -40 L5 -30 L-5 -30Z" fill="'+(i%2?'#ffb02e':col)+'" stroke="#111" stroke-width="2" stroke-linejoin="round" transform="rotate('+(i*36)+')"/>';
+    return st+'<g transform="translate(40 44)"><g style="animation:mmR 14s linear infinite">'+r+'</g><circle r="27" fill="#ffd23f" stroke="#111" stroke-width="4"/><path d="M-16 -14 q6 -8 14 -9" stroke="#fff6c2" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>'; }
+  if(wx==='moon') return st+'<g transform="translate(40 44)"><circle r="27" fill="#f3e7b0" stroke="#111" stroke-width="4"/><path d="M8 -25 A27 27 0 0 1 8 25 A20 22 0 0 0 8 -25Z" fill="#d9cc8e" opacity=".8"/><path d="M-8 -36 q4 -6 10 -4 q-6 2 -6 8z" fill="#3a4a7a" stroke="#111" stroke-width="2"/><circle cx="-10" cy="-12" r="4" fill="#d9cc8e"/><circle cx="12" cy="10" r="3" fill="#d9cc8e"/>'+
+      [[-34,-26],[30,-34],[34,22]].map(function(p,i){ return '<path d="M0 -5 L1.4 -1.4 L5 0 L1.4 1.4 L0 5 L-1.4 1.4 L-5 0 L-1.4 -1.4z" fill="'+col+'" transform="translate('+p[0]+' '+p[1]+')" class="fclign" style="animation-duration:'+(2+i)+'s"/>'; }).join('')+'</g><path d="M30 18 Q34 12 40 14" stroke="#111" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55"/>';
+  var gris = wx==='rain'?'#c3ccd6':wx==='storm'?'#97a2b0':wx==='fog'?'#dfe4ea':'#f4f7fb', h='';
+  if(wx==='psun'){ var r2=''; for(var j=0;j<8;j++) r2+='<path d="M0 -24 L4 -17 L-4 -17Z" fill="#ffb02e" stroke="#111" stroke-width="1.8" transform="rotate('+(j*45)+')"/>'; h+='<g transform="translate(62 18)"><g style="animation:mmR 14s linear infinite">'+r2+'</g><circle r="15" fill="#ffd23f" stroke="#111" stroke-width="3"/></g>'; }
+  h+=nuage(gris, -5, -2, 1);
+  if(wx==='rain') for(var k=0;k<5;k++) h+='<path d="M'+(14+k*13)+' 64 q-5 8 0 12 q5 -4 0 -12z" fill="color-mix(in srgb,'+col+' 35%,#3aa0ff)" stroke="#111" stroke-width="1.6" style="animation:mmP '+(1+k%3*.25)+'s linear infinite;animation-delay:'+(k*.27).toFixed(2)+'s"/>';
+  if(wx==='storm') h+='<path d="M44 58 L32 76 L42 76 L36 92 L56 70 L46 70 L52 58Z" fill="#ffd23f" stroke="#111" stroke-width="2.5" stroke-linejoin="round" style="animation:mmE 3s linear infinite"/>'+'<path d="M18 64 q-5 8 0 12 q5 -4 0 -12z M68 64 q-5 8 0 12 q5 -4 0 -12z" fill="#3aa0ff" stroke="#111" stroke-width="1.5" style="animation:mmP 1.1s linear infinite"/>';
+  if(wx==='snow') for(var n=0;n<5;n++) h+='<g transform="translate('+(14+n*13)+' 66)"><g style="animation:mmN '+(2+n%3*.4)+'s linear infinite;animation-delay:'+(n*.45).toFixed(2)+'s"><path d="M0 -4 V4 M-3.5 -2 L3.5 2 M-3.5 2 L3.5 -2" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g></g>';
+  if(wx==='fog') h+='<g style="animation:mmF 4s ease-in-out infinite" stroke="#e8edf2" stroke-width="4" stroke-linecap="round" opacity=".9"><line x1="4" y1="68" x2="58" y2="68"/><line x1="20" y1="76" x2="78" y2="76"/></g>';
+  return st+h;
 }
 function mascHumeur(){
   var h=new Date().getHours(), b=batNow(), S=meteoScene(), so=soin();
@@ -4048,6 +4067,7 @@ function mascSvg(k, col, hum, noel, tenue){
         '<circle cx="40" cy="44" r="32" fill="#f2c9a0" stroke="#111" stroke-width="4"/>'+
         '<path d="M8 36 Q8 6 40 6 Q72 6 72 36 Z" fill="#9aa5ad" stroke="#111" stroke-width="4" stroke-linejoin="round"/><rect x="8" y="30" width="64" height="8" rx="3" fill="'+col+'" stroke="#111" stroke-width="3"/><line x1="40" y1="8" x2="40" y2="30" stroke="#111" stroke-width="3"/><path d="M36 38 h8 v10 h-8z" fill="#9aa5ad" stroke="#111" stroke-width="2.5"/>'+
         '<path d="M12 58 Q14 86 40 88 Q66 86 68 58 Q58 68 50 64 Q40 70 30 64 Q22 68 12 58z" fill="color-mix(in srgb,'+col+' 55%,#a5532a)" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/><path d="M26 76 l-4 10 M54 76 l4 10" stroke="#111" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="88" r="3" fill="'+col+'" stroke="#111" stroke-width="1.5"/><circle cx="58" cy="88" r="3" fill="'+col+'" stroke="#111" stroke-width="1.5"/>'
+    : k==='meteo' ? mascMeteoCorps(col)
     : k==='sorciere' ? '<style>@keyframes mSoT{0%,100%{transform:rotate(-6deg) translateY(0)}50%{transform:rotate(3deg) translateY(-3px)}}@keyframes mSoE{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(-22px,6px) scale(.3)}}@keyframes mSoC{0%,100%{transform:skewY(0)}50%{transform:skewY(8deg)}}</style>'+
         '<g transform="translate(9 12) scale(.8)">'+
         [0,1,2].map(function(i){ return '<path d="M0 -4 L1.2 -1.2 L4 0 L1.2 1.2 L0 4 L-1.2 1.2 L-4 0 L-1.2 -1.2z" fill="'+col+'" transform="translate('+(-2+i*3)+' '+(66+i*3)+')" style="animation:mSoE 1.5s linear infinite;animation-delay:'+(i*.5)+'s"/>'; }).join('')+
@@ -4085,17 +4105,17 @@ function mascSvg(k, col, hum, noel, tenue){
     : k==='robot' ? '<line x1="40" y1="4" x2="40" y2="16" stroke="#111" stroke-width="4"/><circle class="mclign" cx="40" cy="6" r="5" fill="#ff5252" stroke="#111" stroke-width="3"/><rect x="10" y="16" width="60" height="56" rx="14" fill="'+col+'" stroke="#111" stroke-width="4"/><rect x="18" y="26" width="44" height="28" rx="8" fill="#1d2433"/>'
     : k==='fantome' ? '<path d="M10 74 V38 A30 30 0 0 1 70 38 V74 L60 66 L50 74 L40 66 L30 74 L20 66z" fill="'+col+'" stroke="#111" stroke-width="4" stroke-linejoin="round"/>'
     : '<path d="M40 8 C64 8 74 30 72 52 C70 70 58 76 40 76 C22 76 10 70 8 52 C6 30 16 8 40 8z" fill="'+col+'" stroke="#111" stroke-width="4"/>';
-  var oc = k==='robot' ? '#7cffb2' : k==='nova' ? '#6ff6ff' : '#111', ey=k==='robot'?40:k==='nova'?33:k==='sorciere'?43:k==='ouvrier'?40:k==='cosmo'?40:k==='plongeur'?44:k==='viking'?46:k==='ninja'?44:k==='pharaon'?42:k==='pirate'||k==='cowboy'?44:38;
+  var oc = k==='robot' ? '#7cffb2' : k==='nova' ? '#6ff6ff' : '#111', ey=k==='robot'?40:k==='nova'?33:k==='meteo'?(/^(sun|moon)$/.test(mascMeteo())?40:38):k==='sorciere'?43:k==='ouvrier'?40:k==='cosmo'?40:k==='plongeur'?44:k==='viking'?46:k==='ninja'?44:k==='pharaon'?42:k==='pirate'||k==='cowboy'?44:38;
   var yeux = hum==='dort' || hum==='charge' ? '<path d="M24 '+ey+' q5 -5 10 0M46 '+ey+' q5 -5 10 0" stroke="'+oc+'" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
     : hum==='fatigue' ? '<path d="M23 '+(ey-2)+' h11M46 '+(ey-2)+' h11" stroke="'+oc+'" stroke-width="3.5" stroke-linecap="round"/><circle cx="29" cy="'+(ey+2)+'" r="3" fill="'+oc+'"/><circle cx="51" cy="'+(ey+2)+'" r="3" fill="'+oc+'"/>'
     : k==='nova' ? '<g class="mcligne" style="transform-origin:40px '+ey+'px;filter:drop-shadow(0 0 3px #6ff6ff)"><rect x="25" y="'+(ey-6)+'" width="8" height="12" rx="4" fill="#6ff6ff"/><rect x="47" y="'+(ey-6)+'" width="8" height="12" rx="4" fill="#6ff6ff"/></g>'
     : '<g class="mcligne" style="transform-origin:40px '+ey+'px"><ellipse cx="29" cy="'+ey+'" rx="4.5" ry="6" fill="'+oc+'"/><ellipse cx="51" cy="'+ey+'" rx="4.5" ry="6" fill="'+oc+'"/><circle cx="30.5" cy="'+(ey-2)+'" r="1.6" fill="#fff"/><circle cx="52.5" cy="'+(ey-2)+'" r="1.6" fill="#fff"/></g>';
-  var by=k==='robot'?50:k==='nova'?43:k==='sorciere'?57:k==='ouvrier'?50:k==='cosmo'?49:k==='plongeur'?60:k==='viking'?57:k==='pharaon'?54:k==='ninja'?60:k==='pirate'||k==='cowboy'?56:54;
+  var by=k==='robot'?50:k==='nova'?43:k==='meteo'?(/^(sun|moon)$/.test(mascMeteo())?52:48):k==='sorciere'?57:k==='ouvrier'?50:k==='cosmo'?49:k==='plongeur'?60:k==='viking'?57:k==='pharaon'?54:k==='ninja'?60:k==='pirate'||k==='cowboy'?56:54;
   var bouche = hum==='fatigue' || hum==='faim' || hum==='triste' ? '<path d="M32 '+(by+4)+' q8 -6 16 0" stroke="'+oc+'" stroke-width="3.5" fill="none" stroke-linecap="round"/>' : hum==='dort' ? '<ellipse cx="40" cy="'+(by+2)+'" rx="3" ry="4" fill="'+oc+'"/>' : '<path d="M31 '+by+' q9 9 18 0" stroke="'+oc+'" stroke-width="3.5" fill="'+(hum==='charge'?'#ff6b8a':'none')+'" stroke-linecap="round"/>';
   if(k==='plongeur' || k==='sorciere') bouche='';
   if(k==='sorciere') yeux='';
   var joues = k==='robot' || k==='nova' || k==='sorciere' ? '' : '<circle cx="19" cy="'+(ey+10)+'" r="4.5" fill="rgba(255,100,130,.45)"/><circle cx="61" cy="'+(ey+10)+'" r="4.5" fill="rgba(255,100,130,.45)"/>';
-  var pieds = k==='sorciere' ? '' : k==='plongeur' ? '<g class="mpieds"><path d="M20 74 L8 90 Q20 94 30 86 L32 74z" fill="'+col+'" stroke="#111" stroke-width="3" stroke-linejoin="round"/><path d="M56 74 L68 90 Q56 94 46 86 L44 74z" fill="'+col+'" stroke="#111" stroke-width="3" stroke-linejoin="round"/></g>' : k==='fantome' || k==='nova' ? '' : '<g class="mpieds"><ellipse cx="28" cy="78" rx="9" ry="5" fill="#111"/><ellipse cx="52" cy="78" rx="9" ry="5" fill="#111"/></g>';
+  var pieds = k==='sorciere' || k==='meteo' ? '' : k==='plongeur' ? '<g class="mpieds"><path d="M20 74 L8 90 Q20 94 30 86 L32 74z" fill="'+col+'" stroke="#111" stroke-width="3" stroke-linejoin="round"/><path d="M56 74 L68 90 Q56 94 46 86 L44 74z" fill="'+col+'" stroke="#111" stroke-width="3" stroke-linejoin="round"/></g>' : k==='fantome' || k==='nova' ? '' : '<g class="mpieds"><ellipse cx="28" cy="78" rx="9" ry="5" fill="#111"/><ellipse cx="52" cy="78" rx="9" ry="5" fill="#111"/></g>';
   var extra = hum==='dort' ? '<g class="mzz"><text x="64" y="14" font-size="14" font-weight="900" fill="#fff" stroke="#111" stroke-width="2" paint-order="stroke" font-family="sans-serif">z</text><text x="72" y="4" font-size="10" font-weight="900" fill="#fff" stroke="#111" stroke-width="2" paint-order="stroke" font-family="sans-serif">z</text></g>'
     : hum==='pluie' ? '<g transform="translate(40 -6)"><path d="M-34 12 A34 22 0 0 1 34 12z" fill="#ff5c8a" stroke="#111" stroke-width="3.5"/><line x1="0" y1="12" x2="0" y2="40" stroke="#111" stroke-width="3"/></g>'
     : hum==='neige' ? '<path d="M14 18 q26 -16 52 0 v8 h-52z" fill="#e53935" stroke="#111" stroke-width="3"/><circle cx="40" cy="6" r="6" fill="#fff" stroke="#111" stroke-width="2.5"/>'
@@ -4118,7 +4138,7 @@ function mascApply(){
   if(!el){ el=document.createElement('div'); el.id='masc'; el.innerHTML='<div class="mmarche"><button class="mperso" aria-label="Mascotte"></button><div class="mbulle"></div><div class="mact"><button data-sg="manger" aria-label="Nourrir">🍎</button><button data-sg="jouer" aria-label="Jouer">⚽</button><button data-sg="calin" aria-label="Câlin">💖</button><button data-sg="parler" aria-label="Parler à Majordome">🎙️</button></div><div class="mfx"></div></div>'; document.body.appendChild(el);
     el.querySelector('.mperso').onclick=safe(function(){ mascParle(); sfx('boing'); el.classList.add('menu'); setTimeout(mascRecadre, 260); clearTimeout(mascApply.tm); mascApply.tm=setTimeout(function(){ el.classList.remove('menu'); }, 5000); },'Mascotte');
     el.querySelector('.mact').onclick=safe(function(e){ var b=e.target.closest('[data-sg]'); if(!b) return; soigner(b.dataset.sg); clearTimeout(mascApply.tm); mascApply.tm=setTimeout(function(){ el.classList.remove('menu'); }, 4000); },'Mascotte'); }
-  var hum=mascHumeur(), sig=M.k+mascCoul()+hum+(M.noel?1:0)+(M.tenue||'');
+  var hum=mascHumeur(), sig=M.k+mascCoul()+hum+(M.k==='meteo'?mascMeteo():'')+(M.noel?1:0)+(M.tenue||'');
   if(el.dataset.s!==sig){ el.querySelector('.mperso').innerHTML=mascRendu(M.k, hum, M.noel, M.tenue); el.dataset.s=sig; }
   el.classList.toggle('repos', hum==='dort' || hum==='fatigue' || hum==='charge');
   el.classList.toggle('partout', M.zone==='partout'); if(M.zone==='partout') mascBalade(); else { var mm=el.querySelector('.mmarche'); mm.style.cssText=''; }
