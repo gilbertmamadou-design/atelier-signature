@@ -620,6 +620,8 @@ body.ic-vs-mignonne .lic{overflow:visible}
 /* Fonds de Socle */
 #sfond{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 #sfond svg{width:100%;height:100%;display:block}
+.t-fondbtn .fbn{font-size:12px;opacity:.8;margin:2px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-fondbtn .fbr{display:flex;gap:6px}.t-fondbtn .fbb{flex:1;justify-content:center;padding:8px 0;min-width:0}
 .t-enphase .enfl{width:100%;height:auto;display:block;margin:2px 0 0}
 .t-enphase .ene{margin-left:auto;font-size:11px;font-weight:600;opacity:.8;display:flex;align-items:center;gap:5px}
 .t-enphase .enl{width:7px;height:7px;border-radius:50%;background:#4cd964;box-shadow:0 0 6px #4cd964;animation:enPu 1.6s ease-in-out infinite}
@@ -1146,7 +1148,7 @@ var TYPES = {
   meteoapp:{n:'Météo : aujourd\'hui',i:'sun',w:2}, reseau:{n:'Réseau : connexion, débit et VPN',i:'web',w:1}, lecteur:{n:'Lecteur PDF : documents récents',i:'pdf',w:2}, solaire:{n:'Solaire : dernier projet',i:'solar',w:1}, presentation:{n:'Présentation : dernière présentation',i:'easel',w:1}, voyage:{n:'Carnet de voyage : dernier carnet',i:'stamp',w:1}, majordome:{n:'Majordome : commande vocale',i:'orb',w:1}, mjpanel:{n:'Majordome : panneau d\'accueil (sphère et résumé)',i:'orb',w:2,tall:1,h:2}, texte:{n:'Texte : dernier document',i:'doc',w:1}, tableur:{n:'Tableur : dernier classeur',i:'sheet',w:1}, actu:{n:'Actualités : l\'essentiel',i:'news',w:2}, power:{n:'Éteindre le téléphone',i:'power',w:1}, mag:{n:'Mes applis MAG',i:'mag',w:2}, note:{n:'Note rapide',i:'note',w:1},
   ciel:{n:'Ciel du moment (animé)',i:'sun',w:2}, lune:{n:'Phase de la lune',i:'moon',w:1}, journee:{n:'Ma journée : jour, semaine, mois, année',i:'clock',w:2},
   aquarium:{n:'Aquarium (animé)',i:'sun',w:2}, feu:{n:'Feu de cheminée (animé)',i:'sun',w:2}, plante:{n:'Ma plante qui pousse',i:'sun',w:1}, fetes:{n:'Prochaine fête : compte à rebours',i:'cal',w:1},
-  enphase:{n:'Solaire Enphase : production en direct',i:'sun',w:2,tall:1}, dossier:{n:'Dossier d\'applis',i:'grid',w:1}, logomag:{n:'Logo MAG Formation 13',i:'mag',w:2}, novagrille:{n:'Grille d\'applis (4, 5 ou 6 par rangée)',i:'grid',w:2}, novapanel:{n:'Panneau Nova',i:'bolt',w:2,tall:1}, raccourcis:{n:'Raccourcis : lampe, Wi-Fi, son…',i:'bolt',w:2}, pas:{n:'Mes pas',i:'star',w:2}, formation:{n:'Ma journée de formation (stage, trajet, matériel)',i:'cal',w:2}, photojour:{n:'Ma photo du jour',i:'photo',w:1}, lejour:{n:'Le jour : soleil et proverbe',i:'sun',w:2}, moment:{n:'Applis du moment',i:'star',w:2}, tempsecran:{n:'Temps d\'écran',i:'clock',w:2},
+  enphase:{n:'Solaire Enphase : production en direct',i:'sun',w:2,tall:1}, fondbtn:{n:'Changer de fond d\'écran (bouton)',i:'photo',w:1}, dossier:{n:'Dossier d\'applis',i:'grid',w:1}, logomag:{n:'Logo MAG Formation 13',i:'mag',w:2}, novagrille:{n:'Grille d\'applis (4, 5 ou 6 par rangée)',i:'grid',w:2}, novapanel:{n:'Panneau Nova',i:'bolt',w:2,tall:1}, raccourcis:{n:'Raccourcis : lampe, Wi-Fi, son…',i:'bolt',w:2}, pas:{n:'Mes pas',i:'star',w:2}, formation:{n:'Ma journée de formation (stage, trajet, matériel)',i:'cal',w:2}, photojour:{n:'Ma photo du jour',i:'photo',w:1}, lejour:{n:'Le jour : soleil et proverbe',i:'sun',w:2}, moment:{n:'Applis du moment',i:'star',w:2}, tempsecran:{n:'Temps d\'écran',i:'clock',w:2},
   morpion:{n:'Morpion (jeu)',i:'grid',w:1}, memoire:{n:'Jeu de mémoire',i:'grid',w:1}, taches:{n:'Ma liste de tâches',i:'check',w:2,tall:1}, minuteur:{n:'Minuteur (sablier)',i:'clock',w:2},
   app:{n:'Une appli',i:'grid',w:1,pick:1}, contact:{n:'Un contact',i:'user',w:1,pick:1}, link:{n:'Un site web',i:'link',w:1,pick:1},
   lumieres:{n:'Lumières : pièces et scènes',i:'bulb',w:2,tall:1}, volets:{n:'Volets roulants',i:'blind',w:2,tall:1},
@@ -1571,6 +1573,7 @@ function tileBody(cfg){
     case 'novagrille': body = grilleHtml(cfg); break;
     case 'logomag': body = logoMagHtml(cfg); break;
     case 'enphase': body = enphaseHtml(cfg); break;
+    case 'fondbtn': body = fondBtnHtml(cfg); break;
     case 'pas': body = pasHtml(cfg); break;
     case 'formation': body = formationHtml(cfg); break;
     case 'photojour': body = photoJourHtml(cfg); break;
@@ -2924,6 +2927,10 @@ $('pages').addEventListener('click', safe(function(e){
     if(k2==='tache-clean' && o0){ o0.items=(o0.items||[]).filter(function(x){ return !x.ok; }); save(); refresh('taches'); return; }
     if(k2==='rac'){ raccourci(act.dataset.w); return; }
     if(k2==='enph-cfg'){ enphaseSetup(); return; }
+    if(k2==='fb-next'){ fondChanger(1); return; }
+    if(k2==='fb-prev'){ fondChanger(-1); return; }
+    if(k2==='fb-rand'){ fondChanger(0); return; }
+    if(k2==='fb-choix'){ fondSheet(); return; }
     if(k2==='nvp'){ novaPanel(act.dataset.w); return; }
     if(k2==='pas-ok'){ A && A.homeAsk && A.homeAsk('pas'); return; }
     if(k2==='pas-obj' && o0){ var ob=prompt('Objectif de pas par jour', o0.obj||6000); if(ob && +ob>=500){ o0.obj=Math.min(50000, Math.round(+ob)); save(); refresh('pas'); } return; }
@@ -4627,6 +4634,24 @@ function enphaseSetup(){
 /* mise à jour : lecture toutes les 10 s quand la tuile est à l'écran */
 setInterval(function(){ if(document.hidden || !enphOk() || !A || !A.homeEnvoyRefresh || !document.querySelector('.tile[data-t="enphase"]')) return;
   A.homeEnvoyRefresh(C.enph.host||'', C.enph.token); setTimeout(function(){ refresh('enphase'); }, 2500); }, 10000);
+/* ---------- Tuile « Changer de fond » : fond suivant / précédent / au hasard ; avec tes images, image suivante ---------- */
+function fondListe(){ return Object.keys(FONDS).filter(function(k){ return !FONDS[k].photos || (DIAPO_OK && DIAPO.length); }); }
+function fondChanger(sens){
+  var photos=C.fond && FONDS[C.fond] && FONDS[C.fond].photos && DIAPO.length>1;
+  if(photos && sens!==-1){ if(sens===0){ C.diapoDecal=(+C.diapoDecal||0)+1+Math.floor(Math.random()*Math.max(1,DIAPO.length-1)); save(); var e=$('sfond'); if(e) diapoPoser(e,true); } else diapoSuivante(); sfx('pop'); return; }
+  var L=fondListe(), i=L.indexOf(C.fond), n=L.length; if(!n) return;
+  var j = sens===0 ? (function(){ var r; do{ r=Math.floor(Math.random()*n); }while(n>1 && r===i); return r; })() : ((i<0?0:i)+sens+n)%n;
+  C.fond=L[j]; DIAPO_COL=null; save(); fondApply(true); theme(); try{ icoStyle(); }catch(e){} refresh('fondbtn'); sfx('pop');
+  toast((FONDS[C.fond].n||C.fond).replace(/\s*\(.*$/,''));
+}
+function fondBtnHtml(cfg){
+  var photos=C.fond && FONDS[C.fond] && FONDS[C.fond].photos && DIAPO.length>1;
+  var nom=C.fond && FONDS[C.fond] ? FONDS[C.fond].n.replace(/\s*\(.*$/,'') : 'Aucun';
+  var b=function(act, svg, lab){ return '<button class="mini fbb" data-act="'+act+'" aria-label="'+lab+'">'+svg+'</button>'; };
+  var sv=function(d){ return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>'; };
+  return '<div class="hd">'+ic('photo')+'Fond d\'écran</div><div class="fbn">'+esc(photos?'Mes images ('+DIAPO.length+')':nom)+'</div>'+
+    '<div class="fbr">'+b('fb-prev', sv('<path d="M15 5l-7 7 7 7"/>'), 'Fond précédent')+b('fb-rand', sv('<path d="M4 7h3c4 0 6 10 10 10h3M4 17h3c1.6 0 2.8-1.5 3.9-3.4M14 9.6C15 8.2 16 7 17 7h3M18 4l3 3-3 3M18 14l3 3-3 3"/>'), 'Au hasard')+b('fb-next', sv('<path d="M9 5l7 7-7 7"/>'), photos?'Image suivante':'Fond suivant')+'</div>';
+}
 function grilleHtml(cfg){
   var gc=+(cfg.gc||4), gr=+(cfg.gr||2), l=grilleApps(cfg).slice(0, gc*gr);
   if(!l.length) return '<div class="hd">'+ic('grid')+'Grille d\'applis</div><div class="empty">Ajoute des applis en favoris (appui long dans la liste) : elles s\'affichent ici.</div>';
