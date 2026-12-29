@@ -621,7 +621,7 @@ body.ic-vs-mignonne .lic{overflow:visible}
 #sfond{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 #sfond svg{width:100%;height:100%;display:block}
 .t-fondbtn .fbn{font-size:12px;opacity:.8;margin:2px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.t-fondbtn .fbr{display:flex;gap:6px}.t-fondbtn .fbb{flex:1;justify-content:center;padding:8px 0;min-width:0}
+.t-fondbtn .fbr{display:flex;gap:6px}.t-fondbtn .fbb{flex:1;justify-content:center;padding:8px 0;min-width:0}.t-fondbtn .fbb.on{background:var(--acc)!important;color:#000!important}
 .t-enphase .enfl{width:100%;height:auto;display:block;margin:2px 0 0}
 .t-enphase .ene{margin-left:auto;font-size:11px;font-weight:600;opacity:.8;display:flex;align-items:center;gap:5px}
 .t-enphase .enl{width:7px;height:7px;border-radius:50%;background:#4cd964;box-shadow:0 0 6px #4cd964;animation:enPu 1.6s ease-in-out infinite}
@@ -2931,6 +2931,7 @@ $('pages').addEventListener('click', safe(function(e){
     if(k2==='fb-prev'){ fondChanger(-1); return; }
     if(k2==='fb-rand'){ fondChanger(0); return; }
     if(k2==='fb-choix'){ fondSheet(); return; }
+    if(k2==='fb-fige'){ if(C.diapoFige){ delete C.diapoFige; toast('Le diaporama reprend'); } else { var cu=diapoActuelle(); if(cu){ C.diapoFige=cu; toast('Image gardée : elle ne changera plus'); } } save(); var e1=$('sfond'); if(e1) diapoPoser(e1,true); refresh('fondbtn'); sfx('pop'); return; }
     if(k2==='nvp'){ novaPanel(act.dataset.w); return; }
     if(k2==='pas-ok'){ A && A.homeAsk && A.homeAsk('pas'); return; }
     if(k2==='pas-obj' && o0){ var ob=prompt('Objectif de pas par jour', o0.obj||6000); if(ob && +ob>=500){ o0.obj=Math.min(50000, Math.round(+ob)); save(); refresh('pas'); } return; }
@@ -3748,7 +3749,7 @@ function diapoGalerie(nb){
     var choix=sel.slice(); diapoGalerie.sel=null; toast('Préparation de '+choix.length+' image'+(choix.length>1?'s':'')+'…');
     setTimeout(function(){ diapoStocker(choix.map(function(i){ return {th:L[i].thumb, src:function(){ try{ return A.homePhotoBig(L[i].uri,1440); }catch(e){ return ''; } }}; }), fondSheet); }, 60); },'Images');
 }
-function diapoRetirer(id, fin){ diapoEcrire(function(si, st){ if(id==null){ si.clear(); st.clear(); } else { si.delete(id); st.delete(id); } }, function(){ fondApply(true); fin&&fin(); }); }
+function diapoRetirer(id, fin){ if(id==null || id===C.diapoFige) delete C.diapoFige; diapoEcrire(function(si, st){ if(id==null){ si.clear(); st.clear(); } else { si.delete(id); st.delete(id); } }, function(){ fondApply(true); fin&&fin(); }); }
 /* Les deux couleurs vives dominantes d'une image (teintes éloignées d'au moins 50°), éclaircies pour rester lisibles sur fond sombre */
 var DIAPO_COL=null;
 function diapoCoulActive(){ return !!(typeof DIAPO_COL!=='undefined' && DIAPO_COL && C.diapoCoul!==false && C.fond && FONDS[C.fond] && FONDS[C.fond].photos && DIAPO.length); }
@@ -3770,7 +3771,9 @@ function diapoCouleurs(im){
 }
 /* Quelle image afficher maintenant : dans l'ordre, ou au hasard (tirage fixé pour chaque période, jamais deux fois la même d'affilée) */
 function diapoTirage(p, n){ var x=Math.imul(p ^ 0x9e3779b9, 2654435761) >>> 0; x^=x>>>15; x=Math.imul(x, 2246822519)>>>0; x^=x>>>13; return (x>>>0) % n; }
-function diapoIndex(){ var n=DIAPO.length; if(!n) return -1; var per=(+C.diapoMin||30)*60000, p=Math.floor(Date.now()/per)+(+C.diapoDecal||0);
+function diapoActuelle(){ var e=$('sfond'), d=e && e.querySelector('.dph'); return d && d.dataset.id ? +d.dataset.id : null; }
+function diapoIndex(){ var n=DIAPO.length; if(!n) return -1;
+  if(C.diapoFige){ for(var q=0;q<n;q++) if(DIAPO[q].id===C.diapoFige) return q; } var per=(+C.diapoMin||30)*60000, p=Math.floor(Date.now()/per)+(+C.diapoDecal||0);
   if(C.diapoOrdre!=='hasard' || n<2) return p%n;
   var i=diapoTirage(p,n), avant=diapoTirage(p-1,n); if(i===avant) i=(i+1+diapoTirage(p+7,n-1))%n; return i; }
 /* Pose l'image du moment, avec un fondu quand elle change */
@@ -3788,13 +3791,13 @@ function diapoPoser(el, force){
   return true;
 }
 /* « Image suivante » : avance d'une image tout de suite (décale la période) */
-function diapoSuivante(){ var n=DIAPO.length; if(n<2) return; C.diapoDecal=((+C.diapoDecal||0)+1); save(); var e=$('sfond'); if(e) diapoPoser(e, true); }
+function diapoSuivante(){ var n=DIAPO.length; if(n<2) return; if(C.diapoFige){ var cu=diapoActuelle(), ix=0; DIAPO.forEach(function(d,q){ if(d.id===cu) ix=q; }); C.diapoFige=DIAPO[(ix+1)%n].id; save(); var e2=$('sfond'); if(e2) diapoPoser(e2,true); return; } C.diapoDecal=((+C.diapoDecal||0)+1); save(); var e=$('sfond'); if(e) diapoPoser(e, true); }
 function diapoSection(){
   var mins=[1,5,15,30,60,180], max=60, n=DIAPO.length;
   return '<div class="stl"><div class="lbl">Mes images ('+n+')</div>'+
     (n ? '<div class="dthumbs">'+DIAPO.slice(0, diapoSection.tout?n:max).map(function(d){ return '<div class="dth"><img loading="lazy" src="'+d.th+'" alt=""><button data-drm="'+d.id+'" aria-label="Retirer">×</button></div>'; }).join('')+'</div>'+
       (n>max && !diapoSection.tout ? '<div class="row"><button data-dtout="1">Voir les '+n+' images</button></div>' : '') : '<p class="note">Ajoute tes images depuis la galerie du téléphone, autant que tu veux : elles s\'affichent en plein écran, cadrées automatiquement.</p>')+
-    '<div class="row"><button data-dadd="1" class="on">Ajouter des images</button>'+(n>1?'<button data-dnext="1">Image suivante</button>':'')+(n?'<button data-drm="tout">Tout retirer</button>':'')+'</div>'+
+    '<div class="row"><button data-dadd="1" class="on">Ajouter des images</button>'+(n>1?'<button data-dnext="1">Image suivante</button><button data-dfige="1"'+(C.diapoFige?' class="on"':'')+'>'+(C.diapoFige?'Image gardée 🔒':'Garder cette image')+'</button>':'')+(n?'<button data-drm="tout">Tout retirer</button>':'')+'</div>'+
     '<div class="lbl">Ordre des images</div><div class="row"><button data-dord="ordre"'+(C.diapoOrdre!=='hasard'?' class="on"':'')+'>Dans l\'ordre</button><button data-dord="hasard"'+(C.diapoOrdre==='hasard'?' class="on"':'')+'>Au hasard</button></div>'+
     '<div class="lbl">Fond des icônes (pour voir l\'image à travers)</div><div class="row">'+[0,15,30,50,75,100].map(function(v){ return '<button data-dicf="'+v+'"'+(icoFondVal()===v?' class="on"':'')+'>'+(v?v+' %':'Transparent')+'</button>'; }).join('')+'</div>'+
     '<div class="lbl">Les couleurs des icônes suivent l\'image</div><div class="row"><button data-dcol="1"'+(C.diapoCoul!==false?' class="on"':'')+'>Oui</button><button data-dcol="0"'+(C.diapoCoul===false?' class="on"':'')+'>Non</button></div>'+
@@ -3844,6 +3847,7 @@ function fondSheet(){
   $('sbody').querySelectorAll('[data-drm]').forEach(function(b){ b.onclick=safe(function(){ var v=b.dataset.drm; diapoRetirer(v==='tout'?null:+v, fondSheet); },'Images'); });
   $('sbody').querySelectorAll('[data-dicf]').forEach(function(b){ b.onclick=safe(function(){ C.icoFond=+b.dataset.dicf; save(); icoStyle(); fondSheet(); },'Icônes'); });
   $('sbody').querySelectorAll('[data-dord]').forEach(function(b){ b.onclick=safe(function(){ C.diapoOrdre=b.dataset.dord; save(); fondApply(true); fondSheet(); },'Images'); });
+  $('sbody').querySelectorAll('[data-dfige]').forEach(function(b){ b.onclick=safe(function(){ if(C.diapoFige) delete C.diapoFige; else { var cu=diapoActuelle(); if(cu) C.diapoFige=cu; } save(); fondApply(true); refresh('fondbtn'); fondSheet(); },'Images'); });
   $('sbody').querySelectorAll('[data-dnext]').forEach(function(b){ b.onclick=safe(function(){ diapoSuivante(); toast('Image suivante'); },'Images'); });
   $('sbody').querySelectorAll('[data-dtout]').forEach(function(b){ b.onclick=safe(function(){ diapoSection.tout=true; fondSheet(); },'Images'); });
   $('sbody').querySelectorAll('[data-dcol]').forEach(function(b){ b.onclick=safe(function(){ C.diapoCoul=b.dataset.dcol==='1'; save(); if(!C.diapoCoul) DIAPO_COL=null; fondApply(true); theme(); render(); fondSheet(); },'Images'); });
@@ -4638,6 +4642,9 @@ setInterval(function(){ if(document.hidden || !enphOk() || !A || !A.homeEnvoyRef
 function fondListe(){ return Object.keys(FONDS).filter(function(k){ return !FONDS[k].photos || (DIAPO_OK && DIAPO.length); }); }
 function fondChanger(sens){
   var photos=C.fond && FONDS[C.fond] && FONDS[C.fond].photos && DIAPO.length>1;
+  if(photos && sens!==-1 && C.diapoFige){ var cu=diapoActuelle(), ix=0; DIAPO.forEach(function(d,q){ if(d.id===cu) ix=q; });
+    var nx = sens===0 ? (function(){ var r; do{ r=Math.floor(Math.random()*DIAPO.length); }while(r===ix); return r; })() : (ix+1)%DIAPO.length;
+    C.diapoFige=DIAPO[nx].id; save(); var e0=$('sfond'); if(e0) diapoPoser(e0,true); refresh('fondbtn'); sfx('pop'); return; }
   if(photos && sens!==-1){ if(sens===0){ C.diapoDecal=(+C.diapoDecal||0)+1+Math.floor(Math.random()*Math.max(1,DIAPO.length-1)); save(); var e=$('sfond'); if(e) diapoPoser(e,true); } else diapoSuivante(); sfx('pop'); return; }
   var L=fondListe(), i=L.indexOf(C.fond), n=L.length; if(!n) return;
   var j = sens===0 ? (function(){ var r; do{ r=Math.floor(Math.random()*n); }while(n>1 && r===i); return r; })() : ((i<0?0:i)+sens+n)%n;
@@ -4649,8 +4656,10 @@ function fondBtnHtml(cfg){
   var nom=C.fond && FONDS[C.fond] ? FONDS[C.fond].n.replace(/\s*\(.*$/,'') : 'Aucun';
   var b=function(act, svg, lab){ return '<button class="mini fbb" data-act="'+act+'" aria-label="'+lab+'">'+svg+'</button>'; };
   var sv=function(d){ return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>'; };
-  return '<div class="hd">'+ic('photo')+'Fond d\'écran</div><div class="fbn">'+esc(photos?'Mes images ('+DIAPO.length+')':nom)+'</div>'+
-    '<div class="fbr">'+b('fb-prev', sv('<path d="M15 5l-7 7 7 7"/>'), 'Fond précédent')+b('fb-rand', sv('<path d="M4 7h3c4 0 6 10 10 10h3M4 17h3c1.6 0 2.8-1.5 3.9-3.4M14 9.6C15 8.2 16 7 17 7h3M18 4l3 3-3 3M18 14l3 3-3 3"/>'), 'Au hasard')+b('fb-next', sv('<path d="M9 5l7 7-7 7"/>'), photos?'Image suivante':'Fond suivant')+'</div>';
+  var fige=photos && C.diapoFige;
+  var bFige=photos ? '<button class="mini fbb'+(fige?' on':'')+'" data-act="fb-fige" aria-label="'+(fige?'Reprendre le diaporama':'Garder cette image')+'">'+(fige?sv('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'):sv('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>'))+'</button>' : '';
+  return '<div class="hd">'+ic('photo')+'Fond d\'écran</div><div class="fbn">'+esc(photos?(fige?'Image gardée 🔒':'Mes images ('+DIAPO.length+')'):nom)+'</div>'+
+    '<div class="fbr">'+b('fb-prev', sv('<path d="M15 5l-7 7 7 7"/>'), 'Fond précédent')+b('fb-rand', sv('<path d="M4 7h3c4 0 6 10 10 10h3M4 17h3c1.6 0 2.8-1.5 3.9-3.4M14 9.6C15 8.2 16 7 17 7h3M18 4l3 3-3 3M18 14l3 3-3 3"/>'), 'Au hasard')+b('fb-next', sv('<path d="M9 5l7 7-7 7"/>'), photos?'Image suivante':'Fond suivant')+bFige+'</div>';
 }
 function grilleHtml(cfg){
   var gc=+(cfg.gc||4), gr=+(cfg.gr||2), l=grilleApps(cfg).slice(0, gc*gr);
