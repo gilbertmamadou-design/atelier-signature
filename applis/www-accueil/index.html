@@ -513,6 +513,11 @@ body.ic-ta-p .app .lic{width:42px;height:42px}body.ic-ta-g .app .lic{width:60px;
 .lbat.lbo-g{rotate:-14deg;margin:12px 4px 8px}.lbat.lbo-d{rotate:14deg;margin:12px 4px 8px}
 .t-battery:has(.lbo-v){display:flex;flex-direction:column}
 .t-battery .wbat{display:flex;align-items:center;gap:12px}
+/* batterie horizontale : le pourcentage se met à côté du dessin de la batterie, sur la même ligne (tuile moins haute) */
+.tile.t-battery:has(.lbat:not(.lbo-v)){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;align-content:center}
+.tile.t-battery:has(.lbat:not(.lbo-v))>:not(.lbat):not(.big){grid-column:1 / -1}
+.tile.t-battery:has(.lbat:not(.lbo-v)) .lbat{grid-column:1;margin-top:0!important;max-width:240px!important;width:100%;justify-self:start}
+.tile.t-battery:has(.lbat:not(.lbo-v)) .big{grid-column:2;margin-top:0!important;text-align:right;align-self:center;white-space:nowrap}
 .lcligne{animation:lCligne 4s infinite;transform-origin:0 -3px}
 .lgoutte{animation:lGoutte 1.6s ease-in infinite}
 @keyframes lCligne{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
