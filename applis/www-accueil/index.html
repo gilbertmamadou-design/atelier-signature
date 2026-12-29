@@ -315,6 +315,27 @@ body.edit .tile{animation:wig .35s ease-in-out infinite alternate;outline:2px da
 body.edit .tile>*:not(.ed):not(.poignee){pointer-events:none;opacity:.55}
 /* Placement libre : chaque tuile a sa case (4 colonnes, lignes de 24 px), les vides restent vides */
 body.libre .page:not(.jvpage)>.grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:24px;gap:8px}
+/* tuiles basses : le contenu se resserre pour tenir (4 rangées et moins), le secondaire disparaît (3 et moins), une seule ligne (2) */
+body.libre .tile.rh-m{padding:9px 12px}
+body.libre .tile.rh-m .hd{margin-bottom:3px}
+body.libre .tile.rh-m .big{margin-top:2px}
+body.libre .tile.rh-s{padding:6px 12px;display:flex;flex-direction:column;justify-content:flex-start}
+body.libre .tile.rh-s .hd{font-size:12px;margin:0 0 1px;min-height:0}
+body.libre .tile.rh-s :is(.sub,.bar,.note,.empty+.mini,.wh,.wdays,.mprog,.mt2,.enj):not(.cwx *){display:none!important}
+body.libre .tile.rh-s .big{font-size:22px!important;margin-top:0}
+body.libre .tile.rh-s .lbat{max-height:calc(var(--rh)*32px - 22px)!important;width:auto!important}
+body.libre .tile.rh-s .enfl{max-height:calc(var(--rh)*32px - 20px)}
+body.libre .tile.rh-xs{padding:4px 12px;flex-direction:row;align-items:center;gap:10px;justify-content:flex-start}
+body.libre .tile.rh-xs>.hd:not(:only-child){display:none}
+body.libre .tile.rh-xs .big{font-size:19px!important}
+body.libre .tile.rh-xs.t-battery:has(.lbat:not(.lbo-v)){display:grid}
+body.libre .tile.rh-s.t-clock .time:not(.hs-mots){font-size:min(var(--clk-fs,78px),calc(var(--rh)*32px - 30px))!important;line-height:1}
+body.libre .tile.rh-xs.t-clock .date{display:none}
+body.libre .tile.rh-m.t-music{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;align-content:center}
+body.libre .tile.rh-m.t-music>.hd,body.libre .tile.rh-m.t-music :is(.mbar,.mtm,.mini,.mus~button){display:none!important}
+body.libre .tile.rh-xs.t-fondbtn .fbn{display:none}body.libre .tile.rh-xs.t-fondbtn .fbr{flex:1}body.libre .tile.rh-s.t-fondbtn .fbb{padding:5px 0}
+body.libre .tile.rh-m.t-music .mus{grid-column:1;margin:0}body.libre .tile.rh-m.t-music .mus .art{width:calc(var(--rh)*32px - 24px);height:calc(var(--rh)*32px - 24px);max-width:56px;max-height:56px}
+body.libre .tile.rh-m.t-music .mctl{grid-column:2;margin:0;gap:4px}body.libre .tile.rh-m.t-music .mctl button{width:34px;height:34px;min-width:0;padding:0}body.libre .tile.rh-m.t-music .mctl .pp{width:42px;height:42px}
 body.libre .page:not(.jvpage) .tile{min-height:0!important;grid-column:var(--c,1) / span var(--cw,2);grid-row:var(--row,auto) / span var(--rh,4)}
 body.edit .page:not(.jvpage) .tile{touch-action:pan-y}
 body.libre.edit .page:not(.jvpage) .tile{touch-action:none}
@@ -1601,6 +1622,7 @@ function tileHtml(cfg, p, idx){
   catch(e){ logErr('Tuile « '+(tp.n||cfg.t)+' » : '+(e&&e.message||e)); body='<div class="hd">'+ic(tp.i||'info')+esc(tp.n||'Tuile')+'</div><div class="terr">Indisponible pour le moment</div>'; }
   var ed = '<div class="ed"><button data-ed="left" aria-label="Avant">'+ic('left')+'</button><button data-ed="size" aria-label="Taille">'+ic('size')+'</button><button data-ed="style" aria-label="Style">'+ic('palette')+'</button><button data-ed="right" aria-label="Après">'+ic('right')+'</button><button class="x" data-ed="del" aria-label="Retirer">'+ic('x')+'</button></div>';
   var lib = C.libre && cfg.c && !isJvPage(p);
+  if(lib){ var rh0=+cfg.rh||4; w+= rh0<=2 ? ' rh-xs rh-s rh-m' : rh0<=3 ? ' rh-s rh-m' : rh0<=4 ? ' rh-m' : ''; }
   var sv = (lib ? '--c:'+cfg.c+';--cw:'+cfg.cw+';--row:'+cfg.r+';--rh:'+cfg.rh+';' : '')+(cfg.teinte && !diapoCoulActive() ? '--acc:'+cfg.teinte+';' : '');
   var st = sv ? ' style="'+sv+'"' : '';
   var po = lib ? '<div class="poignee" aria-label="Agrandir"><svg class="i" viewBox="0 0 24 24"><path d="M15 3h6v6M21 3l-8 8M3 15v6h6"/></svg></div>' : '';
