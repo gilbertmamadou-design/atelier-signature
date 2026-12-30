@@ -1,0 +1,18 @@
+{
+ "id": "matrix",
+ "appId": 1093254,
+ "nom": "Matrix",
+ "fond": "uni",
+ "c1": "#000000",
+ "c2": "#000000",
+ "accent": "#39ff6a",
+ "texte": "#b8ffc8",
+ "doux": "#39ff6a",
+ "anneau": "aucun",
+ "aod": "heure",
+ "calques": [],
+ "blocs": [
+  { "t": "anim", "motif": "matrix", "x": 240, "y": 240, "taille": 480, "couleur": "#39ff6a" },
+  { "t": "heure", "x": 240, "y": 240, "taille": 92, "police": "militaire", "couleur": "texte" }
+ ]
+}

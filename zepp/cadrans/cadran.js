@@ -92,8 +92,8 @@
     variantes: [], nuit: null, photos: []
   };
   /* animations : une image par étape (f_0.png…), jouées par la montre (IMG_ANIM) quand l'écran est allumé */
-  var ANIMS = { hypno: 'Spirale hypnotique (plein écran)', engrenages: 'Engrenages', balancier: 'Balancier', radar: 'Radar', coeur: 'Cœur qui bat', etoiles: 'Étoiles scintillantes', flamme: 'Flamme', onde: 'Onde lumineuse', cage: 'Cage de tourbillon', pendule: 'Pendule', neige: 'Neige', bulles: 'Bulles', eclair: 'Éclair', sablier: 'Sablier', soleil: 'Soleil qui rayonne', vague: 'Vague', disco: 'Lumières disco', j_sphere: 'Jarvis · Sphère', j_reacteur: 'Jarvis · Réacteur', j_onde: 'Jarvis · Onde sonore', j_atome: 'Jarvis · Atome', j_cristal: 'Jarvis · Cristal', nova: 'Nova (la mascotte)' };
-  var ANIM_N = { hypno: 18, engrenages: 24, balancier: 24, radar: 30, coeur: 20, etoiles: 24, flamme: 16, onde: 24, cage: 24, pendule: 24, neige: 24, bulles: 24, eclair: 20, sablier: 24, soleil: 24, vague: 24, disco: 16, j_sphere: 36, j_reacteur: 24, j_onde: 24, j_atome: 36, j_cristal: 36, nova: 36 };
+  var ANIMS = { matrix: 'Pluie de code Matrix (plein écran)', hypno: 'Spirale hypnotique (plein écran)', engrenages: 'Engrenages', balancier: 'Balancier', radar: 'Radar', coeur: 'Cœur qui bat', etoiles: 'Étoiles scintillantes', flamme: 'Flamme', onde: 'Onde lumineuse', cage: 'Cage de tourbillon', pendule: 'Pendule', neige: 'Neige', bulles: 'Bulles', eclair: 'Éclair', sablier: 'Sablier', soleil: 'Soleil qui rayonne', vague: 'Vague', disco: 'Lumières disco', j_sphere: 'Jarvis · Sphère', j_reacteur: 'Jarvis · Réacteur', j_onde: 'Jarvis · Onde sonore', j_atome: 'Jarvis · Atome', j_cristal: 'Jarvis · Cristal', nova: 'Nova (la mascotte)' };
+  var ANIM_N = { matrix: 36, hypno: 18, engrenages: 24, balancier: 24, radar: 30, coeur: 20, etoiles: 24, flamme: 16, onde: 24, cage: 24, pendule: 24, neige: 24, bulles: 24, eclair: 20, sablier: 24, soleil: 24, vague: 24, disco: 16, j_sphere: 36, j_reacteur: 24, j_onde: 24, j_atome: 36, j_cristal: 36, nova: 36 };
   var CHOIX = { CHOIX_INFOS: CHOIX_INFOS, VOYANTS: VOYANTS, ANIMS: ANIMS, PANNEAUX: PANNEAUX, MOTIFS: MOTIFS, TROTS: TROTS, CALQUES: CALQUES, EFFETS: EFFETS, ICONES: { trait: 'Dessin', couleur: 'En couleur' }, POLICES: POLICES, INFOS: INFOS, FONDS: FONDS, ANNEAUX: ANNEAUX, AIGUILLES: AIGUILLES, STYLES: STYLES, TAILLES: TAILLES, DATES: DATES, TYPES: TYPES, VIFS: VIFS,
     SEMAINES: SEMAINES,
     PARTIES: { hm: 'Heures:minutes', h: 'Heures seules', m: 'Minutes seules', s: 'Secondes seules', h1: '1er chiffre des heures', h2: '2e chiffre des heures', m1: '1er chiffre des minutes', m2: '2e chiffre des minutes' },
@@ -125,7 +125,7 @@
     if (b.t === 'meteo') { o.taille = TAILLES[b.taille] ? b.taille : 'm'; o.minmax = b.minmax !== false; o.valeur = col(b.valeur, 'texte'); }
     if (b.t === 'texte') { o.txt = String(b.txt == null ? 'TEXTE' : b.txt).replace(/[\u0000-\u001f]/g, '').slice(0, 24); o.taille = Math.round(num(b.taille, 10, 80, 18)); o.esp = num(b.esp, 0, 10, 2); o.vertical = !!b.vertical; }
     if (b.t === 'image') { o.img = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(b.img || '') && b.img.length < 30000 ? b.img : ''; o.motif = b.motif === 'perso' && o.img ? 'perso' : MOTIFS[b.motif] ? b.motif : 'fleur'; o.taille = Math.round(num(b.taille, 16, 240, 60)); o.rot = Math.round(num(b.rot, -180, 180, 0)); o.couleur = b.couleur === 'auto' ? 'auto' : col(b.couleur, 'auto'); }
-    if (b.t === 'anim') { o.motif = ANIMS[b.motif] ? b.motif : 'engrenages'; o.taille = Math.round(num(b.taille, 40, o.motif === 'hypno' ? 480 : 240, o.motif === 'hypno' ? 480 : 110)); o.couleur = col(b.couleur, 'accent'); }
+    if (b.t === 'anim') { o.motif = ANIMS[b.motif] ? b.motif : 'engrenages'; o.taille = Math.round(num(b.taille, 40, /^(hypno|matrix)$/.test(o.motif) ? 480 : 240, /^(hypno|matrix)$/.test(o.motif) ? 480 : 110)); o.couleur = col(b.couleur, 'accent'); }
     if (b.t === 'mots') { o.taille = Math.round(num(b.taille, 14, 34, 22)); o.couleur = col(b.couleur, 'accent'); o.eteinte = num(b.eteinte, .05, .6, .2); o.police = POLICES[b.police] ? b.police : 'nette'; o.points = b.points !== false; }
     if (b.t === 'compte') { o.date = /^\d{4}-\d{2}-\d{2}$/.test(b.date || '') ? b.date : '2026-12-25'; o.txt = String(b.txt == null ? 'Noël' : b.txt).replace(/[\u0000-\u001f]/g, '').slice(0, 20); o.annuel = b.annuel !== false;
       o.taille = Math.round(num(b.taille, 18, 80, 40)); o.police = POLICES[b.police] ? b.police : 'sport'; o.libelle = col(b.libelle, 'doux'); }
@@ -1884,6 +1884,44 @@
     var s = b.taille, c = toile(s, s), g = c.getContext('2d'), cc = coul(cfg, b.couleur), t = f / n, R = s / 2, i;
     if (JFORMES[b.motif]) { jarvis(g, b.motif.slice(2), R, R, R * .96, cc, t, 1); return c; }
     if (b.motif === 'nova') { novaDessin(g, R, R, s * .86, cc, t); return c; }
+    if (b.motif === 'matrix') {
+      // pluie de code : colonnes de signes (dessinés au trait, façon katakana, sans police), tête blanche, traînée verte qui s'éteint ;
+      // chaque colonne a une période de P cases et descend de P cases par boucle : la boucle est sans saut
+      var cel = s / 24, nc = 24, i, j;
+      var hash = function (a) { a = Math.imul(a ^ 0x5bd1e995, 0x27d4eb2d) >>> 0; a ^= a >>> 15; return a >>> 0; };
+      var signe = function (x, y, w, h, n) {     // 2 à 4 traits dans une grille 3×4, choisis par n
+        var pts = [[0, 0], [.5, 0], [1, 0], [0, .33], [.5, .33], [1, .33], [0, .66], [.5, .66], [1, .66], [0, 1], [.5, 1], [1, 1]];
+        var k = 2 + (n % 3); g.beginPath();
+        for (var q = 0; q < k; q++) { var a1 = pts[hash(n + q * 7) % 12], a2 = pts[hash(n * 3 + q * 13 + 1) % 12]; if (a1 === a2) a2 = pts[(hash(n + q) + 5) % 12];
+          g.moveTo(x + a1[0] * w, y + a1[1] * h); g.lineTo(x + a2[0] * w, y + a2[1] * h); }
+        g.stroke();
+      };
+      g.fillStyle = '#000'; g.fillRect(0, 0, s, s);
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      for (i = 0; i < nc; i++) {
+        var P = [26, 30, 34, 24, 28, 32][hash(i) % 6], L = 13 + hash(i * 5) % 12, dep = hash(i * 11) % P;
+        var tete = (dep + t * P) % P;                        // position de la tête, en cases (t de 0 à 1 sur la boucle)
+        for (j = -P; j < 24 + P; j++) {
+          var d = tete - j; d = ((d % P) + P) % P;           // distance derrière la tête, dans la période
+          if (d >= L) continue;
+          var y0 = j * cel, x0 = i * cel; if (y0 < -cel || y0 > s) continue;
+          var tetec = d < 1, f = 1 - d / L;
+          g.strokeStyle = tetec ? '#eaffea' : 'rgba(57,255,106,' + (.28 + .72 * f).toFixed(2) + ')';
+          g.lineWidth = tetec ? Math.max(2, cel * .14) : Math.max(1.5, cel * .11);
+          if (tetec) { g.shadowColor = '#7dff9e'; g.shadowBlur = cel * .5; } else g.shadowBlur = 0;
+          var gl = Math.floor(j - Math.floor(t * P)) + i * 97;  // le signe suit la colonne quand elle descend
+          signe(x0 + cel * .2, y0 + cel * .12, cel * .6, cel * .76, hash(gl * 31 + i));
+        }
+      }
+      g.shadowBlur = 0;
+      // bande sombre au centre pour l'heure
+      var gr = g.createLinearGradient(0, R - s * .2, 0, R + s * .2);
+      gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.25, 'rgba(0,0,0,.82)'); gr.addColorStop(.75, 'rgba(0,0,0,.82)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.fillRect(0, R - s * .2, s, s * .4);
+      // la montre est ronde : on garde le disque
+      g.globalCompositeOperation = 'destination-in'; g.fillStyle = '#000'; g.beginPath(); g.arc(R, R, R, 0, 2 * Math.PI); g.fill(); g.globalCompositeOperation = 'source-over';
+      return c;
+    }
     if (b.motif === 'hypno') {
       // spirale noir et blanc à 2 bras : elle tourne d'un demi-tour par boucle (sans saut) et donne l'impression d'aspirer vers le centre ;
       // un disque noir au centre (anneau de la couleur choisie) accueille l'heure
