@@ -1914,10 +1914,7 @@
         }
       }
       g.shadowBlur = 0;
-      // bande sombre au centre pour l'heure
-      var gr = g.createLinearGradient(0, R - s * .2, 0, R + s * .2);
-      gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.25, 'rgba(0,0,0,.82)'); gr.addColorStop(.75, 'rgba(0,0,0,.82)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-      g.fillStyle = gr; g.fillRect(0, R - s * .2, s, s * .4);
+      // pas de bande sombre : la pluie passe aussi derrière l'heure
       // la montre est ronde : on garde le disque
       g.globalCompositeOperation = 'destination-in'; g.fillStyle = '#000'; g.beginPath(); g.arc(R, R, R, 0, 2 * Math.PI); g.fill(); g.globalCompositeOperation = 'source-over';
       return c;
