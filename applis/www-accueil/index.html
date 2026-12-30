@@ -2254,7 +2254,7 @@ function lumHtml(cfg){
   var x=h.err?'<div class="sub" style="color:#ff9a8a;margin-top:4px">Pont injoignable, '+mjErrTxt(h.err)+'</div>':'';
   if(!rooms.length) return hd+x+'<div class="empty">Lecture des pièces…</div>';
   if(cfg.w!==2) return hd+x+'<div class="big" style="font-size:26px">'+on+'<span class="sub"> / '+rooms.length+' pièces</span></div>';
-  var n=cfg.h===2?9:3;
+  var n=tuileLignes(cfg, 36, cfg.h===2?9:3);
   return hd+x+rooms.slice(0,n).map(function(r){
     return '<div class="dom"><button class="nm" data-lsheet="'+esc(r.id)+'">'+esc(r.name)+(r.on&&r.bri!=null?'<small> · '+r.bri+' %</small>':'')+(r.scenes&&r.scenes.length?'<small> ⋯</small>':'')+'</button><button class="sw'+(r.on?' on':'')+'" data-lsw="'+esc(r.id)+'" aria-label="'+esc(r.name)+'"></button></div>';
   }).join('')+(rooms.length>n?'<div class="sub" style="margin-top:6px">+ '+(rooms.length-n)+' autre'+(rooms.length-n>1?'s':'')+' : agrandis la tuile</div>':'');
@@ -2280,6 +2280,11 @@ function somfyTick(force){
   if(A.homeWidgetCall(MJ,'somfy_refresh','')) setTimeout(safe(function(){ wdata(MJ); refresh('volets'); },'Volets'), 3000);
   else { wdata(MJ); refresh('volets'); }
 }
+/* Combien de lignes tiennent dans la tuile : en placement libre, d'après sa hauteur réelle (rangées de 24 px + 8 px d'écart) */
+function tuileLignes(cfg, ligne, defaut){
+  if(C.libre && cfg && cfg.c && cfg.rh){ var h=cfg.rh*32-8-60; return Math.max(1, Math.floor(h/ligne)); }
+  return defaut;
+}
 function volPos(v){ return v.pos!=null?(v.pos>=98?'ouvert':v.pos<=2?'fermé':v.pos+' %'):v.oc==='open'?'ouvert':v.oc==='closed'?'fermé':''; }
 function volHtml(cfg){
   var s=somfy(), devs=s&&Array.isArray(s.devs)?s.devs:[];
@@ -2289,7 +2294,7 @@ function volHtml(cfg){
   var x=s&&s.err?'<button class="sub" data-act="vol-retry" style="color:#ff9a8a;margin-top:4px;text-align:left">TaHoma : '+mjErrTxt(s.err)+' · <u>réessayer</u></button>':'';
   if(!devs.length) return hd+x+'<div class="empty">'+(s&&s.at?'Aucun volet trouvé':'Lecture des volets…')+'</div>';
   if(cfg.w!==2){ var op=devs.filter(function(v){ return v.pos!=null?v.pos>2:v.oc==='open'; }).length; return hd+x+'<div class="big" style="font-size:26px">'+op+'<span class="sub"> / '+devs.length+' ouverts</span></div>'; }
-  var n=cfg.h===2?7:2;
+  var n=tuileLignes(cfg, 36, cfg.h===2?7:2);
   return hd+x+devs.slice(0,n).map(function(v){
     var u=esc(v.u);
     return '<div class="dom"><button class="nm" data-vsheet="'+u+'">'+esc(v.n)+'<small> · '+esc(volPos(v))+'</small>'+(v.pos!=null?'<div class="vbar"><i style="width:'+v.pos+'%"></i></div>':'')+'</button><button class="vb" data-vc="open" data-u="'+u+'">▲</button><button class="vb" data-vc="stop" data-u="'+u+'">■</button><button class="vb" data-vc="close" data-u="'+u+'">▼</button></div>';
