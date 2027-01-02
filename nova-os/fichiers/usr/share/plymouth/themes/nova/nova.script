@@ -1,0 +1,42 @@
+# Nova OS : sphère de points qui tourne, titre dessous, messages et mot de passe (disque chiffré) si besoin
+Window.SetBackgroundTopColor(0.07, 0.14, 0.27);
+Window.SetBackgroundBottomColor(0.02, 0.03, 0.07);
+
+for (i = 0; i < 48; i++) {
+  if (i < 10) nom = "sphere-0" + i + ".png"; else nom = "sphere-" + i + ".png";
+  images[i] = Image(nom);
+}
+sphere = Sprite(images[0]);
+sx = Window.GetX() + Window.GetWidth() / 2 - images[0].GetWidth() / 2;
+sy = Window.GetY() + Window.GetHeight() / 2 - images[0].GetHeight() / 2 - 60;
+sphere.SetPosition(sx, sy, 1);
+
+titre_img = Image("titre.png");
+titre = Sprite(titre_img);
+titre.SetPosition(Window.GetX() + Window.GetWidth() / 2 - titre_img.GetWidth() / 2, sy + images[0].GetHeight() + 10, 1);
+
+compte = 0;
+fun rafraichir() {
+  compte++;
+  sphere.SetImage(images[Math.Int(compte / 2) % 48]);
+}
+Plymouth.SetRefreshFunction(rafraichir);
+
+# messages (vérification de la clé, etc.)
+message_sprite = Sprite();
+message_sprite.SetPosition(Window.GetX() + 40, Window.GetY() + Window.GetHeight() - 60, 2);
+fun message_cb(texte) { message_sprite.SetImage(Image.Text(texte, 0.75, 0.85, 1)); }
+Plymouth.SetMessageFunction(message_cb);
+
+# mot de passe (si le disque est chiffré)
+fun mot_de_passe(invite, puces) {
+  txt = invite + "  ";
+  for (j = 0; j < puces; j++) txt = txt + "•";
+  mdp_sprite.SetImage(Image.Text(txt, 1, 1, 1));
+  mdp_sprite.SetPosition(Window.GetX() + Window.GetWidth() / 2 - 150, sy + images[0].GetHeight() + 130, 3);
+  mdp_sprite.SetOpacity(1);
+}
+mdp_sprite = Sprite();
+Plymouth.SetDisplayPasswordFunction(mot_de_passe);
+fun normal() { mdp_sprite.SetOpacity(0); }
+Plymouth.SetDisplayNormalFunction(normal);

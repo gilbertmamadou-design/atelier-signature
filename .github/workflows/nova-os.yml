@@ -1,0 +1,212 @@
+name: Nova OS — fabriquer, tester et publier le système
+# 1. Suite MAG pour Linux (Electron)            -> suite-mag-linux.tar.gz
+# 2. Image Nova OS (à partir de Nova OS 1.1)    -> nova-os/construire.sh
+# 3. Test dans une machine virtuelle, sur une clé Ventoy comme celle que prépare Creer-cle-Nova-OS.exe :
+#    menu de la clé, démarrage jusqu'au bureau, mémoire (persistance) bien écrite sur la clé. Captures en artefact.
+# 4. Publication dans la release fixe « nova-os » (seulement si le test est bon).
+on:
+  workflow_dispatch:
+    inputs:
+      publier:
+        description: "Publier si le test est bon"
+        type: boolean
+        default: true
+  push:
+    branches: [nova-os-12]
+    paths: ["nova-os/**", ".github/workflows/nova-os.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nova-os
+  cancel-in-progress: true
+
+env:
+  VERSION: "1.2"
+  BASE_SHA: 0b23c734f7e6694ad93b0ad1689490b94a53c2ae10c0bd30d780e9690a854b72   # Nova OS 1.1
+
+jobs:
+  suite-linux:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: pc-exe
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Icônes et fichiers attendus par la fabrication
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 prep.py
+          mkdir -p build/whisper && touch build/Jarvis.scr
+      - name: Suite MAG pour Linux
+        run: |
+          npx electron-builder --linux dir --x64 --publish never
+          ls dist/linux-unpacked | head
+          tar -czf ../suite-mag-linux.tar.gz -C dist linux-unpacked
+          ls -la ../suite-mag-linux.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: suite-mag-linux
+          path: suite-mag-linux.tar.gz
+          retention-days: 3
+
+  image:
+    needs: suite-linux
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Faire de la place
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h / /mnt
+      - name: Outils
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q squashfs-tools xorriso mtools dosfstools grub-pc-bin grub-efi-amd64-bin grub-common
+      - uses: actions/download-artifact@v4
+        with:
+          name: suite-mag-linux
+      - name: Image de base (Nova OS 1.1)
+        run: |
+          sudo mkdir -p /mnt/nova && sudo chown $USER /mnt/nova
+          gh release download nova-os -p Nova-OS-1.1-base.iso -O /mnt/nova/base.iso 2>/dev/null || gh release download nova-os -p Nova-OS-amd64.iso -O /mnt/nova/base.iso
+          echo "$BASE_SHA  /mnt/nova/base.iso" | sha256sum -c -
+      - name: Fabriquer Nova OS ${{ env.VERSION }}
+        run: |
+          sudo NOVA_TRAVAIL=/mnt/nova/travail bash nova-os/construire.sh /mnt/nova/base.iso /mnt/nova/Nova-OS-amd64.iso "$VERSION" "$PWD/suite-mag-linux.tar.gz" 2>&1 | tee /mnt/nova/construction.log | grep -E '^==|NOVA_|applis Suite|ATTENTION|Err:|E: ' || true
+          grep -q NOVA_IMAGE_OK /mnt/nova/construction.log
+          sudo rm -rf /mnt/nova/travail /mnt/nova/base.iso
+          sudo chown $USER /mnt/nova/Nova-OS-amd64.iso
+          (cd /mnt/nova && sha256sum Nova-OS-amd64.iso > Nova-OS-amd64.iso.sha256 && cat Nova-OS-amd64.iso.sha256)
+      - name: Fichiers de mémoire (persistance) pour la clé
+        run: |
+          cd /mnt/nova
+          for g in 1 4 8 16; do
+            truncate -s ${g}G persistance-${g}G.dat
+            mkfs.ext4 -q -F -L casper-rw -E lazy_itable_init=1,lazy_journal_init=1 persistance-${g}G.dat
+            gzip -9 persistance-${g}G.dat
+          done
+          ls -la *.gz
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: journal-construction
+          path: /mnt/nova/construction.log
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nova-os-image
+          path: |
+            /mnt/nova/Nova-OS-amd64.iso
+            /mnt/nova/Nova-OS-amd64.iso.sha256
+            /mnt/nova/persistance-*.dat.gz
+          compression-level: 0
+          retention-days: 3
+
+  tester:
+    needs: image
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Machine virtuelle et Ventoy
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm || true
+          sudo apt-get update -q
+          sudo apt-get install -y -q qemu-system-x86 ovmf exfatprogs netpbm e2fsprogs
+          URL=$(curl -s https://api.github.com/repos/ventoy/Ventoy/releases/latest | grep -o 'https://[^"]*linux.tar.gz' | head -1)
+          echo "Ventoy : $URL"; curl -sL "$URL" | tar -xz -C "$HOME"
+          ls -d $HOME/ventoy-*
+      - uses: actions/download-artifact@v4
+        with:
+          name: nova-os-image
+          path: img
+      - name: Préparer une clé virtuelle comme le fera le programme Windows
+        run: |
+          truncate -s 16G cle.img
+          LOOP=$(sudo losetup -fP --show cle.img); echo "LOOP=$LOOP" >> $GITHUB_ENV
+          cd $HOME/ventoy-*/ && printf 'y\ny\n' | sudo sh Ventoy2Disk.sh -I -g "$LOOP" | tail -5
+          cd "$GITHUB_WORKSPACE"
+          sudo partprobe "$LOOP" || true; sleep 2; lsblk "$LOOP"
+          sudo mkdir -p /mnt/cle && sudo mount "${LOOP}p1" /mnt/cle
+          sudo mkdir -p /mnt/cle/Nova-OS /mnt/cle/ventoy "/mnt/cle/Mes fichiers" "/mnt/cle/Autres systèmes"
+          sudo cp img/Nova-OS-amd64.iso /mnt/cle/Nova-OS/
+          sudo cp nova-os/ventoy/ventoy.json /mnt/cle/ventoy/ && sudo cp -r nova-os/ventoy/theme /mnt/cle/ventoy/
+          gunzip -c img/persistance-4G.dat.gz | sudo dd of=/mnt/cle/Nova-OS/persistance.dat bs=4M status=none
+          ls -la /mnt/cle /mnt/cle/Nova-OS; df -h /mnt/cle
+          sudo umount /mnt/cle && sudo losetup -d "$LOOP"
+      - name: Démarrer la clé (UEFI) et faire des captures
+        run: |
+          cp /usr/share/OVMF/OVMF_VARS_4M.fd vars.fd
+          mkdir -p captures
+          qemu-system-x86_64 -enable-kvm -m 4096 -smp 2 -machine q35 \
+            -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=vars.fd \
+            -drive if=none,id=cle,format=raw,file=cle.img -device qemu-xhci -device usb-storage,drive=cle,bootindex=1 \
+            -vga std -display none -monitor unix:mon.sock,server,nowait -serial file:serie.log &
+          QPID=$!
+          cap() { echo "screendump captures/$1.ppm" | socat - UNIX-CONNECT:mon.sock >/dev/null 2>&1 || true; }
+          sudo apt-get install -y -q socat >/dev/null
+          for t in 6 12 20 30 45 60 90 120 160 200 240; do
+            sleep $(( t - ${prev:-0} )); prev=$t; cap "t$(printf %03d $t)s"
+          done
+          sleep 40
+          kill $QPID || true; wait $QPID 2>/dev/null || true
+          for f in captures/*.ppm; do pnmtopng "$f" > "${f%.ppm}.png" && rm "$f"; done
+          ls captures
+      - name: La mémoire (persistance) a-t-elle été écrite sur la clé ?
+        run: |
+          LOOP=$(sudo losetup -fP --show cle.img); sleep 2
+          sudo mount "${LOOP}p1" /mnt/cle
+          sudo mkdir -p /mnt/p && sudo mount -o loop,ro /mnt/cle/Nova-OS/persistance.dat /mnt/p
+          sudo find /mnt/p -maxdepth 4 | head -40
+          if sudo find /mnt/p -path '*premier-demarrage-1.2*' | grep -q .; then echo "PERSISTANCE_OK : réglages du premier démarrage gardés sur la clé"; else echo "PERSISTANCE_ABSENTE"; fi | tee persistance.txt
+          sudo umount /mnt/p /mnt/cle; sudo losetup -d "$LOOP"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: captures-test
+          path: |
+            captures/
+            persistance.txt
+            serie.log
+          retention-days: 7
+      - name: Verdict
+        run: grep -q PERSISTANCE_OK persistance.txt
+
+  publier:
+    needs: tester
+    if: github.event_name == 'push' || inputs.publier
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: nova-os-image
+          path: img
+      - name: Garder Nova OS 1.1 comme base des prochaines versions
+        run: |
+          if ! gh release view nova-os --json assets -q '.assets[].name' | grep -qx Nova-OS-1.1-base.iso; then
+            gh release download nova-os -p Nova-OS-amd64.iso -O /tmp/base.iso
+            echo "$BASE_SHA  /tmp/base.iso" | sha256sum -c - && cp /tmp/base.iso /tmp/Nova-OS-1.1-base.iso && gh release upload nova-os /tmp/Nova-OS-1.1-base.iso --clobber
+            rm -f /tmp/base.iso /tmp/Nova-OS-1.1-base.iso
+          fi
+      - name: Publier Nova OS ${{ env.VERSION }}
+        run: |
+          cd nova-os/ventoy && zip -qr ../../img/nova-cle-menu.zip ventoy.json theme && cd ../..
+          echo "$VERSION" > img/nova-os-version.txt
+          gh release upload nova-os img/persistance-1G.dat.gz img/persistance-4G.dat.gz img/persistance-8G.dat.gz img/persistance-16G.dat.gz img/nova-cle-menu.zip --clobber
+          gh release upload nova-os img/Nova-OS-amd64.iso --clobber
+          # empreinte et numéro en dernier : les programmes ne voient la nouvelle version qu'une fois l'image en ligne
+          gh release upload nova-os img/Nova-OS-amd64.iso.sha256 img/nova-os-version.txt --clobber
+          gh release view nova-os --json assets -q '.assets[] | "\(.name)  \(.size)"'

@@ -1,0 +1,30 @@
+#!/bin/sh
+# Nova OS : réglages du bureau appliqués UNE seule fois par utilisateur (fond, thème, grandes icônes).
+# Avec la clé qui garde les réglages, les changements faits ensuite par l'utilisateur sont respectés.
+M="$HOME/.config/nova/premier-demarrage-1.2"
+[ -f "$M" ] && exit 0
+W=/usr/share/backgrounds/nova/nova.png
+for i in $(seq 1 20); do
+  P=$(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep last-image)
+  [ -n "$P" ] && break; sleep 1
+done
+for p in $P; do xfconf-query -c xfce4-desktop -p "$p" -s "$W"; done
+for m in monitor0 monitorVirtual-1 monitorVirtual1 monitoreDP-1 monitoreDP1 monitorHDMI-1 monitorDP-1 monitorVGA-1; do
+  xfconf-query -c xfce4-desktop -p /backdrop/screen0/$m/workspace0/last-image -n -t string -s "$W" 2>/dev/null || \
+  xfconf-query -c xfce4-desktop -p /backdrop/screen0/$m/workspace0/last-image -s "$W"
+  xfconf-query -c xfce4-desktop -p /backdrop/screen0/$m/workspace0/image-style -n -t int -s 5 2>/dev/null || true
+done
+xfconf-query -c xsettings -p /Net/ThemeName -s Greybird-dark
+xfconf-query -c xsettings -p /Net/IconThemeName -s elementary-Xfce-dark
+xfconf-query -c xfwm4 -p /general/theme -s Greybird-dark
+# grandes icônes : bureau, barre, explorateur de fichiers
+xfconf-query -c xfce4-desktop -p /desktop-icons/icon-size -n -t uint -s 64 2>/dev/null || xfconf-query -c xfce4-desktop -p /desktop-icons/icon-size -s 64
+xfconf-query -c xfce4-desktop -p /desktop-icons/tooltip-size -n -t double -s 96 2>/dev/null || true
+for pn in $(xfconf-query -c xfce4-panel -p /panels 2>/dev/null | grep -E '^[0-9]+$'); do
+  xfconf-query -c xfce4-panel -p /panels/panel-$pn/size -s 40 2>/dev/null
+  xfconf-query -c xfce4-panel -p /panels/panel-$pn/icon-size -n -t uint -s 28 2>/dev/null || xfconf-query -c xfce4-panel -p /panels/panel-$pn/icon-size -s 28
+done
+xfconf-query -c thunar -p /last-icon-view-zoom-level -n -t string -s THUNAR_ZOOM_LEVEL_150_PERCENT 2>/dev/null || true
+xfconf-query -c xsettings -p /Gtk/CursorThemeSize -n -t int -s 32 2>/dev/null || true
+xfdesktop --reload 2>/dev/null || true
+mkdir -p "$(dirname "$M")" && touch "$M"
