@@ -44,6 +44,7 @@ du -sx --block-size=1 "$R" | cut -f1 > "$I/casper/filesystem.size"
 touch "$I/nova-os"
 echo "Nova OS $V \"Nova\" - Release amd64 ($(date +%Y%m%d))" > "$I/.disk/info"
 cp "$ICI/iso/fond.png" "$I/boot/grub/fond.png"
+mkdir -p "$I/boot/grub/theme" && cp "$ICI/iso/theme/"* "$I/boot/grub/theme/"
 cp /usr/share/grub/unicode.pf2 "$I/boot/grub/fonts/" 2>/dev/null || true
 sed "s/@VERSION@/$V/g" "$ICI/iso/grub.cfg" > "$I/boot/grub/grub.cfg"
 

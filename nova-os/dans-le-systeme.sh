@@ -4,7 +4,7 @@
 # démarrage avec la sphère (Plymouth), version 1.2 partout.
 set -e
 export DEBIAN_FRONTEND=noninteractive LANG=C
-V="${NOVA_VERSION:-1.2}"
+V="${NOVA_VERSION:-1.3}"
 
 apt-get update
 # ---------- impression (Brother et la plupart des imprimantes : pilote « sans pilote » IPP) et scanner ----------
@@ -107,12 +107,13 @@ Bienvenue dans Nova OS $V !
 
 Menu des applications : en haut à gauche de l'écran.
 
-Nouveau dans la version $V :
+Nouveau dans Nova OS (versions 1.2 et $V) :
   - Impression et scanner : Applications > Paramètres > Imprimantes > Ajouter.
     Votre imprimante (Brother…) est trouvée toute seule sur le Wi-Fi ou en USB.
     Pour scanner : Applications > Graphisme > Numériseur de documents.
   - Firefox est le navigateur internet.
-  - Suite MAG : vos applis sont dans Applications > Suite MAG.
+  - Suite MAG : vos applis sont dans Applications > Suite MAG,
+    dont « Cap 2027 », votre tableau de bord de l'année.
   - Outils de dépannage : Applications > Outils de dépannage
     (partitions, récupération de fichiers effacés, réparation de disque).
   - Sur la clé Nova, vos fichiers et réglages sont gardés d'un démarrage à l'autre.
