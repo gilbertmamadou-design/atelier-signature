@@ -1,0 +1,92 @@
+name: Nova OS — créateur de clé USB (Creer-cle-Nova-OS.exe)
+# Fabrique « Creer-cle-Nova-OS.exe » (programme Windows qui prépare tout seul une clé USB Nova OS) et publie,
+# dans la release fixe « nova-os » :
+#   - Creer-cle-Nova-OS.exe            (adresse stable : .../releases/download/nova-os/Creer-cle-Nova-OS.exe)
+#   - Nova-OS-amd64.iso + .sha256      (l'image que le programme télécharge ; il prend toujours celle-ci)
+#   - nova-os-version.txt              (numéro de version affiché par le programme)
+# Nouvelle version du système : pousser l'image en morceaux sur la branche « nova-os-iso » (dossier iso/,
+# fichiers Nova-OS-amd64.iso.part-NN) et son empreinte dans nova-cle/nova-os.sha256, puis relancer ce robot.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, nova-cle]
+    paths: ["nova-cle/**", ".github/workflows/nova-cle.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nova-cle
+  cancel-in-progress: false
+
+jobs:
+  fabriquer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Compiler le programme (C#, .NET Framework 4 livré avec Windows)
+        shell: pwsh
+        working-directory: nova-cle
+        run: |
+          $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          & $csc /nologo /target:winexe /optimize+ /r:System.Management.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll `
+            /win32manifest:app.manifest /win32icon:nova.ico /out:Creer-cle-Nova-OS.exe CreerCleNovaOS.cs
+          if ($LASTEXITCODE -ne 0) { throw "Compilation échouée" }
+          Get-Item Creer-cle-Nova-OS.exe | Format-List Name, Length
+      - name: Vérifier que le programme démarre (liste des clés, sans rien écrire)
+        continue-on-error: true
+        shell: pwsh
+        working-directory: nova-cle
+        run: |
+          # le manifeste demande l'administrateur : le robot l'est déjà. On lance, on attend, on ferme.
+          $p = Start-Process -FilePath .\Creer-cle-Nova-OS.exe -PassThru
+          Start-Sleep -Seconds 8
+          if ($p.HasExited) { throw "Le programme s'est fermé tout seul (code $($p.ExitCode))" }
+          $p | Stop-Process -Force
+          "Le programme démarre correctement."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: creer-cle
+          path: nova-cle/Creer-cle-Nova-OS.exe
+
+  publier:
+    needs: fabriquer
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: creer-cle
+          path: sortie
+      - name: Préparer la release « nova-os »
+        run: |
+          gh release view nova-os >/dev/null 2>&1 || gh release create nova-os --target "$GITHUB_SHA" \
+            --title "Nova OS — système pour PC et créateur de clé USB" \
+            --notes-file nova-cle/notes-release.md
+          gh release edit nova-os --notes-file nova-cle/notes-release.md
+      - name: Image Nova OS (seulement si elle a changé)
+        run: |
+          ATTENDU=$(cut -d' ' -f1 nova-cle/nova-os.sha256)
+          EN_LIGNE=$(gh release download nova-os -p Nova-OS-amd64.iso.sha256 -O - 2>/dev/null | cut -d' ' -f1 || true)
+          if [ "$ATTENDU" = "$EN_LIGNE" ] && gh release view nova-os --json assets -q '.assets[].name' | grep -qx Nova-OS-amd64.iso; then
+            echo "L'image en ligne est déjà la bonne ($ATTENDU)."; exit 0
+          fi
+          git fetch --depth=1 origin nova-os-iso
+          git checkout FETCH_HEAD -- iso
+          cat iso/Nova-OS-amd64.iso.part-* > sortie/Nova-OS-amd64.iso
+          OBTENU=$(sha256sum sortie/Nova-OS-amd64.iso | cut -d' ' -f1)
+          echo "attendu $ATTENDU — obtenu $OBTENU"
+          [ "$OBTENU" = "$ATTENDU" ] || { echo "Empreinte différente : image abîmée, rien n'est publié"; exit 1; }
+          printf '%s  Nova-OS-amd64.iso\n' "$OBTENU" > sortie/Nova-OS-amd64.iso.sha256
+          # l'empreinte en dernier : le programme ne voit la nouvelle version qu'une fois l'image complète en ligne
+          gh release upload nova-os sortie/Nova-OS-amd64.iso --clobber
+          gh release upload nova-os sortie/Nova-OS-amd64.iso.sha256 --clobber
+      - name: Programme, version et guide
+        run: |
+          cp nova-cle/nova-os-version.txt sortie/
+          cp nova-cle/Guide-Nova-OS.txt sortie/
+          gh release upload nova-os sortie/Creer-cle-Nova-OS.exe sortie/nova-os-version.txt sortie/Guide-Nova-OS.txt --clobber
+          gh release view nova-os --json assets -q '.assets[] | "\(.name)  \(.size)"'
