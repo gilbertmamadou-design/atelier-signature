@@ -1,21 +1,35 @@
-NOVA OS 1.1 — Guide : clé USB et installation à côté de Windows
-=================================================================
+NOVA OS 1.2 — Guide : la clé Nova, et l'installation à côté de Windows
+=======================================================================
 
-Nouveau dans la version 1.1 :
-  - Compatible Secure Boot : plus besoin de modifier le BIOS de votre Dell.
-  - Installateur inclus : Nova OS peut s'installer à côté de Windows.
-    Au démarrage, un menu vous laisse choisir Nova OS ou Windows.
+Nouveau dans la version 1.2 :
+  - Une clé « à plusieurs lecteurs » : Nova OS, vos fichiers (lisibles sous
+    Windows) et d'autres systèmes au choix, avec un menu au démarrage.
+  - Nova OS garde vos fichiers, réglages et logiciels ajoutés d'un démarrage
+    à l'autre quand il tourne depuis la clé.
+  - Impression et scanner (Brother et la plupart des imprimantes), Firefox,
+    vos applis Suite MAG, outils de dépannage, sphère Nova au démarrage,
+    grandes icônes, pavé numérique activé d'office.
 
 
-1. CRÉER LA CLÉ USB (2 Go minimum, elle sera effacée)
+1. CRÉER LA CLÉ NOVA (4 Go minimum, 16 Go conseillés)
   - Téléchargez « Creer-cle-Nova-OS.exe » et double-cliquez dessus.
     Windows demande l'autorisation administrateur : acceptez.
     Si Windows affiche « Windows a protégé votre PC », cliquez sur
     « Informations complémentaires » puis « Exécuter quand même ».
-  - Branchez la clé, choisissez-la dans la liste (seules les clés USB
-    apparaissent), puis cliquez sur « Créer la clé ».
-  - Le programme télécharge Nova OS, l'écrit sur la clé et la vérifie.
-  - Si Windows propose ensuite de formater la clé : cliquez sur Annuler.
+  - Branchez la clé, choisissez-la (seules les clés USB apparaissent),
+    choisissez la place pour la mémoire de Nova OS, puis « Créer la clé ».
+  - Le programme prépare la clé, télécharge Nova OS, le copie et vérifie tout.
+
+  Sur la clé, sous Windows, vous voyez un lecteur avec :
+    Mes fichiers      vos documents, lisibles sous Windows et Nova OS
+    Autres systèmes   copiez-y d'autres systèmes (fichiers .iso)
+    Nova-OS           le système et sa mémoire (n'y touchez pas)
+    ventoy            le menu de la clé (n'y touchez pas)
+
+  Nouvelle version de Nova OS : relancez le programme, choisissez la clé et
+  cliquez sur « Mettre à jour Nova OS » : vos fichiers sont gardés.
+  Ajouter un système : bouton « Ajouter un système… », ou copiez le fichier
+  .iso dans « Autres systèmes ».
 
 
 2. DÉMARRER SUR LA CLÉ (PC Dell)
@@ -23,9 +37,24 @@ Nouveau dans la version 1.1 :
     logo Dell.
   - Sous « UEFI BOOT », choisissez la ligne avec le nom de votre clé USB.
     (Pas « Windows Boot Manager », pas « SupportAssist OS Recovery ».)
-  - Menu Nova OS : « Demarrer Nova OS » (ou attendez 8 secondes).
-  - Si vous aviez désactivé le Secure Boot, vous pouvez le réactiver :
-    cette version fonctionne avec.
+
+  LA PREMIÈRE FOIS SEULEMENT (Secure Boot) : un écran bleu « Verification
+  failed: (0x1A) Security Violation » peut s'afficher. C'est normal :
+    1. Appuyez sur Entrée (OK).
+    2. Choisissez « Enroll key from disk », puis Entrée.
+    3. Choisissez « VTOYEFI », puis « ENROLL_THIS_KEY_IN_MOKMANAGER.cer ».
+    4. « Continue », puis « Yes », puis « Reboot ».
+    5. Recommencez : F12, la clé. Cet écran ne reviendra plus sur ce PC.
+  (Autre solution : désactiver le « Secure Boot » dans le BIOS, touche F2.)
+
+  - Le menu de la clé Nova s'affiche : « Nova OS » démarre tout seul après
+    10 secondes. Les autres systèmes copiés sur la clé sont dans la liste.
+  - Juste après, un petit choix apparaît 4 secondes : laissez faire pour
+    garder vos fichiers et réglages ; choisissez la ligne sans mémoire
+    (« no persistence ») pour démarrer Nova OS à neuf, une fois.
+  - Menu de Nova OS : « Démarrer Nova OS » (ou attendez 8 secondes).
+    On y trouve aussi « Tester la mémoire du PC » (Secure Boot désactivé),
+    « Démarrer Windows » et « Réglages du BIOS ».
 
 
 3. AVANT D'INSTALLER À CÔTÉ DE WINDOWS (important)
@@ -71,6 +100,18 @@ Nouveau dans la version 1.1 :
   - Appuyez sur F2 au logo Dell > Boot Sequence (ou Boot Configuration) :
     placez « Nova OS » (ou « ubuntu ») en premier, enregistrez.
   - Dépannage ponctuel : F12 au logo Dell, puis choisissez « Nova OS ».
+
+
+UTILISER NOVA OS
+  - Imprimer : Applications > Paramètres > Imprimantes > Ajouter ; votre
+    imprimante est trouvée toute seule (Wi-Fi ou USB). Page de test.
+  - Scanner : Applications > Graphisme > Numériseur de documents.
+  - Suite MAG : Applications > Suite MAG.
+  - Outils de dépannage : Applications > Outils de dépannage (partitions,
+    récupération de fichiers effacés, réparation de disque).
+  - Icônes plus grandes ou plus petites : clic droit sur le bureau >
+    Paramètres du bureau > Icônes ; clic droit sur la barre > Tableau de
+    bord > Préférences du tableau de bord > Affichage.
 
 
 EN CAS DE PROBLÈME
