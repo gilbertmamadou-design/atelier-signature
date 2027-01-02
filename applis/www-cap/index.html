@@ -393,7 +393,7 @@ function ficheObjectif(o){
 function reglages(){
   ouvrirModal('<h3>Réglages de Cap '+ANNEE+'</h3><label class="champ"><span>Votre prénom (pour le bonjour)</span><input id="fPrenom" maxlength="30" value="'+esc(D.prenom)+'"></label>'+
     '<label class="champ"><span>Objectif de pas par jour'+(A&&A.homeSteps?' (la marche se valide toute seule)':' (compté par le téléphone, dans Socle)')+'</span><input id="fPasObj" type="number" min="1000" step="500" value="'+D.pasObjectif+'"></label>'+
-    '<div class="sous" style="margin-top:12px">Passer du téléphone au PC (ou l\'inverse) : exportez ici, puis importez le fichier sur l\'autre appareil.</div>'+
+    '<div class="sous" style="margin-top:12px">Sauvegarde : « Exporter » crée le fichier Cap-2027-date.json'+(A&&A.fileMenu?' (choisissez « Enregistrer dans un dossier… », par exemple Téléchargements, ou « Partager » vers Drive / WhatsApp)':' (dossier Téléchargements)')+'. Sur l\'autre appareil, « Importer » ce fichier.</div>'+
     '<div class="rangee"><button class="btn" id="fExport">⬇️ Exporter</button><button class="btn" id="fImport">⬆️ Importer</button></div>'+
     (D.image?'<div class="rangee"><button class="btn" id="fSansImg">Remettre la montagne</button></div>':'')+
     '<div class="rangee"><button class="btn" id="fAnnul">Annuler</button><button class="btn prim" id="fOk">Enregistrer</button></div>',function(){
@@ -406,7 +406,8 @@ function reglages(){
 }
 function exporter(){
   var txt=JSON.stringify({cap2027:1,exporte:new Date().toISOString(),donnees:D}), nom='Cap-2027-'+cleJour()+'.json';
-  if(A && A.saveFile){ try{ A.saveFile(nom, btoa(unescape(encodeURIComponent(txt))), 'application/json'); toast('Enregistré dans Téléchargements'); return; }catch(e){} }
+  // téléphone (Socle) : menu Android « Enregistrer dans un dossier… / Envoyer par e-mail / Partager (Drive, WhatsApp…) »
+  if(A && A.fileMenu){ try{ A.fileMenu(btoa(unescape(encodeURIComponent(txt))), nom, 'application/json', '', 'Sauvegarde Cap 2027', 'Ma sauvegarde Cap 2027 : à importer dans Cap 2027 (Réglages > Importer).'); fermerModal(); return; }catch(e){} }
   var url=URL.createObjectURL(new Blob([txt],{type:'application/json'})), l=document.createElement('a'); l.href=url; l.download=nom; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function(){ URL.revokeObjectURL(url); },2000); toast('Fichier exporté : '+nom);
 }
 $('fichierImport').addEventListener('change',function(){
