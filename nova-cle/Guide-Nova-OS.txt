@@ -1,0 +1,129 @@
+NOVA OS 1.2 — Guide : la clé Nova, et l'installation à côté de Windows
+=======================================================================
+
+Nouveau dans la version 1.2 :
+  - Une clé « à plusieurs lecteurs » : Nova OS, vos fichiers (lisibles sous
+    Windows) et d'autres systèmes au choix, avec un menu au démarrage.
+  - Nova OS garde vos fichiers, réglages et logiciels ajoutés d'un démarrage
+    à l'autre quand il tourne depuis la clé.
+  - Impression et scanner (Brother et la plupart des imprimantes), Firefox,
+    vos applis Suite MAG, outils de dépannage, sphère Nova au démarrage,
+    grandes icônes, pavé numérique activé d'office.
+
+
+1. CRÉER LA CLÉ NOVA (4 Go minimum, 16 Go conseillés)
+  - Téléchargez « Creer-cle-Nova-OS.exe » et double-cliquez dessus.
+    Windows demande l'autorisation administrateur : acceptez.
+    Si Windows affiche « Windows a protégé votre PC », cliquez sur
+    « Informations complémentaires » puis « Exécuter quand même ».
+  - Branchez la clé, choisissez-la (seules les clés USB apparaissent),
+    choisissez la place pour la mémoire de Nova OS, puis « Créer la clé ».
+  - Le programme prépare la clé, télécharge Nova OS, le copie et vérifie tout.
+
+  Sur la clé, sous Windows, vous voyez un lecteur avec :
+    Mes fichiers      vos documents, lisibles sous Windows et Nova OS
+    Autres systèmes   copiez-y d'autres systèmes (fichiers .iso)
+    Nova-OS           le système et sa mémoire (n'y touchez pas)
+    ventoy            le menu de la clé (n'y touchez pas)
+
+  Nouvelle version de Nova OS : relancez le programme, choisissez la clé et
+  cliquez sur « Mettre à jour Nova OS » : vos fichiers sont gardés.
+  Ajouter un système : bouton « Ajouter un système… », ou copiez le fichier
+  .iso dans « Autres systèmes ».
+
+
+2. DÉMARRER SUR LA CLÉ (PC Dell)
+  - Clé branchée, allumez le PC et appuyez plusieurs fois sur F12 dès le
+    logo Dell.
+  - Sous « UEFI BOOT », choisissez la ligne avec le nom de votre clé USB.
+    (Pas « Windows Boot Manager », pas « SupportAssist OS Recovery ».)
+
+  LA PREMIÈRE FOIS SEULEMENT (Secure Boot) : un écran bleu « Verification
+  failed: (0x1A) Security Violation » peut s'afficher. C'est normal :
+    1. Appuyez sur Entrée (OK).
+    2. Choisissez « Enroll key from disk », puis Entrée.
+    3. Choisissez « VTOYEFI », puis « ENROLL_THIS_KEY_IN_MOKMANAGER.cer ».
+    4. « Continue », puis « Yes », puis « Reboot ».
+    5. Recommencez : F12, la clé. Cet écran ne reviendra plus sur ce PC.
+  (Autre solution : désactiver le « Secure Boot » dans le BIOS, touche F2.)
+
+  - Le menu de la clé Nova s'affiche : « Nova OS » démarre tout seul après
+    10 secondes. Les autres systèmes copiés sur la clé sont dans la liste.
+  - Juste après, un petit choix apparaît 4 secondes : laissez faire pour
+    garder vos fichiers et réglages ; choisissez la ligne sans mémoire
+    (« no persistence ») pour démarrer Nova OS à neuf, une fois.
+  - Menu de Nova OS : « Démarrer Nova OS » (ou attendez 8 secondes).
+    On y trouve aussi « Tester la mémoire du PC » (Secure Boot désactivé),
+    « Démarrer Windows » et « Réglages du BIOS ».
+
+
+3. AVANT D'INSTALLER À CÔTÉ DE WINDOWS (important)
+  a) Sauvegardez vos fichiers importants (disque externe, cloud).
+  b) Si Windows est chiffré (BitLocker / « Chiffrement de l'appareil »),
+     notez votre clé de récupération : account.microsoft.com/devices/recoverykey
+     Mieux : dans Windows, tapez « Gérer BitLocker » et choisissez
+     « Désactiver BitLocker » avant l'installation (le déchiffrement peut
+     prendre un moment). Vous pourrez le réactiver après.
+  c) Désactivez le démarrage rapide de Windows : Panneau de configuration
+     > Options d'alimentation > Choisir l'action des boutons d'alimentation
+     > Modifier des paramètres actuellement non disponibles
+     > décochez « Activer le démarrage rapide ».
+  d) Gardez au moins 30 Go libres sur le disque (50 Go conseillés).
+  e) Branchez le PC portable sur secteur.
+
+
+4. INSTALLER NOVA OS À CÔTÉ DE WINDOWS
+  1. Démarrez sur la clé (étape 2).
+  2. Double-cliquez sur « Installer Nova OS » sur le bureau.
+  3. Bienvenue / Emplacement / Clavier : laissez les réglages (français,
+     Paris, AZERTY) et cliquez sur Suivant.
+  4. Partitions : choisissez « Installer à côté », puis CLIQUEZ SUR LA
+     PARTITION WINDOWS (la plus grande, en NTFS) dans la barre « Actuel ».
+     Faites glisser la petite flèche de la barre « Après » pour choisir la
+     place donnée à Nova OS (au moins 25 Go).
+     N'utilisez PAS « Effacer le disque » : cela supprimerait Windows.
+  5. Utilisateurs : votre nom, un identifiant, un mot de passe (retenez-le :
+     il sera demandé pour ouvrir la session et installer des logiciels).
+  6. Résumé : vérifiez la ligne « Install Nova OS alongside » puis
+     « Installer » → « Installer maintenant ».
+  7. Patientez 10 à 30 minutes, puis « Terminé » : le PC redémarre.
+     Retirez la clé USB quand l'écran devient noir.
+
+
+5. CHOISIR ENTRE NOVA OS ET WINDOWS
+  À chaque démarrage, un menu bleu s'affiche pendant 10 secondes :
+    Nova OS GNU/Linux        ← choisi automatiquement
+    Windows Boot Manager     ← pour Windows
+  Flèches haut/bas pour choisir, Entrée pour valider.
+
+  Le PC démarre directement sur Windows sans afficher le menu ?
+  - Appuyez sur F2 au logo Dell > Boot Sequence (ou Boot Configuration) :
+    placez « Nova OS » (ou « ubuntu ») en premier, enregistrez.
+  - Dépannage ponctuel : F12 au logo Dell, puis choisissez « Nova OS ».
+
+
+UTILISER NOVA OS
+  - Imprimer : Applications > Paramètres > Imprimantes > Ajouter ; votre
+    imprimante est trouvée toute seule (Wi-Fi ou USB). Page de test.
+  - Scanner : Applications > Graphisme > Numériseur de documents.
+  - Suite MAG : Applications > Suite MAG.
+  - Outils de dépannage : Applications > Outils de dépannage (partitions,
+    récupération de fichiers effacés, réparation de disque).
+  - Icônes plus grandes ou plus petites : clic droit sur le bureau >
+    Paramètres du bureau > Icônes ; clic droit sur la barre > Tableau de
+    bord > Préférences du tableau de bord > Affichage.
+
+
+EN CAS DE PROBLÈME
+  - Écran noir au démarrage de la clé : choisissez « mode graphique de
+    secours » dans le menu de la clé.
+  - Windows demande une clé de récupération BitLocker : saisissez celle
+    notée à l'étape 3b.
+  - Windows n'est plus proposé dans le menu : démarrez Nova OS, ouvrez un
+    Terminal et tapez :  sudo update-grub
+
+
+MISES À JOUR
+  Nova OS est basé sur Ubuntu 24.04 LTS (mises à jour de sécurité jusqu'en
+  2029). Pour mettre à jour : Synaptic > Recharger > Tout mettre à niveau
+  > Appliquer (ou dans un Terminal : sudo apt update && sudo apt upgrade).
