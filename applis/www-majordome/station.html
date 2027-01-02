@@ -11,6 +11,7 @@
 <!-- Station tablette : page légère (lumières, volets, scènes, météo, agenda) ; la partie Android de Majordome fait le travail -->
 <script src="mj-depts.js"></script>
 <script src="mag-sync.js"></script>
+<script src="qrcode.js"></script>
 <script src="mj-station.js"></script>
 <script>/* même synchronisation que Majordome (clé et phrase secrète communes) */
 if (window.MAGSync) MAGSync.app({ id: 'carnet', nom: 'Carnet (notes et étiquettes)', cles: [{ k: 'carnet.notes.v1', t: 'list' }, { k: 'carnet.labels', t: 'value' }], appliquer: function () { window.dispatchEvent(new StorageEvent('storage', { key: 'carnet.notes.v1' })); } });

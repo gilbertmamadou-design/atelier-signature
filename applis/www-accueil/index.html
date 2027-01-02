@@ -1147,7 +1147,8 @@ var IC = {
   play:'<rect x="3" y="5.5" width="18" height="13" rx="3.5"/><path d="m10 9 5 3-5 3z"/>',
   folder:'<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/>',
   palette:'<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-.9.7-1.5 1.7-1.5H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/>',
-  blind:'<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M4 7.5h16M4 11h16M4 14.5h16"/>'
+  blind:'<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M4 7.5h16M4 11h16M4 14.5h16"/>',
+  plug:'<path d="M9 3v5M15 3v5"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v4"/>'
 };
 /* Météo en couleur (Réglages › Météo en couleur) : soleil jaune, nuages gris clair, pluie bleue, éclair jaune */
 var WXC={
@@ -1162,7 +1163,7 @@ var WXC={
 };
 /* Icônes en couleur (Réglages › Icônes en couleur) : chaque icône de tuile ou d'outil a sa couleur ;
    les signes de l'interface (flèches, croix, poubelle, partage…) restent blancs. */
-var ICOL={mail:'#EA4335',gear:'#90A4AE',bag:'#00C853',chat:'#25D366',play:'#FF3D3D',folder:'#FFB74D',clock:'#4FC3F7',alarm:'#FF7043',bell:'#FFCA28',news:'#EF5350',doc:'#42A5F5',sheet:'#66BB6A',orb:'#26C6DA',easel:'#AB47BC',stamp:'#EC407A',solar:'#FFB300',bulb:'#FFD740',bat:'#66BB6A',bolt:'#FFC107',shield:'#5C6BC0',cal:'#EF5350',tool:'#90A4AE',torch:'#FFD54F',compass:'#26A69A',level:'#FFB74D',star:'#FFD740',grid:'#7E57C2',note:'#FFCA28',phone:'#43A047',web:'#29B6F6',calc:'#FF8A65',user:'#7986CB',pin:'#F44336',mag:'#FFA726',music:'#EC407A',photo:'#29B6F6',people:'#5C6BC0',mic:'#EF5350',wall:'#BA68C8',box:'#BCAAA4',camera:'#26A69A',scan:'#00BCD4',ruler:'#FFB74D',film:'#9575CD',power:'#EF5350',sos:'#F44336',qr:'#4DD0E1',book:'#FF8A65',pdf:'#E53935',trend:'#66BB6A',wallet:'#A1887F',mplay:'#EC407A',mprev:'#EC407A',mnext:'#EC407A',sms:'#43A047',phonedev:'#90CAF9',list:'#4DB6AC'};
+var ICOL={mail:'#EA4335',gear:'#90A4AE',bag:'#00C853',chat:'#25D366',play:'#FF3D3D',folder:'#FFB74D',clock:'#4FC3F7',alarm:'#FF7043',bell:'#FFCA28',news:'#EF5350',doc:'#42A5F5',sheet:'#66BB6A',orb:'#26C6DA',easel:'#AB47BC',stamp:'#EC407A',solar:'#FFB300',bulb:'#FFD740',bat:'#66BB6A',bolt:'#FFC107',shield:'#5C6BC0',cal:'#EF5350',tool:'#90A4AE',torch:'#FFD54F',compass:'#26A69A',level:'#FFB74D',star:'#FFD740',grid:'#7E57C2',note:'#FFCA28',phone:'#43A047',web:'#29B6F6',calc:'#FF8A65',user:'#7986CB',pin:'#F44336',mag:'#FFA726',music:'#EC407A',photo:'#29B6F6',people:'#5C6BC0',mic:'#EF5350',wall:'#BA68C8',box:'#BCAAA4',camera:'#26A69A',scan:'#00BCD4',ruler:'#FFB74D',film:'#9575CD',power:'#EF5350',plug:'#26C6DA',sos:'#F44336',qr:'#4DD0E1',book:'#FF8A65',pdf:'#E53935',trend:'#66BB6A',wallet:'#A1887F',mplay:'#EC407A',mprev:'#EC407A',mnext:'#EC407A',sms:'#43A047',phonedev:'#90CAF9',list:'#4DB6AC'};
 function ic(n, extra){
   if(WXC[n] && (typeof C==='undefined' || !C || C.wxColor!==false)) return '<svg class="i wxc" viewBox="0 0 24 24"'+(extra||'')+'>'+WXC[n]+'</svg>';
   if(ICOL[n] && (typeof C==='undefined' || !C || C.iconColor!==false)) return '<svg class="i icc" viewBox="0 0 24 24" style="color:'+ICOL[n]+'"'+(extra||'')+'>'+(IC[n]||'')+'</svg>';
@@ -1188,7 +1189,7 @@ var TYPES = {
   enphase:{n:'Solaire Enphase : production en direct',i:'sun',w:2,tall:1}, fondbtn:{n:'Changer de fond d\'écran (bouton)',i:'photo',w:1}, dossier:{n:'Dossier d\'applis',i:'grid',w:1}, logomag:{n:'Logo MAG Formation 13',i:'mag',w:2}, novagrille:{n:'Grille d\'applis (4, 5 ou 6 par rangée)',i:'grid',w:2}, novapanel:{n:'Panneau Nova',i:'bolt',w:2,tall:1}, raccourcis:{n:'Raccourcis : lampe, Wi-Fi, son…',i:'bolt',w:2}, pas:{n:'Mes pas',i:'star',w:2}, formation:{n:'Ma journée de formation (stage, trajet, matériel)',i:'cal',w:2}, photojour:{n:'Ma photo du jour',i:'photo',w:1}, lejour:{n:'Le jour : soleil et proverbe',i:'sun',w:2}, moment:{n:'Applis du moment',i:'star',w:2}, tempsecran:{n:'Temps d\'écran',i:'clock',w:2},
   morpion:{n:'Morpion (jeu)',i:'grid',w:1}, memoire:{n:'Jeu de mémoire',i:'grid',w:1}, taches:{n:'Ma liste de tâches',i:'check',w:2,tall:1}, minuteur:{n:'Minuteur (sablier)',i:'clock',w:2},
   app:{n:'Une appli',i:'grid',w:1,pick:1}, contact:{n:'Un contact',i:'user',w:1,pick:1}, link:{n:'Un site web',i:'link',w:1,pick:1},
-  lumieres:{n:'Lumières : pièces et scènes',i:'bulb',w:2,tall:1}, volets:{n:'Volets roulants',i:'blind',w:2,tall:1},
+  lumieres:{n:'Lumières : pièces et scènes',i:'bulb',w:2,tall:1}, volets:{n:'Volets roulants',i:'blind',w:2,tall:1}, prises:{n:'Prises Smart Life',i:'plug',w:2,tall:1},
   nextev:{n:'Prochain rendez-vous',i:'cal',w:1}, magrecent:{n:'Ma Suite : applis récentes',i:'mag',w:2,tall:1}, device:{n:'Batterie et stockage',i:'phonedev',w:1}, wxdetail:{n:'Météo détaillée',i:'cloud',w:2}, bourse:{n:'Bourse : mes actions',i:'trend',w:2}
 };
 
@@ -1587,6 +1588,7 @@ function tileBody(cfg){
     case 'mjpanel': body = mjpHtml(cfg); break;
     case 'lumieres': body = lumHtml(cfg); break;
     case 'volets': body = volHtml(cfg); break;
+    case 'prises': body = priHtml(cfg); break;
     case 'texte': body = texteHtml(cfg); break;
     case 'tableur': body = tableurHtml(cfg); break;
     case 'actu': body = actuHtml(cfg); break;
@@ -2326,11 +2328,53 @@ function volSheet(u, keep){
   if(v.c&&(v.c.setClosure||v.c.setDeployment)) h+='<div class="sub" style="margin-top:14px">Ouverture <b data-vpv>'+p+' %</b></div><input type="range" min="0" max="100" step="5" value="'+p+'" data-vpos="'+e+'">';
   if(keep) $('sbody').innerHTML=h; else openSheet(h,'vol'); $('sbody').dataset.u=u;
 }
+/* Tuile Prises : prises Wi-Fi Smart Life, commandées par Majordome sur le Wi-Fi de la maison (les clés restent chez Majordome).
+   Données : wd(MJ).tuya = {set, at, devs:[{id, n, r (pièce), ip, on, w (watts), err}]} ; commandes tuya_refresh (« cherche » : relit les
+   adresses) et tuya_set « id:on|off ». */
+function tuya(){ var d=wd(MJ)||{}; return d.tuya||null; }
+var tuyaAt=0;
+function tuyaTick(force, chercher){
+  if(!A || !A.homeWidgetCall || document.hidden || !app(MJ) || !hasTile('prises')) return;
+  var s=tuya(); if(s && s.set===false && !force) return;
+  if(!force && Date.now()-tuyaAt<120000) return;
+  tuyaAt=Date.now();
+  if(A.homeWidgetCall(MJ,'tuya_refresh',chercher?'cherche':'')) setTimeout(safe(function(){ wdata(MJ); refresh('prises'); },'Prises'), chercher?9000:4000);
+  else { wdata(MJ); refresh('prises'); }
+}
+function priErr(e){ return e==='key'?'clé manquante':e==='noip'?'adresse inconnue':'hors ligne'; }
+function priHtml(cfg){
+  var s=tuya(), devs=s&&Array.isArray(s.devs)?s.devs:[], on=devs.filter(function(p){ return p.on&&!p.err; }).length;
+  var hd='<div class="hdr"><div class="hd">'+ic('plug')+'Prises'+(devs.length&&cfg.w===2?' · '+(on?on+' allumée'+(on>1?'s':''):'éteintes'):'')+'</div>'+(on?'<button class="hbtn" data-act="pri-off" aria-label="Tout éteindre">'+ic('power')+'</button>':'')+'</div>';
+  if(!app(MJ)) return hd+missing('Majordome');
+  if(s && s.set===false) return hd+'<div class="empty">Ajoute tes prises Smart Life dans '+esc(mjName())+' › Station › ⚙ › Connexions</div>';
+  if(!devs.length) return hd+'<div class="empty">Lecture des prises…</div>';
+  var bad=devs.filter(function(p){ return p.err; }).length;
+  var x=bad===devs.length?'<button class="sub" data-act="pri-retry" style="color:#ff9a8a;margin-top:4px;text-align:left">Aucune prise ne répond · <u>chercher sur le Wi-Fi</u></button>':'';
+  if(cfg.w!==2) return hd+x+'<div class="big" style="font-size:26px">'+on+'<span class="sub"> / '+devs.length+' allumée'+(on>1?'s':'')+'</span></div>';
+  var n=tuileLignes(cfg, 36, cfg.h===2?8:3);
+  return hd+x+devs.slice(0,n).map(function(p){
+    var info=p.err?'<small style="color:#ff9a8a"> · '+priErr(p.err)+'</small>':(p.on&&p.w?'<small> · '+Math.round(p.w)+' W</small>':p.r?'<small> · '+esc(p.r)+'</small>':'');
+    return '<div class="dom"><span class="nm">'+esc(p.n)+info+'</span><button class="sw'+(p.on&&!p.err?' on':'')+'" data-psw="'+esc(p.id)+'" aria-label="'+esc(p.n)+'"'+(p.err==='key'?' disabled':'')+'></button></div>';
+  }).join('')+(devs.length>n?'<div class="sub" style="margin-top:6px">+ '+(devs.length-n)+' autre'+(devs.length-n>1?'s':'')+' : agrandis la tuile</div>':'')+(bad&&bad<devs.length?'<button class="sub" data-act="pri-retry" style="margin-top:6px;text-align:left"><u>Chercher les prises sur le Wi-Fi</u></button>':'');
+}
+function priLater(ms){ tuyaAt=Date.now(); setTimeout(safe(function(){ wdata(MJ); refresh('prises'); },'Prises'), ms||3000); }
+function priCmd(id, on){
+  if(!A || !A.homeWidgetCall){ toast('Disponible dans l\'application'); return false; }
+  if(A.homeWidgetCall(MJ,'tuya_set',id+':'+(on?'on':'off'))){ toast(on?'Allumage…':'Extinction…'); priLater(); return true; }
+  toast('Prise indisponible'); return false;
+}
+function priOff(){
+  var s=tuya(), l=s&&Array.isArray(s.devs)?s.devs.filter(function(p){ return p.on&&!p.err; }):[];
+  if(!l.length) return;
+  l.forEach(function(p){ A && A.homeWidgetCall && A.homeWidgetCall(MJ,'tuya_set',p.id+':off'); });
+  toast('Extinction des prises…'); priLater(2500+l.length*1500);
+}
 /* Clics : sur les tuiles (#pages) et dans la feuille (#sbody) */
 function domClick(e){
   var t=e.target.closest('[data-lsw]'); if(t){ var on=t.classList.contains('on'); if(hueCmd('hue_room',t.dataset.lsw,on?'Extinction…':'Allumage…')) t.classList.toggle('on'); return true; }
   t=e.target.closest('[data-lsheet]'); if(t){ lumSheet(t.dataset.lsheet); return true; }
   t=e.target.closest('[data-lsc]'); if(t){ hueCmd('hue_scene',t.dataset.lsc+':'+t.dataset.room,'Scène « '+t.textContent+' »'); return true; }
+  t=e.target.closest('[data-psw]'); if(t){ var po=t.classList.contains('on'); if(priCmd(t.dataset.psw, !po)) t.classList.toggle('on'); return true; }
   t=e.target.closest('[data-vc]'); if(t){ volCmd([t.dataset.u],t.dataset.vc); return true; }
   t=e.target.closest('[data-vsheet]'); if(t){ volSheet(t.dataset.vsheet); return true; }
   return false;
@@ -3065,6 +3109,8 @@ function clicAccueil(e){
     if(k2==='lis-open'){ var l4=app(LIS); if(l4) launch(l4); }
     if(k2==='bud-add') A.homeLaunchWith(BUD, JSON.stringify({add:1}));
     if(k2==='lum-off'){ if(A) hueOff(); else toast('Disponible dans l\'application'); return; }
+    if(k2==='pri-retry'){ toast('Recherche des prises sur le Wi-Fi…'); tuyaTick(true, true); return; }
+    if(k2==='pri-off'){ priOff(); return; }
     if(k2==='vol-retry'){ toast('Nouvelle lecture des volets…'); somfyTick(true); return; }
     if(k2==='vol-up'||k2==='vol-down'){ volCmd('all',k2==='vol-up'?'open':'close'); return; }
     if(k2==='dic-rec') A.homeLaunchWith(DIC, JSON.stringify({rec:1}));
@@ -5283,7 +5329,7 @@ function addTile(cfg){
   setTimeout(function(){ var pg=pageEls()[p]; if(pg) pg.scrollTop=pg.scrollHeight; }, 50);
   toast('Ajouté à la page '+(p+1));
 }
-var NEED={bourse:BOURSE,majordome:MJ,mjpanel:MJ,lumieres:MJ,volets:MJ,notes:CARNET,podcast:ONDES,wallpaper:TOILE,camera:PHOTO,scandoc:SCANP,mesure:MESURE,backup:SAUVE,video:ECRAN,sos:URG,coffre:COF,qrcode:QRP,livre:LIS,budget:BUD,dicta:DIC,meteoapp:MET,reseau:RES,lecteur:LEC,solaire:SOL,presentation:PRES,voyage:VOY,texte:TEXTE,tableur:TABLEUR,actu:ACTU};
+var NEED={bourse:BOURSE,majordome:MJ,mjpanel:MJ,lumieres:MJ,volets:MJ,prises:MJ,notes:CARNET,podcast:ONDES,wallpaper:TOILE,camera:PHOTO,scandoc:SCANP,mesure:MESURE,backup:SAUVE,video:ECRAN,sos:URG,coffre:COF,qrcode:QRP,livre:LIS,budget:BUD,dicta:DIC,meteoapp:MET,reseau:RES,lecteur:LEC,solaire:SOL,presentation:PRES,voyage:VOY,texte:TEXTE,tableur:TABLEUR,actu:ACTU};
 $('bAddTile').onclick=safe(function(){
   var btn=function(k){ var miss=NEED[k]&&!app(NEED[k]); return '<button data-add="'+k+'"'+(miss?' style="opacity:.5"':'')+'>'+ic(TYPES[k].i)+'<span style="flex:1;text-align:left">'+(k==='mjpanel'?esc(mjName())+' : panneau d\'accueil (sphère et résumé)':TYPES[k].n)+(miss?'<br><small style="color:var(--tx3)">Appli non installée</small>':'')+'</span></button>'; };
   var panels=['mjpanel','note','nextev','device','wxdetail','clock','weather','battery','agenda','alarm','music','tools','calc','favs','mag','photos','contacts'];
@@ -5667,7 +5713,7 @@ $('sbody').addEventListener('click', safe(function(e){
   if(k==='contact'){ contactPicker(); return; }
   if(k==='link'){ linkForm(); return; }
   if(k==='jvpage'){ jvAddPage(); return; }
-  var cfg={t:k,w:TYPES[k].w}; if(TYPES[k].h) cfg.h=TYPES[k].h; if(k==='note') cfg.nid=newId(); if(k==='mjpanel') C.mjOffer=1; if(k==='lumieres'||k==='volets') setTimeout(safe(function(){ hueTick(true); somfyTick(true); },'Maison'), 600);
+  var cfg={t:k,w:TYPES[k].w}; if(TYPES[k].h) cfg.h=TYPES[k].h; if(k==='note') cfg.nid=newId(); if(k==='mjpanel') C.mjOffer=1; if(k==='lumieres'||k==='volets'||k==='prises') setTimeout(safe(function(){ hueTick(true); somfyTick(true); tuyaTick(true); },'Maison'), 600);
   addTile(cfg);
 }, 'Ajouter'));
 
@@ -5704,7 +5750,7 @@ window.accueilResume=safe(function(){
   checkApps(false);
   PHOTOS=null; PHOTOS_N=0; theme();
   if(!document.body.classList.contains('edit')) renderProgressive(function(){ refreshMag(); snapSoon(); });
-  fetchWeather(false); autoLocate(); medSig=''; pollMedia(); setTimeout(safe(function(){ hueTick(false); somfyTick(false); },'Lumières'), 1200);
+  fetchWeather(false); autoLocate(); medSig=''; pollMedia(); setTimeout(safe(function(){ hueTick(false); somfyTick(false); tuyaTick(false); },'Lumières'), 1200);
 },'Retour sur l\'accueil');
 /* Mémoire basse : on libère ce qui se recharge facilement */
 window.accueilTrim=safe(function(){ PHOTOS=null; PHOTOS_N=0; iconCache={}; },'Mémoire');
@@ -5724,7 +5770,7 @@ function boot1(){
   renderProgressive(function(){ booted=true; setTimeout(function(){ try{ surprisesJour(); chevetCheck(); }catch(e){} }, 2500); });
   requestAnimationFrame(function(){ readyNative(); });
   setTimeout(safe(function(){ if(cached && checkApps(true)) render(); refreshMag(); pollMedia(); },'Démarrage'), 350);
-  setTimeout(safe(function(){ hueTick(true); somfyTick(true); },'Lumières'), 1500);
+  setTimeout(safe(function(){ hueTick(true); somfyTick(true); tuyaTick(true); },'Lumières'), 1500);
   if(C.jv.station) setTimeout(safe(function(){ stationCheck(); },'Station'), 1200);
   setTimeout(safe(function(){ if(C.city) fetchWeather(false); else refresh('weather'); },'Météo'), 900);
   setTimeout(safe(autoLocate,'Position'), 4000);
@@ -5741,7 +5787,7 @@ setInterval(safe(function(){
   stationCheck();
   var jp=jvFullPage(); if(STN.on && jp>=0 && CP!==jp && !sheetType && !$('drawer').classList.contains('on') && !document.body.classList.contains('edit') && performance.now()-MJO.act>90000) goPage(jp, true);
 },'Station'), 60000);
-setInterval(safe(function(){ hueTick(false); somfyTick(false); },'Lumières'), 60000);
+setInterval(safe(function(){ hueTick(false); somfyTick(false); tuyaTick(false); },'Lumières'), 60000);
 setInterval(safe(function(){ pollMedia(); if(!document.hidden) document.querySelectorAll('[data-since]').forEach(function(el){ el.textContent=mt(Date.now()-el.dataset.since); }); },'Musique'), 1000);
 setInterval(safe(function(){ if(!document.hidden){ ['battery','alarm','agenda','nextev','device','mjpanel','ciel','lune','journee','plante','fetes','lejour','moment','tempsecran','pas','formation','raccourcis'].forEach(refresh); fondApply(); mascApply(); nuitApply(); chevetCheck(); fetchWeather(false); } },'Mise à jour'), 120000);
 document.addEventListener('visibilitychange', safe(function(){

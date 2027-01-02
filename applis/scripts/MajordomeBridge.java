@@ -1958,6 +1958,14 @@ public class MajordomeBridge {
     /** Socle : allumer / éteindre une pièce (arg = id de hueRooms) ; les autres méthodes passent par widgetCall(c, m) */
     public static boolean widgetCall(final Context c0, final String m, final String arg) {
         if (Hue.NET == null) Hue.NET = c0.getApplicationContext();
+        // Socle, tuile Prises : relire les prises Wi-Fi Smart Life, ou en allumer / éteindre une (« id:on|off ») ; les clés restent chez Majordome
+        if ("tuya_refresh".equals(m) || "tuya_set".equals(m)) {
+            final Context c = c0.getApplicationContext();
+            if (Tuya.devs(Tuya.load(c)).length() == 0) { try { WidgetProvider.prefs(c).edit().putString("tuya", "{\"set\":false}").apply(); } catch (Throwable t) { } return false; }
+            if (arg != null && (arg.length() > 200 || ("tuya_set".equals(m) && !arg.matches("[A-Za-z0-9_\\-]{4,64}:(on|off)")))) return false;
+            tuyaDo(c, m, arg == null ? "" : arg);
+            return true;
+        }
         // Socle, tuile Volets : relire les volets, ou les commander (la clé du boîtier TaHoma reste chez Majordome)
         if ("somfy_refresh".equals(m) || "somfy_cmd".equals(m)) {
             final Context c = c0.getApplicationContext();
@@ -2659,13 +2667,112 @@ public class MajordomeBridge {
             return out;
         }
 
+        // ---- appli Smart Life : connexion par QR code (même méthode que Home Assistant), sans compte développeur ----
+        // Une seule fois : code utilisateur (Smart Life › Moi › Paramètres › Compte et sécurité › Code utilisateur), QR code à
+        // scanner dans l'appli, puis lecture des prises et de leurs clés locales. Aucun jeton n'est gardé : ensuite tout est local.
+        static final String SL_CID = "HA_3y9q4ak7g4ephrvke", SL_HOST = "https://apigw.iotbing.com";
+        static volatile int slRun = 0;
+        static JSONObject http(String method, String url, java.util.Map<String, String> hd, String body) throws Exception {
+            javax.net.ssl.HttpsURLConnection h = (javax.net.ssl.HttpsURLConnection) new java.net.URL(url).openConnection();
+            h.setConnectTimeout(12000); h.setReadTimeout(15000); h.setRequestMethod(method);
+            if (hd != null) for (java.util.Map.Entry<String, String> e : hd.entrySet()) h.setRequestProperty(e.getKey(), e.getValue());
+            if (body != null) { h.setDoOutput(true); h.setRequestProperty("Content-Type", "application/json"); try (java.io.OutputStream o = h.getOutputStream()) { o.write(body.getBytes("UTF-8")); } }
+            else if ("POST".equals(method)) { h.setDoOutput(true); h.setFixedLengthStreamingMode(0); h.getOutputStream().close(); }
+            java.io.InputStream in = h.getResponseCode() < 400 ? h.getInputStream() : h.getErrorStream();
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream(); byte[] b = new byte[8192]; int n;
+            while (in != null && (n = in.read(b)) > 0 && bo.size() < 2097152) bo.write(b, 0, n);
+            if (in != null) in.close();
+            String t = bo.toString("UTF-8");
+            if (!t.trim().startsWith("{")) throw new java.io.IOException("http " + h.getResponseCode());
+            return new JSONObject(t);
+        }
+        static String slQr(String uc) throws Exception {
+            JSONObject o = http("POST", SL_HOST + "/v1.0/m/life/home-assistant/qrcode/tokens?clientid=" + SL_CID + "&usercode=" + java.net.URLEncoder.encode(uc, "UTF-8") + "&schema=haauthorize", null, null);
+            if (!o.optBoolean("success")) throw new java.io.IOException("sl:" + o.optString("msg", "refus"));
+            Object r = o.opt("result"); String q = r instanceof JSONObject ? ((JSONObject) r).optString("qrcode") : "";
+            if (q.isEmpty()) throw new java.io.IOException("sl:pas de QR code");
+            return q;
+        }
+        static JSONObject slPoll(String tok, String uc) throws Exception {
+            JSONObject o = http("GET", SL_HOST + "/v1.0/m/life/home-assistant/qrcode/tokens/" + java.net.URLEncoder.encode(tok, "UTF-8") + "?clientid=" + SL_CID + "&usercode=" + java.net.URLEncoder.encode(uc, "UTF-8"), null, null);
+            return o.optBoolean("success") ? o.optJSONObject("result") : null;
+        }
+        /** Requêtes signées et chiffrées de l'API Smart Life (AES-GCM, clé tirée du requestId et du jeton de rafraîchissement). */
+        static final class Sl {
+            final String ep, at, rt;
+            Sl(String ep, String at, String rt) { this.ep = ep.endsWith("/") ? ep.substring(0, ep.length() - 1) : ep; this.at = at; this.rt = rt; }
+            static String enc(String raw, String secret) throws Exception {
+                String abc = "ABCDEFGHJKMNPQRSTWXYZabcdefhijkmnprstwxyz2345678"; StringBuilder nb = new StringBuilder();
+                for (int i = 0; i < 12; i++) nb.append(abc.charAt(RND.nextInt(abc.length())));
+                byte[] nonce = nb.toString().getBytes("UTF-8");
+                byte[] ct = gcm(secret.getBytes("UTF-8"), nonce, null, raw.getBytes("UTF-8"), true);
+                return android.util.Base64.encodeToString(nonce, android.util.Base64.NO_WRAP) + android.util.Base64.encodeToString(ct, android.util.Base64.NO_WRAP);
+            }
+            static String dec(String b64, String secret) throws Exception {
+                byte[] b = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+                return new String(gcm(secret.getBytes("UTF-8"), sub(b, 0, 12), null, sub(b, 12, b.length), false), "UTF-8");
+            }
+            Object req(String method, String path, JSONObject params, JSONObject body) throws Exception {
+                String rid = java.util.UUID.randomUUID().toString();
+                String hk = hex(java.security.MessageDigest.getInstance("MD5").digest((rid + rt).getBytes("UTF-8")));
+                String secret = hex(hmac(rid.getBytes("UTF-8"), hk.getBytes("UTF-8"))).substring(0, 16);
+                String q = "", bd = "", url = ep + path, bodyJson = null;
+                if (params != null && params.length() > 0) { q = enc(params.toString(), secret); url += "?encdata=" + java.net.URLEncoder.encode(q, "UTF-8"); }
+                if (body != null && body.length() > 0) { bd = enc(body.toString(), secret); bodyJson = new JSONObject().put("encdata", bd).toString(); }
+                String t = String.valueOf(System.currentTimeMillis());
+                java.util.LinkedHashMap<String, String> hd = new java.util.LinkedHashMap<>();
+                hd.put("X-appKey", SL_CID); hd.put("X-requestId", rid); hd.put("X-sid", ""); hd.put("X-time", t); hd.put("X-token", at);
+                StringBuilder ss = new StringBuilder();
+                for (String k : new String[]{ "X-appKey", "X-requestId", "X-sid", "X-time", "X-token" }) { String v = hd.get(k); if (v != null && !v.isEmpty()) { if (ss.length() > 0) ss.append("||"); ss.append(k).append('=').append(v); } }
+                ss.append(q).append(bd);
+                hd.put("X-sign", hex(hmac(hk.getBytes("UTF-8"), ss.toString().getBytes("UTF-8"))));
+                JSONObject o = http(method, url, hd, bodyJson);
+                if (!o.optBoolean("success")) throw new java.io.IOException("sl:" + o.optString("msg", "refus") + " (" + o.optString("code") + ")");
+                Object r = o.opt("result");
+                if (r instanceof String && !((String) r).isEmpty()) { String x = dec((String) r, secret).trim(); return x.startsWith("[") ? new JSONArray(x) : x.startsWith("{") ? new JSONObject(x) : x; }
+                return r;
+            }
+        }
+        /** Lit toutes les prises du compte Smart Life (toutes les maisons) avec leur clé locale et leur pièce. */
+        static JSONArray slDevices(JSONObject login) throws Exception {
+            Sl api = new Sl(login.optString("endpoint", "https://apigw.tuyaeu.com"), login.optString("access_token"), login.optString("refresh_token"));
+            JSONArray out = new JSONArray(); java.util.HashSet<String> vus = new java.util.HashSet<>();
+            Object hs = api.req("GET", "/v1.0/m/life/users/homes", null, null);
+            for (int h = 0; hs instanceof JSONArray && h < ((JSONArray) hs).length(); h++) {
+                JSONObject home = ((JSONArray) hs).getJSONObject(h);
+                Object ds = api.req("GET", "/v1.0/m/life/ha/home/devices", new JSONObject().put("homeId", String.valueOf(home.opt("ownerId"))), null);
+                for (int i = 0; ds instanceof JSONArray && i < ((JSONArray) ds).length(); i++) {
+                    JSONObject d = ((JSONArray) ds).getJSONObject(i); String id = d.optString("id");
+                    if (id.isEmpty() || d.optBoolean("sub") || !vus.add(id)) continue;   // sous-appareils d'une passerelle : pas joignables en direct
+                    JSONObject x = new JSONObject().put("id", id).put("n", d.optString("name", "Prise")).put("key", d.optString("local_key")).put("cat", d.optString("category"));
+                    try { Object rm = api.req("GET", "/v1.0/m/thing/ha/" + id + "/room", null, null); if (rm instanceof JSONObject && !((JSONObject) rm).optString("name").isEmpty()) x.put("r", ((JSONObject) rm).optString("name")); } catch (Throwable t) { }
+                    out.put(x);
+                }
+            }
+            try { api.req("POST", "/v1.0/m/token/terminal/expire", null, new JSONObject().put("accessToken", login.optString("access_token")).put("terminalId", login.optString("terminal_id"))); } catch (Throwable t) { }   // on se déconnecte : plus besoin du compte
+            return out;
+        }
+        /** Range les prises importées (garde adresses et versions déjà connues), puis les cherche sur le Wi-Fi. */
+        static int ranger(Context c, JSONArray got, JSONObject cloud) throws Exception {
+            JSONObject o = load(c); JSONArray keep = new JSONArray(), old = devs(o);
+            boolean filtre = false; for (int i = 0; i < got.length(); i++) if (wanted(got.getJSONObject(i).optString("cat")) && !got.getJSONObject(i).optString("cat").isEmpty()) filtre = true;
+            for (int i = 0; i < got.length(); i++) {
+                JSONObject d = got.getJSONObject(i); if (filtre && !wanted(d.optString("cat"))) continue;
+                for (int j = 0; j < old.length(); j++) { JSONObject x = old.getJSONObject(j); if (x.optString("id").equals(d.optString("id"))) { if (x.has("ip")) d.put("ip", x.optString("ip")); if (x.has("v")) d.put("v", x.optString("v")); } }
+                keep.put(d);
+            }
+            if (cloud != null) o.put("cloud", cloud); else o.remove("cloud");
+            o.put("devs", keep); save(c, o); refresh(c, true);
+            return keep.length();
+        }
+
         // ---- état public (sans clé) pour la page ----
         static void publish(Context c, JSONObject o, String err) {
             try {
                 JSONArray l = devs(o), pub = new JSONArray();
                 JSONObject old = new JSONObject(WidgetProvider.prefs(c).getString("tuya", "{}")); JSONArray od = old.optJSONArray("devs");
                 for (int i = 0; i < l.length(); i++) {
-                    JSONObject d = l.getJSONObject(i), p = new JSONObject().put("id", d.optString("id")).put("n", d.optString("n")).put("ip", d.optString("ip")).put("cat", d.optString("cat"));
+                    JSONObject d = l.getJSONObject(i), p = new JSONObject().put("id", d.optString("id")).put("n", d.optString("n")).put("ip", d.optString("ip")).put("cat", d.optString("cat")).put("r", d.optString("r"));
                     for (int j = 0; od != null && j < od.length(); j++) { JSONObject x = od.getJSONObject(j); if (x.optString("id").equals(d.optString("id"))) { if (x.has("on")) p.put("on", x.optBoolean("on")); if (x.has("w")) p.put("w", x.optDouble("w")); if (x.has("err")) p.put("err", x.optString("err")); } }
                     if (d.has("_st")) { JSONObject st = d.optJSONObject("_st"); p.remove("err"); if (st != null) { if (st.has("1")) p.put("on", st.optBoolean("1")); if (st.has("19")) p.put("w", Math.round(st.optDouble("19") ) / 10.0); } d.remove("_st"); }
                     if (d.has("_err")) { p.put("err", d.optString("_err")); d.remove("_err"); }
@@ -2726,7 +2833,7 @@ public class MajordomeBridge {
             JSONObject o = Tuya.load(a), cl = o.optJSONObject("cloud"), r = new JSONObject(); JSONArray l = Tuya.devs(o), p = new JSONArray();
             for (int i = 0; i < l.length(); i++) { JSONObject d = l.getJSONObject(i); p.put(new JSONObject().put("id", d.optString("id")).put("n", d.optString("n")).put("ip", d.optString("ip")).put("v", d.optString("v")).put("key", d.optString("key").length() == 16)); }
             r.put("devs", p);
-            if (cl != null) r.put("cloud", new JSONObject().put("id", cl.optString("id")).put("region", cl.optString("region", "eu")));   // jamais le secret ni les clés
+            if (cl != null) r.put("cloud", new JSONObject().put("id", cl.optString("id")).put("region", cl.optString("region", "eu")).put("mode", cl.optString("mode")));   // jamais le secret ni les clés
             return r.toString();
         } catch (Throwable t) { return "{}"; }
     }
@@ -2758,6 +2865,43 @@ public class MajordomeBridge {
             emit("tuya", ev);
         } });
     }
+    /** Smart Life : connexion par QR code. Événements « tuya » : {op:"sl", st:"qr", qr} puis {op:"sl", st:"ok", n, vus} ou {op:"sl", st:"err", err}. */
+    @JavascriptInterface public void tuyaSlStart(final String userCode) {
+        final Context c = a.getApplicationContext(); final int run = ++Tuya.slRun;
+        new Thread(new Runnable() { public void run() {
+            try {
+                if (Hue.NET == null) Hue.NET = c;
+                String uc = userCode == null ? "" : userCode.trim();
+                if (!uc.matches("[A-Za-z0-9]{4,40}")) throw new java.io.IOException("code");
+                String tok = Tuya.slQr(uc);
+                emit("tuya", hueEv("sl", "st", "qr", "qr", "tuyaSmart--qrLogin?token=" + tok));
+                JSONObject login = null; long end = System.currentTimeMillis() + 180000;
+                while (login == null && System.currentTimeMillis() < end) {
+                    Thread.sleep(2500); if (run != Tuya.slRun) return;   // annulé ou relancé
+                    try { login = Tuya.slPoll(tok, uc); } catch (Throwable t) { }
+                }
+                if (login == null) throw new java.io.IOException("temps");
+                emit("tuya", hueEv("sl", "st", "lecture"));
+                final JSONArray got = Tuya.slDevices(login);
+                final int[] r = new int[2];
+                java.util.concurrent.Future<?> f = Tuya.TX.submit(new Runnable() { public void run() {
+                    try {
+                        r[0] = Tuya.ranger(c, got, new JSONObject().put("mode", "smartlife"));
+                        JSONArray sd = new JSONObject(WidgetProvider.prefs(c).getString("tuya", "{}")).optJSONArray("devs");
+                        for (int i = 0; sd != null && i < sd.length(); i++) if (!sd.getJSONObject(i).has("err")) r[1]++;
+                    } catch (Throwable t) { }
+                } });
+                f.get();
+                emit("tuya", hueEv("sl", "st", "ok", "n", r[0], "vus", r[1]));
+                send("tuya", hueEv("state"));
+            } catch (Throwable e) {
+                if (run != Tuya.slRun) return;
+                String m = e.getMessage(); if (m == null) m = "réseau";
+                emit("tuya", hueEv("sl", "st", "err", "err", m.startsWith("sl:") ? m.substring(3) : m.matches("code|temps") ? m : "réseau (" + m + ")"));
+            }
+        } }).start();
+    }
+    @JavascriptInterface public void tuyaSlStop() { Tuya.slRun++; }
     /** Adresse tapée à la main pour une prise (si la recherche ne la trouve pas). */
     @JavascriptInterface public void tuyaIp(final String id, final String ip) {
         final Context c = a.getApplicationContext();

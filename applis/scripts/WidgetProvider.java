@@ -66,6 +66,8 @@ public class WidgetProvider extends ContentProvider {
             if (!hue.isEmpty()) try { o.put("hue", new JSONObject(hue)); } catch (Exception e) { }
             String somfy = prefs(c).getString("somfy", "");
             if (!somfy.isEmpty()) try { o.put("somfy", new JSONObject(somfy)); } catch (Exception e) { }
+            String tuya = prefs(c).getString("tuya", "");   // prises Wi-Fi Smart Life (tuile Prises de Socle), sans les clés
+            if (!tuya.isEmpty()) try { o.put("tuya", new JSONObject(tuya)); } catch (Exception e) { }
             // Toile : état du fond d'écran, tenu par la partie native
             SharedPreferences t = c.getSharedPreferences("toile", Context.MODE_PRIVATE);
             if (t.contains("folder") || t.contains("msg")) {
@@ -106,7 +108,7 @@ public class WidgetProvider extends ContentProvider {
             }
             // Majordome : lumières Philips Hue (relire l'état, tout éteindre) sans ouvrir l'appli ; la clé du pont reste chez Majordome
             else if ("hue_refresh".equals(method) || "hue_all_off".equals(method) || "hue_room".equals(method) || "hue_bri".equals(method) || "hue_scene".equals(method) || "hue_off".equals(method)
-                     || "somfy_refresh".equals(method) || "somfy_cmd".equals(method)) {
+                     || "somfy_refresh".equals(method) || "somfy_cmd".equals(method) || "tuya_refresh".equals(method) || "tuya_set".equals(method)) {
                 Class<?> k = Class.forName(c.getPackageName() + ".MajordomeBridge");
                 Object r = k.getMethod("widgetCall", Context.class, String.class, String.class).invoke(null, c, method, arg);
                 b.putBoolean("ok", Boolean.TRUE.equals(r));
