@@ -27,7 +27,19 @@ env:
   BASE_SHA: 0b23c734f7e6694ad93b0ad1689490b94a53c2ae10c0bd30d780e9690a854b72   # Nova OS 1.1
 
 jobs:
+  choix:
+    # nova-os/reutiliser-image.txt (numéro d'une exécution précédente) : reprendre son image sans la refabriquer
+    runs-on: ubuntu-24.04
+    outputs:
+      run: ${{ steps.c.outputs.run }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: c
+        run: echo "run=$(cat nova-os/reutiliser-image.txt 2>/dev/null | tr -dc 0-9)" >> $GITHUB_OUTPUT
+
   suite-linux:
+    needs: choix
+    if: needs.choix.outputs.run == ''
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -56,7 +68,8 @@ jobs:
           retention-days: 3
 
   image:
-    needs: suite-linux
+    needs: [choix, suite-linux]
+    if: needs.choix.outputs.run == ''
     runs-on: ubuntu-24.04
     env:
       GH_TOKEN: ${{ github.token }}
@@ -112,8 +125,12 @@ jobs:
           retention-days: 3
 
   tester:
-    needs: image
+    needs: [choix, image]
+    if: always() && needs.choix.result == 'success' && (needs.image.result == 'success' || needs.choix.outputs.run != '')
     runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v5
       - name: Machine virtuelle et Ventoy
@@ -129,6 +146,8 @@ jobs:
         with:
           name: nova-os-image
           path: img
+          run-id: ${{ needs.choix.outputs.run || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Préparer une clé virtuelle comme le fera le programme Windows
         run: |
           truncate -s 16G cle.img
@@ -165,10 +184,16 @@ jobs:
         run: |
           LOOP=$(sudo losetup -fP --show cle.img); sleep 2
           sudo mount "${LOOP}p1" /mnt/cle
-          sudo mkdir -p /mnt/p && sudo mount -o loop,ro /mnt/cle/Nova-OS/persistance.dat /mnt/p
+          sudo mkdir -p /mnt/p && sudo mount -o loop,ro,noload /mnt/cle/Nova-OS/persistance.dat /mnt/p
           sudo find /mnt/p -maxdepth 4 | head -40
           if sudo find /mnt/p -path '*premier-demarrage-1.2*' | grep -q .; then echo "PERSISTANCE_OK : réglages du premier démarrage gardés sur la clé"; else echo "PERSISTANCE_ABSENTE"; fi | tee persistance.txt
           sudo umount /mnt/p /mnt/cle; sudo losetup -d "$LOOP"
+      - name: Captures visibles en ligne (release « nova-os-tests »)
+        if: always()
+        run: |
+          gh release view nova-os-tests >/dev/null 2>&1 || gh release create nova-os-tests --prerelease --target "$GITHUB_SHA" --title "Nova OS — captures des tests automatiques" --notes "Captures d'écran de la machine virtuelle (test de la clé Nova). Rien à télécharger ici."
+          cp persistance.txt captures/ 2>/dev/null || true; tail -c 20000 serie.log > captures/serie.txt 2>/dev/null || true
+          gh release upload nova-os-tests captures/* --clobber
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -182,8 +207,8 @@ jobs:
         run: grep -q PERSISTANCE_OK persistance.txt
 
   publier:
-    needs: tester
-    if: github.event_name == 'push' || inputs.publier
+    needs: [choix, tester]
+    if: always() && needs.tester.result == 'success' && (github.event_name == 'push' || inputs.publier)
     runs-on: ubuntu-24.04
     env:
       GH_TOKEN: ${{ github.token }}
@@ -194,6 +219,8 @@ jobs:
         with:
           name: nova-os-image
           path: img
+          run-id: ${{ needs.choix.outputs.run || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Garder Nova OS 1.1 comme base des prochaines versions
         run: |
           if ! gh release view nova-os --json assets -q '.assets[].name' | grep -qx Nova-OS-1.1-base.iso; then
