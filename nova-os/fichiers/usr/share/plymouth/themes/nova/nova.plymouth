@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Nova
+Description=Nova OS : la sphère de points qui tourne pendant le démarrage
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/nova
+ScriptFile=/usr/share/plymouth/themes/nova/nova.script

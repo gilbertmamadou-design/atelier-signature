@@ -1,0 +1,44 @@
+# Thème du menu de la clé Nova (Ventoy, syntaxe des thèmes GRUB)
+title-text: ""
+desktop-image: "fond.png"
+desktop-color: "#0a1226"
+terminal-font: "Unifont Regular 16"
+terminal-box: "terminal_box_*.png"
+
++ boot_menu {
+  left = 18%
+  top = 40%
+  width = 64%
+  height = 42%
+  item_font = "Unifont Regular 16"
+  item_color = "#cfe9f5"
+  selected_item_color = "#0a1226"
+  selected_item_pixmap_style = "select_*.png"
+  item_height = 34
+  item_padding = 12
+  item_spacing = 6
+  scrollbar = true
+  scrollbar_width = 8
+  scrollbar_thumb = "slider_*.png"
+}
+
++ label {
+  top = 84%
+  left = 0
+  width = 100%
+  align = "center"
+  id = "__timeout__"
+  text = "Démarrage automatique de Nova OS dans %d s"
+  color = "#6ff6ff"
+  font = "Unifont Regular 16"
+}
+
++ label {
+  top = 89%
+  left = 0
+  width = 100%
+  align = "center"
+  text = "Flèches : choisir   ·   Entrée : démarrer   ·   F1 : aide"
+  color = "#8aa0c8"
+  font = "Unifont Regular 16"
+}

@@ -1,0 +1,26 @@
+{
+  "control": [
+    { "VTOY_MENU_LANGUAGE": "fr_FR" },
+    { "VTOY_DEFAULT_MENU_MODE": "0" },
+    { "VTOY_DEFAULT_IMAGE": "/Nova-OS/Nova-OS-amd64.iso" },
+    { "VTOY_MENU_TIMEOUT": "10" },
+    { "VTOY_SECONDARY_BOOT_MENU": "0" },
+    { "VTOY_DEFAULT_SEARCH_ROOT": "/" },
+    { "VTOY_FILT_DOT_UNDERSCORE_FILE": "1" }
+  ],
+  "theme": {
+    "file": "/ventoy/theme/theme.txt",
+    "gfxmode": "1024x768"
+  },
+  "menu_alias": [
+    { "image": "/Nova-OS/Nova-OS-amd64.iso", "alias": "Nova OS" }
+  ],
+  "persistence": [
+    {
+      "image": "/Nova-OS/Nova-OS-amd64.iso",
+      "backend": "/Nova-OS/persistance.dat",
+      "autosel": 1,
+      "timeout": 4
+    }
+  ]
+}
