@@ -732,6 +732,12 @@
         { "from": "touche « Rechercher » ou « Ajouter une caméra »", "to": "clique sur « Rechercher » ou « Ajouter une caméra »", "count": 0 }
       ],
       "data": { "ls": ["cameras:"], "note": "Liste des caméras et identifiants ONVIF (restent sur ce PC)." }
+    },
+    {
+      "id": "cap", "android": "cap", "name": "Cap 2027", "short_name": "Cap 2027",
+      "description": "Mon année : objectifs, habitudes, marche, Top 3 du jour, énergie et l'année en un coup d'œil",
+      "theme_color": "#1a2a4a", "background_color": "#0b1226", "vendor": [], "patches": [],
+      "data": { "ls": ["cap2027-"], "note": "Objectifs, habitudes et journées de Cap 2027 (Réglages > Exporter pour les passer au téléphone)." }
     }
   ],
   "liens": [

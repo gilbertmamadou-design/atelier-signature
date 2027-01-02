@@ -860,6 +860,7 @@ body.modenuit #masc{filter:brightness(.8)}
 .rac button span{font-size:22px}.rac button small{font-size:11.5px;color:var(--tx2)}
 .rac button.on{background:var(--acc);color:#0c0f18}.rac button.on small{color:#0c0f18}
 .pring{width:78px;height:78px;flex:none}
+@keyframes capEntree{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
 .ftit{font-size:17px;font-weight:800;margin:6px 0 2px;line-height:1.25}
 .actsx{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .pjour{margin:8px auto 0;max-width:190px}.pjour img{display:block;width:100%;aspect-ratio:1;object-fit:cover;cursor:pointer}
@@ -1186,7 +1187,7 @@ var TYPES = {
   meteoapp:{n:'Météo : aujourd\'hui',i:'sun',w:2}, reseau:{n:'Réseau : connexion, débit et VPN',i:'web',w:1}, lecteur:{n:'Lecteur PDF : documents récents',i:'pdf',w:2}, solaire:{n:'Solaire : dernier projet',i:'solar',w:1}, presentation:{n:'Présentation : dernière présentation',i:'easel',w:1}, voyage:{n:'Carnet de voyage : dernier carnet',i:'stamp',w:1}, majordome:{n:'Majordome : commande vocale',i:'orb',w:1}, mjpanel:{n:'Majordome : panneau d\'accueil (sphère et résumé)',i:'orb',w:2,tall:1,h:2}, texte:{n:'Texte : dernier document',i:'doc',w:1}, tableur:{n:'Tableur : dernier classeur',i:'sheet',w:1}, actu:{n:'Actualités : l\'essentiel',i:'news',w:2}, power:{n:'Éteindre le téléphone',i:'power',w:1}, mag:{n:'Mes applis MAG',i:'mag',w:2}, note:{n:'Note rapide',i:'note',w:1},
   ciel:{n:'Ciel du moment (animé)',i:'sun',w:2}, lune:{n:'Phase de la lune',i:'moon',w:1}, journee:{n:'Ma journée : jour, semaine, mois, année',i:'clock',w:2},
   aquarium:{n:'Aquarium (animé)',i:'sun',w:2}, feu:{n:'Feu de cheminée (animé)',i:'sun',w:2}, plante:{n:'Ma plante qui pousse',i:'sun',w:1}, fetes:{n:'Prochaine fête : compte à rebours',i:'cal',w:1},
-  enphase:{n:'Solaire Enphase : production en direct',i:'sun',w:2,tall:1}, fondbtn:{n:'Changer de fond d\'écran (bouton)',i:'photo',w:1}, dossier:{n:'Dossier d\'applis',i:'grid',w:1}, logomag:{n:'Logo MAG Formation 13',i:'mag',w:2}, novagrille:{n:'Grille d\'applis (4, 5 ou 6 par rangée)',i:'grid',w:2}, novapanel:{n:'Panneau Nova',i:'bolt',w:2,tall:1}, raccourcis:{n:'Raccourcis : lampe, Wi-Fi, son…',i:'bolt',w:2}, pas:{n:'Mes pas',i:'star',w:2}, formation:{n:'Ma journée de formation (stage, trajet, matériel)',i:'cal',w:2}, photojour:{n:'Ma photo du jour',i:'photo',w:1}, lejour:{n:'Le jour : soleil et proverbe',i:'sun',w:2}, moment:{n:'Applis du moment',i:'star',w:2}, tempsecran:{n:'Temps d\'écran',i:'clock',w:2},
+  dossier:{n:'Dossier d\'applis',i:'grid',w:1}, raccourcis:{n:'Raccourcis : lampe, Wi-Fi, son…',i:'bolt',w:2}, cap:{n:'Cap 2027 (mon année : objectifs, habitudes…)',i:'star',w:2}, pas:{n:'Mes pas',i:'star',w:2}, formation:{n:'Ma formation (agenda)',i:'cal',w:2}, photojour:{n:'Ma photo du jour',i:'photo',w:1}, lejour:{n:'Le jour : soleil et proverbe',i:'sun',w:2}, moment:{n:'Applis du moment',i:'star',w:2}, tempsecran:{n:'Temps d\'écran',i:'clock',w:2},
   morpion:{n:'Morpion (jeu)',i:'grid',w:1}, memoire:{n:'Jeu de mémoire',i:'grid',w:1}, taches:{n:'Ma liste de tâches',i:'check',w:2,tall:1}, minuteur:{n:'Minuteur (sablier)',i:'clock',w:2},
   app:{n:'Une appli',i:'grid',w:1,pick:1}, contact:{n:'Un contact',i:'user',w:1,pick:1}, link:{n:'Un site web',i:'link',w:1,pick:1},
   lumieres:{n:'Lumières : pièces et scènes',i:'bulb',w:2,tall:1}, volets:{n:'Volets roulants',i:'blind',w:2,tall:1}, prises:{n:'Prises Smart Life',i:'plug',w:2,tall:1},
@@ -1608,11 +1609,7 @@ function tileBody(cfg){
     case 'fetes': body = fetesHtml(); break;
     case 'dossier': body = dossierHtml(cfg); break;
     case 'raccourcis': body = raccourcisHtml(cfg); break;
-    case 'novapanel': body = novaPanelHtml(cfg); break;
-    case 'novagrille': body = grilleHtml(cfg); break;
-    case 'logomag': body = logoMagHtml(cfg); break;
-    case 'enphase': body = enphaseHtml(cfg); break;
-    case 'fondbtn': body = fondBtnHtml(cfg); break;
+    case 'cap': body = capHtml(); break;
     case 'pas': body = pasHtml(cfg); break;
     case 'formation': body = formationHtml(cfg); break;
     case 'photojour': body = photoJourHtml(cfg); break;
@@ -3041,13 +3038,7 @@ function clicAccueil(e){
     if(k2==='tache-add' && o0){ var tx=prompt('Nouvelle tâche'); if(tx&&tx.trim()){ o0.items=o0.items||[]; o0.items.push({t:tx.trim().slice(0,80), ok:false}); if(o0.items.length>15) o0.items.shift(); save(); refresh('taches'); } return; }
     if(k2==='tache-clean' && o0){ o0.items=(o0.items||[]).filter(function(x){ return !x.ok; }); save(); refresh('taches'); return; }
     if(k2==='rac'){ raccourci(act.dataset.w); return; }
-    if(k2==='enph-cfg'){ enphaseSetup(); return; }
-    if(k2==='fb-next'){ fondChanger(1); return; }
-    if(k2==='fb-prev'){ fondChanger(-1); return; }
-    if(k2==='fb-rand'){ fondChanger(0); return; }
-    if(k2==='fb-choix'){ fondSheet(); return; }
-    if(k2==='fb-fige'){ if(C.diapoFige){ delete C.diapoFige; toast('Le diaporama reprend'); } else { var cu=diapoActuelle(); if(cu){ C.diapoFige=cu; toast('Image gardée : elle ne changera plus'); } } save(); var e1=$('sfond'); if(e1) diapoPoser(e1,true); refresh('fondbtn'); sfx('pop'); return; }
-    if(k2==='nvp'){ novaPanel(act.dataset.w); return; }
+    if(k2==='cap'){ capOuvrir(); return; }
     if(k2==='pas-ok'){ A && A.homeAsk && A.homeAsk('pas'); return; }
     if(k2==='pas-obj' && o0){ var ob=prompt('Objectif de pas par jour', o0.obj||6000); if(ob && +ob>=500){ o0.obj=Math.min(50000, Math.round(+ob)); save(); refresh('pas'); } return; }
     if(k2==='form-route'){ A.homeOpen('url', 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(act.dataset.l)); return; }
@@ -4806,6 +4797,31 @@ function novaPanel(w){
 }
 /* ---------- Raccourcis rapides : lampe, Wi-Fi, Bluetooth, son, ne pas déranger… ---------- */
 var RAC=[['lampe','🔦','Lampe'],['wifi','📶','Wi-Fi'],['bluetooth','🔵','Bluetooth'],['volume','🔊','Son'],['dnd','🌙','Ne pas déranger'],['display','☀️','Écran'],['location','📍','Position'],['hotspot','📡','Partage']];
+/* ---------- Cap 2027 : le résumé du jour ; un appui ouvre le tableau de bord complet (cap.html, même page que sur PC) ---------- */
+function capHtml(){
+  var D=J(lsGet('cap2027-v1'),null), d=new Date();
+  var a=new Date(2027,0,1), b=new Date(2028,0,1), fa=Math.max(0,Math.min(1,(d-a)/(b-a))), L=2*Math.PI*40;
+  var hd='<div class="hd">'+ic('star')+'Cap 2027</div>';
+  var anneau='<svg class="pring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="10"/><circle cx="50" cy="50" r="40" fill="none" stroke="var(--acc)" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+(fa*L).toFixed(1)+' '+L.toFixed(1)+'" transform="rotate(-90 50 50)"/><text x="50" y="56" text-anchor="middle" font-size="19" font-weight="800" fill="currentColor">'+(fa<.1?(fa*100).toFixed(1).replace('.',','):Math.round(fa*100))+' %</text></svg>';
+  if(!D) return hd+'<div class="wrow" data-act="cap" style="cursor:pointer">'+anneau+'<div><div class="ftit">Mon année 2027</div><div class="sub">Objectifs, habitudes, marche, Top 3 du jour… Touchez pour commencer.</div></div></div>';
+  var k=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2), j=(D.jours||{})[k]||{}, h=j.h||{};
+  var nh=(D.habitudes||[]).length, fh=(D.habitudes||[]).filter(function(x){ return h[x.id]; }).length;
+  var tops=(j.top||[]).filter(function(t){ return t.t; }), tf=tops.filter(function(t){ return t.ok; }).length;
+  var pastille=function(t,ok){ return '<span style="display:inline-block;padding:3px 9px;border-radius:999px;margin:3px 4px 0 0;font-size:12.5px;background:'+(ok?'rgba(125,255,176,.18);color:#7dffb0':'rgba(255,255,255,.08)')+'">'+t+'</span>'; };
+  var prochaine=tops.filter(function(t){ return !t.ok; })[0];
+  return hd+'<div class="wrow" data-act="cap" style="cursor:pointer">'+anneau+'<div style="min-width:0"><div class="ftit" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(prochaine?'→ '+prochaine.t:(D.cap||'Mon année 2027'))+'</div><div>'+
+    pastille('Habitudes '+fh+'/'+nh, nh&&fh===nh)+pastille('Top 3 '+tf+'/'+tops.length, tops.length&&tf===tops.length)+pastille('Marche '+(j.marche?'✓':'—'), !!j.marche)+'</div></div></div>';
+}
+function capOuvrir(){
+  if($('capVue')) return;
+  var v=document.createElement('div'); v.id='capVue';
+  v.style.cssText='position:fixed;inset:0;z-index:9000;background:#0b1226;animation:capEntree .25s ease-out';
+  v.innerHTML='<iframe src="cap.html" title="Cap 2027" style="border:0;width:100%;height:100%;display:block"></iframe>';
+  document.body.appendChild(v); sfx('pop');
+}
+function capFermer(){ var v=$('capVue'); if(!v) return false; v.remove(); refresh('cap'); return true; }
+window.addEventListener('message', function(e){ if(e.data && e.data.cap==='fermer') capFermer(); });
+
 function raccourcisHtml(cfg){
   var on=A&&A.homeTorchState&&A.homeTorchState(), l=RAC.slice(0, cfg.w===2?8:4);
   return '<div class="hd">'+ic('bolt')+'Raccourcis</div><div class="rac'+(cfg.w===2?' large':'')+'">'+l.map(function(r){ return '<button data-act="rac" data-w="'+r[0]+'" class="'+(r[0]==='lampe'&&on?'on':'')+'"><span>'+r[1]+'</span><small>'+r[2]+'</small></button>'; }).join('')+'</div>';
@@ -5719,6 +5735,7 @@ $('sbody').addEventListener('click', safe(function(e){
 
 /* ---------- Événements Android ---------- */
 window.accueilBack=safe(function(){
+  if(capFermer()) return;
   if(sheetType){ closeSheet(); return; }
   if(INT && CP===0 && !$('drawer').classList.contains('on')){ mjCall('mjBack'); return; }
   if($('drawer').classList.contains('on')){ closeDrawer(); return; }
@@ -5789,7 +5806,7 @@ setInterval(safe(function(){
 },'Station'), 60000);
 setInterval(safe(function(){ hueTick(false); somfyTick(false); tuyaTick(false); },'Lumières'), 60000);
 setInterval(safe(function(){ pollMedia(); if(!document.hidden) document.querySelectorAll('[data-since]').forEach(function(el){ el.textContent=mt(Date.now()-el.dataset.since); }); },'Musique'), 1000);
-setInterval(safe(function(){ if(!document.hidden){ ['battery','alarm','agenda','nextev','device','mjpanel','ciel','lune','journee','plante','fetes','lejour','moment','tempsecran','pas','formation','raccourcis'].forEach(refresh); fondApply(); mascApply(); nuitApply(); chevetCheck(); fetchWeather(false); } },'Mise à jour'), 120000);
+setInterval(safe(function(){ if(!document.hidden){ ['battery','alarm','agenda','nextev','device','mjpanel','ciel','lune','journee','plante','fetes','lejour','moment','tempsecran','pas','formation','raccourcis','cap'].forEach(refresh); fondApply(); mascApply(); nuitApply(); chevetCheck(); fetchWeather(false); } },'Mise à jour'), 120000);
 document.addEventListener('visibilitychange', safe(function(){
   if(!document.hidden) setTimeout(function(){ try{ chevetCheck(); mascApply(); bonjourMatin(); refresh('pas'); refresh('raccourcis'); }catch(e){} }, 300);
   if(!document.hidden){ window.accueilResume(); refresh('magrecent'); NOTIFS.t=0; refresh('app'); MJO.act=performance.now(); mjOrbKick(); if(C.jv.station || STN.on) stationCheck(); }

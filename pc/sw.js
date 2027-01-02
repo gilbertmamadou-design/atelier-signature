@@ -4,7 +4,7 @@
    Portée pc/ : chaque appli a son propre service worker (portée pc/<appli>/), prioritaire sur celui-ci ;
    celui-ci ne répond QUE pour ses propres fichiers et laisse passer tout le reste. */
 'use strict';
-var VERSION = 'bc745ed57f91';
+var VERSION = 'e22e4fdedd1f';
 var CACHE = 'mag-pc-lanceur-' + VERSION;
 var PRECACHE = [
   "./",
@@ -45,7 +45,8 @@ var PRECACHE = [
   "fond-jarvis/icon-192.png",
   "correcteur/icon-192.png",
   "tableur/icon-192.png",
-  "cameras/icon-192.png"
+  "cameras/icon-192.png",
+  "cap/icon-192.png"
 ];
 var SCOPE = self.registration.scope;
 var OWN = {};

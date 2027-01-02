@@ -1935,6 +1935,8 @@ PYM
 }
 # Socle : statistiques d'utilisation (tuile « Ma Suite récente »), accordées par l'utilisateur dans les réglages d'Android
 if [ "$APP" = "accueil" ]; then addperm PACKAGE_USAGE_STATS REQUEST_INSTALL_PACKAGES; fi
+# Cap 2027 (tableau de bord de l'année) : même page que l'appli PC, ouverte par la case « Cap 2027 » de Socle
+if [ "$APP" = "accueil" ] && [ -f www-cap/index.html ]; then cp www-cap/index.html www-accueil/cap.html; fi
 if [ "$APP" = "agenda" ]; then
   addperm READ_CALENDAR WRITE_CALENDAR
   addfilters '<intent-filter><action android:name="android.intent.action.VIEW"/><action android:name="android.intent.action.EDIT"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="vnd.android.cursor.item/event"/></intent-filter><intent-filter><action android:name="android.intent.action.INSERT"/><action android:name="android.intent.action.EDIT"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="vnd.android.cursor.dir/event"/></intent-filter><intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><data android:scheme="content" android:host="com.android.calendar" android:pathPrefix="/time"/></intent-filter><intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="text/calendar"/></intent-filter>'
@@ -2250,6 +2252,7 @@ GRADLE
   # Lanceur : Majordome peut être choisi comme écran d'accueil (Paramètres › Applis par défaut › Écran d'accueil) ; mj-lanceur.js
   grep -q "category.HOME" "$MAN" || sed -i -E '0,/<category android:name="android.intent.category.LAUNCHER" ?\/>/s##<category android:name="android.intent.category.LAUNCHER" />\n                <category android:name="android.intent.category.HOME" />\n                <category android:name="android.intent.category.DEFAULT" />#' "$MAN"
   grep -c "category.HOME" "$MAN"
+  [ -f www-cap/index.html ] && cp www-cap/index.html www-majordome/cap.html   # Cap 2027 pour la case de l'accueil complet
   # Accueil complet : l'interface de Socle (www-accueil) livrée dans Majordome sous socle.html, en mode intégré
   python3 - www-accueil/index.html www-majordome/socle.html <<'PY'
 import sys
