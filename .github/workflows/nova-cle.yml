@@ -46,8 +46,61 @@ jobs:
           name: creer-cle
           path: nova-cle/Creer-cle-Nova-OS.exe
 
-  publier:
+  essai-ventoy:
+    # essai des commandes utilisées par le programme : Ventoy en ligne de commande sur un disque virtuel (VHD),
+    # puis ouverture de son lecteur par Windows ; et capture de la fenêtre du programme (aperçu)
     needs: fabriquer
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: creer-cle
+          path: sortie
+      - name: Ventoy sur un disque virtuel
+        shell: pwsh
+        run: |
+          $vhd = "$env:RUNNER_TEMP\cle.vhdx"
+          "create vdisk file=`"$vhd`" maximum=8192 type=expandable`r`nattach vdisk`r`nexit" | Set-Content -Encoding ascii "$env:RUNNER_TEMP\dp1.txt"
+          diskpart /s "$env:RUNNER_TEMP\dp1.txt" | Out-Host
+          $n = (Get-DiskImage -ImagePath $vhd | Get-Disk).Number
+          "Disque virtuel n° $n"
+          $rel = Invoke-RestMethod https://api.github.com/repos/ventoy/Ventoy/releases/latest
+          $url = ($rel.assets | Where-Object name -like '*-windows.zip').browser_download_url
+          "Ventoy : $url"
+          Invoke-WebRequest $url -OutFile "$env:RUNNER_TEMP\v.zip"; Expand-Archive "$env:RUNNER_TEMP\v.zip" "$env:RUNNER_TEMP\v"
+          $exe = (Get-ChildItem "$env:RUNNER_TEMP\v" -Recurse -Filter Ventoy2Disk.exe)[0]
+          # même commande que le programme, plus /NOUSBCheck car ce disque virtuel n'est pas une clé USB
+          $p = Start-Process $exe.FullName -ArgumentList "VTOYCLI /I /PhyDrive:$n /NOUSBCheck" -WorkingDirectory $exe.DirectoryName -PassThru
+          $t = 0; while (-not (Test-Path "$($exe.DirectoryName)\cli_done.txt") -and $t -lt 300) { Start-Sleep 2; $t += 2 }
+          "cli_done.txt = " + (Get-Content "$($exe.DirectoryName)\cli_done.txt" -ErrorAction SilentlyContinue)
+          Get-Content "$($exe.DirectoryName)\cli_log.txt" -Tail 8 -ErrorAction SilentlyContinue
+          Start-Sleep 5
+          Get-Partition -DiskNumber $n | Format-Table PartitionNumber, DriveLetter, Size, Type | Out-Host
+          $l = (Get-Partition -DiskNumber $n | Where-Object PartitionNumber -eq 1).DriveLetter
+          if (-not $l) { Get-Partition -DiskNumber $n -PartitionNumber 1 | Add-PartitionAccessPath -AssignDriveLetter; $l = (Get-Partition -DiskNumber $n -PartitionNumber 1).DriveLetter }
+          "Lecteur de la clé : $l"
+          New-Item -ItemType Directory "$($l):\Nova-OS","$($l):\Mes fichiers" | Out-Null
+          Get-Volume -DriveLetter $l | Format-List FileSystemLabel, FileSystem, Size | Out-Host
+          if ((Get-Content "$($exe.DirectoryName)\cli_done.txt") -ne "0") { throw "Ventoy a échoué" }
+      - name: Aperçu de la fenêtre du programme
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $p = Start-Process .\sortie\Creer-cle-Nova-OS.exe -PassThru
+          Start-Sleep 10
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $img = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($img); $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $img.Save("$env:RUNNER_TEMP\apercu-programme.png")
+          $p | Stop-Process -Force
+          gh release view nova-os-tests *> $null; if ($LASTEXITCODE -ne 0) { gh release create nova-os-tests --prerelease --title "Nova OS — captures des tests automatiques" --notes "Captures des tests automatiques." }
+          gh release upload nova-os-tests "$env:RUNNER_TEMP\apercu-programme.png" --clobber
+
+  publier:
+    needs: [fabriquer, essai-ventoy]
     runs-on: ubuntu-24.04
     env:
       GH_TOKEN: ${{ github.token }}
