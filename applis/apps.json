@@ -416,5 +416,13 @@
   "name": "Bourse",
   "icons": "android-icons-bourse",
   "file": "Bourse.apk"
+ },
+ {
+  "app": "cap",
+  "web": "www-cap",
+  "appid": "fr.magformation13.cap",
+  "name": "Cap 2027",
+  "icons": "android-icons-cap",
+  "file": "Cap-2027.apk"
  }
 ]
