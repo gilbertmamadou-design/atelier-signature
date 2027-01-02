@@ -1187,7 +1187,7 @@ var TYPES = {
   meteoapp:{n:'Météo : aujourd\'hui',i:'sun',w:2}, reseau:{n:'Réseau : connexion, débit et VPN',i:'web',w:1}, lecteur:{n:'Lecteur PDF : documents récents',i:'pdf',w:2}, solaire:{n:'Solaire : dernier projet',i:'solar',w:1}, presentation:{n:'Présentation : dernière présentation',i:'easel',w:1}, voyage:{n:'Carnet de voyage : dernier carnet',i:'stamp',w:1}, majordome:{n:'Majordome : commande vocale',i:'orb',w:1}, mjpanel:{n:'Majordome : panneau d\'accueil (sphère et résumé)',i:'orb',w:2,tall:1,h:2}, texte:{n:'Texte : dernier document',i:'doc',w:1}, tableur:{n:'Tableur : dernier classeur',i:'sheet',w:1}, actu:{n:'Actualités : l\'essentiel',i:'news',w:2}, power:{n:'Éteindre le téléphone',i:'power',w:1}, mag:{n:'Mes applis MAG',i:'mag',w:2}, note:{n:'Note rapide',i:'note',w:1},
   ciel:{n:'Ciel du moment (animé)',i:'sun',w:2}, lune:{n:'Phase de la lune',i:'moon',w:1}, journee:{n:'Ma journée : jour, semaine, mois, année',i:'clock',w:2},
   aquarium:{n:'Aquarium (animé)',i:'sun',w:2}, feu:{n:'Feu de cheminée (animé)',i:'sun',w:2}, plante:{n:'Ma plante qui pousse',i:'sun',w:1}, fetes:{n:'Prochaine fête : compte à rebours',i:'cal',w:1},
-  dossier:{n:'Dossier d\'applis',i:'grid',w:1}, raccourcis:{n:'Raccourcis : lampe, Wi-Fi, son…',i:'bolt',w:2}, cap:{n:'Cap 2027 (mon année : objectifs, habitudes…)',i:'star',w:2}, pas:{n:'Mes pas',i:'star',w:2}, formation:{n:'Ma formation (agenda)',i:'cal',w:2}, photojour:{n:'Ma photo du jour',i:'photo',w:1}, lejour:{n:'Le jour : soleil et proverbe',i:'sun',w:2}, moment:{n:'Applis du moment',i:'star',w:2}, tempsecran:{n:'Temps d\'écran',i:'clock',w:2},
+  enphase:{n:'Solaire Enphase : production en direct',i:'sun',w:2,tall:1}, fondbtn:{n:'Changer de fond d\'écran (bouton)',i:'photo',w:1}, dossier:{n:'Dossier d\'applis',i:'grid',w:1}, logomag:{n:'Logo MAG Formation 13',i:'mag',w:2}, novagrille:{n:'Grille d\'applis (4, 5 ou 6 par rangée)',i:'grid',w:2}, novapanel:{n:'Panneau Nova',i:'bolt',w:2,tall:1}, raccourcis:{n:'Raccourcis : lampe, Wi-Fi, son…',i:'bolt',w:2}, cap:{n:'Cap 2027 (mon année : objectifs, habitudes…)',i:'star',w:2}, pas:{n:'Mes pas',i:'star',w:2}, formation:{n:'Ma journée de formation (stage, trajet, matériel)',i:'cal',w:2}, photojour:{n:'Ma photo du jour',i:'photo',w:1}, lejour:{n:'Le jour : soleil et proverbe',i:'sun',w:2}, moment:{n:'Applis du moment',i:'star',w:2}, tempsecran:{n:'Temps d\'écran',i:'clock',w:2},
   morpion:{n:'Morpion (jeu)',i:'grid',w:1}, memoire:{n:'Jeu de mémoire',i:'grid',w:1}, taches:{n:'Ma liste de tâches',i:'check',w:2,tall:1}, minuteur:{n:'Minuteur (sablier)',i:'clock',w:2},
   app:{n:'Une appli',i:'grid',w:1,pick:1}, contact:{n:'Un contact',i:'user',w:1,pick:1}, link:{n:'Un site web',i:'link',w:1,pick:1},
   lumieres:{n:'Lumières : pièces et scènes',i:'bulb',w:2,tall:1}, volets:{n:'Volets roulants',i:'blind',w:2,tall:1}, prises:{n:'Prises Smart Life',i:'plug',w:2,tall:1},
@@ -1610,6 +1610,11 @@ function tileBody(cfg){
     case 'dossier': body = dossierHtml(cfg); break;
     case 'raccourcis': body = raccourcisHtml(cfg); break;
     case 'cap': body = capHtml(); break;
+    case 'novapanel': body = novaPanelHtml(cfg); break;
+    case 'novagrille': body = grilleHtml(cfg); break;
+    case 'logomag': body = logoMagHtml(cfg); break;
+    case 'enphase': body = enphaseHtml(cfg); break;
+    case 'fondbtn': body = fondBtnHtml(cfg); break;
     case 'pas': body = pasHtml(cfg); break;
     case 'formation': body = formationHtml(cfg); break;
     case 'photojour': body = photoJourHtml(cfg); break;
@@ -3039,6 +3044,13 @@ function clicAccueil(e){
     if(k2==='tache-clean' && o0){ o0.items=(o0.items||[]).filter(function(x){ return !x.ok; }); save(); refresh('taches'); return; }
     if(k2==='rac'){ raccourci(act.dataset.w); return; }
     if(k2==='cap'){ capOuvrir(); return; }
+    if(k2==='enph-cfg'){ enphaseSetup(); return; }
+    if(k2==='fb-next'){ fondChanger(1); return; }
+    if(k2==='fb-prev'){ fondChanger(-1); return; }
+    if(k2==='fb-rand'){ fondChanger(0); return; }
+    if(k2==='fb-choix'){ fondSheet(); return; }
+    if(k2==='fb-fige'){ if(C.diapoFige){ delete C.diapoFige; toast('Le diaporama reprend'); } else { var cu=diapoActuelle(); if(cu){ C.diapoFige=cu; toast('Image gardée : elle ne changera plus'); } } save(); var e1=$('sfond'); if(e1) diapoPoser(e1,true); refresh('fondbtn'); sfx('pop'); return; }
+    if(k2==='nvp'){ novaPanel(act.dataset.w); return; }
     if(k2==='pas-ok'){ A && A.homeAsk && A.homeAsk('pas'); return; }
     if(k2==='pas-obj' && o0){ var ob=prompt('Objectif de pas par jour', o0.obj||6000); if(ob && +ob>=500){ o0.obj=Math.min(50000, Math.round(+ob)); save(); refresh('pas'); } return; }
     if(k2==='form-route'){ A.homeOpen('url', 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(act.dataset.l)); return; }
@@ -3932,7 +3944,7 @@ function fondApply(force){
   var el=$('sfond'), fk = C.fond==='saison' ? fondSaison() : C.fond;
   if(!fk || !FONDS[fk]){ if(el) el.remove(); document.body.classList.remove('afond'); return; }
   if(!el){ el=document.createElement('div'); el.id='sfond'; document.body.insertBefore(el, document.body.firstChild); }
-  var sig=fk; if(FONDS[fk].meteo){ var S=meteoScene(); sig+='|'+S.w+'|'+S.nuit+'|'+S.ciel[0]+'|'+(S.nuit?Math.round(phaseLune(new Date())*30):''); }
+  var sig=fk; if(FONDS[fk].meteo){ var S=meteoScene(); sig+='|'+S.w+'|'+S.nuit+'|'+S.ciel[0]+'|'+(C.astre||'')+'|'+(S.nuit?Math.round(phaseLune(new Date())*30):''); }
   if(FONDS[fk].photos){
     if(!DIAPO_OK){ diapoCharger(function(){ fondApply(true); }); }
     if(DIAPO.length){ if(el.dataset.k!=='photos'){ el.innerHTML=''; el.dataset.k='photos'; } diapoPoser(el, force); }
@@ -3963,6 +3975,7 @@ function fondSheet(){
   $('sbody').querySelectorAll('[data-dtout]').forEach(function(b){ b.onclick=safe(function(){ diapoSection.tout=true; fondSheet(); },'Images'); });
   $('sbody').querySelectorAll('[data-dcol]').forEach(function(b){ b.onclick=safe(function(){ C.diapoCoul=b.dataset.dcol==='1'; save(); if(!C.diapoCoul) DIAPO_COL=null; fondApply(true); theme(); render(); fondSheet(); },'Images'); });
   $('sbody').querySelectorAll('[data-dmin]').forEach(function(b){ b.onclick=safe(function(){ C.diapoMin=+b.dataset.dmin; save(); fondApply(true); fondSheet(); },'Images'); });
+  $('sbody').querySelectorAll('[data-astre]').forEach(function(b){ b.onclick=safe(function(){ C.astre=b.dataset.astre||undefined; if(!C.astre) delete C.astre; save(); fondApply(); fondSheet(); },'Fond'); });
   $('sbody').querySelectorAll('[data-fa]').forEach(function(b){ b.onclick=safe(function(){ C.fondAnim=b.dataset.fa==='1'; save(); fondApply(); fondSheet(); },'Fond'); });
   $('sbody').querySelectorAll('[data-fp]').forEach(function(b){ b.onclick=safe(function(){ C.parallaxe=b.dataset.fp==='1'; save(); fondApply(); fondSheet(); if(C.parallaxe) toast('Penche le téléphone : le décor bouge doucement'); },'Fond'); });
   $('sbody').querySelectorAll('[data-fn]').forEach(function(b){ b.onclick=safe(function(){ C.nuit=b.dataset.fn; save(); nuitApply(); fondSheet(); },'Fond'); });

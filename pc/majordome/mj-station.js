@@ -708,7 +708,16 @@
      TaHoma : recherche du boîtier (adresse et code PIN), jeton du mode développeur créé dans l'appli TaHoma by Somfy.
      Les clés restent dans la partie Android (fichiers privés), jamais dans la page. Réponses par window.majordomeEvent. */
   function info(f) { try { return JSON.parse(B[f]() || '{}') || {}; } catch (e) { return {}; } }
-  var CX = { hue: [], somfy: [], hueMsg: '', sfMsg: '', tuMsg: '' };
+  var CX = { hue: [], somfy: [], hueMsg: '', sfMsg: '', tuMsg: '', tuQr: '' };
+  // QR code de connexion Smart Life (qrcode.js), en image PNG ou JPEG
+  function qrImage(txt, jpeg) {
+    if (!window.qrcode) return '';
+    var q = qrcode(0, 'M'); q.addData(txt); q.make();
+    var n = q.getModuleCount(), px = 8, m = 4, cv = document.createElement('canvas'); cv.width = cv.height = (n + m * 2) * px;
+    var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#000';
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect((c + m) * px, (r + m) * px, px, px);
+    return cv.toDataURL(jpeg ? 'image/jpeg' : 'image/png', 0.95);
+  }
   function connexionsHtml() {
     var h = info('hueInfo'), s = info('somfyInfo'), o = '<div id="stCx"><div style="margin-top:4px;font-size:18px;color:#7cc4f5">Connexions</div>';
     o += '<div class="st-row"><span><b>Philips Hue</b><br><small style="color:#9fb0bf">' + (h.paired ? 'Jumelé : ' + esc(h.name || 'pont') + ' (' + esc(h.ip) + ')' : 'Pas encore jumelé') + '</small></span>' +
@@ -736,7 +745,23 @@
       o += '<div class="st-row"><span>' + esc(p.n) + (p.key ? '' : ' <small style="color:#f5b83d">(clé manquante)</small>') + '<br><small style="color:#9fb0bf">' + (p.ip ? 'adresse ' + esc(p.ip) + (p.v ? ' · protocole ' + esc(p.v) : '') : 'adresse inconnue') + '</small></span>' +
         '<input data-tuip="' + esc(p.id) + '" value="' + esc(p.ip || '') + '" placeholder="192.168.1.x" style="' + inp + ';width:9em"><button type="button" class="st-cxb" data-cx="tu-ip" data-ip="' + esc(p.id) + '">OK</button></div>';
     });
-    o += '<details' + (td.length ? '' : ' open') + ' style="margin-top:6px"><summary style="color:#7cc4f5;padding:6px 0">' + (td.length ? 'Importer à nouveau depuis le compte Tuya' : 'Ajouter les prises (une seule fois)') + '</summary>' +
+    // méthode simple : l'appli Smart Life, par QR code (une seule fois)
+    if (B.tuyaSlStart) {
+      o += '<details' + (td.length && !CX.tuQr ? '' : ' open') + ' style="margin-top:6px"><summary style="color:#7cc4f5;padding:6px 0">' + (td.length ? 'Importer à nouveau avec l\'appli Smart Life' : 'Ajouter les prises avec l\'appli Smart Life (une seule fois)') + '</summary>';
+      if (CX.tuQr) {
+        o += '<div style="text-align:center;margin:8px 0"><img src="' + qrImage(CX.tuQr) + '" alt="QR code de connexion Smart Life" style="width:240px;height:240px;border-radius:10px;image-rendering:pixelated"></div>' +
+          '<div style="color:#9fb0bf;font-size:15px;margin:6px 0;line-height:1.45">Dans <b>Smart Life</b> : touche <b>+</b> en haut à droite › <b>Scanner</b>, vise ce QR code, puis confirme la connexion. ' +
+          'Sur ce même téléphone : enregistre le QR code dans la galerie, puis dans l\'écran Scanner de Smart Life, choisis l\'image (icône Album). Il reste valable 3 minutes.</div>' +
+          '<button type="button" class="st-cxb" data-cx="tu-slsave">Enregistrer dans la galerie</button><button type="button" class="st-cxb" data-cx="tu-slstop">Annuler</button>';
+      } else {
+        o += '<div style="color:#9fb0bf;font-size:15px;margin:6px 0;line-height:1.45">Dans <b>Smart Life</b> : <b>Moi</b> › roue dentée <b>Paramètres</b> › <b>Compte et sécurité</b> › <b>Code utilisateur</b>. Recopie-le ici : un QR code s\'affiche, à scanner avec Smart Life. ' +
+          'Les clés des prises sont lues une fois, puis Majordome se déconnecte : ensuite tout passe par le Wi-Fi, sans Internet.</div>' +
+          '<div class="st-row"><span>Code utilisateur</span><input id="stTuUc" autocomplete="off" autocapitalize="off" spellcheck="false" style="' + inp + '"></div>' +
+          '<button type="button" class="st-ok" data-cx="tu-sl" style="margin-top:8px">Afficher le QR code</button>';
+      }
+      o += '</details>';
+    }
+    o += '<details' + (td.length || B.tuyaSlStart ? '' : ' open') + ' style="margin-top:6px"><summary style="color:#7cc4f5;padding:6px 0">' + (B.tuyaSlStart ? 'Autre méthode : compte développeur Tuya' : td.length ? 'Importer à nouveau depuis le compte Tuya' : 'Ajouter les prises (une seule fois)') + '</summary>' +
       '<div style="color:#9fb0bf;font-size:15px;margin:6px 0;line-height:1.45">Sur <b>platform.tuya.com</b> (compte gratuit) : Cloud › Development › Create Cloud Project, méthode « Smart Home », centre de données « Central Europe ». ' +
       'Dans le projet : Devices › Link App Account › Add App Account, puis scanne le QR code avec l\'appli Smart Life (Moi › icône en haut à droite). ' +
       'Recopie ici l\'Access ID et l\'Access Secret de l\'onglet Overview. Les clés des prises sont lues une fois ; ensuite tout passe par le Wi-Fi, sans Internet.</div>' +
@@ -755,6 +780,20 @@
       CX.tuMsg = 'Lecture des prises sur le compte Tuya, puis recherche sur le Wi-Fi… (environ 15 s)'; majCx();
       try { B.tuyaImport(tid, tsec, $('stTuReg').value); } catch (e) { CX.tuMsg = 'Fonction absente : installe la dernière version de Majordome'; majCx(); }
       return;
+    }
+    if (k === 'tu-sl') {
+      var uc = (($('stTuUc') || {}).value || '').trim();
+      if (!/^[A-Za-z0-9]{4,40}$/.test(uc)) { CX.tuMsg = 'Recopie le code utilisateur affiché dans Smart Life'; return majCx(); }
+      CX.tuMsg = 'Connexion à Smart Life…'; majCx();
+      try { B.tuyaSlStart(uc); } catch (e) { CX.tuMsg = 'Fonction absente : installe la dernière version de Majordome'; majCx(); }
+      return;
+    }
+    if (k === 'tu-slstop') { try { B.tuyaSlStop(); } catch (e) { } CX.tuQr = ''; CX.tuMsg = 'Connexion annulée'; majCx(); return; }
+    if (k === 'tu-slsave') {
+      var jp = qrImage(CX.tuQr, true);
+      if (!jp || !B.oeilSave) { CX.tuMsg = 'Enregistrement impossible sur cet appareil'; return majCx(); }
+      try { B.oeilSave('tuyaqr', jp.split(',')[1], 'QR Smart Life.jpg'); CX.tuMsg = 'QR code enregistré dans la galerie (Images › Majordome) : ouvre Smart Life › + › Scanner › Album'; } catch (e) { CX.tuMsg = 'Enregistrement impossible'; }
+      majCx(); return;
     }
     if (k === 'tu-cherche') { CX.tuMsg = 'Recherche des prises sur le Wi-Fi…'; majCx(); call('tuya_refresh', 'cherche'); return; }
     if (k === 'tu-oubli') { try { B.tuyaForget(); } catch (e) { } CX.tuMsg = 'Prises oubliées'; majCx(); lire(); dessiner(); return; }
@@ -789,6 +828,19 @@
         majCx();
       }
     } else if (type === 'tuya') {
+      if (o.op === 'sl') {
+        if (o.st === 'qr') { CX.tuQr = o.qr || ''; CX.tuMsg = 'Scanne le QR code avec l\'appli Smart Life'; }
+        else if (o.st === 'lecture') { CX.tuQr = ''; CX.tuMsg = 'Connexion acceptée : lecture des prises, puis recherche sur le Wi-Fi… (environ 15 s)'; }
+        else if (o.st === 'ok') {
+          CX.tuQr = '';
+          CX.tuMsg = o.n ? o.n + ' prise' + (o.n > 1 ? 's' : '') + ' ajoutée' + (o.n > 1 ? 's' : '') + ', ' + o.vus + ' qui répond' + (o.vus > 1 ? 'ent' : '') + ' sur le Wi-Fi' + (o.vus < o.n ? ' (pour les autres : vérifie qu\'elles sont branchées, ou tape leur adresse)' : '') : 'Aucune prise trouvée sur ce compte Smart Life';
+          if (o.n) toast('Prises ajoutées'); lire(); dessiner();
+        } else if (o.st === 'err') {
+          CX.tuQr = '';
+          CX.tuMsg = o.err === 'code' ? 'Code utilisateur mal recopié' : o.err === 'temps' ? 'Le QR code a expiré : recommence' : 'Smart Life refuse : ' + o.err;
+        }
+        majCx(); return;
+      }
       if (o.op === 'import') {
         CX.tuMsg = o.ok ? (o.n ? o.n + ' prise' + (o.n > 1 ? 's' : '') + ' importée' + (o.n > 1 ? 's' : '') + ', ' + o.vus + ' qui répond' + (o.vus > 1 ? 'ent' : '') + ' sur le Wi-Fi' + (o.vus < o.n ? ' (pour les autres, tape leur adresse, visible dans la box internet)' : '') : 'Aucune prise sur ce compte : as-tu relié l\'appli Smart Life au projet ?')
           : o.err === 'ids' ? 'Access ID ou Access Secret mal recopié' : 'Le compte Tuya refuse : ' + o.err;
