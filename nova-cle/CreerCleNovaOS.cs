@@ -58,7 +58,7 @@ namespace NovaCle
         const string BASE = "https://github.com/gilbertmamadou-design/atelier-signature/releases/download/nova-os/";
         const string ISO = "Nova-OS-amd64.iso";
         const string VENTOY_API = "https://api.github.com/repos/ventoy/Ventoy/releases/latest";
-        const string VENTOY_SECOURS = "https://github.com/ventoy/Ventoy/releases/download/v1.1.05/ventoy-1.1.05-windows.zip";
+        const string VENTOY_SECOURS = "https://github.com/ventoy/Ventoy/releases/download/v1.1.19/ventoy-1.1.19-windows.zip";
         const long TAILLE_MINI = 3900000000L;      // 4 Go
         const long TAILLE_ALERTE = 130000000000L;  // au-delà de 130 Go : deuxième confirmation
 
